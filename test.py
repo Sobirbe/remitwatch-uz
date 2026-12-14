@@ -42,7 +42,10 @@ with sync_playwright() as p:
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    for key in ['evidence','costTest']:
     tab.locator('#'+key).evaluate('e=>e.open=false')
+   tab.locator('.welcome summary').click()
+   assert tab.locator('.welcome strong').is_visible() and 'Sobir Shukurov' in tab.inner_text('.welcome')
    assert dict(EN='Welcome',UZ='xush kelibsiz',CY='хуш келибсиз',RU='Добро пожаловать')[lang] in tab.inner_text('.welcome strong')
+   tab.locator('.welcome summary').click()
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
