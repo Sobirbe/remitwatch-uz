@@ -48,7 +48,15 @@ with sync_playwright() as p:
    assert len(exported('#saveRows').splitlines())==4
    assert [x['value'] for x in json.loads(exported('#saveJson'))]==[1924,1817,2144]
    tab.click('#compareBtn')
+   assert tab.locator('#curve path[data-band]').count()==5
+   assert tab.input_value('#graphMode')=='1'
+   tab.uncheck('#restControl input')
+   assert tab.locator('#curve path[data-band]').count()==4
+   tab.check('#restControl input')
+   tab.locator('#areaModes button').nth(2).click()
    assert tab.locator('#curve path[stroke-dasharray]').count()==4
+   tab.locator('#areaModes button').nth(1).click()
+   assert tab.locator('#curve path[data-band=rest]').count()==1
    assert len(json.loads(exported('#saveJson')))==48
    assert tab.input_value('#graphMode')=='share'
    def kazakhstan():
@@ -63,14 +71,14 @@ with sync_playwright() as p:
    tab.select_option('#seriesPick','half_out')
    assert json.loads(exported('#saveJson'))[0]['national_total_usd_million']==875
    tab.select_option('#seriesPick','annual')
-   assert tab.locator('.readings span').count()==5
+   assert tab.locator('.chips button').count()==5
    assert any(r['country']=='RU' and r['value'] is None for r in json.loads(exported('#saveJson')))
    tab.select_option('#graphMode','3')
    tab.select_option('#seriesPick','q1_pct')
    assert all(r['change_unit']=='pp' for r in json.loads(exported('#saveJson')))
    tab.select_option('#seriesPick','annual')
    tab.click('[data-remove=RU]')
-   assert tab.locator('.readings span').count()==4
+   assert tab.locator('.chips button').count()==4
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    tab.select_option('#graphMode','1')
    tab.click('#compareBtn')
