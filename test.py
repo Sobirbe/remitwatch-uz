@@ -12,11 +12,13 @@ with sync_playwright() as p:
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
+   tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
    tab.locator('#scrub').fill('2025')
    tab.select_option('#flowDir','annual_out')
    assert tab.input_value('#scrub')=='2021'
    tab.select_option('#measure','UZS')
    tab.select_option('#flowDir','annual')
+   tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
    tab.locator('#scrub').fill('2025')
    tab.select_option('#measure','YoY %')
    assert tab.locator('#rails g').count()==3
@@ -24,17 +26,24 @@ with sync_playwright() as p:
    assert tab.input_value('#scrub')=='2014'
    tab.click('#run')
    tab.select_option('#measure','USD')
+   assert tab.locator('#tabs a').count()==5
+   tab.select_option('#period','91')
+   assert tab.locator('.stats b').all_inner_texts()[1:3]==['—','—']
+   assert tab.locator('#world .missing[data-iso=RU]').count()==1
+   tab.locator('#world [data-iso=US]').evaluate('e=>e.onclick()')
+   assert tab.locator('#rankings [data-cc=US]').get_attribute('aria-pressed')=='true'
    tab.select_option('#period','12')
-   assert tab.locator('[data-k]').count()==24
+   assert tab.locator('[data-k]').count()==13
    tab.select_option('#period','92')
    tab.locator('#shock').evaluate('e=>e.closest("details").open=true')
+  # Scenario
    tab.locator('#shock').fill('20')
    assert '20%' in tab.inner_text('#effect')
    if width==1280 and tab.locator('#period option').count()==93:
     tab.locator('#shock').fill('10')
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
   tab.emulate_media(reduced_motion='reduce')
-  for link in ['trend','warnings','countries','channels','archive','history','sources','overview']:
+  for link in ['trend','countries','warnings','history','overview']:
    tab.locator(f'.tabs a[href="#{link}"]').click(timeout=3000)
    tab.locator(f'.tabs a[aria-current][href="#{link}"]').wait_for(timeout=2000)
   tab.locator('#prev').click()
@@ -43,11 +52,13 @@ with sync_playwright() as p:
   assert tab.input_value('#period')=='92'
   assert 'Sentabr' in tab.inner_text('#tip')
   tab.locator('.tabs a[href="#countries"]').click()
+  # Scenario
+  tab.locator("#shock").evaluate("e=>e.closest('details').open=true")
   tab.locator('#shock').fill('20')
   tab.select_option('#lang','EN')
   assert '20%' in tab.inner_text('#effect')
   assert tab.evaluate('scrollY')>300
-  tab.locator('#up').click()
+  tab.locator('#up').click(timeout=3000)
   tab.wait_for_function('scrollY<50',timeout=2000)
   assert not errors
  b.close()

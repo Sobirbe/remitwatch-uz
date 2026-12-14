@@ -35,3 +35,9 @@ Actions → RemitWatch data refresh runs daily at 04:17 UTC (09:17 Tashkent, bes
 The remittances job checks registered publications and WDI for revisions. New bulletins require editorial extraction. To propose one observation, choose remittances and supply JSON with period (YYYY-MM), usd_million (positive integer), status (preliminary, final or revised), source (unique uppercase identifier), release_date (ISO date) and url (CBU URL). Check evidence, any derived benchmarks and related static reports before merging. Git history preserves past snapshots. Enable Actions PR creation and allow the bot to push FX updates to main. No initial sync timestamp is inferred for the historical seed.
 
 Use python scripts/update_data.py check, python build.py and python test.py with Playwright Chromium installed. The Fly publication gate requires repository variable FLY_ENABLED=true and app-scoped secret FLY_API_TOKEN. Run RemitWatch manually to retry deployment. Keep credentials out of the repository.
+
+## 4.0 overview
+
+The main selector controls year-to-date cards, inflow trend and monthly flow warnings. Missing outflows leave the balance unavailable. The country panel has its own frequency and year. The map shows categorical coverage, not transfer volume. Select a reported country or a row for details. Channels, concentration, historical exchange-rate comparisons and the annual explorer each carry their own periods. The September 2026 monthly sum rounds to the published 9M figure.
+
+Map geometry is a simplified equirectangular rendering of Natural Earth via world-atlas countries-110m, with antimeridian corrections. See world-LICENSE. Small territories may have no polygon at this resolution and remain accessible through the list.
