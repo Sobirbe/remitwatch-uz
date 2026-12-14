@@ -45,3 +45,5 @@ Map geometry is a simplified equirectangular rendering of Natural Earth via worl
 ## Interactive statistics
 
 Open #history to explore national monthly and complete quarterly inflows, annual CBU totals, World Bank personal remittances or individual country series. The date range is local to this explorer. The graph stays chronological when the table is sorted. Hover, tap, use arrow keys or focus a period in the table. YoY uses the matching prior-year observation even outside the displayed window. Q1 shares use percentage-point differences. Missing comparisons stay blank. CSV and JSON use the filtered rows in table order with units, source identifiers and unrounded calculations.
+
+Open /?compare=1#history or use Compare countries to plot up to five matched country series. Annual inflows default to Kazakhstan, South Korea, Türkiye and the US. Country choices are kept separately for each indicator while browsing. Chart lines break for missing years. Filtered exports include a row per country and period, with missing values represented as blank CSV fields or JSON null. Q1 share changes use percentage points.

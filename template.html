@@ -180,6 +180,13 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #explorer table button{font:inherit;font-weight:600;background:transparent;margin:0;padding:3px;color:#81304a;border:0;min-height:0}
 #explorer tr.current td{background:#e3f5f0}
 @media(max-width:600px){#explorer label{flex-basis:42%}#explorer label:first-child{flex-basis:100%}#explorer .row{flex-wrap:wrap}#explorer #probe{font-size:13px}#curve text{font-size:11px}}
+#compareBtn{background:#8b233d;color:white;border:none;border-radius:8px;padding:11px 15px;font-size:15px}
+#compareBtn[aria-pressed=true]{color:#81233c;background:#faedf0}
+.chips,.readings{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#compareTools button{background:white;color:#273b46;border:1px solid;border-left-width:6px;font-size:14px;padding:9px 12px}
+#compareTools select{max-width:280px;margin:10px 0}
+.readings b{font:700 16px system-ui!important}.readings span{display:flex;gap:8px;justify-content:space-between;background:#fff;padding:7px 10px;border-radius:6px;flex:1 1 auto;font-size:14px}
+@media(max-width:600px){.readings{display:grid;grid-template-columns:1fr 1fr}.readings span{font-size:12px;flex-wrap:wrap;padding:4px;gap:2px}.chips{gap:5px}#compareTools button{font-size:13px;padding:7px}}
 </style>
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>

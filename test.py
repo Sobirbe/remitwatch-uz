@@ -30,6 +30,22 @@ with sync_playwright() as p:
    exported=lambda key:unquote(tab.get_attribute(key,'href').split(',',1)[1])
    assert len(exported('#saveRows').splitlines())==4
    assert [x['value'] for x in json.loads(exported('#saveJson'))]==[1924,1817,2144]
+   tab.click('#compareBtn')
+   assert tab.locator('#curve path[stroke-dasharray]').count()==4
+   assert len(json.loads(exported('#saveJson')))==48
+   tab.select_option('#addCountry','RU')
+   assert tab.locator('#addCountry').is_disabled()
+   assert tab.locator('.readings span').count()==5
+   assert any(r['country']=='RU' and r['value'] is None for r in json.loads(exported('#saveJson')))
+   tab.select_option('#graphMode','3')
+   tab.select_option('#seriesPick','q1_pct')
+   assert all(r['change_unit']=='pp' for r in json.loads(exported('#saveJson')))
+   tab.select_option('#seriesPick','annual')
+   tab.click('[data-remove=RU]')
+   assert tab.locator('.readings span').count()==4
+   assert tab.evaluate('document.documentElement.scrollWidth')<=width
+   tab.select_option('#graphMode','1')
+   tab.click('#compareBtn')
    tab.select_option('#seriesPick','quarter')
    tab.select_option('#seriesPick','monthly')
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
