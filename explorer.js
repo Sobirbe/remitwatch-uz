@@ -1,4 +1,4 @@
-const researchView={includeRest:true,area:true,relative:false,groups:{},compare:new URLSearchParams(location.search).get('compare')==='1',places:['KZ','KR','TR','US'],key:'monthly',country:'RU',start:null,end:null,sort:0,asc:false,metric:1}
+const researchView={relative:true,groups:{},compare:new URLSearchParams(location.search).get('compare')==='1',places:['KZ','KR','TR','US'],key:'monthly',country:'RU',start:null,end:null,sort:0,asc:false,metric:1}
 function explorer(date,unit){
  const root=document.querySelector('#explorer'),get=id=>root.querySelector('#'+id),s=researchView
  const incoming=t('Kirim|Кирим|Поступления|Inflows'),outgoing=t('Chiqim|Чиқим|Выплаты|Outflows'),net=t('Sof kirim|Соф кирим|Сальдо|Balance')
@@ -18,7 +18,7 @@ function explorer(date,unit){
  '<div class=filters>'+select('seriesPick',t('Ko‘rsatkich|Кўрсаткич|Показатель|Indicator'))+select('placePick',t('Mamlakat|Мамлакат|Страна|Country'))+
  select('rangeFrom',t('Boshlanishi|Бошланиши|С|From'))+select('rangeTo',t('Tugashi|Тугаши|По|Through'))+'</div>'+
  '<div class=row><select id=graphMode aria-label="'+growthLabel+'"></select><button id=clearRange>'+t('Barcha davrlar|Барча даврлар|Все периоды|All periods')+'</button></div>'+
- '<p id=seriesNote class=fine></p><output id=probe></output><div id=areaCard><div id=areaTitle></div><div id=curve></div><div id=areaLegend></div></div><div class=fine id=areaFoot></div>'+
+ '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div>'+
  '<div class=row><small id=matches></small><div><a id=saveRows>↓ CSV</a> <a id=saveJson>↓ JSON</a></div></div>'+
  '<div class=scrollData tabindex=0><table><thead></thead><tbody></tbody></table></div>'
  const pick=get('seriesPick'),place=get('placePick'),from=get('rangeFrom'),to=get('rangeTo'),metric=get('graphMode')
@@ -31,7 +31,7 @@ function explorer(date,unit){
  get('seriesNote').insertAdjacentHTML('beforebegin','<div id="compareTools"></div>')
  const modes=['annual','annual_out','half','half_out','q1_pct']
  get('compareBtn').onclick=()=>{
-  s.compare=!s.compare;s.area=true;s.relative=false;s.metric=1
+  s.compare=!s.compare;s.relative=true;s.metric=1
   s.start=s.end=null
   if(!s.compare)s.key='monthly'
   prepare()
@@ -77,16 +77,8 @@ function explorer(date,unit){
    const tools=get('compareTools'),limit=s.places.length===5
    tools.innerHTML='<div class="chips">'+s.places.map((c,j)=>'<button data-remove="'+c+'" style="border-color:'+palette[j]+'" '+(s.places.length===1?'disabled':'')+'>'+country(c)+(s.places.length===1?'':' ×')+'</button>').join('')+'</div>'+
     '<select id="addCountry" aria-label="'+compareLabel+'" '+(limit||codes.length===s.places.length?'disabled':'')+'><option value="">＋ '+t('Mamlakat qo‘shish|Мамлакат қўшиш|Добавить страну|Add country')+' · '+s.places.length+'/5</option>'+codes.filter(c=>!s.places.includes(c)).map(c=>option(c,country(c))).join('')+'</select>'
-   if(s.metric===1){
-    tools.insertAdjacentHTML('afterbegin','<div id="areaModes">'+[t('Jami, mln USD|Жами, млн USD|Итого, млн USD|Total, USD million'),t('Ulush, 100%|Улуш, 100%|Доли, 100%|Shares, 100%'),t('Chiziqlar|Чизиқлар|Линии|Lines')].map((name,j)=>'<button aria-pressed="'+(s.area?(share?j===1:j===0):j===2)+'" '+(j===0&&key==='q1_pct'?'disabled':'')+'>'+name+'</button>').join('')+'</div>')
-    if(s.area){
-     tools.insertAdjacentHTML('beforeend','<label id="restControl"><input type="checkbox" '+(s.includeRest?'checked':'')+'> '+t('Boshqa mamlakatlarni ko‘rsatish|Бошқа мамлакатларни кўрсатиш|Показать остальные страны|Show other countries')+'</label>')
-     get('restControl').querySelector('input').onchange=e=>{s.includeRest=e.target.checked;render()}
-    }
-    tools.querySelectorAll('#areaModes button').forEach((b,j)=>b.onclick=()=>{s.area=j!==2;if(s.area)s.relative=j===1;prepare()})
-   }
    get('addCountry').onchange=e=>{if(e.target.value&&s.places.length<5){s.places.push(e.target.value);prepare()}}
-   tools.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{s.groups[key]=s.places.filter(c=>c!==el.dataset.remove);prepare()})
+   tools.querySelectorAll('button').forEach(el=>el.onclick=()=>{s.groups[key]=s.places.filter(c=>c!==el.dataset.remove);prepare()})
    const years=geo.map(r=>Number(r[0]))
    rows=Array.from({length:Math.max(...years)-Math.min(...years)+1},(_,j)=>{
     const yr=Math.min(...years)+j,id=String(yr)
@@ -158,50 +150,16 @@ function explorer(date,unit){
   }
   get('matches').textContent=description+' · '+data.length+' / '+rows.length
   const lines=s.compare?s.places.map((cc,j)=>data.map(r=>r.items[j].values[s.metric])):[data.map(r=>r.values[s.metric])]
-  const stack=s.compare&&s.metric===1&&s.area
-  const colors=['#5149a2','#bd7ae1','#a6d94e','#4bd6ce','#f7cb55','#fb7821']
-  const other=t('Boshqa mamlakatlar|Бошқа мамлакатлар|Другие страны|Other countries')
-  const otherToggle=s.includeRest
-  const totals=data.map(r=>s.compare?(share?100:r.items[0].total):null)
-  const missing=data.map((r,j)=>stack&&(!totals[j]||r.items.some(a=>a.value==null)))
-  const rest=data.map((r,j)=>!stack||missing[j]?null:Math.max(0,totals[j]-sum(r.items.map(a=>a.value))))
-  const card=get('areaCard')
-  card.classList.toggle('filled',stack)
-  get('areaTitle').textContent=stack?description+' · '+measure:''
-  get('areaLegend').innerHTML=stack?[...s.places.map(country),...(otherToggle?[other]:[])].map((c,k)=>'<span><i style="background:'+colors[k===s.places.length?5:k]+'"></i>'+c+'</span>').join(''):''
-  get('areaFoot').textContent=stack?(otherToggle?t('Boshqa mamlakatlar — jami summadan tanlangan mamlakatlar hissasi ayirilganda qolgan qism.|Бошқа мамлакатлар — жами суммадан танланган мамлакатлар ҳиссаси айирилганда қолган қисм.|Другие страны — разница между общим объёмом и суммой по выбранным странам.|Other countries is the national total less the selected countries.'):t('Faqat tanlangan mamlakatlar. Ulushlar milliy jami summaga nisbatan hisoblanadi.|Фақат танланган мамлакатлар. Улушлар миллий жами суммага нисбатан ҳисобланади.|Только выбранные страны. Доли рассчитаны от общего объёма по стране.|Selected countries only. Shares still use the national total.'))+(missing.some(Boolean)?' '+t('Bo‘sh davrlarda ayrim summalar noma’lum.|Бўш даврларда айрим суммалар номаълум.|Пробелы означают неполные данные.|Gaps indicate incomplete data.'):''):''
   const vals=lines[0],valid=lines.flat().filter(x=>x!=null)
   const axisPct=share&&s.metric===1&&valid.length
-  const min=Math.min(0,...valid),peak=Math.max(0,...(stack?otherToggle?totals:data.map((r,j)=>missing[j]?0:sum(r.items.map(a=>a.value))):valid))
+  const min=Math.min(0,...valid),peak=Math.max(0,...valid)
   const tick=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20].find(n=>n*5>=peak)||20
-  const rawStep=peak/5||1,baseStep=10**Math.floor(Math.log10(rawStep))
-  const areaStep=share&&otherToggle?20:baseStep*[1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*baseStep>=rawStep)
-  const max=stack?areaStep*5:axisPct?tick*5:peak,span=max-min||1
+  const max=axisPct?tick*5:peak,span=max-min||1
   const graph=get('curve'),W=Math.max(310,graph.clientWidth),left=68,right=W-30
   const time=data.map((r,j)=>r.id.length===4?Number(r.id):j)
-  const x=j=>data.length===1?(left+right)/2:left+(right-left)*(time[j]-time[0])/(time.at(-1)-time[0]),bottom=stack?(W<500?253:335):180,y=v=>18+(max-v)*(bottom-18)/span
-  let svg='<svg viewBox="0 0 '+W+' '+(bottom+40)+'" width="100%" role="img" aria-label="'+description+'">'
-  for(const v of stack?Array.from({length:6},(_,i)=>i*areaStep):axisPct?Array.from({length:6},(_,i)=>i*tick):new Set([max,...(min===0||max===0?[(max+min)/2]:[]),0,min]))svg+='<path stroke="'+(v===0?'#728592':'#dee6eb')+'" d="M'+left+' '+y(v)+'H'+right+'"/><text x="60" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+(share&&s.metric===1?'%':'')+'</text>'
-  if(stack){
-   const runs=[]
-   data.forEach((_,j)=>{
-    if(missing[j])return
-    if(j===0||missing[j-1])runs.push([])
-    runs.at(-1).push(j)
-   })
-   const base=data.map(()=>0)
-   ;[...lines,...(otherToggle?[rest]:[])].forEach((layer,k)=>{
-    const upper=base.map((v,j)=>v+(layer[j]??0))
-    for(const run of runs){
-     const indices=run.length===1?[run[0],run[0]]:run
-     const points=indices.map((j,n)=>[x(j)+(run.length===1?(n?1:-1)*Math.min(18,(right-left)/data.length*.34):0),j])
-     const shape=points.map(([xx,j])=>xx+','+y(upper[j])).concat([...points].reverse().map(([xx,j])=>xx+','+y(base[j])))
-     svg+='<path data-band="'+(s.places[k]||'rest')+'" fill="'+colors[k===lines.length?5:k]+'" d="M'+shape.join(' L')+'Z"/>'
-    }
-    upper.forEach((v,j)=>base[j]=v)
-   })
-   if(!runs.length)svg+='<text x="52%" y="150" text-anchor="middle">'+t('Ma’lumot yetarli emas|Маълумот етарли эмас|Недостаточно данных|Incomplete data')+'</text>'
-  }else
+  const x=j=>data.length===1?(left+right)/2:left+(right-left)*(time[j]-time[0])/(time.at(-1)-time[0]),y=v=>18+(max-v)*162/span
+  let svg='<svg viewBox="0 0 '+W+' 220" width="100%" role="img" aria-label="'+description+'">'
+  for(const v of axisPct?Array.from({length:6},(_,i)=>i*tick):new Set([max,...(min===0||max===0?[(max+min)/2]:[]),0,min]))svg+='<path stroke="'+(v===0?'#728592':'#dee6eb')+'" d="M'+left+' '+y(v)+'H'+right+'"/><text x="60" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+(share&&s.metric===1?'%':'')+'</text>'
   lines.forEach((vals,index)=>{
   let path=''
   vals.forEach((v,j)=>{
@@ -212,23 +170,16 @@ function explorer(date,unit){
   svg+='<path fill="none" stroke="'+palette[index]+'" stroke-dasharray="'+['none','8 3','3 3','10 3 2 3','5 2'][index]+'" stroke-width="2.7"  d="'+path+'"/>'
   vals.forEach((v,j)=>{if(v!=null)svg+='<circle cx="'+x(j)+'" cy="'+y(v)+'" r="'+(vals.length>35?1.8:3.4)+'" fill="'+palette[index]+'"/>'})
   })
-  const stride=Math.max(1,Math.ceil((data.length-1)*62/(right-left)))
-  data.forEach((r,j)=>{
-   if(j!==data.length-1&&(j%stride||x(data.length-1)-x(j)<56))return
-   svg+='<text x="'+x(j)+'" y="'+(bottom+26)+'" text-anchor="middle">'+r.id+'</text>'
-  })
-  if(!stack&&!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
+  for(const j of new Set([0,...(data.length>2&&Math.min(x(Math.floor(data.length/2))-left,right-x(Math.floor(data.length/2)))>65?[Math.floor(data.length/2)]:[]),data.length-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+data[j].id+'</text>'
+  if(!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
   graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
   const line=graph.querySelector('line'),dot=get('marker')
   function show(j){
    const r=data[j],v=vals[j]
    if(s.compare){
-    get('probe').innerHTML='<strong>'+r.id+' · '+(share?(s.metric===1?shareTitle:pp):(s.metric===1?measure:delta))+(r.items[0].total?' · '+(s.key.endsWith('_out')?outgoing:incoming)+' UZ '+fmt(r.items[0].total)+' '+unit:'')+'</strong><div class="readings">'+r.items.map((item,h)=>'<span style="color:'+(stack?'#1d3449;border-left:5px solid '+colors[h]:palette[h])+'">'+country(item.cc)+' <b>'+number(item.values[s.metric])+(share&&s.metric===1&&item.value!=null?'%':'')+'</b></span>').join('')+'</div>'
-    if(stack&&otherToggle)get('probe').querySelector('.readings').insertAdjacentHTML('beforeend','<span>'+other+' <b>'+number(rest[j])+(share&&rest[j]!=null?'%':'')+'</b></span>')
+    get('probe').innerHTML='<strong>'+r.id+' · '+(share?(s.metric===1?shareTitle:pp):(s.metric===1?measure:delta))+(share&&r.items[0].total?' · '+(s.key.endsWith('_out')?outgoing:incoming)+' UZ '+fmt(r.items[0].total)+' '+unit:'')+'</strong><div class="readings">'+r.items.map((item,h)=>'<span style="color:'+palette[h]+'">'+country(item.cc)+' <b>'+number(item.values[s.metric])+(share&&s.metric===1&&item.value!=null?'%':'')+'</b></span>').join('')+'</div>'
    }else get('probe').textContent=r.label+' · '+fmt(r.value)+' '+measure+' · '+(share?delta:growthLabel)+' '+signed(r.values[3])+(!share&&r.values[3]!=null?'%':'')
    graph.setAttribute('aria-valuenow',j);graph.setAttribute('aria-valuetext',get('probe').textContent)
-   line.setAttribute('y2',bottom)
-   line.setAttribute('stroke',stack?'#ffffff':'#992443')
    line.setAttribute('x1',x(j));line.setAttribute('x2',x(j))
    dot.style.display=s.compare||v==null?'none':''
    dot.setAttribute('cx',x(j));dot.setAttribute('cy',y(v))
@@ -249,7 +200,6 @@ function explorer(date,unit){
  from.onchange=()=>{if(+from.value>+to.value)to.value=from.value;render()}
  to.onchange=()=>{if(+to.value<+from.value)from.value=to.value;render()}
  metric.onchange=()=>{
-  if(s.compare&&s.metric===3)s.area=true
   if(s.compare&&s.key!=='q1_pct')s.relative=['share','pp'].includes(metric.value)
   s.metric=['pp','3'].includes(metric.value)?3:1
   prepare()

@@ -194,22 +194,6 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .costFields label{flex:1 1 130px}
 .costFields input,.costFields select{display:block;width:100%;padding:10px;background:white;border:1px solid #bdcacf;border-radius:8px;font-size:16px}
 #costResult{font-weight:700;color:#105548}
-#areaCard.filled{background:linear-gradient(112deg,#40597d,#172f4e 63%,#142a46);border-radius:14px;padding:18px 14px;margin-top:10px;color:white}
-#areaCard.filled #curve text{fill:#edf5ff;font-size:13px}
-#areaCard.filled svg{display:block}
-#areaCard.filled #curve path:not([data-band]){opacity:.4}
-#areaCard.filled #curve [data-band]{transition:opacity .15s}
-#areaCard.filled #curve svg:has([data-band]:hover) [data-band]:not(:hover){opacity:.72}
-#areaLegend,#areaModes{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
-#areaLegend{justify-content:center;font-size:14px}
-#areaLegend i{display:inline-block;width:13px;height:13px;margin-right:6px;border-radius:2px}
-#areaTitle{font-size:20px;font-weight:600;padding-left:8px}
-#areaFoot:not(:empty){margin:10px 0}
-#compareTools #areaModes button[aria-pressed=true]{background:#193755;color:white}
-#compareTools #areaModes button{border:1px solid #aec0cb}
-#areaModes{gap:5px}
-@media(max-width:580px){#areaCard.filled{padding:12px 5px}#areaLegend{font-size:12px;gap:6px 12px}#areaTitle{font-size:16px}}
-#explorer #restControl{display:flex;gap:6px;align-items:center;color:#243e50;font-size:15px}#restControl input{width:18px;height:18px;accent-color:#1d415a}#areaCard{scroll-margin-top:175px}
 </style>
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
