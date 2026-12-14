@@ -2,6 +2,24 @@ import json,csv,sqlite3,datetime,os
 from pathlib import Path
 p=Path('site')
 data=json.load(open('cbu.json'))
+research=json.load(open('research.json'))
+data['research']=research
+country_rows=[]
+for key in ['annual','half','q1_pct','annual_out','half_out']:
+ for year,amounts in research[key].items():
+  for cc,v in amounts.items():
+   source='L' if key=='q1_pct' else ('C' if year=='2024' or cc=='RU' else 'K') if key=='half' else 'N' if year<'2019' else 'D' if cc=='RU' else 'J'
+   if key=='annual' and cc=='GB' and year=='2023':source='S'
+   if key.startswith('annual') and year<='2021' and cc!='EU':source='T' if year<='2019' else 'U' if year=='2020' else 'V'
+   if key.startswith('half') and year<='2022':source='W'
+   assert v>=0 and (key!='q1_pct' or v<=100)
+   country_rows.append((year,key,cc,v,'percent' if key=='q1_pct' else 'USD million',source))
+assert len(country_rows)==len({r[:3] for r in country_rows})
+with open(p/'countries.csv','w') as f:
+ writer=csv.writer(f,lineterminator="\n")
+ writer.writerow(['year','period','origin','value','unit','source'])
+ writer.writerows(country_rows)
+data['countries_csv']=(p/'countries.csv').read_text()
 m=data['months']
 assert len(m)==93 and all(type(v)==int and v>0 for v in m)
 assert sum(m[72:78])==8215 and sum(m[-9:])==15170 and sum(m[36:48])==16930
@@ -28,20 +46,24 @@ db=sqlite3.connect(p/'data.sqlite')
 with db:
  db.executescript('DROP TABLE IF EXISTS flows; CREATE TABLE flows(period text, series text,direction text,usd_million real,source text,primary key(period,series,direction));')
  db.executemany('insert into flows values(?,?,?,?,?)',rows)
+ db.execute('DROP TABLE IF EXISTS countries')
+ db.execute('CREATE TABLE countries(year INTEGER,period TEXT,origin TEXT,value REAL,unit TEXT,source TEXT,PRIMARY KEY(year,period,origin))')
+ db.executemany('INSERT INTO countries VALUES(?,?,?,?,?,?)',country_rows)
  db.execute('create table if not exists metadata(id text primary key, payload text)')
  db.execute('replace into metadata values(?,?)',('CBU',json.dumps(data)))
 with open(p/'flows.csv','w') as f:
  c=csv.writer(f);c.writerow(['period','series','direction','usd_million','source']);c.writerows(rows)
 data['w']=w
-(p/'data.json').write_text(json.dumps(data))
-html=Path('template.html').read_text().replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text()))
-(p/'index.html').write_text(html)
 print(len(rows),min(w),max(w),[sum(m[i:i+12]) for i in range(0,len(m),12)])
 with open(p/'annual-coverage.csv','w') as f:
- c=csv.writer(f)
- c.writerow(['year','WDI_received_USD_mn','WDI_paid_USD_mn','CBU_12_month_inflows_USD_mn','CBU_Jan_Sep_inflows_USD_mn','CBU_months_available'])
+ c=csv.writer(f,lineterminator='\n')
+ c.writerow(['year','WDI_received_USD_mn','WDI_paid_USD_mn','CBU_12_month_inflows_USD_mn','CBU_Jan_Sep_inflows_USD_mn','CBU_months_available','CBU_reported_in_USD_mn','CBU_reported_out_USD_mn','CBU_9M_reported_in_USD_mn','CBU_9M_reported_out_USD_mn'])
  for year in range(1995,2027):
   annual=w.get(str(year),{})
   k=12*(year-2019)
   months=m[k:k+12] if k>=0 else []
-  c.writerow([year,annual.get('received'),annual.get('paid'),sum(months) if len(months)==12 else None,sum(months[:9]) if len(months)>=9 else None,len(months)])
+  c.writerow([year,annual.get('received'),annual.get('paid'),sum(months) if len(months)==12 else None,sum(months[:9]) if len(months)>=9 else None,len(months),research['historic_in'].get(str(year)),research['historic_out'].get(str(year)),15200 if year==2026 else None,2000 if year==2026 else None])
+
+data['history_csv']=(p/'annual-coverage.csv').read_text()
+(p/'data.json').write_text(json.dumps(data))
+(p/'index.html').write_text(Path('template.html').read_text().replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))

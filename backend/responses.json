@@ -71,46 +71,55 @@
     ]
   },
   "corridors/ranking": {
-    "period": "2025-01-01",
+    "period": "2026-01-01",
     "currency": "USD",
     "fx_date": null,
     "coverage": "selected countries only",
     "data": [
       {
-        "period": "2025-01-01",
-        "corridor_country": "RU",
-        "amount_usd": 6400000000.0,
-        "share_pct": 78.0,
-        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "period": "2026-01-01",
+        "corridor_country": "KZ",
+        "amount_usd": 469000000.0,
+        "share_pct": null,
+        "source_url": "https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3",
         "rank": 1,
-        "amount": 6400000000.0
+        "amount": 469000000.0
       },
       {
-        "period": "2025-01-01",
+        "period": "2026-01-01",
         "corridor_country": "US",
-        "amount_usd": 313000000.0,
+        "amount_usd": 372000000.0,
         "share_pct": null,
-        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "source_url": "https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3",
         "rank": 2,
-        "amount": 313000000.0
+        "amount": 372000000.0
       },
       {
-        "period": "2025-01-01",
+        "period": "2026-01-01",
         "corridor_country": "KR",
-        "amount_usd": 282000000.0,
+        "amount_usd": 314000000.0,
         "share_pct": null,
-        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "source_url": "https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3",
         "rank": 3,
-        "amount": 282000000.0
+        "amount": 314000000.0
       },
       {
-        "period": "2025-01-01",
-        "corridor_country": "GB",
-        "amount_usd": 89000000.0,
+        "period": "2026-01-01",
+        "corridor_country": "TR",
+        "amount_usd": 303000000.0,
         "share_pct": null,
-        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "source_url": "https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3",
         "rank": 4,
-        "amount": 89000000.0
+        "amount": 303000000.0
+      },
+      {
+        "period": "2026-01-01",
+        "corridor_country": "GB",
+        "amount_usd": 144000000.0,
+        "share_pct": null,
+        "source_url": "https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3",
+        "rank": 5,
+        "amount": 144000000.0
       }
     ]
   },
@@ -153,43 +162,43 @@
       "currency_code": "EUR",
       "date": "2026-12-13",
       "official_rate_uzs": 13141.13,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     },
     {
       "currency_code": "GBP",
       "date": "2026-12-13",
       "official_rate_uzs": 15747.67,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     },
     {
       "currency_code": "KRW",
       "date": "2026-12-13",
       "official_rate_uzs": 9.19,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     },
     {
       "currency_code": "KZT",
       "date": "2026-12-13",
       "official_rate_uzs": 25.9,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     },
     {
       "currency_code": "RUB",
       "date": "2026-12-13",
       "official_rate_uzs": 147.22,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     },
     {
       "currency_code": "TRY",
       "date": "2026-12-13",
       "official_rate_uzs": 238.08,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     },
     {
       "currency_code": "USD",
       "date": "2026-12-13",
       "official_rate_uzs": 12185.77,
-      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+      "fetched_at": "2026-12-14T19:48:52.201725+09:00"
     }
   ]
 }

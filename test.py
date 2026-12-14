@@ -15,13 +15,14 @@ with sync_playwright() as p:
    tab.select_option('#period','12')
    assert tab.locator('[data-k]').count()==24
    tab.select_option('#period','92')
+   tab.locator('#shock').evaluate('e=>e.closest("details").open=true')
    tab.locator('#shock').fill('20')
    assert '20%' in tab.inner_text('#effect')
    if width==1280:
     tab.locator('#shock').fill('10')
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
   tab.emulate_media(reduced_motion='reduce')
-  for link in ['trend','countries','channels','history','sources','overview']:
+  for link in ['trend','warnings','countries','channels','archive','history','sources','overview']:
    tab.locator(f'.tabs a[href="#{link}"]').click(timeout=3000)
    tab.locator(f'.tabs a[aria-current][href="#{link}"]').wait_for(timeout=2000)
   tab.locator('#prev').click()

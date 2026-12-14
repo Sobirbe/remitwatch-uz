@@ -49,7 +49,21 @@ assert float(next(iter(examples.values()))["data"]["net_balance_usd"]) == 132000
 assert len(check("flows/timeseries")["data"]) == 93
 assert len(check("flows/timeseries?timeframe=annual&series=WDI")["data"]) == 21
 assert len(check("fx")) == 7
-assert check("corridors/ranking")["data"][0]["corridor_country"] == "RU"
+assert check("corridors/ranking")["data"][0]["corridor_country"] == "KZ"
+assert (
+    len(
+        check("corridors/ranking?direction=outflow&timeframe=annual&period=2014-01-01")[
+            "data"
+        ]
+    )
+    == 36
+)
+assert (
+    check("flows/summary?timeframe=annual&corridor=RU&end=2014-01-01")["data"][
+        "net_balance_usd"
+    ]
+    == 4924700000
+)
 assert check("flows/summary")["data"]["net_balance"] is None
 assert (
     check("flows/summary?currency=UZS&end=2019-02-01")["data"]["inflow"]["amount"]

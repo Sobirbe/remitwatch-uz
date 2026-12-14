@@ -55,29 +55,57 @@ def seed(c):
                 amount_usd=round(Decimal(r["usd_million"]) * 1000000, 4),
             )
         )
-    for cc, v in d["annual2024"].items():
-        groups[d["sources"]["D"]].append(
+    research = json.loads((ROOT.parent / "site/data.json").read_text())["research"]
+    sources = d["sources"] | research["sources"]
+    for r in csv.DictReader((ROOT.parent / "site/countries.csv").open()):
+        year = r["year"]
+        kind = r["period"]
+        cc = r["origin"]
+        if cc in ("Europe", "Other"):
+            continue
+        is_share = kind == "q1_pct"
+        groups[sources[r["source"]]].append(
             Flow(
-                period="2024-01-01",
-                months=12,
+                period=year + "-01-01",
+                months=3 if is_share else 6 if kind.startswith("half") else 12,
                 corridor_country=cc,
-                direction="inflow",
-                amount_usd=v * 1000000,
+                direction="outflow" if kind.endswith("_out") else "inflow",
+                amount_usd=None if is_share else Decimal(r["value"]) * 1000000,
+                share_pct=Decimal(r["value"])
+                if is_share
+                else (78 if kind == "half" and cc == "RU" and year == "2025" else None),
             )
         )
-    for cc, values in d["origins"].items():
-        for year, v in enumerate(values, 2024):
-            if v is not None:
-                groups[d["sources"]["C"]].append(
-                    Flow(
-                        period=f"{year}-01-01",
-                        months=6,
-                        corridor_country=cc,
-                        direction="inflow",
-                        amount_usd=v * 1000000,
-                        share_pct=78 if cc == "RU" and year == 2025 else None,
-                    )
+    for field, direction in [("historic_in", "inflow"), ("historic_out", "outflow")]:
+        for year, v in research[field].items():
+            if year == "2024":
+                continue
+            src = (
+                "T"
+                if year <= "2019"
+                else {"2020": "U", "2021": "V", "2022": "X", "2023": "Q", "2025": "J"}[
+                    year
+                ]
+            )
+            groups[sources[src]].append(
+                Flow(
+                    period=year + "-01-01",
+                    months=12,
+                    direction=direction,
+                    amount_usd=Decimal(str(v)) * 1000000,
                 )
+            )
+    for year, channels in research["annual_channels_million"].items():
+        for channel, v in zip(["P2P", "MTO", "SWIFT"], channels, strict=True):
+            groups[sources["J"]].append(
+                Flow(
+                    period=year + "-01-01",
+                    months=12,
+                    direction="inflow",
+                    amount_usd=v * 1000000,
+                    channel_type=channel,
+                )
+            )
     for year, src, channels, values in [
         (2025, "C", ["MTO", "P2P", "SWIFT"], d["channels"]),
         (2026, "H", d["H1_2026"]["order"], d["H1_2026"]["channels_pct"]),
