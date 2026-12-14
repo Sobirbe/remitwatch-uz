@@ -20,4 +20,21 @@ with sync_playwright() as p:
    if width==1280:
     tab.locator('#shock').fill('10')
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
+  tab.emulate_media(reduced_motion='reduce')
+  for link in ['trend','countries','channels','history','sources','overview']:
+   tab.locator(f'.tabs a[href="#{link}"]').click(timeout=3000)
+   tab.locator(f'.tabs a[aria-current][href="#{link}"]').wait_for(timeout=2000)
+  tab.locator('#prev').click()
+  assert tab.input_value('#period')=='91'
+  tab.locator('#nextMonth').click()
+  assert tab.input_value('#period')=='92'
+  assert 'Sentabr' in tab.inner_text('#tip')
+  tab.locator('.tabs a[href="#countries"]').click()
+  tab.locator('#shock').fill('20')
+  tab.select_option('#lang','EN')
+  assert '20%' in tab.inner_text('#effect')
+  assert tab.evaluate('scrollY')>300
+  tab.locator('#up').click()
+  tab.wait_for_function('scrollY<50',timeout=2000)
+  assert not errors
  b.close()
