@@ -106,7 +106,18 @@ with sync_playwright() as p:
    if width==1280 and tab.locator('#period option').count()==93:
     tab.locator('#shock').fill('10')
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
+  tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
+  tab.select_option('#geoMode','annual_out')
+  assert tab.locator('#world .journey').get_attribute('d').startswith('M610 110')
+  tab.select_option('#geoMode','annual')
+  for code in ('KZ','KR','US'):
+   tab.locator(f'#world [data-iso={code}]').evaluate('e=>e.onclick()')
+   assert tab.locator('#world .journey').count()==1
+  assert tab.locator('#world .journey').get_attribute('d').endswith('610 110')
   tab.emulate_media(reduced_motion='reduce')
+  tab.wait_for_function('document.getAnimations().length===0',timeout=2000)
+  tab.locator('#explorer th button').first.click()
+  assert tab.evaluate('document.getAnimations().length')==0
   for link in ['trend','countries','warnings','history','overview']:
    tab.locator(f'.tabs a[href="#{link}"]').click(timeout=3000)
    tab.locator(f'.tabs a[aria-current][href="#{link}"]').wait_for(timeout=2000)

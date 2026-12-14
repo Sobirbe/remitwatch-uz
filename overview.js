@@ -44,6 +44,7 @@ function worldView(now,share,unit,geo){
   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}}
   if(cc===selected)mapTip.textContent=msg
  })
+ motion.route(map,out)
  map.onmouseleave=()=>{mapTip.textContent=map.querySelector('.chosen')?.getAttribute('aria-label')||''}
 }
 function arrange(date,unit,yr){

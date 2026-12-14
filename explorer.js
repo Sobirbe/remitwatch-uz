@@ -132,7 +132,7 @@ function explorer(date,unit){
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
   render()
  }
- function render(){
+ function render(sortOnly=false){
   s.start=+from.value;s.end=+to.value
   const data=rows.slice(s.start,s.end+1),ordered=data.flatMap(r=>r.items||[r]).sort((a,b)=>{
    let x=a.values[s.sort],y=b.values[s.sort]
@@ -140,8 +140,10 @@ function explorer(date,unit){
   })
   const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta,t('Manba|Манба|Источник|Source')]
   root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th>'+(j===4?c:'<button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button>')+'</th>').join('')+'</tr>'
-  root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render();root.querySelectorAll('th button')[j].focus({preventScroll:true})})
+  root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
+  const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
   root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td><td>'+r.source+'</td></tr>').join('')
+  if(lastPositions)motion.rows(grid,lastPositions)
   const records=ordered.map(r=>({series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
   const csv=[Object.keys(records[0]),...records.map(Object.values)].map(r=>r.join(',')).join('\r\n')
   for(const [id,ext,content] of [['saveRows','csv',csv],['saveJson','json',JSON.stringify(records,null,2)]]){
@@ -172,7 +174,7 @@ function explorer(date,unit){
   })
   for(const j of new Set([0,...(data.length>2&&Math.min(x(Math.floor(data.length/2))-left,right-x(Math.floor(data.length/2)))>65?[Math.floor(data.length/2)]:[]),data.length-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+data[j].id+'</text>'
   if(!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
-  graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
+  if(!sortOnly)graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
   const line=graph.querySelector('line'),dot=get('marker')
   function show(j){
    const r=data[j],v=vals[j]
@@ -180,9 +182,9 @@ function explorer(date,unit){
     get('probe').innerHTML='<strong>'+r.id+' · '+(share?(s.metric===1?shareTitle:pp):(s.metric===1?measure:delta))+(share&&r.items[0].total?' · '+(s.key.endsWith('_out')?outgoing:incoming)+' UZ '+fmt(r.items[0].total)+' '+unit:'')+'</strong><div class="readings">'+r.items.map((item,h)=>'<span style="color:'+palette[h]+'">'+country(item.cc)+' <b>'+number(item.values[s.metric])+(share&&s.metric===1&&item.value!=null?'%':'')+'</b></span>').join('')+'</div>'
    }else get('probe').textContent=r.label+' · '+fmt(r.value)+' '+measure+' · '+(share?delta:growthLabel)+' '+signed(r.values[3])+(!share&&r.values[3]!=null?'%':'')
    graph.setAttribute('aria-valuenow',j);graph.setAttribute('aria-valuetext',get('probe').textContent)
-   line.setAttribute('x1',x(j));line.setAttribute('x2',x(j))
+   line.style.transform='translateX('+x(j)+'px)'
    dot.style.display=s.compare||v==null?'none':''
-   dot.setAttribute('cx',x(j));dot.setAttribute('cy',y(v))
+   dot.style.transform='translate('+x(j)+'px,'+y(v)+'px)'
    root.querySelectorAll('tr.current').forEach(el=>el.classList.remove('current'))
    root.querySelectorAll('tr[data-id="'+r.id+'"]').forEach(el=>el.classList.add('current'))
   }
@@ -194,7 +196,7 @@ function explorer(date,unit){
   }
   graph.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(clamp(+graph.getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?-1:1)))}}
   root.querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>show(data.findIndex(r=>r.id===ordered[j].id)))
-  show(data.length-1)
+  show(sortOnly?+graph.getAttribute('aria-valuenow'):data.length-1)
  }
  pick.onchange=place.onchange=()=>{s.key=pick.value;if(place.value)s.country=place.value;s.start=s.end=null;prepare()}
  from.onchange=()=>{if(+from.value>+to.value)to.value=from.value;render()}

@@ -53,7 +53,6 @@ function labView(){
     svg.append(g)
    })
    svg.insertAdjacentHTML('beforeend','<text x="302" y="'+(values.length*24+4)+'" fill="white" font-weight="bold">UZ</text>')
-   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)svg.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],350)
   }
   graph('orig',series[y],series[y-1])
   const c=R.annual_channels_million

@@ -194,6 +194,20 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .costFields label{flex:1 1 130px}
 .costFields input,.costFields select{display:block;width:100%;padding:10px;background:white;border:1px solid #bdcacf;border-radius:8px;font-size:16px}
 #costResult{font-weight:700;color:#105548}
+#world path.journey{stroke:#a31a47;stroke-width:2.6;fill:none;filter:drop-shadow(0 1px 1px white)}
+@media screen and (prefers-reduced-motion:no-preference){
+.bar{transform-origin:center bottom}
+.rail i{transform-origin:left center}
+#world path[data-iso]{transition:fill .27s,stroke .2s}
+#world path.mapped:hover,#world path.chosen{stroke:#fff;stroke-width:1.8}
+.bar,.rank,.issue,.signal,td,.stats article{transition:background-color .19s,color .19s,filter .19s,box-shadow .2s}
+.bar:hover,.bar:focus-visible{filter:brightness(1.25)}
+#curve line,#curve #marker{transition:transform .1s linear}
+.stats article:hover,.signal:hover{box-shadow:inset 0 0 0 1px #bd8390}
+#curve circle:not(#marker){transition:r .15s}
+#curve circle:not(#marker):hover{r:5px}
+}
+@media(prefers-reduced-motion:reduce),print{*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
@@ -321,7 +335,9 @@ function wire(date,unit){
   geoNote.textContent=geoMode.selectedOptions[0].textContent+' · '+countryYear+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
+  const lastRanks=motion.positions(rankings),oldScroll=rankings.scrollTop
   rankings.innerHTML=entries.map(([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>').join('')
+  if(lastRanks){rankings.scrollTop=oldScroll;motion.rows(rankings,lastRanks)}
   const timeline=years.slice().reverse().map(yr=>[yr,dataset[yr][selected]]).filter(v=>v[1]!=null)
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+spark(timeline.map(r=>r[1]),'#176b60')+table(timeline.map(([yr,n])=>[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]))+'<small>'+t('Mavjud davrlar|Мавжуд даврлар|Доступные периоды|Reported periods only')+'</small>'
   geoLinks.innerHTML=(share?['L']:mode.startsWith('half')?['W','C','K']:['T','U','V','J','S','D']).map(source).join('')+'<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
@@ -333,6 +349,7 @@ function wire(date,unit){
  function issues(){
   const start=(archiveYear-2019)*12
   archiveMonths.innerHTML=m.slice(start,start+12).map((n,j)=>{let k=start+j;return '<button class=issue data-report="'+k+'"><small>'+date(k)+'</small><b>'+fmt(n)+'</b><span class="'+(growth(k)<0?'minus':'')+'">'+percent(growth(k))+' ↗</span></button>'}).join('')
+  if(motion.seen.has(archiveMonths))motion.ink(archiveMonths)
   archiveMonths.querySelectorAll('button').forEach(btn=>btn.onclick=()=>brief(+btn.dataset.report))
  }
  yearPick.onchange=()=>{archiveYear=+yearPick.value;issues()}
@@ -372,6 +389,7 @@ function wire(date,unit){
 __LAB__
 __OVERVIEW__
 __COVERAGE__
+__MOTION__
 __EXPLORER__
 function draw(){
 const open=[...document.querySelectorAll('details')].map(el=>[el.open,el.scrollTop])

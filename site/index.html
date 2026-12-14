@@ -194,6 +194,20 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .costFields label{flex:1 1 130px}
 .costFields input,.costFields select{display:block;width:100%;padding:10px;background:white;border:1px solid #bdcacf;border-radius:8px;font-size:16px}
 #costResult{font-weight:700;color:#105548}
+#world path.journey{stroke:#a31a47;stroke-width:2.6;fill:none;filter:drop-shadow(0 1px 1px white)}
+@media screen and (prefers-reduced-motion:no-preference){
+.bar{transform-origin:center bottom}
+.rail i{transform-origin:left center}
+#world path[data-iso]{transition:fill .27s,stroke .2s}
+#world path.mapped:hover,#world path.chosen{stroke:#fff;stroke-width:1.8}
+.bar,.rank,.issue,.signal,td,.stats article{transition:background-color .19s,color .19s,filter .19s,box-shadow .2s}
+.bar:hover,.bar:focus-visible{filter:brightness(1.25)}
+#curve line,#curve #marker{transition:transform .1s linear}
+.stats article:hover,.signal:hover{box-shadow:inset 0 0 0 1px #bd8390}
+#curve circle:not(#marker){transition:r .15s}
+#curve circle:not(#marker):hover{r:5px}
+}
+@media(prefers-reduced-motion:reduce),print{*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
@@ -499,7 +513,9 @@ function wire(date,unit){
   geoNote.textContent=geoMode.selectedOptions[0].textContent+' · '+countryYear+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
+  const lastRanks=motion.positions(rankings),oldScroll=rankings.scrollTop
   rankings.innerHTML=entries.map(([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>').join('')
+  if(lastRanks){rankings.scrollTop=oldScroll;motion.rows(rankings,lastRanks)}
   const timeline=years.slice().reverse().map(yr=>[yr,dataset[yr][selected]]).filter(v=>v[1]!=null)
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+spark(timeline.map(r=>r[1]),'#176b60')+table(timeline.map(([yr,n])=>[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]))+'<small>'+t('Mavjud davrlar|Мавжуд даврлар|Доступные периоды|Reported periods only')+'</small>'
   geoLinks.innerHTML=(share?['L']:mode.startsWith('half')?['W','C','K']:['T','U','V','J','S','D']).map(source).join('')+'<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
@@ -511,6 +527,7 @@ function wire(date,unit){
  function issues(){
   const start=(archiveYear-2019)*12
   archiveMonths.innerHTML=m.slice(start,start+12).map((n,j)=>{let k=start+j;return '<button class=issue data-report="'+k+'"><small>'+date(k)+'</small><b>'+fmt(n)+'</b><span class="'+(growth(k)<0?'minus':'')+'">'+percent(growth(k))+' ↗</span></button>'}).join('')
+  if(motion.seen.has(archiveMonths))motion.ink(archiveMonths)
   archiveMonths.querySelectorAll('button').forEach(btn=>btn.onclick=()=>brief(+btn.dataset.report))
  }
  yearPick.onchange=()=>{archiveYear=+yearPick.value;issues()}
@@ -602,7 +619,6 @@ function labView(){
     svg.append(g)
    })
    svg.insertAdjacentHTML('beforeend','<text x="302" y="'+(values.length*24+4)+'" fill="white" font-weight="bold">UZ</text>')
-   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)svg.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],350)
   }
   graph('orig',series[y],series[y-1])
   const c=R.annual_channels_million
@@ -664,6 +680,7 @@ function worldView(now,share,unit,geo){
   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}}
   if(cc===selected)mapTip.textContent=msg
  })
+ motion.route(map,out)
  map.onmouseleave=()=>{mapTip.textContent=map.querySelector('.chosen')?.getAttribute('aria-label')||''}
 }
 function arrange(date,unit,yr){
@@ -729,6 +746,117 @@ function costScenario(){
  }
  box.oninput()
 }
+
+// Animation is a presentation layer. The DOM always holds final, exportable data.
+const motion=(()=>{
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+ const print=matchMedia('print')
+ const enabled=()=>!quiet.matches&&!print.matches&&!document.hidden
+ const running=new Set()
+ function finish(){for(const a of running)a.cancel();running.clear()}
+ quiet.addEventListener('change',finish)
+ addEventListener('beforeprint',finish)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()})
+ function play(el,frames,duration=340,delay=0){
+  if(!enabled()||!el?.animate)return
+  const a=el.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.22,.75,.28,1)'})
+  running.add(a)
+  a.onfinish=a.oncancel=()=>running.delete(a)
+ }
+ const lift=[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}]
+ const reveal=[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}]
+ const selector='.stats,.signal,.fxgrid,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,#lab svg,.brief'
+ const seen=new WeakSet()
+ function ink(el,routeOnly=false){
+  if(!el.isConnected||!enabled())return
+  const each=(sel,fn)=>el.querySelectorAll(sel).forEach(fn)
+  if(el.matches('#plot,[data-year]')){
+   const bars=el.matches('#plot')?[...el.querySelectorAll('.bar')]:[el]
+   bars.forEach((bar,k)=>play(bar,[{transform:'scaleY(.1)'},{transform:'scaleY(1)'}],390,el===bar?12*[...bar.parentNode.children].indexOf(bar):k*11))
+  }else if(el.matches('#world svg')){
+   if(!routeOnly)each('.mapped,.chosen',(p,k)=>play(p,[{fill:'#d5dfe5'},{fill:getComputedStyle(p).fill}],330,Math.min(k,12)*18))
+   const line=el.querySelector('.journey')
+   if(line){
+    const n=line.getTotalLength()
+    play(line,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],590)
+    const dot=el.querySelector('.arrival')
+    play(dot,[{r:'3px',opacity:1},{r:'12px',opacity:0}],470,450)
+   }
+  }else if(el.matches('#curve svg')){
+   each('path[stroke-dasharray]',(p,j)=>play(p,reveal,520,28*j))
+   each('circle:not(#marker)',c=>play(c,[{opacity:0},{opacity:1}],170,Math.min(490,+c.getAttribute('cx')/el.viewBox.baseVal.width*490)))
+  }else if(el.matches('#lab svg')){
+   each('g path',(path,j)=>{const n=path.getTotalLength();play(path,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],340,j*18)})
+  }else if(el.matches('.spark,.channels'))play(el,reveal,440)
+  else if(el.matches('table'))rows(el)
+  else if(el.matches('#rankings'))each('.rail i',(b,j)=>play(b,[{transform:'scaleX(.04)'},{transform:'scaleX(1)'}],390,Math.min(10,j)*18))
+  else if(el.matches('.stats,.fxgrid,#archiveMonths'))[...el.children].forEach((c,j)=>play(c,lift,320,Math.min(j,8)*32))
+  else play(el,lift)
+ }
+ const io=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!target.isConnected){io.unobserve(target);continue}
+   if(!isIntersecting)continue
+   io.unobserve(target)
+   if(!seen.has(target)){seen.add(target);ink(target)}
+  }
+ })
+ function watch(node,added){
+  if(node.nodeType!==1)return
+  const handle=el=>{if(!added)io.unobserve(el);else if(!seen.has(el))io.observe(el)}
+  if(node.matches(selector))handle(node)
+  node.querySelectorAll(selector).forEach(handle)
+ }
+ const observer=new MutationObserver(changes=>{
+  for(const c of changes){
+   c.removedNodes.forEach(n=>watch(n,false))
+   c.addedNodes.forEach(n=>watch(n,true))
+  }
+ })
+ observer.observe(document.body,{childList:true,subtree:true})
+ function positions(el){
+  if(!enabled()||!seen.has(el))return null
+  const result=new Map([...el.querySelectorAll('tbody tr,.rank')].map(r=>[r.dataset.cc||r.cells[0].textContent,r.getBoundingClientRect().top]))
+  result.widths=new Map([...el.querySelectorAll('.rank')].map(r=>[r.dataset.cc,r.querySelector('.rail i')?.offsetWidth]))
+  return result
+ }
+ function rows(el,prev){
+  const box=el.closest('.scrollData')||el
+  const rect=box.getBoundingClientRect()
+  if(rect.top>=innerHeight||rect.bottom<=0||!rect.height)return
+  let j=0
+  for(const row of el.querySelectorAll('tbody tr,.rank')){
+   const pos=row.getBoundingClientRect()
+   if(pos.bottom<Math.max(0,rect.top)||pos.top>Math.min(innerHeight,rect.bottom))continue
+   const dy=prev?.get(row.dataset.cc||row.cells[0].textContent)-pos.top
+   if(row.classList.contains('rank')&&prev){const bar=row.querySelector('.rail i');const start=prev.widths.get(row.dataset.cc);if(bar&&start&&bar.offsetWidth&&start!==bar.offsetWidth)play(bar,[{transform:'scaleX('+start/bar.offsetWidth+')'},{transform:'scaleX(1)'}],330)}
+   if(Number.isFinite(dy)&&Math.abs(dy)>1&&Math.abs(dy)<Math.min(rect.height,350))
+    play(row,[{transform:'translateY('+dy+'px)'},{transform:'none'}],320)
+   else if(!prev||dy!==0)play(row,lift,220,Math.min(j++,9)*16)
+  }
+ }
+ function route(map,out){
+  const svg=map.querySelector('svg'),p=svg.querySelector('.chosen')
+  svg.querySelector('.journeyGroup')?.remove()
+  if(!p)return
+  const anchors={UZ:[610,110],RU:[672,66],US:[207,115],KZ:[617,93],TR:[537,116],KR:[767,122],GB:[445,77],CA:[183,73],AU:[780,273]}
+  function inside(){
+   const b=p.getBBox()
+   for(let steps of [1,4,10,24])for(let i=0;i<steps;i++)for(let j=0;j<steps;j++){
+    const x=b.x+b.width*(i+.5)/steps,y=b.y+b.height*(j+.5)/steps
+    if(p.isPointInFill(new DOMPoint(x,y)))return [x,y]
+   }
+  }
+  const point=anchors[p.dataset.iso]||inside()
+  if(!point)return
+  const [[x,y],[u,v]]=out?[anchors.UZ,point]:[point,anchors.UZ]
+  const h=Math.max(6,Math.min(y,v)-Math.min(90,Math.hypot(x-u,y-v)*.27))
+  const path='M'+x+' '+y+' Q'+(x+u)/2+' '+h+' '+u+' '+v
+  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><polygon points="0,0 5,2.5 0,5" fill="#a31a47"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#a31a47" stroke="white"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
+  if(seen.has(svg))ink(svg,true)
+ }
+ return {positions,rows,route,seen,ink}
+})()
 
 const researchView={relative:true,groups:{},compare:new URLSearchParams(location.search).get('compare')==='1',places:['KZ','KR','TR','US'],key:'monthly',country:'RU',start:null,end:null,sort:0,asc:false,metric:1}
 function explorer(date,unit){
@@ -864,7 +992,7 @@ function explorer(date,unit){
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
   render()
  }
- function render(){
+ function render(sortOnly=false){
   s.start=+from.value;s.end=+to.value
   const data=rows.slice(s.start,s.end+1),ordered=data.flatMap(r=>r.items||[r]).sort((a,b)=>{
    let x=a.values[s.sort],y=b.values[s.sort]
@@ -872,8 +1000,10 @@ function explorer(date,unit){
   })
   const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta,t('Manba|Манба|Источник|Source')]
   root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th>'+(j===4?c:'<button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button>')+'</th>').join('')+'</tr>'
-  root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render();root.querySelectorAll('th button')[j].focus({preventScroll:true})})
+  root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
+  const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
   root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td><td>'+r.source+'</td></tr>').join('')
+  if(lastPositions)motion.rows(grid,lastPositions)
   const records=ordered.map(r=>({series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
   const csv=[Object.keys(records[0]),...records.map(Object.values)].map(r=>r.join(',')).join('\r\n')
   for(const [id,ext,content] of [['saveRows','csv',csv],['saveJson','json',JSON.stringify(records,null,2)]]){
@@ -904,7 +1034,7 @@ function explorer(date,unit){
   })
   for(const j of new Set([0,...(data.length>2&&Math.min(x(Math.floor(data.length/2))-left,right-x(Math.floor(data.length/2)))>65?[Math.floor(data.length/2)]:[]),data.length-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+data[j].id+'</text>'
   if(!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
-  graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
+  if(!sortOnly)graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
   const line=graph.querySelector('line'),dot=get('marker')
   function show(j){
    const r=data[j],v=vals[j]
@@ -912,9 +1042,9 @@ function explorer(date,unit){
     get('probe').innerHTML='<strong>'+r.id+' · '+(share?(s.metric===1?shareTitle:pp):(s.metric===1?measure:delta))+(share&&r.items[0].total?' · '+(s.key.endsWith('_out')?outgoing:incoming)+' UZ '+fmt(r.items[0].total)+' '+unit:'')+'</strong><div class="readings">'+r.items.map((item,h)=>'<span style="color:'+palette[h]+'">'+country(item.cc)+' <b>'+number(item.values[s.metric])+(share&&s.metric===1&&item.value!=null?'%':'')+'</b></span>').join('')+'</div>'
    }else get('probe').textContent=r.label+' · '+fmt(r.value)+' '+measure+' · '+(share?delta:growthLabel)+' '+signed(r.values[3])+(!share&&r.values[3]!=null?'%':'')
    graph.setAttribute('aria-valuenow',j);graph.setAttribute('aria-valuetext',get('probe').textContent)
-   line.setAttribute('x1',x(j));line.setAttribute('x2',x(j))
+   line.style.transform='translateX('+x(j)+'px)'
    dot.style.display=s.compare||v==null?'none':''
-   dot.setAttribute('cx',x(j));dot.setAttribute('cy',y(v))
+   dot.style.transform='translate('+x(j)+'px,'+y(v)+'px)'
    root.querySelectorAll('tr.current').forEach(el=>el.classList.remove('current'))
    root.querySelectorAll('tr[data-id="'+r.id+'"]').forEach(el=>el.classList.add('current'))
   }
@@ -926,7 +1056,7 @@ function explorer(date,unit){
   }
   graph.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(clamp(+graph.getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?-1:1)))}}
   root.querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>show(data.findIndex(r=>r.id===ordered[j].id)))
-  show(data.length-1)
+  show(sortOnly?+graph.getAttribute('aria-valuenow'):data.length-1)
  }
  pick.onchange=place.onchange=()=>{s.key=pick.value;if(place.value)s.country=place.value;s.start=s.end=null;prepare()}
  from.onchange=()=>{if(+from.value>+to.value)to.value=from.value;render()}
