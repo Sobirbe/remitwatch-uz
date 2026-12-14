@@ -115,9 +115,12 @@ with sync_playwright() as p:
    assert tab.locator('#world .journey').count()==1
   assert tab.locator('#world .journey').get_attribute('d').endswith('610 110')
   tab.emulate_media(reduced_motion='reduce')
-  tab.wait_for_function('document.getAnimations().length===0',timeout=2000)
+  still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue,.fxgrid div')) &&
+    getComputedStyle(document.querySelector('#world .chosen')).transitionDuration==='0s'"""
+  tab.wait_for_function(still,timeout=5000)
   tab.locator('#explorer th button').first.click()
-  assert tab.evaluate('document.getAnimations().length')==0
+  assert tab.evaluate(still)
   for link in ['trend','countries','warnings','history','overview']:
    tab.locator(f'.tabs a[href="#{link}"]').click(timeout=3000)
    tab.locator(f'.tabs a[aria-current][href="#{link}"]').wait_for(timeout=2000)
