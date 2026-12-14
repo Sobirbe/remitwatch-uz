@@ -30,6 +30,12 @@ with sync_playwright() as p:
    assert 'Sobir Shukurov' in tab.text_content('.welcome') and 'IMRS' in tab.text_content('.welcome')
    assert tab.locator('#rankings .aggregate').count()==1
    assert tab.locator('#world .traveller').count()==1
+   assert tab.locator('#sources .keyline').is_visible()
+   assert not tab.locator('#references .reports').is_visible()
+   tab.locator('#references summary').click()
+   assert tab.locator('#references .reports a').count()>=24
+   assert tab.evaluate('document.documentElement.scrollWidth')<=width
+   tab.locator('#references summary').click()
    assert tab.locator('#sources a[href="undefined"]').count()==0
    assert '28.47' in tab.text_content('#trend').replace(',','.')
    for key in ['evidence','costTest']:

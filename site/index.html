@@ -261,6 +261,12 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #guide a{display:inline-block;padding:5px 0;text-decoration:underline;text-underline-offset:3px}
 #guide p{margin:0;max-width:85ch;font-size:15px;line-height:1.5}
 @media print{#guide{display:none}}
+#sources>p{font-size:15px;max-width:78ch;line-height:1.55;margin:6px 0 16px}
+#sources h3{font-size:17px;margin:16px 0 0}
+#sources .keyline{background:#eff7f5;padding:12px;border-radius:8px}
+#sources summary{padding:10px 0;cursor:pointer;color:#076859}
+#sources .reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding-bottom:14px}
+#sources>.row{margin-top:18px;flex-wrap:wrap}
 </style>
 <style>
 #macroBar{position:relative;z-index:10;display:flex;align-items:center;height:37px;background:#FAF8F5;border-bottom:1px solid #E5E0D8;color:#273442;font:15px/1.35 system-ui;isolation:isolate}
@@ -950,7 +956,6 @@ function arrange(date,unit,yr){
  fold(by('lab'),t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows'))
  by('warnings').append(by('shock').closest('details'))
  fold(by('warnings').querySelector('.fxbox'),t('Valyuta kurslari|Валюта курслари|Валютные курсы|Exchange rates')+' · 13.11–13.12.2026')
- by('sources').insertAdjacentHTML('afterbegin','<details><summary>'+t('Ma’lumotlar tarixi|Маълумотлар тарихи|Версия данных|Data vintage')+'</summary>'+stamp(i)+'</details>')
 }
 
 function evidence(){
@@ -1394,13 +1399,24 @@ ${panels(date,unit)}
 <p><strong>03/2026</strong> · ${t('Qayta ko‘rib chiqilgan|Қайта кўриб чиқилган|Пересмотрено|Revised')} · 1 335 (${source('A')}) → 1 337 (${source('G')}) · ${unit}</p><p>${t('Kirimga xodimlar mehnat haqi ham kiradi. Markaziy bank qatori bilan qo‘shilmaydi.|Киримга ходимлар меҳнат ҳақи ҳам киради. Марказий банк қатори билан қўшилмайди.|Поступления включают оплату труда работников. Ряд ведётся отдельно от данных ЦБ.|Receipts include compensation of employees. Keep separate from CBU transfers.')}</p>
 <div style="display:flex;height:116px;align-items:end;gap:1%;">${Object.entries(d.w).map(([k,v])=>'<button class=bar data-year='+k+' aria-label="'+k+'" style="flex:1;height:'+v.received/220+'%"></button>').join('')}</div><div class=row><small>2005</small><small>2025</small></div><output id=annual></output>
 <details><summary>2005–2025 · ${unit}</summary>${table([['WDI',t('Kirim|Кирим|Получено|Received'),t('Chiqim|Чиқим|Отправлено|Paid')],...Object.entries(d.w).reverse().map(([k,v])=>[k,fmt(v.received),fmt(v.paid)])])}</details></section>
-<footer id=sources><p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><h2>${t('Manbalar va usul|Манбалар ва усул|Источники и методика|Sources and method')}</h2>
+<footer id=sources>
+<h2>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h2>
+<p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Shu sababli uning yillik ko‘rsatkichlarini alohida beramiz.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Шу сабабли унинг йиллик кўрсаткичларини алоҳида берамиз.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому мы показываем его годовые данные отдельно.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so we show its annual figures separately.')}</p>
+<h3>${t('Nega sanalar farq qiladi?|Нега саналар фарқ қилади?|Почему даты различаются?|Why do the dates differ?')}</h3>
+<p>${t('Jami tushumlar haqidagi ma’lumotlar mamlakatlar bo‘yicha taqsimotdan oldin e’lon qilinishi mumkin. Taqqoslashdan oldin har bir grafikdagi davrga qarang.|Жами тушумлар ҳақидаги маълумотлар мамлакатлар бўйича тақсимотдан олдин эълон қилиниши мумкин. Таққослашдан олдин ҳар бир графикдаги даврга қаранг.|Общую сумму переводов могут опубликовать раньше, чем данные по странам. Перед сравнением проверьте период на каждом графике.|The total may be published before the breakdown by country. Check the dates on each chart before comparing figures.')}</p>
+<h3>${t('Raqamlarni qanday tushunish kerak?|Рақамларни қандай тушуниш керак?|Как читать цифры?|How do I read the figures?')}</h3>
+<p>${t('Masalan, martni tanlasangiz, jami tushum yanvar, fevral va mart oylarida kelgan pulni qamrab oladi. Grafikdagi mart ustuni esa faqat shu oydagi tushumni ko‘rsatadi.|Масалан, мартни танласангиз, жами тушум январь, февраль ва март ойларида келган пулни қамраб олади. Графикдаги март устуни эса фақат шу ойдаги тушумни кўрсатади.|Например, если выбрать март, итоговая сумма покажет поступления за январь, февраль и март вместе. Столбец за март на графике покажет поступления только за этот месяц.|Choose March and the total includes January, February and March. The March bar on the chart shows March alone.')}</p>
+<p class="keyline">${t('«—» Ma’lumot yo‘q. Bu nol degani emas. «≈» Taxminiy summa.|«—» Маълумот йўқ. Бу нол дегани эмас. «≈» Тахминий сумма.|«—» Данных нет. Это не означает ноль. «≈» Приблизительная сумма.|A dash (—) means the figure is unavailable. It does not mean zero. The ≈ sign marks an approximate amount.')}</p>
+<details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
+<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(source).join('')}<a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div></details>
+<details><summary>${t('Ma’lumotlar qanday tekshiriladi?|Маълумотлар қандай текширилади?|Как мы проверяем данные|How we check the data')}</summary>
 <div id="uncdf" class="story" style="scroll-margin-top:130px">
 <strong>${t('Uslubiy manba|Услубий манба|Методическое руководство|Methodological reference')} · UNCDF</strong>
 <p>United Nations Capital Development Fund (UNCDF) · <a href="https://migrantmoney.uncdf.org/wp-content/uploads/2023/01/UNCDF-RRAS_reference-guide.pdf" target="_blank" rel="noopener noreferrer"><cite>Design and Implement a Remittance Reporting and Analysis System (RRAS)</cite> · PDF ↗</a></p>
 <p>${t('RemitWatch UZ pul o‘tkazmalari summasi, operatsiyalar soni va pul olgan yoki yuborgan shaxslar sonini alohida ko‘rsatishda hamda ma’lumotlar sifatini tekshirishda ushbu qo‘llanmaning 15–17 va 23-betlaridagi tavsiyalarga tayanadi.|RemitWatch UZ пул ўтказмалари суммаси, операциялар сони ва пул олган ёки юборган шахслар сонини алоҳида кўрсатишда ҳамда маълумотлар сифатини текширишда ушбу қўлланманинг 15–17 ва 23-бетларидаги тавсияларга таянади.|RemitWatch UZ опирается на рекомендации руководства (с. 15–17 и 23) при проверке качества данных и раздельном учёте суммы переводов, числа операций и количества отправителей или получателей.|RemitWatch UZ draws on pages 15–17 and 23 of this guide to check data quality and distinguish the value of transfers, the number of transactions and the number of people sending or receiving money.')}</p>
 </div>
-<div class=row>${Object.keys({...d.sources,...R.sources}).map(source).join('')}<a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">WDI ↗</a><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
+<p>${stamp(i)}</p></details>
+<div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
 labView()
 wire(date,unit)
 arrange(date,unit,yr)

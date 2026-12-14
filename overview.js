@@ -70,5 +70,4 @@ function arrange(date,unit,yr){
  fold(by('lab'),t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows'))
  by('warnings').append(by('shock').closest('details'))
  fold(by('warnings').querySelector('.fxbox'),t('Valyuta kurslari|Валюта курслари|Валютные курсы|Exchange rates')+' · 13.11–13.12.2026')
- by('sources').insertAdjacentHTML('afterbegin','<details><summary>'+t('Ma’lumotlar tarixi|Маълумотлар тарихи|Версия данных|Data vintage')+'</summary>'+stamp(i)+'</details>')
 }
