@@ -22,6 +22,11 @@ with sync_playwright() as p:
    tab.select_option('#lang',lang)
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.locator('.welcome').count()==1
+   tab.locator('#guide summary').click()
+   assert tab.locator('#guide li').count()==7
+   assert tab.evaluate('''[...document.querySelectorAll("#guide a")].every(a=>a.innerText.length>3 && document.querySelector(a.hash))''')
+   assert tab.evaluate('document.documentElement.scrollWidth')<=width
+   tab.locator('#guide summary').click()
    assert 'Sobir Shukurov' in tab.text_content('.welcome') and 'IMRS' in tab.text_content('.welcome')
    assert tab.locator('#rankings .aggregate').count()==1
    assert tab.locator('#world .traveller').count()==1
