@@ -22,6 +22,11 @@ with sync_playwright() as p:
    tab.select_option('#lang',lang)
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.locator('.welcome').count()==1
+   assert 'Sobir Shukurov' in tab.text_content('.welcome') and 'IMRS' in tab.text_content('.welcome')
+   assert tab.locator('#rankings .aggregate').count()==1
+   assert tab.locator('#world .traveller').count()==1
+   assert tab.locator('#sources a[href="undefined"]').count()==0
+   assert '28.47' in tab.text_content('#trend').replace(',','.')
    for key in ['evidence','costTest']:
     tab.locator('#'+key).evaluate('e=>e.open=true')
    tab.select_option('#auditPeriod','0')

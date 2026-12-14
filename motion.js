@@ -30,8 +30,13 @@ const motion=(()=>{
    if(line){
     const n=line.getTotalLength()
     play(line,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],1250)
+    const bead=el.querySelector('.traveller')
+    if(bead)play(bead,Array.from({length:61},(_,j)=>{
+     const {x,y}=line.getPointAtLength(n*j/60)
+     return {transform:'translate('+x+'px,'+y+'px)',opacity:j===60?0:1}
+    }),1800)
     const dot=el.querySelector('.arrival')
-    play(dot,[{r:'3px',opacity:1},{r:'12px',opacity:0}],720,980)
+    play(dot,[{r:'3px',opacity:1},{r:'12px',opacity:0}],900,1550)
    }
   }else if(el.matches('#curve svg')){
    each('path[stroke-dasharray]',(p,j)=>play(p,reveal,520,28*j))
@@ -103,7 +108,7 @@ const motion=(()=>{
   const [[x,y],[u,v]]=out?[anchors.UZ,point]:[point,anchors.UZ]
   const h=Math.max(6,Math.min(y,v)-Math.min(90,Math.hypot(x-u,y-v)*.27))
   const path='M'+x+' '+y+' Q'+(x+u)/2+' '+h+' '+u+' '+v
-  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><polygon points="0,0 5,2.5 0,5" fill="#a31a47"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#a31a47" stroke="white"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
+  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><polygon points="0,0 5,2.5 0,5" fill="#a31a47"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#a31a47" stroke="white"/><circle class="traveller" r="6" fill="#ffcc50" stroke="#52233a" stroke-width="2" opacity="0"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
   if(seen.has(svg))ink(svg,true)
  }
  return {positions,rows,route,seen,ink}

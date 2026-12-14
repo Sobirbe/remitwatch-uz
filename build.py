@@ -35,7 +35,11 @@ for i,x in enumerate(m):
  rows.append((f'{2019+i//12}-{1+i%12:02}','CBU','in',x,series[i]['source']))
 archive=data['early']=json.load(open('data/archive_2018.json'))
 assert [r['period'] for r in archive['months']]==[f'2018-0{i}' for i in range(1,5)]
+for key,total in [('uzs_in',28.47),('uzs_out',28.84)]:
+ assert round(sum(r[key] for r in archive['months']),2)==total
 for r in archive['months']:
+ for key in ('in','out'):
+  rows.append((r['period'],'CBU_UZS_subset',key,r['uzs_'+key],archive['source_url']))
  for key in ('in','out'):
   rows.append((r['period'],'CBU',key,r[key+'flow'],archive['source_url']))
 rows.append(('2024','CBU','out',2800,'D (rounded)'))
@@ -72,7 +76,7 @@ with open(p/'annual-coverage.csv','w') as f:
  for year in range(1995,2020+(len(m)-1)//12):
   annual=w.get(str(year),{})
   k=12*(year-2019)
-  months=m[k:k+12] if k>=0 else []
+  months=m[k:k+12] if k>=0 else archive['months'] if year==2018 else []
   c.writerow([year,annual.get('received'),annual.get('paid'),sum(months) if len(months)==12 else None,sum(months[:9]) if len(months)>=9 else None,len(months),research['historic_in'].get(str(year)),research['historic_out'].get(str(year)),15200 if year==2026 else None,2000 if year==2026 else None])
 
 data['history_csv']=(p/'annual-coverage.csv').read_text()

@@ -20,8 +20,8 @@ def archive(raw):
         check(row[0].startswith(name+' 2018') and len(row)==7,'archive month')
         inc,out=number(row[1]),number(row[4])
         check(0<inc<10000 and 0<out<10000,'archive value')
-        result.append(dict(period=f'2018-{j:02}',inflow=float(inc),outflow=float(out)))
-    for col in (1,4):
+        result.append(dict(period=f'2018-{j:02}',inflow=float(inc),outflow=float(out),uzs_in=float(number(row[2])),uzs_out=float(number(row[5]))))
+    for col in (1,2,4,5):
         check(sum(number(r[col]) for r in cells[1:5])==number(cells[-1][col]),'archive total')
     return dict(source_url=ARCHIVE,table=2,unit='USD_million',months=result)
 

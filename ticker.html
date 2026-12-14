@@ -30,6 +30,7 @@
 @media(max-width:680px){.macroSet>span{padding:0 10px}.macroSet>span:after{margin-left:11px}}
 @media screen and (prefers-reduced-motion:reduce){#macroBar:not([data-still]) #macroTape{animation-name:rwTape!important;animation-duration:42s!important;animation-iteration-count:infinite!important;animation-timing-function:linear!important}}
 @media print{#macroBar{display:none}}
+@media(max-width:480px){#macroBar #vintage{font-size:11px;padding-inline:3px;white-space:normal;line-height:1.05}}
 </style>
 <div id="macroBar" role="region">
  <button id="motionToggle" type="button">Ⅱ</button>
@@ -83,7 +84,7 @@ const renderTicker=(()=>{
   locale=['uz_lat','uz_cyrl','ru','en'][$('lang').selectedIndex]
   const title=tr('Manbalar va sanalar|Манбалар ва саналар|Источники и даты|Sources and dates')
   bar.setAttribute('aria-label',tr('Makroiqtisodiy ko‘rsatkichlar|Макроиқтисодий кўрсаткичлар|Макропоказатели|Macro indicators'))
-  info.setAttribute('aria-label',title);$('vintageText').textContent=tr('O‘zbekiston Respublikasi Markaziy banki|Ўзбекистон Республикаси Марказий банки|Центральный банк Республики Узбекистан|Central Bank of the Republic of Uzbekistan')
+  info.setAttribute('aria-label',title);$('vintageText').textContent=tr('Manba ·|Манба ·|Источник ·|Source ·')+' '+tr('O‘zbekiston Respublikasi Markaziy banki|Ўзбекистон Республикаси Марказий банки|Центральный банк Республики Узбекистан|Central Bank of the Republic of Uzbekistan')
   info.setAttribute('aria-label',$('vintageText').textContent+' · '+title)
   control();bar.toggleAttribute('data-still',paused)
   const n=(v,digits=2)=>v.toLocaleString(locale==='en'?'en-US':'ru-RU',{minimumFractionDigits:digits,maximumFractionDigits:digits})

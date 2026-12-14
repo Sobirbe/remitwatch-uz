@@ -15,14 +15,14 @@ function headline(a,b,yr,months,date){
  const balance=t('Sof kirim|Соф кирим|Сальдо|Net inflows')
  const story=t('O‘zbekistonga '+value(a)+' mlrd AQSH dollari kelib tushdi.|Ўзбекистонга '+value(a)+' млрд АҚШ доллари келиб тушди.|В Узбекистан поступило '+value(a)+' млрд долларов США.|Uzbekistan received $'+value(a)+' billion.')
  const title=rate==null?t('Pul o‘tkazmalari|Пул ўтказмалари|Переводы|Transfers'):t('Yil boshidan tushumlar |Йил бошидан тушумлар |С начала года к прошлому году — |Year-to-date inflows ')+change(rate)
- const monthly=mom==null?'':t('O‘tgan oyga nisbatan tushum |Ўтган ойга нисбатан тушум |К предыдущему месяцу — |Monthly inflows ')+change(mom)+'.'
+ const monthly=mom==null?'':t('O‘tgan oyga nisbatan tushum |Ўтган ойга нисбатан тушум |К предыдущему месяцу — |Compared with the previous month, inflows ')+change(mom)+'.'
  const sentence=lang.value==='UZ'?months[mm]+' oyida '+fmt(m[i])+' mln dollar kelib tushdi. '+monthly:lang.value==='CY'?months[mm]+' ойида '+fmt(m[i])+' млн доллар келиб тушди. '+monthly:date(i)+' · '+fmt(m[i])+(lang.value==='RU'?' млн долл. США. ':' million USD. ')+monthly
  return '<div class=range>'+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn)+
  card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn)+
  card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
- '<div class=story><h2>'+title+'</h2><p>'+story+' '+sentence+'</p></div>'+
+ '<div class=story><h2>'+title+'</h2><p>'+story+' '+sentence+'</p>'+insight(date)+'</div>'+
  '<p class=fine>'+t('Manba — O‘zbekiston Respublikasi Markaziy banki|Манба — Ўзбекистон Республикаси Марказий банки|Источник — Центральный банк Узбекистана|Source — Central Bank of Uzbekistan')+' · '+t('Oxirgi ma’lumot|Охирги маълумот|Последние данные|Latest available')+' · '+date(m.length-1)+' · <a href="#sources">'+t('Manbalarni ko‘rish|Манбаларни кўриш|Смотреть источники|View sources')+' ↗</a></p>'+
  (i===92?'<div class=fine>'+t('Oylik tushumlar yig‘indisi 15,17 mlrd dollar. Bir xona aniqligida bu 15,2 mlrd dollar. Chiqim va sof kirim yaxlitlangan.|Ойлик тушумлар йиғиндиси 15,17 млрд доллар. Бир хона аниқлигида бу 15,2 млрд доллар. Чиқим ва соф кирим яхлитланган.|Сумма за девять месяцев округляется с 15,17 до 15,2 млрд долларов. Отток и сальдо округлены.|The monthly sum of $15.17 billion rounds to $15.2 billion. Outflows and net inflows are rounded.')+'</div>':'')
 }
@@ -64,6 +64,7 @@ function arrange(date,unit,yr){
   rows.unshift([date(k)+' – '+date(k+2),fmt(v),k>=12?pct(v,sum(m.slice(k-12,k-9))):'—'])
  }
  by('trend').insertAdjacentHTML('beforeend','<details class=interactive><summary>'+t('Choraklik kirim|Чораклик кирим|Приток по кварталам|Quarterly inflows')+' · '+unit+'</summary>'+table(rows)+'</details>')
+ by('trend').insertAdjacentHTML('beforeend',archiveTable())
  by('channels').after(by('warnings'))
  by('warnings').after(by('lab'))
  fold(by('lab'),t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows'))

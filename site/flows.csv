@@ -92,12 +92,20 @@ period,series,direction,usd_million,source
 2026-07,CBU,in,2144,G
 2026-08,CBU,in,1817,G
 2026-09,CBU,in,1924,G
+2018-01,CBU_UZS_subset,in,4.42,https://cbu.uz/ru/press_center/reviews/38771/
+2018-01,CBU_UZS_subset,out,7.56,https://cbu.uz/ru/press_center/reviews/38771/
 2018-01,CBU,in,322.2,https://cbu.uz/ru/press_center/reviews/38771/
 2018-01,CBU,out,58.4,https://cbu.uz/ru/press_center/reviews/38771/
+2018-02,CBU_UZS_subset,in,7.04,https://cbu.uz/ru/press_center/reviews/38771/
+2018-02,CBU_UZS_subset,out,6.59,https://cbu.uz/ru/press_center/reviews/38771/
 2018-02,CBU,in,293.8,https://cbu.uz/ru/press_center/reviews/38771/
 2018-02,CBU,out,64.6,https://cbu.uz/ru/press_center/reviews/38771/
+2018-03,CBU_UZS_subset,in,7.78,https://cbu.uz/ru/press_center/reviews/38771/
+2018-03,CBU_UZS_subset,out,7.16,https://cbu.uz/ru/press_center/reviews/38771/
 2018-03,CBU,in,333.4,https://cbu.uz/ru/press_center/reviews/38771/
 2018-03,CBU,out,78.0,https://cbu.uz/ru/press_center/reviews/38771/
+2018-04,CBU_UZS_subset,in,9.23,https://cbu.uz/ru/press_center/reviews/38771/
+2018-04,CBU_UZS_subset,out,7.53,https://cbu.uz/ru/press_center/reviews/38771/
 2018-04,CBU,in,353.18,https://cbu.uz/ru/press_center/reviews/38771/
 2018-04,CBU,out,68.15,https://cbu.uz/ru/press_center/reviews/38771/
 2024,CBU,out,2800,D (rounded)
