@@ -1,0 +1,31 @@
+name: RemitWatch
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python build.py
+      - run: pip install playwright && python -m playwright install --with-deps chromium && python test.py
+      - if: github.event_name == 'schedule'
+        run: python monitor.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remitwatch
+          path: |
+            review/
+            site/
+      - if: github.event_name != 'schedule' && github.ref == 'refs/heads/main' && vars.FLY_ENABLED == 'true'
+        uses: superfly/flyctl-actions/setup-flyctl@master
+      - if: github.event_name != 'schedule' && github.ref == 'refs/heads/main' && vars.FLY_ENABLED == 'true'
+        run: flyctl deploy --remote-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
