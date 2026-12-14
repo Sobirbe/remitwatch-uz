@@ -1,0 +1,31 @@
+name: Reviewed data pipeline
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh:
+    if: vars.REMIT_ETL_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - run: python -m backend.jobs fx
+        env:
+          DATABASE_URL: ${{ secrets.REMIT_DATABASE_URL }}
+      - if: always() && vars.REMIT_RELEASES != ''
+        run: python -m backend.jobs stage
+        env:
+          DATABASE_URL: ${{ secrets.REMIT_DATABASE_URL }}
+          RELEASES: ${{ vars.REMIT_RELEASES }}
+      - if: always() && vars.REMIT_QUOTE_URLS != ''
+        run: python -m backend.jobs fees
+        env:
+          DATABASE_URL: ${{ secrets.REMIT_DATABASE_URL }}
+          QUOTE_URLS: ${{ vars.REMIT_QUOTE_URLS }}

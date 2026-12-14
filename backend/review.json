@@ -1,0 +1,28 @@
+[
+  {
+    "period": "2026-01-01",
+    "months": 9,
+    "series": "CBU",
+    "direction": "inflow",
+    "corridor_country": "ALL",
+    "region_uz": "ALL",
+    "channel_type": "ALL",
+    "amount_usd": "15200000000.0",
+    "share_pct": null,
+    "yoy_growth_pct": null,
+    "fx_supply_usd": "43800000000.0"
+  },
+  {
+    "period": "2026-01-01",
+    "months": 9,
+    "series": "CBU",
+    "direction": "outflow",
+    "corridor_country": "ALL",
+    "region_uz": "ALL",
+    "channel_type": "ALL",
+    "amount_usd": "2000000000.0",
+    "share_pct": null,
+    "yoy_growth_pct": null,
+    "fx_supply_usd": null
+  }
+]

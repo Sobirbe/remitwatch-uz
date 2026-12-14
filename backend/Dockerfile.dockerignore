@@ -1,0 +1,8 @@
+*
+!backend/
+!backend/**
+!site/
+!site/**
+!cbu.json
+**/__pycache__/
+**/.env*

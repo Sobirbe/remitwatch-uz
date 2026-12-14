@@ -1,0 +1,33 @@
+services:
+  database:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD}
+      POSTGRES_DB: remitwatch
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "remitwatch"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PGHOST: database
+      PGDATABASE: remitwatch
+      PGUSER: postgres
+      PGPASSWORD: ${PGPASSWORD}
+      DATABASE_URL: "dbname=remitwatch"
+      TIMESCALE: "1"
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    command: ["sh","-c","python -m backend.jobs init && python -m backend.jobs seed && exec uvicorn backend.api:app --host 0.0.0.0 --port 8080"]
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  pgdata:

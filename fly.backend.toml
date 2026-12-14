@@ -1,0 +1,23 @@
+app = "remitwatch-uz"
+primary_region = "fra"
+[build]
+  dockerfile = "backend/Dockerfile"
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "25s"
+    method = "GET"
+    path = "/"
+[[vm]]
+  memory = "512mb"
+  cpus = 1
+  cpu_kind = "shared"
+
+[deploy]
+  release_command = "sh -c 'python -m backend.jobs init && python -m backend.jobs seed'"

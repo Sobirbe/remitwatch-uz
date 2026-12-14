@@ -1,0 +1,195 @@
+{
+  "flows/summary?timeframe=nine_months": {
+    "series": "CBU",
+    "timeframe": "nine_months",
+    "currency": "USD",
+    "corridor": "ALL",
+    "data": {
+      "period": "2026-01-01",
+      "period_end": "2026-09-30",
+      "fx_date": null,
+      "conversion_rate": 1,
+      "inflow": {
+        "amount_usd": 15200000000.0,
+        "amount": 15200000000.0,
+        "share_pct": null,
+        "yoy_growth_pct": null,
+        "source": "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
+        "released": null
+      },
+      "fx_supply_share": 34.7032,
+      "outflow": {
+        "amount_usd": 2000000000.0,
+        "amount": 2000000000.0,
+        "share_pct": null,
+        "yoy_growth_pct": null,
+        "source": "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
+        "released": null
+      },
+      "net_balance_usd": 13200000000.0,
+      "net_balance": 13200000000.0
+    }
+  },
+  "flows/timeseries?start=2026-08-01": {
+    "series": "CBU",
+    "timeframe": "monthly",
+    "currency": "USD",
+    "corridor": "ALL",
+    "data": [
+      {
+        "period": "2026-08-01",
+        "period_end": "2026-08-31",
+        "fx_date": null,
+        "conversion_rate": 1,
+        "inflow": {
+          "amount_usd": 1817000000.0,
+          "amount": 1817000000.0,
+          "share_pct": null,
+          "yoy_growth_pct": -4.7195,
+          "source": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8",
+          "released": null
+        },
+        "net_balance_usd": null,
+        "net_balance": null
+      },
+      {
+        "period": "2026-09-01",
+        "period_end": "2026-09-30",
+        "fx_date": null,
+        "conversion_rate": 1,
+        "inflow": {
+          "amount_usd": 1924000000.0,
+          "amount": 1924000000.0,
+          "share_pct": null,
+          "yoy_growth_pct": 4.793,
+          "source": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8",
+          "released": null
+        },
+        "net_balance_usd": null,
+        "net_balance": null
+      }
+    ]
+  },
+  "corridors/ranking": {
+    "period": "2025-01-01",
+    "currency": "USD",
+    "fx_date": null,
+    "coverage": "selected countries only",
+    "data": [
+      {
+        "period": "2025-01-01",
+        "corridor_country": "RU",
+        "amount_usd": 6400000000.0,
+        "share_pct": 78.0,
+        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "rank": 1,
+        "amount": 6400000000.0
+      },
+      {
+        "period": "2025-01-01",
+        "corridor_country": "US",
+        "amount_usd": 313000000.0,
+        "share_pct": null,
+        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "rank": 2,
+        "amount": 313000000.0
+      },
+      {
+        "period": "2025-01-01",
+        "corridor_country": "KR",
+        "amount_usd": 282000000.0,
+        "share_pct": null,
+        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "rank": 3,
+        "amount": 282000000.0
+      },
+      {
+        "period": "2025-01-01",
+        "corridor_country": "GB",
+        "amount_usd": 89000000.0,
+        "share_pct": null,
+        "source_url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+        "rank": 4,
+        "amount": 89000000.0
+      }
+    ]
+  },
+  "benchmarks/fees?corridor=RU": {
+    "data": []
+  },
+  "flows/summary?timeframe=nine_months&currency=UZS": {
+    "series": "CBU",
+    "timeframe": "nine_months",
+    "currency": "UZS",
+    "corridor": "ALL",
+    "data": {
+      "period": "2026-01-01",
+      "period_end": "2026-09-30",
+      "fx_date": "2026-09-30",
+      "conversion_rate": 11821.18,
+      "inflow": {
+        "amount_usd": 15200000000.0,
+        "amount": 179681936000000.0,
+        "share_pct": null,
+        "yoy_growth_pct": null,
+        "source": "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
+        "released": null
+      },
+      "fx_supply_share": 34.7032,
+      "outflow": {
+        "amount_usd": 2000000000.0,
+        "amount": 23642360000000.0,
+        "share_pct": null,
+        "yoy_growth_pct": null,
+        "source": "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
+        "released": null
+      },
+      "net_balance_usd": 13200000000.0,
+      "net_balance": 156039576000000.0
+    }
+  },
+  "fx": [
+    {
+      "currency_code": "EUR",
+      "date": "2026-12-13",
+      "official_rate_uzs": 13141.13,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    },
+    {
+      "currency_code": "GBP",
+      "date": "2026-12-13",
+      "official_rate_uzs": 15747.67,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    },
+    {
+      "currency_code": "KRW",
+      "date": "2026-12-13",
+      "official_rate_uzs": 9.19,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    },
+    {
+      "currency_code": "KZT",
+      "date": "2026-12-13",
+      "official_rate_uzs": 25.9,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    },
+    {
+      "currency_code": "RUB",
+      "date": "2026-12-13",
+      "official_rate_uzs": 147.22,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    },
+    {
+      "currency_code": "TRY",
+      "date": "2026-12-13",
+      "official_rate_uzs": 238.08,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    },
+    {
+      "currency_code": "USD",
+      "date": "2026-12-13",
+      "official_rate_uzs": 12185.77,
+      "fetched_at": "2026-12-14T19:19:38.034597+09:00"
+    }
+  ]
+}
