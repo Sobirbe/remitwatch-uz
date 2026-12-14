@@ -50,8 +50,19 @@ with sync_playwright() as p:
    tab.click('#compareBtn')
    assert tab.locator('#curve path[stroke-dasharray]').count()==4
    assert len(json.loads(exported('#saveJson')))==48
+   assert tab.input_value('#graphMode')=='share'
+   def kazakhstan():
+    return next(r for r in json.loads(exported('#saveJson')) if r['country']=='KZ' and r['period']=='2025')
+   assert abs(kazakhstan()['value']-90300/18947)<1e-9
+   tab.select_option('#graphMode','pp')
+   assert abs(kazakhstan()['change']-(90300/18947-79500/14851))<1e-9
+   tab.select_option('#graphMode','share')
    tab.select_option('#addCountry','RU')
    assert tab.locator('#addCountry').is_disabled()
+   assert abs(kazakhstan()['value']-90300/18947)<1e-9
+   tab.select_option('#seriesPick','half_out')
+   assert json.loads(exported('#saveJson'))[0]['national_total_usd_million']==875
+   tab.select_option('#seriesPick','annual')
    assert tab.locator('.readings span').count()==5
    assert any(r['country']=='RU' and r['value'] is None for r in json.loads(exported('#saveJson')))
    tab.select_option('#graphMode','3')
