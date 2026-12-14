@@ -35,27 +35,28 @@ def validate(rows, series):
         if i>=93:
             check(r['release_date'] and r['source'] in json.load(open('cbu.json'))['sources'],'release evidence')
 
-def fetch():
+def fetch(payload=None):
     for attempt in range(4):
         try:
-            with urlopen(URL,timeout=25) as response:
-                payload=json.load(response)
+            if payload is None:
+                with urlopen(URL,timeout=25) as response:
+                    payload=json.load(response)
             rows=[dict(date=datetime.strptime(r['Date'],'%d.%m.%Y').date().isoformat(),
                        currency=r['Ccy'],rate_uzs=float(r['Rate'])/float(r['Nominal']))
                   for r in payload if r['Ccy'] in codes]
             check(len(rows)==7 and len({r['date'] for r in rows})==1,'incomplete feed')
             return rows
         except Exception:
-            if attempt==3: raise
+            if payload is not None or attempt==3: raise
             time.sleep(2**attempt)
 
-def sync(mode):
+def sync(mode,new=None):
     series=json.load(open(D/'remittances_series.json'))
     with open(D/'fx_rates_history.csv') as f:
         rows=list(csv.DictReader(f))
     validate(rows,series)
     if mode=='fx':
-        new=fetch()
+        if new is None:new=fetch()
         validate(new,series)
         check(new[0]['date']>=max(r['date'] for r in rows),'stale feed')
         rows=[r for r in rows if r['date']!=new[0]['date']]+new

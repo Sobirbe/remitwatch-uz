@@ -63,3 +63,11 @@ Country comparison defaults to Share of total (%). Each numerator is divided by 
 ## Motion and accessibility
 
 The page animates newly visible charts, bars, report sparklines, table rows and rankings. Sorting retains the chart and selected period. Map arcs connect representative country locations to Uzbekistan and reverse for outflows. They illustrate direction only. Their width and path carry no information about transaction volume, exact addresses or payment intermediaries. Reduced-motion preferences and printing disable motion effects. Annual timeline playback remains user-controlled.
+
+### Macro ticker
+
+The 37px strip in ticker.html is compiled by build.py with the validated data/macro_ticker.json snapshot. The Sources button shows observation periods, UTC timestamps of the last saved change and links. When CBU does not identify the inflation month, period stays null. The annual ratio divides twelve reviewed months of CBU inward transfers by same-year World Bank current USD GDP. This is a portal calculation. FX deltas are percentages against the preceding official fixing. The browser can display a newer complete CBU fixing ahead of the next commit. Its timestamp reflects retrieval. A network failure leaves the embedded figures intact.
+
+Run python scripts/test_ticker.py, python scripts/ticker.py, python scripts/update_data.py check and python build.py from the repository root. The updater checks CBU FX, the CBU English dashboard, e-GDDS reserves and World Bank GDP independently. A missing or malformed feed retains its previous observations and emits a workflow warning. Review warnings and publication periods after source layout changes. The separate release monitor checks CBUSS.
+
+GitHub Actions → RemitWatch data refresh runs daily at 04:17 UTC (09:17 Tashkent). Scheduled runs can be delayed. Check the fx job and its summary, or use Run workflow on main with dataset fx and observation blank to refresh the ticker manually. Only changes are committed. Inspect the history of data/macro_ticker.json for saved vintages. The publish job reuses the tested Fly deployment.

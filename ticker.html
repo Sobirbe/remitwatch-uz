@@ -1,0 +1,133 @@
+<style>
+#macroBar{position:relative;z-index:10;display:flex;align-items:center;height:37px;background:#FAF8F5;border-bottom:1px solid #E5E0D8;color:#273442;font:12px/1.35 system-ui;isolation:isolate}
+#macroBar button{min-width:35px;height:36px;min-height:0;display:grid;place-items:center;background:none;color:#9E2A2B;font:600 13px system-ui;border:none;border-radius:0;margin:0;padding:0 8px}
+#macroBar button:hover{background:#f1ebe5}
+#macroBar :focus-visible{outline:2px solid #9E2A2B;outline-offset:-2px}
+#macroBar #vintage{display:inline-flex;gap:6px;white-space:nowrap;border-left:1px solid #E5E0D8}
+#macroBar #motionToggle{border-right:1px solid #E5E0D8}
+#macroWindow{flex:1;min-width:0;overflow:hidden;scrollbar-width:none;line-height:36px}
+#macroWindow::-webkit-scrollbar{display:none}
+#macroTape{width:max-content;display:flex;animation:rwTape 42s linear infinite}
+@keyframes rwTape{to{transform:translateX(-50%)}}
+#macroWindow:hover #macroTape,#macroBar:focus-within #macroTape,#macroBar[data-open] #macroTape{animation-play-state:paused}
+#macroBar[data-still] #macroTape{animation:none}
+#macroBar[data-still] #macroWindow{overflow-x:auto}
+.macroSet{display:flex;white-space:nowrap;min-width:100vw;justify-content:space-around}
+.macroSet>span{padding:0 17px;display:inline-flex;gap:9px;align-items:center}
+.macroSet>span:after{content:"";width:1px;height:14px;background:#dcd5cc;margin-left:21px}
+.macroSet time{font:11px system-ui;color:#566577}
+#macroBar b,#macroBar em{font:600 13px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+#macroBar em{color:#9E2A2B;font-size:12px}
+#syncBox{background:#fffefa;position:absolute;top:100%;right:5px;width:min(585px,calc(100vw - 10px));max-height:76dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #e5e0d8;padding:14px 18px;border-radius:0 0 10px 10px;box-shadow:0 12px 32px #29323d20}
+#syncBox h3{color:#9E2A2B;font:650 16px system-ui;margin:0 0 6px}
+#syncBox article{border:0;border-top:1px solid #E5E0D8;background:none;padding:9px 0;margin:0;box-shadow:none;border-radius:0;font:13px/1.45 system-ui}
+#syncBox strong{color:#283847}
+#syncBox a{display:block;min-height:0;overflow-wrap:anywhere;white-space:normal;color:#9E2A2B;line-height:1.4;font:12px/1.45 ui-monospace,monospace;background:none;padding:0;border:0;text-decoration:underline}
+#syncBox span{color:#536277;display:block;margin:3px 0}
+#macroBar .syncIcon{border:1px solid #64748B;border-radius:50%;width:16px;line-height:14px;color:#64748B}
+@media(max-width:680px){#macroBar #vintageText{display:none}.macroSet>span{padding:0 10px}.macroSet>span:after{margin-left:11px}}
+@media screen and (prefers-reduced-motion:reduce){#macroBar:not([data-still]) #macroTape{animation-name:rwTape!important;animation-duration:42s!important;animation-iteration-count:infinite!important;animation-timing-function:linear!important}}
+@media print{#macroBar{display:none}}
+</style>
+<div id="macroBar" role="region">
+ <button id="motionToggle" type="button">Ⅱ</button>
+ <div id="macroWindow" tabindex="0"><div id="macroTape"></div></div>
+ <button id="vintage" type="button" aria-expanded="false" aria-controls="syncBox"><span id="vintageText"></span><span class="syncIcon">i</span></button>
+ <div id="syncBox" hidden></div>
+</div>
+<script>
+const renderTicker=(()=>{
+ const $=id=>document.getElementById(id)
+ const bar=$('macroBar'),view=$('macroWindow'),tape=$('macroTape'),panel=$('syncBox'),info=$('vintage'),toggle=$('motionToggle')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let items=__MACRO__.indicators,paused=reduced.matches,pinned=false,locale='uz_lat',timer
+ const tr=words=>words.split('|')[['uz_lat','uz_cyrl','ru','en'].indexOf(locale)]
+ function node(parent,tag,text){
+  const e=document.createElement(tag);e.textContent=text;parent.append(e);return e
+ }
+ function control(){
+  toggle.textContent=paused?'▶':'Ⅱ'
+  const label=paused?tr('Davom ettirish|Давом эттириш|Продолжить|Play ticker'):tr('To‘xtatish|Тўхтатиш|Приостановить|Pause ticker')
+  toggle.title=label;toggle.setAttribute('aria-label',label)
+ }
+ function stop(value){
+  if(value===paused)return
+  const offset=paused?view.scrollLeft:Math.max(0,view.getBoundingClientRect().left-tape.getBoundingClientRect().left)
+  paused=value
+  bar.toggleAttribute('data-still',paused)
+  if(paused)view.scrollLeft=offset
+  else{
+   view.scrollLeft=0
+   tape.style.animationDelay=(-42*offset/(tape.scrollWidth/2||1))+'s'
+  }
+  control()
+ }
+ function open(value){
+  clearTimeout(timer);panel.hidden=!value;bar.toggleAttribute('data-open',value)
+  info.setAttribute('aria-expanded',String(value))
+ }
+ info.onpointerenter=e=>{if(e.pointerType==='mouse')open(true)}
+ info.onclick=()=>{pinned=!pinned;open(pinned)}
+ panel.onpointerenter=()=>clearTimeout(timer)
+ panel.onpointerleave=info.onpointerleave=()=>{if(!pinned)timer=setTimeout(()=>{if(!panel.contains(document.activeElement))open(false)},240)}
+ bar.onkeydown=e=>{if(e.key==='Escape'){pinned=false;open(false);info.focus()}}
+ document.addEventListener('pointerdown',e=>{if(!info.contains(e.target)&&!panel.contains(e.target)){pinned=false;open(false)}})
+ bar.onfocusout=e=>{if(!bar.contains(e.relatedTarget)){pinned=false;open(false)}}
+ toggle.onclick=()=>{stop(!paused);if(!paused)toggle.blur()}
+ view.addEventListener('touchstart',()=>stop(true),{passive:true})
+ view.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();stop(true);view.scrollLeft+=e.key==='ArrowRight'?145:-145}}
+ reduced.onchange=()=>stop(reduced.matches)
+ function render(){
+  locale=['uz_lat','uz_cyrl','ru','en'][$('lang').selectedIndex]
+  const title=tr('Manbalar va sanalar|Манбалар ва саналар|Источники и даты|Sources and dates')
+  bar.setAttribute('aria-label',tr('Makroiqtisodiy ko‘rsatkichlar|Макроиқтисодий кўрсаткичлар|Макропоказатели|Macro indicators'))
+  info.setAttribute('aria-label',title);$('vintageText').textContent=tr('Manbalar|Манбалар|Источники|Sources')
+  control();bar.toggleAttribute('data-still',paused)
+  const n=(v,digits=2)=>v.toLocaleString(locale==='en'?'en-US':'ru-RU',{minimumFractionDigits:digits,maximumFractionDigits:digits})
+  const group=document.createElement('div');group.className='macroSet'
+  panel.replaceChildren();node(panel,'h3',title)
+  for(const r of items){
+   const name=r.labels[locale],fx=r.unit==='UZS'
+   const value=fx?n(r.value)+' UZS':r.unit==='USD_bn'?'$'+n(r.value)+' '+tr('mlrd|млрд|млрд|bn'):n(r.value,r.derived?2:1)+'%'
+   const el=node(group,'span',name)
+   node(el,'b',value)
+   if(fx&&r.delta!=null)node(el,'em',(r.delta>0?'+':'')+n(r.delta)+'%')
+   if(!fx&&r.period)node(el,'time',r.period)
+   const entry=node(panel,'article','')
+   node(entry,'strong',name+' · '+value)
+   const period=r.period||tr('Markaziy bank oyini ko‘rsatmagan|Марказий банк ойини кўрсатмаган|ЦБ не указал месяц|Month unspecified by CBU')
+   node(entry,'span',period+' · '+tr('Yangilandi|Янгиланди|Обновлено|Updated')+' '+r.updated_at.replace('T',' ').replace(/(Z|\+00:00)$/,' UTC'))
+   if(r.source_updated)node(entry,'span','CBU · '+r.source_updated)
+   if(r.derived)node(entry,'span','CBU $'+n(r.inflows_usd_million*1e6,0)+' ÷ World Bank $'+n(r.gdp_usd,0)+' × 100')
+   for(const url of new Set([r.source_url,...(r.inflows_sources||[]),r.gdp_url].filter(Boolean))){
+    const a=node(entry,'a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+   }
+  }
+  const clone=group.cloneNode(true);clone.setAttribute('aria-hidden','true')
+  tape.replaceChildren(group,clone)
+ }
+ // Paint the audited snapshot first. Replace only a complete, newer daily vintage.
+ if(location.protocol==='https:')addEventListener('DOMContentLoaded',async()=>{
+  try{
+   const res=await fetch(items[0].source_url,{credentials:'omit',signal:AbortSignal.timeout(6000)})
+   if(!res.ok)return
+   const rows=await res.json(),now=new Date().toISOString()
+   const next=items.map(r=>{
+    if(r.unit!=='UZS')return r
+    const matches=rows.filter(x=>x.Ccy===r.indicator_id)
+    if(matches.length!==1)throw Error()
+    const {Date:day,Rate,Diff,Nominal}=matches[0]
+    const period=day.split('.').reverse().join('-')
+    const value=Number(Rate)/Number(Nominal),diff=Number(Diff)
+    if(!Diff&&Diff!==0)throw Error()
+    if(!(value>0&&value<1e6&&Number(Nominal)>0&&Math.abs(diff)<Rate*.5)
+      ||period<=r.period||period>now.slice(0,10)||new Date(period).toISOString().slice(0,10)!==period)throw Error()
+    return {...r,value,period,delta:100*diff/(Rate-diff),updated_at:now}
+   })
+   if(new Set(next.filter(r=>r.unit==='UZS').map(r=>r.period)).size!==1||bar.matches(':focus-within,:hover')||paused)return
+   items=next;render()
+  }catch{/* Network, CORS and schema failures preserve the embedded snapshot. */}
+ },{once:true})
+ return render
+})()
+</script>

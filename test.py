@@ -9,8 +9,18 @@ with sync_playwright() as p:
   errors=[]
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.goto((Path('site/index.html').resolve()).as_uri())
+  assert tab.locator('#macroBar').bounding_box()['height']==37
+  assert tab.locator('.macroSet:first-child>span').count()==7
+  tab.click('#motionToggle')
+  assert tab.locator('#macroBar[data-still]').count()
+  tab.click('#motionToggle')
+  tab.click('#vintage')
+  assert tab.locator('#syncBox article').count()==7 and tab.is_visible('#syncBox')
+  tab.keyboard.press('Escape')
+  assert not tab.is_visible('#syncBox')
   for lang in ('EN','RU','CY','UZ'):
    tab.select_option('#lang',lang)
+   assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.locator('.welcome').count()==1
    for key in ['evidence','costTest']:
     tab.locator('#'+key).evaluate('e=>e.open=true')

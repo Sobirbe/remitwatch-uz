@@ -209,6 +209,7 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 }
 @media(prefers-reduced-motion:reduce),print{*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+__TICKER__
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
 const d=__DATA__,m=d.months,fmt=n=>n==null?'—':n.toLocaleString(['ru-RU','ru-RU','ru-RU','en-US'][lang.selectedIndex],{maximumFractionDigits:1}),pct=(a,b)=>b?(a>b?'+':'')+fmt((a/b-1)*100)+'%':'—',sum=a=>a.reduce((x,y)=>x+y,0),t=s=>s.split('|')[lang.selectedIndex],card=(l,v,n)=>'<article><small>'+l+'</small><b>'+v+'</b>'+n+'</article>',table=rows=>'<table>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>'
@@ -392,6 +393,7 @@ __COVERAGE__
 __MOTION__
 __EXPLORER__
 function draw(){
+renderTicker()
 const open=[...document.querySelectorAll('details')].map(el=>[el.open,el.scrollTop])
 active=''
 tabs.innerHTML=links.map(([id,title])=>'<a href="#'+id+'">'+t(title)+'</a>').join('')

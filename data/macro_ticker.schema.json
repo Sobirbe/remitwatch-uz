@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version","indicators"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "indicators": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["indicator_id","labels","value","unit","delta","period","source_url","updated_at"],
+        "properties": {
+          "indicator_id": {"enum":["USD","RUB","EUR","policy","inflation","reserves","ratio"]},
+          "labels": {"type":"object","required":["en","uz_lat","uz_cyrl","ru"],"maxProperties":4,"additionalProperties":{"type":"string","minLength":1}},
+          "value": {"type":"number"},
+          "unit": {"enum":["UZS","USD_bn","percent"]},
+          "delta": {"type":["number","null"],"description":"Percent change from prior official fixing"},
+          "period": {"type":["string","null"],"pattern":"^[0-9]{4}(-[0-9]{2}){0,2}$"},
+          "source_url": {"type":"string","format":"uri","pattern":"^https://cbu[.]uz/"},
+          "updated_at": {"type":"string","format":"date-time"},
+          "source_updated": {"type":"string","format":"date-time"},
+          "derived": {"type":"boolean"},
+          "gdp_url": {"type":"string","format":"uri"},
+          "inflows_sources": {"type":"array","items":{"type":"string","format":"uri"}},
+          "gdp_usd": {"type":"number","exclusiveMinimum":0},
+          "inflows_usd_million": {"type":"number","minimum":0}
+        }
+      }
+    }
+  }
+}
