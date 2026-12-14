@@ -33,12 +33,13 @@ jobs:
           python-version: '3.12'
       - run: |
           python scripts/test_ticker.py
+          python scripts/history_sync.py
           python scripts/ticker.py
           python scripts/update_data.py check
           python build.py
       - id: save
         run: |
-          git add data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/metadata.json site/data.json site/index.html
+          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/metadata.json site/data.json site/index.html
           date -u >> "$GITHUB_STEP_SUMMARY"
           if git diff --cached --quiet; then
             echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"
@@ -46,7 +47,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'data: update CBU FX and macro ticker'
+          git commit -m 'data: refresh CBU indicators and World Bank history'
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
   releases:

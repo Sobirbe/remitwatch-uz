@@ -9,7 +9,7 @@ with sync_playwright() as p:
   errors=[]
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.goto((Path('site/index.html').resolve()).as_uri())
-  assert tab.locator('#macroBar').bounding_box()['height']==37
+  assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
   assert tab.locator('.macroSet:first-child>span').count()==7
   tab.click('#motionToggle')
   assert tab.locator('#macroBar[data-still]').count()
@@ -41,6 +41,10 @@ with sync_playwright() as p:
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
+   for key,value in [('earlyIn',353.18),('earlyOut',68.15),('earlyNet',285.03)]:
+    tab.select_option('#seriesPick',key)
+    assert tab.locator('#explorer tbody tr').count()==4
+    assert str(value) in tab.locator('#saveJson').get_attribute('href')
    tab.select_option('#seriesPick','q1_pct')
    tab.select_option('#placePick','RU')
    tab.select_option('#graphMode','3')

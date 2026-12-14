@@ -33,6 +33,11 @@ assert sum(data['channels'])==100
 rows=[]
 for i,x in enumerate(m):
  rows.append((f'{2019+i//12}-{1+i%12:02}','CBU','in',x,series[i]['source']))
+archive=data['early']=json.load(open('data/archive_2018.json'))
+assert [r['period'] for r in archive['months']]==[f'2018-0{i}' for i in range(1,5)]
+for r in archive['months']:
+ for key in ('in','out'):
+  rows.append((r['period'],'CBU',key,r[key+'flow'],archive['source_url']))
 rows.append(('2024','CBU','out',2800,'D (rounded)'))
 rows.append(('2025-H1','CBU','out',1200,'C (rounded)'))
 rows.append(('2026-H1','CBU','out',1300,'H (rounded)'))

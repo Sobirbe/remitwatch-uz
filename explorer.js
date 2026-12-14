@@ -6,6 +6,9 @@ function explorer(date,unit){
  const growthLabel=t('Yillik o‘zgarish|Йиллик ўзгариш|За год|YoY change')
  const names={
   monthly:'CBU · '+incoming+' · '+t('Oylik|Ойлик|По месяцам|Monthly'),
+  earlyIn:'CBU · 2018 (I–IV) · '+incoming,
+  earlyOut:'CBU · 2018 (I–IV) · '+outgoing,
+  earlyNet:'CBU · 2018 (I–IV) · '+net,
   quarter:'CBU · '+incoming+' · '+t('Choraklik|Чораклик|По кварталам|Quarterly'),
   ai:'CBU · '+year+' · '+incoming,ao:'CBU · '+year+' · '+outgoing,net:'CBU · '+year+' · '+net,
   received:'WDI · '+year+' · '+incoming,paid:'WDI · '+year+' · '+outgoing,
@@ -48,7 +51,7 @@ function explorer(date,unit){
   return start>=0&&start+n<=m.length?sum(m.slice(start,start+n)):null
  }
  function number(v){
-  return v==null?'—':share?v.toLocaleString(lang.value==='EN'?'en-US':'ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(v)
+  return v==null?'—':(share||s.key.startsWith('early'))?v.toLocaleString(lang.value==='EN'?'en-US':'ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(v)
  }
  function prepare(){
   if(s.compare&&!modes.includes(s.key))s.key='annual'
@@ -100,7 +103,14 @@ function explorer(date,unit){
    return
   }
   const all=[],add=(id,label,value,prev,source)=>all.push({id,label,value,prev,source})
-  if(geo.length){
+  if(key.startsWith('early')){
+   s.metric=1
+   metric.innerHTML=option(1,unit,1)
+   d.early.months.forEach(({period,inflow,outflow},j)=>{
+    const v=key==='earlyIn'?inflow:key==='earlyOut'?outflow:Math.round((inflow-outflow)*100)/100
+    add(period,date(j).replace('2019','2018'),v,null,'CBU 2018 · 2')
+   })
+  }else if(geo.length){
    for(const [y,,cc,n,,src] of geo)if(cc===s.country)add(y,y,+n,String(+y-1),src)
   }else if(key==='monthly'||key==='quarter'){
    const step=key==='monthly'?1:3
@@ -130,6 +140,13 @@ function explorer(date,unit){
   get('seriesNote').textContent=geo.length?t('Faqat e’lon qilingan davrlar. H1 — yanvar–iyun, Q1 — yanvar–mart.|Фақат эълон қилинган даврлар. H1 — январь–июнь, Q1 — январь–март.|Только опубликованные периоды. H1 — январь–июнь, Q1 — январь–март.|Published periods only. H1 is January–June and Q1 is January–March.'):
    ['received','paid'].includes(key)?t('Jahon banki · shaxsiy pul o‘tkazmalari|Жаҳон банки · шахсий пул ўтказмалари|Всемирный банк · личные переводы|World Bank · personal remittances'):
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
+  if(key.startsWith('early')||key==='monthly'){
+   const note=get('seriesNote')
+   note.textContent=t('2018-yil yanvar–aprel alohida qatorda. May–dekabr uchun oylik ma’lumot tasdiqlanmagan. 2019-yil yanvardan uzluksiz kirim qatori mavjud.|2018 йил январь–апрель алоҳида қаторда. Май–декабрь учун ойлик маълумот тасдиқланмаган. 2019 йил январдан узлуксиз кирим қатори мавжуд.|Январь–апрель 2018 года показаны отдельно. Данные за май–декабрь не подтверждены. Непрерывный ряд поступлений начинается в январе 2019 года.|January–April 2018 is available separately. Monthly figures for May–December are unverified. Continuous inflows start in January 2019.')+' '
+   const link=document.createElement('a')
+   link.href=d.early.source_url;link.textContent='CBU · 2018 ↗';link.target='_blank';link.rel='noopener'
+   note.append(link)
+  }
   render()
  }
  function render(sortOnly=false){

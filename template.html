@@ -288,7 +288,7 @@ addEventListener('hashchange',refresh)
 addEventListener('scroll',refresh,{passive:true})
 addEventListener('resize',()=>{active='';refresh()})
 document.addEventListener('toggle',refresh,true)
-up.onclick=()=>document.querySelector('.brand').click()
+up.onclick=()=>{history.replaceState(null,'','#overview');window.scrollTo(0,0)}
 
 const R=d.research
 let mode='half',countryYear=2026,selected='KZ',archiveYear=+d.meta.latest_period.slice(0,4)

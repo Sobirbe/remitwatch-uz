@@ -71,3 +71,9 @@ The 37px strip in ticker.html is compiled by build.py with the validated data/ma
 Run python scripts/test_ticker.py, python scripts/ticker.py, python scripts/update_data.py check and python build.py from the repository root. The updater checks CBU FX, the CBU English dashboard, e-GDDS reserves and World Bank GDP independently. A missing or malformed feed retains its previous observations and emits a workflow warning. Review warnings and publication periods after source layout changes. The separate release monitor checks CBUSS.
 
 GitHub Actions → RemitWatch data refresh runs daily at 04:17 UTC (09:17 Tashkent). Scheduled runs can be delayed. Check the fx job and its summary, or use Run workflow on main with dataset fx and observation blank to refresh the ticker manually. Only changes are committed. Inspect the history of data/macro_ticker.json for saved vintages. The publish job reuses the tested Fly deployment.
+
+### Monthly archive and automated refresh
+
+CBU table 2 (https://cbu.uz/ru/press_center/reviews/38771/) reports January–April 2018 transfers disbursed and sent in USD millions. The explorer offers separate inflow, outflow and calculated net series. No interpolation across May–December 2018 is used. The uninterrupted monthly inflow series starts January 2019.
+
+The daily fx job also runs scripts/history_sync.py. It checks both table totals, month order and the two World Bank annual remittance series before publishing changes. Missing years or bad responses retain the last saved values. PDF tables still require review for scope, units and period before publication. Monitor artifacts are evidence for review, not proof of new observations. Use the remittances workflow for monthly updates. Country and channel data require changes to research.json or cbu.json.

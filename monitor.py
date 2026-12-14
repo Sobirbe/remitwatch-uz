@@ -4,6 +4,7 @@ from pathlib import Path
 stage=Path('review')
 stage.mkdir(exist_ok=True)
 src=json.load(open('cbu.json'))['sources']
+src.update({k:u for k,u in json.load(open('research.json'))['sources'].items() if u.startswith('https://cbu.uz/')})
 expected=json.load(open('fingerprints.json'))
 src.update(fx='https://cbu.uz/uz/arkhiv-kursov-valyut/json/',bop='https://cbu.uz/uz/publications/balance-of-payments/',cbuss='https://cbuss.cbu.uz/')
 for name,code in [('received','BX'),('paid','BM')]:
@@ -37,14 +38,14 @@ def check(k):
    values=lambda rows:{x['date']:x['value'] for x in rows if x['value']!=None}
    if values(a)!=values(json.load(open(k+'.json'))[1]):
     (stage/(k+'.json')).write_bytes(raw)
-    return k,'review annual changes'
+    return k,'retrieved'
   elif k=='fx':
    rates={x['Ccy']:[x['Date'],x['Rate'],x['Nominal']] for x in json.loads(raw)}
    assert {'USD','RUB'}<=rates.keys()
    (stage/'fx.json').write_text(json.dumps(rates))
   else:
    assert len(raw)>500
-   (stage/(k+'.html')).write_bytes(raw)
+   (stage/(k+('.pdf' if raw.startswith(b'%PDF') else '.html'))).write_bytes(raw)
   return k,'retrieved'
  except Exception as ex:return k,'error '+str(ex)
 with concurrent.futures.ThreadPoolExecutor(7) as pool: result=dict(pool.map(check,src))
