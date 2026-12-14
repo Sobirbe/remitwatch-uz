@@ -9,6 +9,8 @@ with sync_playwright() as p:
   tab.goto((Path('site/index.html').resolve()).as_uri())
   for lang in ('EN','RU','CY','UZ'):
    tab.select_option('#lang',lang)
+   assert tab.locator('.welcome').count()==1
+   assert dict(EN='Welcome',UZ='xush kelibsiz',CY='хуш келибсиз',RU='Добро пожаловать')[lang] in tab.inner_text('.welcome strong')
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
