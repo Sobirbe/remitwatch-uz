@@ -1,0 +1,37 @@
+[
+  {
+    "date": "2026-12-13",
+    "currency": "EUR",
+    "rate_uzs": 13141.13
+  },
+  {
+    "date": "2026-12-13",
+    "currency": "GBP",
+    "rate_uzs": 15747.67
+  },
+  {
+    "date": "2026-12-13",
+    "currency": "KRW",
+    "rate_uzs": 9.19
+  },
+  {
+    "date": "2026-12-13",
+    "currency": "KZT",
+    "rate_uzs": 25.9
+  },
+  {
+    "date": "2026-12-13",
+    "currency": "RUB",
+    "rate_uzs": 147.22
+  },
+  {
+    "date": "2026-12-13",
+    "currency": "TRY",
+    "rate_uzs": 238.08
+  },
+  {
+    "date": "2026-12-13",
+    "currency": "USD",
+    "rate_uzs": 12185.77
+  }
+]

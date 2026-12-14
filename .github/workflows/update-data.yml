@@ -1,0 +1,95 @@
+name: RemitWatch data refresh
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      observation:
+        description: Optional monthly JSON for a review PR (use remittances mode)
+        type: string
+        required: false
+      dataset:
+        type: choice
+        options: [all, fx, remittances]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: remitwatch-sync
+  cancel-in-progress: false
+jobs:
+  fx:
+    if: github.ref == 'refs/heads/main' && inputs.dataset != 'remittances' && inputs.observation == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python scripts/update_data.py fx
+          python scripts/update_data.py check
+          python build.py
+      - id: save
+        run: |
+          git add data/fx_rates_latest.json data/fx_rates_history.csv data/metadata.json site/data.json site/index.html
+          date -u >> "$GITHUB_STEP_SUMMARY"
+          if git diff --cached --quiet; then
+            echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data: update official CBU FX snapshot'
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+  releases:
+    if: github.ref == 'refs/heads/main' && inputs.dataset != 'fx' && inputs.observation == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python monitor.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-review
+          path: review/
+          retention-days: 30
+  publish:
+    needs: fx
+    if: needs.fx.outputs.changed == 'true'
+    uses: ./.github/workflows/site.yml
+    secrets: inherit
+  propose:
+    if: github.ref == 'refs/heads/main' && inputs.observation != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate one bulletin observation
+        env:
+          OBSERVATION: ${{ inputs.observation }}
+        run: |
+          python scripts/propose.py
+          python scripts/update_data.py macro
+          python scripts/update_data.py check
+          python build.py
+      - name: Submit for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "review/cbu-$GITHUB_RUN_ID"
+          git add data/ site/ cbu.json
+          git commit -m 'Review CBU monthly observation'
+          git push -u origin HEAD
+          gh pr create --base main --head "review/cbu-$GITHUB_RUN_ID" --title 'Review CBU monthly observation' --body 'Check release date, source, period and value in the data diff before merging.'

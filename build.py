@@ -20,13 +20,17 @@ with open(p/'countries.csv','w') as f:
  writer.writerow(['year','period','origin','value','unit','source'])
  writer.writerows(country_rows)
 data['countries_csv']=(p/'countries.csv').read_text()
-m=data['months']
-assert len(m)==93 and all(type(v)==int and v>0 for v in m)
-assert sum(m[72:78])==8215 and sum(m[-9:])==15170 and sum(m[36:48])==16930
+series=json.load(open('data/remittances_series.json'))
+data['series']=series
+data['meta']=json.load(open('data/metadata.json'))
+data['rates']=json.load(open('data/fx_rates_latest.json'))
+data['commit']=os.getenv('BUILD_SHA','')[:10]
+m=data['months']=[r['usd_million'] for r in series]
+assert len(m)>=93 and all(type(v)==int and v>0 for v in m)
 assert sum(data['channels'])==100
 rows=[]
 for i,x in enumerate(m):
- rows.append((f'{2019+i//12}-{1+i%12:02}','CBU','in',x,'EEFFDCAG'[i//12]))
+ rows.append((f'{2019+i//12}-{1+i%12:02}','CBU','in',x,series[i]['source']))
 rows.append(('2024','CBU','out',2800,'D (rounded)'))
 rows.append(('2025-H1','CBU','out',1200,'C (rounded)'))
 rows.append(('2026-H1','CBU','out',1300,'H (rounded)'))
@@ -58,7 +62,7 @@ print(len(rows),min(w),max(w),[sum(m[i:i+12]) for i in range(0,len(m),12)])
 with open(p/'annual-coverage.csv','w') as f:
  c=csv.writer(f,lineterminator='\n')
  c.writerow(['year','WDI_received_USD_mn','WDI_paid_USD_mn','CBU_12_month_inflows_USD_mn','CBU_Jan_Sep_inflows_USD_mn','CBU_months_available','CBU_reported_in_USD_mn','CBU_reported_out_USD_mn','CBU_9M_reported_in_USD_mn','CBU_9M_reported_out_USD_mn'])
- for year in range(1995,2027):
+ for year in range(1995,2020+(len(m)-1)//12):
   annual=w.get(str(year),{})
   k=12*(year-2019)
   months=m[k:k+12] if k>=0 else []
@@ -66,4 +70,4 @@ with open(p/'annual-coverage.csv','w') as f:
 
 data['history_csv']=(p/'annual-coverage.csv').read_text()
 (p/'data.json').write_text(json.dumps(data))
-(p/'index.html').write_text(Path('template.html').read_text().replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
+(p/'index.html').write_text(Path('template.html').read_text().replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))

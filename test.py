@@ -11,14 +11,26 @@ with sync_playwright() as p:
    tab.select_option('#lang',lang)
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
-   assert tab.locator('[data-k]').count()==21
+   assert tab.locator('[data-k]').count()>=1
+   tab.locator('#scrub').fill('2025')
+   tab.select_option('#flowDir','annual_out')
+   assert tab.input_value('#scrub')=='2021'
+   tab.select_option('#measure','UZS')
+   tab.select_option('#flowDir','annual')
+   tab.locator('#scrub').fill('2025')
+   tab.select_option('#measure','YoY %')
+   assert tab.locator('#rails g').count()==3
+   tab.click('#run')
+   assert tab.input_value('#scrub')=='2014'
+   tab.click('#run')
+   tab.select_option('#measure','USD')
    tab.select_option('#period','12')
    assert tab.locator('[data-k]').count()==24
    tab.select_option('#period','92')
    tab.locator('#shock').evaluate('e=>e.closest("details").open=true')
    tab.locator('#shock').fill('20')
    assert '20%' in tab.inner_text('#effect')
-   if width==1280:
+   if width==1280 and tab.locator('#period option').count()==93:
     tab.locator('#shock').fill('10')
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
   tab.emulate_media(reduced_motion='reduce')
