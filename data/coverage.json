@@ -1,0 +1,76 @@
+[
+  {
+    "period": "2025-H1",
+    "direction": "in",
+    "source": "C",
+    "page": 2,
+    "rounded_usd_million": 8200,
+    "transactions": null,
+    "unique_people": null,
+    "female_people": null,
+    "channel_value_pct": [
+      44,
+      53,
+      3
+    ]
+  },
+  {
+    "period": "2026-H1",
+    "direction": "in",
+    "source": "K",
+    "page": 3,
+    "rounded_usd_million": 9300,
+    "transactions": null,
+    "unique_people": null,
+    "female_people": null,
+    "channel_value_pct": [
+      51.7,
+      46.7,
+      1.6
+    ]
+  },
+  {
+    "period": "2026-9M",
+    "direction": "in",
+    "source": "M",
+    "page": 3,
+    "rounded_usd_million": 15200,
+    "transactions": null,
+    "unique_people": null,
+    "female_people": null,
+    "channel_value_pct": null
+  },
+  {
+    "period": "2026-9M",
+    "direction": "out",
+    "source": "M",
+    "page": 3,
+    "rounded_usd_million": 2000,
+    "transactions": null,
+    "unique_people": null,
+    "female_people": null,
+    "channel_value_pct": null
+  },
+  {
+    "period": "2025-H1",
+    "direction": "out",
+    "source": "C",
+    "page": 2,
+    "rounded_usd_million": 1200,
+    "transactions": null,
+    "unique_people": null,
+    "female_people": null,
+    "channel_value_pct": null
+  },
+  {
+    "period": "2026-H1",
+    "direction": "out",
+    "source": "K",
+    "page": 4,
+    "rounded_usd_million": 1300,
+    "transactions": null,
+    "unique_people": null,
+    "female_people": null,
+    "channel_value_pct": null
+  }
+]

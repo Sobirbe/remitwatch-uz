@@ -1,5 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+import subprocess,sys
+subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('os').getenv('CHROME',None),args=['--no-sandbox'])
  for width in (360,1280):
@@ -10,6 +12,21 @@ with sync_playwright() as p:
   for lang in ('EN','RU','CY','UZ'):
    tab.select_option('#lang',lang)
    assert tab.locator('.welcome').count()==1
+   for key in ['evidence','costTest']:
+    tab.locator('#'+key).evaluate('e=>e.open=true')
+   tab.select_option('#auditPeriod','0')
+   assert tab.locator('#auditPeriod option').count()==6
+   assert tab.inner_text('#auditResults').count('—')==4
+   assert '15170' in ''.join(tab.inner_text('#auditResults').split()).replace(',','')
+   tab.select_option('#auditPeriod','1')
+   assert tab.locator('#auditResults tr').count()==5
+   tab.select_option('#principal','500')
+   assert '$7' in tab.inner_text('#costResult')
+   tab.locator('#fxLoss').fill('-1')
+   assert tab.inner_text('#costResult')=='—'
+   assert tab.evaluate('document.documentElement.scrollWidth')<=width
+   for key in ['evidence','costTest']:
+    tab.locator('#'+key).evaluate('e=>e.open=false')
    assert dict(EN='Welcome',UZ='xush kelibsiz',CY='хуш келибсиз',RU='Добро пожаловать')[lang] in tab.inner_text('.welcome strong')
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width

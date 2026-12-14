@@ -22,6 +22,8 @@ with open(p/'countries.csv','w') as f:
 data['countries_csv']=(p/'countries.csv').read_text()
 series=json.load(open('data/remittances_series.json'))
 data['series']=series
+from scripts.coverage_checks import validate
+data['coverage']=validate(json.load(open('data/coverage.json')),series,data['sources']|research['sources'])
 data['meta']=json.load(open('data/metadata.json'))
 data['rates']=json.load(open('data/fx_rates_latest.json'))
 data['commit']=os.getenv('BUILD_SHA','')[:10]
@@ -70,4 +72,4 @@ with open(p/'annual-coverage.csv','w') as f:
 
 data['history_csv']=(p/'annual-coverage.csv').read_text()
 (p/'data.json').write_text(json.dumps(data))
-(p/'index.html').write_text(Path('template.html').read_text().replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
+(p/'index.html').write_text(Path('template.html').read_text().replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__COVERAGE__',Path('coverage.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
