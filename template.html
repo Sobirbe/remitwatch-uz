@@ -162,6 +162,24 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .welcome p{margin:0;max-width:95ch}
 @media(max-width:650px){.welcome{padding:10px 12px;margin-bottom:14px;font-size:14px}.welcome strong{font-size:16px}}
 @media print{.welcome{display:none}}
+#explorer{margin-bottom:42px;min-width:0}
+#explorer .filters{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+#explorer label{flex:1 1 140px;min-width:0;font-size:13px;color:#5c6875}
+#explorer label:first-child{flex:2 1 220px}
+#explorer label[hidden]{display:none}
+#explorer select{width:100%;min-width:0;margin-top:5px;font-size:14px;text-overflow:ellipsis}
+#explorer #graphMode{width:auto;max-width:100%}
+#probe{display:block;color:#7c1834;font-weight:650;padding:10px 12px;border-radius:8px;background:#faf3f5;font-size:15px}
+#curve{cursor:crosshair;touch-action:pan-y;min-height:120px}
+#curve text{fill:#425865;font:12px system-ui}
+.scrollData{overflow:auto;max-height:340px;margin-top:14px;border:1px solid #e7e8ea;border-radius:10px}
+#explorer table{margin:0;width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#explorer th{position:sticky;top:0;background:#edf2f4;text-align:right;z-index:1}
+#explorer td,#explorer th{padding:9px;white-space:nowrap;font-size:14px;text-align:right}
+#explorer th:first-child,#explorer td:first-child{text-align:left}
+#explorer table button{font:inherit;font-weight:600;background:transparent;margin:0;padding:3px;color:#81304a;border:0;min-height:0}
+#explorer tr.current td{background:#e3f5f0}
+@media(max-width:600px){#explorer label{flex-basis:42%}#explorer label:first-child{flex-basis:100%}#explorer .row{flex-wrap:wrap}#explorer #probe{font-size:13px}#curve text{font-size:11px}}
 </style>
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
@@ -339,6 +357,7 @@ function wire(date,unit){
 
 __LAB__
 __OVERVIEW__
+__EXPLORER__
 function draw(){
 const open=[...document.querySelectorAll('details')].map(el=>[el.open,el.scrollTop])
 active=''
@@ -364,7 +383,7 @@ ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги ж
 <section class=interactive id=lab></section>
 ${panels(date,unit)}
 
-<section id=history><h2>${t('Jahon banki · yillik shaxsiy pul o‘tkazmalari|Жаҳон банки · йиллик шахсий пул ўтказмалари|Всемирный банк · годовые личные переводы|World Bank · annual personal remittances')}</h2><p class=story>${t('Markaziy bank transchegaraviy pul o‘tkazmalarini hisoblaydi. Jahon banki ko‘rsatkichi shaxsiy transfertlar va xodimlar mehnat haqini qamrab oladi. Bu qatorlarni birlashtirmang.|Марказий банк трансчегаравий пул ўтказмаларини ҳисоблайди. Жаҳон банки кўрсаткичи шахсий трансфертлар ва ходимлар меҳнат ҳақини қамраб олади. Бу қаторларни бирлаштирманг.|ЦБ учитывает трансграничные переводы. Всемирный банк включает личные трансферты и оплату труда работников. Ряды нельзя объединять.|CBU tracks cross-border transfers. World Bank personal remittances include personal transfers and compensation of employees. Keep the two series separate.')}</p><p><strong>1995–2004</strong> · ${t('Jahon bankida kirim va chiqim ma’lumotlari yo‘q.|Жаҳон банкида кирим ва чиқим маълумотлари йўқ.|Нет данных Всемирного банка о поступлениях и выплатах.|The World Bank reports no values for inflows or outflows in these years.')}</p>
+<section id=history><div id=explorer class=interactive></div><h2>${t('Jahon banki · yillik shaxsiy pul o‘tkazmalari|Жаҳон банки · йиллик шахсий пул ўтказмалари|Всемирный банк · годовые личные переводы|World Bank · annual personal remittances')}</h2><p class=story>${t('Markaziy bank transchegaraviy pul o‘tkazmalarini hisoblaydi. Jahon banki ko‘rsatkichi shaxsiy transfertlar va xodimlar mehnat haqini qamrab oladi. Bu qatorlarni birlashtirmang.|Марказий банк трансчегаравий пул ўтказмаларини ҳисоблайди. Жаҳон банки кўрсаткичи шахсий трансфертлар ва ходимлар меҳнат ҳақини қамраб олади. Бу қаторларни бирлаштирманг.|ЦБ учитывает трансграничные переводы. Всемирный банк включает личные трансферты и оплату труда работников. Ряды нельзя объединять.|CBU tracks cross-border transfers. World Bank personal remittances include personal transfers and compensation of employees. Keep the two series separate.')}</p><p><strong>1995–2004</strong> · ${t('Jahon bankida kirim va chiqim ma’lumotlari yo‘q.|Жаҳон банкида кирим ва чиқим маълумотлари йўқ.|Нет данных Всемирного банка о поступлениях и выплатах.|The World Bank reports no values for inflows or outflows in these years.')}</p>
 <p><strong>03/2026</strong> · ${t('Qayta ko‘rib chiqilgan|Қайта кўриб чиқилган|Пересмотрено|Revised')} · 1 335 (A) → 1 337 (G) · ${unit}</p><p>${t('Kirimga xodimlar mehnat haqi ham kiradi. Markaziy bank qatori bilan qo‘shilmaydi.|Киримга ходимлар меҳнат ҳақи ҳам киради. Марказий банк қатори билан қўшилмайди.|Поступления включают оплату труда работников. Ряд ведётся отдельно от данных ЦБ.|Receipts include compensation of employees. Keep separate from CBU transfers.')}</p>
 <div style="display:flex;height:116px;align-items:end;gap:1%;">${Object.entries(d.w).map(([k,v])=>'<button class=bar data-year='+k+' aria-label="'+k+'" style="flex:1;height:'+v.received/220+'%"></button>').join('')}</div><div class=row><small>2005</small><small>2025</small></div><output id=annual></output>
 <details><summary>2005–2025 · ${unit}</summary>${table([['WDI',t('Kirim|Кирим|Получено|Received'),t('Chiqim|Чиқим|Отправлено|Paid')],...Object.entries(d.w).reverse().map(([k,v])=>[k,fmt(v.received),fmt(v.paid)])])}</details></section>
@@ -375,6 +394,7 @@ ${panels(date,unit)}
 labView()
 wire(date,unit)
 arrange(date,unit,yr)
+explorer(date,unit)
 
 
 

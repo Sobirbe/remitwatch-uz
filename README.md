@@ -41,3 +41,7 @@ Use python scripts/update_data.py check, python build.py and python test.py with
 The main selector controls year-to-date cards, inflow trend and monthly flow warnings. Missing outflows leave the balance unavailable. The country panel has its own frequency and year. The map shows categorical coverage, not transfer volume. Select a reported country or a row for details. Channels, concentration, historical exchange-rate comparisons and the annual explorer each carry their own periods. The September 2026 monthly sum rounds to the published 9M figure.
 
 Map geometry is a simplified equirectangular rendering of Natural Earth via world-atlas countries-110m, with antimeridian corrections. See world-LICENSE. Small territories may have no polygon at this resolution and remain accessible through the list.
+
+## Interactive statistics
+
+Open #history to explore national monthly and complete quarterly inflows, annual CBU totals, World Bank personal remittances or individual country series. The date range is local to this explorer. The graph stays chronological when the table is sorted. Hover, tap, use arrow keys or focus a period in the table. YoY uses the matching prior-year observation even outside the displayed window. Q1 shares use percentage-point differences. Missing comparisons stay blank. CSV and JSON use the filtered rows in table order with units, source identifiers and unrounded calculations.

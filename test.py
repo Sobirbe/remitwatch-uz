@@ -14,6 +14,24 @@ with sync_playwright() as p:
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
+   tab.select_option('#seriesPick','q1_pct')
+   tab.select_option('#placePick','RU')
+   tab.select_option('#graphMode','3')
+   assert tab.locator('#curve svg circle').count()==2
+   tab.select_option('#seriesPick','monthly')
+   tab.select_option('#graphMode','1')
+   tab.select_option('#rangeFrom','90')
+   tab.select_option('#rangeTo','92')
+   assert tab.locator('#explorer tbody tr').count()==3
+   tab.locator('#curve').press('ArrowLeft')
+   assert tab.locator('#curve').get_attribute('aria-valuenow')=='1'
+   from urllib.parse import unquote
+   import json
+   exported=lambda key:unquote(tab.get_attribute(key,'href').split(',',1)[1])
+   assert len(exported('#saveRows').splitlines())==4
+   assert [x['value'] for x in json.loads(exported('#saveJson'))]==[1924,1817,2144]
+   tab.select_option('#seriesPick','quarter')
+   tab.select_option('#seriesPick','monthly')
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
    tab.locator('#scrub').fill('2025')
    tab.select_option('#flowDir','annual_out')
