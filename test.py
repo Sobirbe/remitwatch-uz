@@ -124,6 +124,10 @@ with sync_playwright() as p:
    tab.locator(f'#world [data-iso={code}]').evaluate('e=>e.onclick()')
    assert tab.locator('#world .journey').count()==1
   assert tab.locator('#world .journey').get_attribute('d').endswith('610 110')
+  assert tab.evaluate("getComputedStyle(document.querySelector('#macroTape b')).fontSize")=="16px"
+  if width>=1020:
+   assert tab.evaluate("rankings.getBoundingClientRect().right<=world.getBoundingClientRect().left && world.getBoundingClientRect().right<=profile.getBoundingClientRect().left")
+  tab.locator("#replayRoute").evaluate("e=>e.click()")
   tab.emulate_media(reduced_motion='reduce')
   still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
     !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue,.fxgrid div')) &&

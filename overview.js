@@ -28,9 +28,10 @@ function headline(a,b,yr,months,date){
 }
 function worldView(now,share,unit,geo){
  const map=document.querySelector('#world'), out=mode.endsWith('_out')
- map.querySelectorAll('path').forEach(p=>{
+ map.querySelectorAll('path[data-iso]').forEach(p=>{
   const cc=p.dataset.iso
   p.removeAttribute('tabindex')
+  p.removeAttribute('role');p.removeAttribute('aria-label')
   p.onmouseenter=p.onfocus=p.onclick=p.onkeydown=null
   p.setAttribute('class',cc==='UZ'?'home':cc==='RU'&&now.RU==null?'missing':'')
   if(!R.names[cc]||now[cc]==null)return
@@ -45,7 +46,8 @@ function worldView(now,share,unit,geo){
   if(cc===selected)mapTip.textContent=msg
  })
  motion.route(map,out)
- map.onmouseleave=()=>{mapTip.textContent=map.querySelector('.chosen')?.getAttribute('aria-label')||''}
+ const current=map.querySelector('.chosen')?.getAttribute('aria-label')||origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
+ map.onmouseleave=map.onfocusout=()=>{mapTip.textContent=current}
 }
 function arrange(date,unit,yr){
  const by=id=>document.getElementById(id)

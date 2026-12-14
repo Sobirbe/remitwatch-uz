@@ -208,6 +208,42 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #curve circle:not(#marker):hover{r:5px}
 }
 @media(prefers-reduced-motion:reduce),print{*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media screen and (max-width:1500px){#up{right:2px;width:26px;height:34px;min-height:0;min-width:0;font-size:17px}}
+.welcome details{margin:6px 0 0;border:0}
+.welcome details summary{position:static;margin:0;padding:3px 0;background:none;font-size:15px}
+.welcome details p{margin-top:10px}
+@media screen{
+.geoBoard{display:grid;grid-template-areas:"map map" "list profile";grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:18px 0}
+.geoBoard>*{min-width:0;overflow-wrap:anywhere}
+.geoMap{grid-area:map}
+.geoBoard #rankings{grid-area:list;align-content:start}
+.geoBoard #profile{grid-area:profile;padding:16px}
+.geoBoard .rank{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:9px 10px}
+.geoBoard .rank span:first-child{grid-row:1/3;line-height:1.28}
+.geoBoard .rank strong{text-align:right}
+.geoBoard .rank span:nth-child(3){width:auto}
+.geoBoard .rank .rail{margin-top:3px}
+.geoBoard #world{margin:0 auto 10px}
+#mapTip{display:block;min-height:3em;font:600 16px/1.45 system-ui;color:#135e54}
+.geoMap small{font-size:12px}
+.geoMap button{padding:5px 10px;min-height:34px;font-size:13px}
+.geoMap button[hidden]{display:none}
+#world path.journey{stroke-width:4}
+@media(min-width:1020px){
+#countries{width:min(1380px,calc(100vw - 72px));margin-inline:calc((100% - min(1380px,100vw - 72px))/2)}
+.geoBoard{grid-template-areas:"list map profile";grid-template-columns:minmax(215px,21fr) minmax(0,56fr) minmax(214px,23fr)}
+.geoBoard #profile,.geoBoard #rankings{max-height:clamp(345px,31vw,440px)}
+.geoBoard #profile h3{font-size:22px}
+}
+@media(max-width:660px){
+.geoBoard{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "list" "profile";gap:12px}
+.geoBoard #rankings{max-height:212px}
+.geoBoard .rank{grid-template-columns:minmax(0,1fr) auto auto}
+.geoBoard .rank span:first-child{grid-row:auto}
+.geoBoard .rank span:nth-child(3){min-width:64px}
+}
+}
+@media(prefers-reduced-motion:reduce),print{#replayRoute{display:none}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
@@ -300,7 +336,7 @@ function panels(date,unit){
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
  <div class=subrow><select id=geoMode aria-label="Period type">${['half','annual','q1_pct','annual_out','half_out'].map((k,j)=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+t(['Kirim · yanvar–iyun|Кирим · январь–июнь|Приток · январь–июнь|Inflows · Jan–Jun','Kirim · yillik|Кирим · йиллик|Приток · год|Inflows · annual','I chorak · %|I чорак · %|I квартал · %|Q1 · %','Chiqim · yillik|Чиқим · йиллик|Отток · год|Outflows · annual','Chiqim · yanvar–iyun|Чиқим · январь–июнь|Отток · январь–июнь|Outflows · Jan–Jun'][j])+'</option>').join('')}</select><select id=geoYear aria-label="Year"></select></div></div>
- <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class=fine>${t('Yashil — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Яшил — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Зелёный — есть данные · Синий — выбор · Серый — нет данных|Green — reported · Navy — selected · Grey — unavailable')}</div><div id=world>__WORLD__</div><div class=row><strong id=mapTip></strong><small>Natural Earth · <a href="https://github.com/topojson/world-atlas">World Atlas</a></small></div><div class=split><div id=rankings class=ranking></div><div id=profile aria-live=polite></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class=fine>${t('Yashil — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Яшил — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Зелёный — есть данные · Синий — выбор · Серый — нет данных|Green — reported · Navy — selected · Grey — unavailable')}</div><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div id=world>__WORLD__</div><strong id=mapTip></strong><div class=row><button type=button id=replayRoute>↻ ${t('Takrorlash|Такрорлаш|Повторить|Replay route')}</button><small>Natural Earth · <a href="https://github.com/topojson/world-atlas">World Atlas</a></small></div></div><div id=profile aria-live=polite></div></div>
  <p class=fine>${t('Faqat e’lon qilingan yo‘nalishlar ko‘rsatilgan. Yevropa va YI guruhlar bo‘lib, mamlakatlarga qo‘shib hisoblanmaydi.|Фақат эълон қилинган йўналишлар кўрсатилган. Европа ва ЕИ гуруҳлар бўлиб, мамлакатларга қўшиб ҳисобланмайди.|Показаны опубликованные направления. Европа и ЕС — группы, их нельзя суммировать с отдельными странами.|Coverage is partial. Europe and the EU are regional totals. Do not add them to individual countries.')}</p>
  <div class=subrow id=geoLinks></div>
  <details><summary>${t('Rossiyadan tushum kamayishi|Россиядан тушум камайиши|Снижение переводов из России|Decline in inflows from Russia')} · 01–06/2025</summary><label>${t('Ssenariy|Сценарий|Сценарий|Scenario')} · 6 400 ${unit} · C<input type=range min=0 max=50 value=10 id=shock></label><output id=effect></output></details>
@@ -336,16 +372,24 @@ function wire(date,unit){
   geoNote.textContent=geoMode.selectedOptions[0].textContent+' · '+countryYear+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
+  replayRoute.hidden=!world.querySelector('.journey')
+  replayRoute.onclick=()=>motion.ink(world.querySelector('svg'),true)
+  if(replayRoute.hidden)mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
   const lastRanks=motion.positions(rankings),oldScroll=rankings.scrollTop
   rankings.innerHTML=entries.map(([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>').join('')
-  if(lastRanks){rankings.scrollTop=oldScroll;motion.rows(rankings,lastRanks)}
+  rankings.scrollTop=oldScroll
+  const activeRow=rankings.querySelector('[aria-pressed=true]')?.getBoundingClientRect(),bounds=rankings.getBoundingClientRect()
+  if(activeRow&&(activeRow.top<bounds.top||activeRow.bottom>bounds.bottom))
+   rankings.scrollTop+=activeRow.top-bounds.top-(bounds.height-activeRow.height)/2
+  if(lastRanks&&rankings.scrollTop===oldScroll)motion.rows(rankings,lastRanks)
+  profile.scrollTop=0
   const timeline=years.slice().reverse().map(yr=>[yr,dataset[yr][selected]]).filter(v=>v[1]!=null)
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+spark(timeline.map(r=>r[1]),'#176b60')+table(timeline.map(([yr,n])=>[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]))+'<small>'+t('Mavjud davrlar|Мавжуд даврлар|Доступные периоды|Reported periods only')+'</small>'
   geoLinks.innerHTML=(share?['L']:mode.startsWith('half')?['W','C','K']:['T','U','V','J','S','D']).map(source).join('')+'<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
- geoMode.onchange=()=>{mode=geoMode.value;countryYear=0;geo();rankings.scrollTop=0}
- geoYear.onchange=()=>{countryYear=+geoYear.value;geo();rankings.scrollTop=0}
+ geoMode.onchange=()=>{mode=geoMode.value;countryYear=0;geo()}
+ geoYear.onchange=()=>{countryYear=+geoYear.value;geo()}
  geo()
  function issues(){
   const start=(archiveYear-2019)*12
@@ -405,7 +449,10 @@ let date=k=>months[k%12]+' '+(2019+Math.floor(k/12)),y=Math.floor(i/12),a=sum(m.
 app.innerHTML=`<div id=overview></div>
 <h1>${t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')}</h1>
 <div class=welcome><strong>${t('RemitWatch UZ platformasiga xush kelibsiz!|RemitWatch UZ платформасига хуш келибсиз!|Добро пожаловать на RemitWatch UZ!|Welcome to RemitWatch UZ!')}</strong>
-<p>${t('Ushbu ochiq portalda Markaziy bank ma’lumotlari asosida O‘zbekistonga kelgan va xorijga yuborilgan pul o‘tkazmalari, ularning yo‘nalishlari hamda valyuta bozoridagi o‘zgarishlarni kuzating.|Ушбу очиқ порталда Марказий банк маълумотлари асосида Ўзбекистонга келган ва хорижга юборилган пул ўтказмалари, уларнинг йўналишлари ҳамда валюта бозоридаги ўзгаришларни кузатинг.|На этом открытом исследовательском портале можно узнать, сколько денег поступает в Узбекистан и сколько отправляют за рубеж, как меняются география переводов и валютный рынок. В основе анализа — данные Центрального банка Узбекистана.|Explore money transfers into and out of Uzbekistan, see how transfer routes change over time and follow the foreign exchange market. This open research portal draws on data from the Central Bank of Uzbekistan.')}</p></div>
+<p>${t('Xalqaro pul o‘tkazmalari ko‘plab oilalarning daromad manbai bo‘lib, ichki bozorda xorijiy valyuta taklifini oshiradi va O‘zbekistonning makroiqtisodiy barqarorligiga hissa qo‘shadi.|Халқаро пул ўтказмалари кўплаб оилаларнинг даромад манбаи бўлиб, ички бозорда хорижий валюта таклифини оширади ва Ўзбекистоннинг макроиқтисодий барқарорлигига ҳисса қўшади.|Трансграничные переводы поддерживают доходы семей, увеличивают предложение иностранной валюты на внутреннем рынке и способствуют макроэкономической стабильности Узбекистана.|Cross-border transfers support household incomes, add to the domestic supply of foreign currency and contribute to Uzbekistan’s macroeconomic stability.')}</p>
+<details><summary>${t('Portal va ma’lumotlar haqida|Портал ва маълумотлар ҳақида|О портале и данных|About the portal and its data')}</summary>
+<p>${t('O‘zbekiston Respublikasi Markaziy banki pul o‘tkazmalari haqidagi ma’lumotlarni turli sharh va byulletenlarda e’lon qiladi. Turli davrlarni taqqoslash uchun tadqiqotchilar va tahlilchilar ko‘pincha bir nechta PDF hujjatdagi jadvallarni qo‘lda birlashtirishiga to‘g‘ri keladi.|Ўзбекистон Республикаси Марказий банки пул ўтказмалари ҳақидаги маълумотларни турли шарҳ ва бюллетенларда эълон қилади. Турли даврларни таққослаш учун тадқиқотчилар ва таҳлилчилар кўпинча бир нечта PDF ҳужжатдаги жадвалларни қўлда бирлаштиришига тўғри келади.|Центральный банк Республики Узбекистан публикует статистику переводов в разных обзорах и бюллетенях. Чтобы сопоставить данные за несколько лет, исследователям и аналитикам часто приходится вручную сводить таблицы из нескольких PDF-документов.|The Central Bank of Uzbekistan publishes transfer statistics across periodic reviews and bulletins. To compare flows over time, researchers and policy analysts often have to extract and reconcile tables from several PDFs.')}</p>
+<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p></details></div>
 <div class=controls><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div><button onclick="print()">↓ PDF<span> · ${t('Chop etish|Чоп этиш|Печать отчёта|Print report')}</span></button></div>
 <div class=scope>${t('Tanlangan oy bo‘yicha yil boshidan jami tushum, oylik dinamika va xavf ko‘rsatkichlari yangilanadi. Mamlakatlar va kanallar uchun davr alohida ko‘rsatilgan.|Танланган ой бўйича йил бошидан жами тушум, ойлик динамика ва хавф кўрсаткичлари янгиланади. Мамлакатлар ва каналлар учун давр алоҳида кўрсатилган.|Месяц задаёт итог с начала года, динамику и сигналы риска. У стран и каналов свои периоды.|Month controls year-to-date totals, monthly trends and flow alerts. Countries and channels have separate periods.')}</div>
 ${headline(a,b,yr,months,date)}

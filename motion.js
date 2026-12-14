@@ -29,9 +29,9 @@ const motion=(()=>{
    const line=el.querySelector('.journey')
    if(line){
     const n=line.getTotalLength()
-    play(line,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],590)
+    play(line,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],1250)
     const dot=el.querySelector('.arrival')
-    play(dot,[{r:'3px',opacity:1},{r:'12px',opacity:0}],470,450)
+    play(dot,[{r:'3px',opacity:1},{r:'12px',opacity:0}],720,980)
    }
   }else if(el.matches('#curve svg')){
    each('path[stroke-dasharray]',(p,j)=>play(p,reveal,520,28*j))
@@ -103,7 +103,7 @@ const motion=(()=>{
   const [[x,y],[u,v]]=out?[anchors.UZ,point]:[point,anchors.UZ]
   const h=Math.max(6,Math.min(y,v)-Math.min(90,Math.hypot(x-u,y-v)*.27))
   const path='M'+x+' '+y+' Q'+(x+u)/2+' '+h+' '+u+' '+v
-  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><polygon points="0,0 5,2.5 0,5" fill="#a31a47"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#a31a47" stroke="white"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
+  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><polygon points="0,0 5,2.5 0,5" fill="#a31a47"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#a31a47" stroke="white"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
   if(seen.has(svg))ink(svg,true)
  }
  return {positions,rows,route,seen,ink}
