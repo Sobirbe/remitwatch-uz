@@ -11,17 +11,34 @@ with sync_playwright() as p:
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
   assert tab.locator('.macroSet:first-child>span').count()==7
-  assert tab.locator('#totals > button').count()==0
+  assert tab.locator('#totals > button,.scope,.region-figure figcaption,.region-figure button').count()==0
+  assert tab.locator('#totals').evaluate("""el=>{
+   const box=el.getBoundingClientRect(), step=el.firstElementChild.getBoundingClientRect()
+   return Math.abs(box.left+box.right-step.left-step.right)<1
+  }""")
+  assert tab.locator('#channels .channel-row').count()==4
+  assert [x.replace(',','.') for x in tab.locator('#channels .channel-row').last.locator('.channel-values span').all_inner_texts()]==['51.7%','46.7%','1.6%']
+  assert tab.locator('#channels .channel-row').evaluate_all("""rows=>rows.every(row=>{
+   const labels=[...row.querySelectorAll('.channel-values span')]
+   const segments=[...row.querySelectorAll('.channels span')].map(el=>el.getBoundingClientRect())
+   const positions=labels.map(el=>el.getBoundingClientRect())
+   return labels.length===3 && positions.every((label,index)=>{
+    const segment=segments[index]
+    const aligned=index===2?Math.abs(label.right-segment.right)<1:
+     Math.abs((label.left+label.right)-(segment.left+segment.right))<2
+    return aligned && label.bottom<=segment.top && (!index||label.left>=positions[index-1].right)
+   })
+  })""")
   assert tab.locator('.region-shapes path').count()==14
   assert tab.locator('.region-dot').count()==14
   assert tab.locator('.region-dot[data-region="UZ-TO"],.region-dot[data-region="UZ-TK"]').count()==2
   assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='region-beat'
-  tab.locator('#regionMotion').click()
+  tab.locator('#motionToggle').click()
   assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
   tab.select_option('#period','91')
-  assert tab.locator('.region-figure[data-paused]').count()==1
+  assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
   tab.select_option('#period','92')
-  tab.locator('#regionMotion').click()
+  tab.locator('#motionToggle').click()
 
   tab.click('#motionToggle')
   assert tab.locator('#macroBar[data-still]').count()
@@ -217,6 +234,8 @@ with sync_playwright() as p:
   assert tab.input_value('#period')=='91'
   tab.locator('#nextMonth').click()
   assert tab.input_value('#period')=='92'
+  assert tab.inner_text('#tip')=='mln AQSH dollari'
+  tab.locator('#plot [data-k="92"]').focus()
   assert 'Sentabr' in tab.inner_text('#tip')
   tab.locator('.tabs a[href="#countries"]').click()
   # Scenario

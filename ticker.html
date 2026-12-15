@@ -51,7 +51,8 @@ const renderTicker=(()=>{
   const e=document.createElement(tag);e.textContent=text;parent.append(e);return e
  }
  function control(){
-  const label=paused?tr('Davom ettirish|Давом эттириш|Продолжить|Play ticker'):tr('To‘xtatish|Тўхтатиш|Приостановить|Pause ticker')
+  const label=paused?tr('Xarita va lentani harakatlantirish|Харита ва лентани ҳаракатлантириш|Возобновить анимацию карты и ленты|Play map and ticker'):
+   tr('Xarita va lenta animatsiyasini to‘xtatish|Харита ва лента анимациясини тўхтатиш|Приостановить анимацию карты и ленты|Pause map and ticker')
   toggle.title=label;toggle.setAttribute('aria-label',label)
  }
  function stop(value){
