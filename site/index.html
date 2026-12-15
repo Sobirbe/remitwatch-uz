@@ -270,10 +270,11 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 .monthlyLead h2{font-size:clamp(19px,2vw,25px);margin:0}
 .monthlyAmount{color:#076859;font-size:15px}
 .monthlyAmount strong{font-size:clamp(32px,5vw,49px);line-height:1.25}
-.monthlyChanges,.figureSource,.overviewActions{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.monthlyChanges,.overviewActions{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .monthlyChanges b{display:inline;font:inherit;font-weight:750;letter-spacing:normal}
-.figureSource{margin-top:7px}
-.figureSource a,#explorer td:last-child a{color:#076859;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;min-height:0;font-size:inherit;overflow-wrap:anywhere}
+#viewSources{margin:8px 0 0;font-size:14px}
+#viewSources summary{color:#076859;cursor:pointer;margin:0;padding:5px 0}
+#viewSources a{color:#076859;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;min-height:0;font-size:inherit;overflow-wrap:anywhere}
 .overviewActions{margin:13px 0;gap:7px}
 .overviewActions a{display:inline-flex;align-items:center;color:#076859}
 #guide[open]{max-height:none;overflow:visible}
@@ -387,6 +388,9 @@ const renderTicker=(()=>{
   const n=(v,digits=2)=>v.toLocaleString(locale==='en'?'en-US':'ru-RU',{minimumFractionDigits:digits,maximumFractionDigits:digits})
   const group=document.createElement('div');group.className='macroSet'
   panel.replaceChildren();node(panel,'h3',title)
+  const reports=node(panel,'a',tr('Pul o‘tkazmalari manbalari|Пул ўтказмалари манбалари|Источники данных о переводах|Remittance sources')+' ↓')
+  reports.href='#references'
+  reports.onclick=()=>{pinned=false;open(false)}
   for(const r of items){
    const name=r.labels[locale],fx=r.unit==='UZS'
    const value=fx?n(r.value)+' UZS':r.unit==='USD_bn'?'$'+n(r.value)+' '+tr('mlrd|млрд|млрд|bn'):n(r.value,r.derived?2:1)+'%'
@@ -531,7 +535,7 @@ function archiveTable(){
  const fields=['inflow','uzs_in','outflow','uzs_out']
  const rows=d.early.months.map(r=>[r.period,...fields.map(k=>num(r[k]))])
  rows.push(['2018 I–IV',...fields.map(k=>num(sum(d.early.months.map(r=>r[k]))))])
- return '<details id="earlyTransfers"><summary>'+label+' <small>2018 I–IV</small></summary><p>'+unit+' · '+t('So‘mdagi qism jami summaga kiradi. May–dekabr uchun ma’lumot yo‘q.|Сўмдаги қисм жами суммага киради. Май–декабрь учун маълумот йўқ.|Сумовые переводы включены в итог. За май–декабрь данных нет.|Soʻm amounts are included in totals. May–December monthly data are unavailable.')+'</p><div style="overflow:auto">'+table([['',t('Kirim|Кирим|Получено|Received'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm'),t('Chiqim|Чиқим|Отправлено|Sent'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm')],...rows])+'</div><a href="'+d.early.source_url+'">CBU · 2018 I–IV · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a></details>'
+ return '<details id="earlyTransfers"><summary>'+label+' <small>2018 I–IV</small></summary><p>'+unit+' · '+t('So‘mdagi qism jami summaga kiradi. May–dekabr uchun ma’lumot yo‘q.|Сўмдаги қисм жами суммага киради. Май–декабрь учун маълумот йўқ.|Сумовые переводы включены в итог. За май–декабрь данных нет.|Soʻm amounts are included in totals. May–December monthly data are unavailable.')+'</p><div style="overflow:auto">'+table([['',t('Kirim|Кирим|Получено|Received'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm'),t('Chiqim|Чиқим|Отправлено|Sent'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm')],...rows])+ '</div></details>'
 }
 const options=(list,value)=>list.map(x=>'<option '+(x==value?'selected':'')+'>'+x+'</option>').join('')
 function panels(date,unit){
@@ -748,7 +752,7 @@ function panels(date,unit){
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2><small>2024 · 2025 · 01–06/2025 · 01–06/2026</small>
  <div class=subrow>${labels.map((x,j)=>'<small><i class=dot style="background:'+c[j]+'"></i>'+x+'</small>').join('')}</div>
  ${channels.map(([label,ar])=>'<div class=row><strong>'+label+'</strong><small>'+ar.map(x=>fmt(x)+'%').join(' · ')+'</small></div><div class=channels>'+ar.map((x,j)=>'<span title="'+labels[j]+' '+fmt(x)+'%" style="width:'+x+'%;background:'+c[j]+'"></span>').join('')+'</div>').join('')}
- <p class=story>${t('2026-yilning birinchi yarmida har 100 dollarlik tushumning 51,70 dollari P2P orqali keldi. Bu ulush pul summasiga tegishli. U oluvchilar sonini ko‘rsatmaydi.|2026 йилнинг биринчи ярмида ҳар 100 долларлик тушумнинг 51,70 доллари P2P орқали келди. Бу улуш пул суммасига тегишли. У олувчилар сонини кўрсатмайди.|В первом полугодии 2026 года на P2P пришлось 51,7% суммы поступлений. Доля получателей по этим данным неизвестна.|In the first half of 2026, P2P accounted for 51.7% of incoming value. The share of recipients using P2P is unknown.')}</p><small>${['J','C','K'].map(code=>source(code)).join(' · ')}</small></section>
+ <p class=story>${t('2026-yilning birinchi yarmida har 100 dollarlik tushumning 51,70 dollari P2P orqali keldi. Bu ulush pul summasiga tegishli. U oluvchilar sonini ko‘rsatmaydi.|2026 йилнинг биринчи ярмида ҳар 100 долларлик тушумнинг 51,70 доллари P2P орқали келди. Бу улуш пул суммасига тегишли. У олувчилар сонини кўрсатмайди.|В первом полугодии 2026 года на P2P пришлось 51,7% суммы поступлений. Доля получателей по этим данным неизвестна.|In the first half of 2026, P2P accounted for 51.7% of incoming value. The share of recipients using P2P is unknown.')}</p></section>
  <section class=interactive id=archive><div class=sectionhead><h2>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Архив отчётов|Monthly reports')}</h2><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
  <p class=fine>${t('Oy tanlang. Hisobotlar hozirgi ma’lumotlar asosida qayta hisoblangan.|Ой танланг. Ҳисоботлар ҳозирги маълумотлар асосида қайта ҳисобланган.|Выберите месяц. Отчёты пересчитаны по последним доступным данным.|Select a month. These retrospective briefs use the latest data in this release.')}</p>
  <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></section>
@@ -798,7 +802,7 @@ function wire(date,unit){
   const lastYear=Number(timeline.at(-1)?.[0])
   const chart=timeline.length<2?'':spark(Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null),'#176b60')
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.map(([yr,n])=>[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]))+'<small>'+t('Mavjud davrlar|Мавжуд даврлар|Доступные периоды|Reported periods only')+'</small>'
-  geoLinks.innerHTML=[...new Set(d.countries_csv.trim().split('\n').map(line=>line.trim().split(',')).filter(r=>r[0]==countryYear&&r[1]===mode).map(r=>r[5]))].map(code=>source(code)).join('')+'<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
+  geoLinks.innerHTML='<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
  geoMode.onchange=()=>{mode=geoMode.value;countryYear=0;geo()}
@@ -931,23 +935,18 @@ function headline(a,b,yr,months,date){
   : '<span>'+t('Yillik taqqoslash uchun ma’lumot yo‘q|Йиллик таққослаш учун маълумот йўқ|Нет данных для сравнения год к году|Year-on-year comparison unavailable')+'</span>'
  const previousMonth=mom==null?'':'<span><b>'+percent(mom)+'</b> '+t('oldingi oyga nisbatan|олдинги ойга нисбатан|к предыдущему месяцу|vs the previous month')+'</span>'
  const latestBrief='?report='+monthID(m.length-1)+'&amp;lang='+lang.value+'#archive'
- const {source:sourceCode,release_date:released}=d.series[i]
- const selectedSource=source(sourceCode)
+ const released=d.series[i].release_date
  const releaseDate=released?'<span>'+t('Nashr sanasi|Нашр санаси|Дата публикации|Release date')+' · '+released+'</span>':''
- const outflowSource=d.coverage.find(r=>r.direction==='out'&&r.period===yr+(mm===5?'-H1':mm===8?'-9M':''))
  return '<section class="monthlyLead" aria-labelledby="monthlyTitle"><h2 id="monthlyTitle">'+
  t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i)+'</h2>'+
  '<div class="monthlyAmount"><strong>'+fmt(m[i])+'</strong> <span>'+monthUnit+'</span></div>'+
  '<div class="monthlyChanges">'+monthlyComparison+previousMonth+'</div>'+
- '<div class="figureSource fine">'+selectedSource+releaseDate+'</div></section>'+
+ (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section>'+
  '<div class=range>'+t('Yil boshidan|Йил бошидан|С начала года|Year to date')+' · '+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn)+
  card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn)+
  card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
- '<div class="figureSource fine"><span>'+t('Kirim: oylik summalar yig‘indisi|Кирим: ойлик суммалар йиғиндиси|Поступления: сумма за месяцы|Inflows: sum of monthly figures')+'</span>'+
- [...new Set(d.series.slice(i-mm,i+1).map(r=>r.source))].map(code=>source(code)).join(' ')+
- (outflowSource?'<span>'+t('Chiqim|Чиқим|Исходящие переводы|Outflows')+'</span>'+source(outflowSource.source,outflowSource.source_url):'')+'</div>'+
  insight(date)+
  '<div class="overviewActions"><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
  '<a href="#countries">'+t('Mamlakatlarni ko‘rish|Мамлакатларни кўриш|Переводы по странам|Explore countries')+'</a>'+
@@ -1192,6 +1191,7 @@ function explorer(date,unit){
  '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div>'+
  '<div class=row><small id=matches></small><div class=explorerActions><button id=copyView type=button aria-describedby=viewStatus>'+t('Ko‘rinish havolasini nusxalash|Кўриниш ҳаволасини нусхалаш|Скопировать ссылку на выборку|Copy view link')+'</button><a id=saveRows>↓ CSV</a><a id=saveJson>↓ JSON</a></div></div>'+
  '<small id=viewStatus role=status></small><input id=viewUrl readonly hidden aria-label="'+t('Ko‘rinish havolasi|Кўриниш ҳаволаси|Ссылка на выборку|View link')+'">'+
+ '<details id=viewSources><summary>'+t('Tanlangan ma’lumotlar manbalari|Танланган маълумотлар манбалари|Источники выбранных данных|Sources for this view')+'</summary><ul></ul></details>'+
  '<div class=scrollData tabindex=0><table><thead></thead><tbody></tbody></table></div>'
  const pick=get('seriesPick'),place=get('placePick'),from=get('rangeFrom'),to=get('rangeTo'),metric=get('graphMode')
  if(!Object.hasOwn(names,s.key))s.key='monthly'
@@ -1326,9 +1326,7 @@ function explorer(date,unit){
   if(key.startsWith('early')||key==='monthly'){
    const note=get('seriesNote')
    note.textContent=t('2018-yil yanvar–aprel alohida qatorda. May–dekabr uchun oylik ma’lumot tasdiqlanmagan. 2019-yil yanvardan uzluksiz kirim qatori mavjud.|2018 йил январь–апрель алоҳида қаторда. Май–декабрь учун ойлик маълумот тасдиқланмаган. 2019 йил январдан узлуксиз кирим қатори мавжуд.|Январь–апрель 2018 года показаны отдельно. Данные за май–декабрь не подтверждены. Непрерывный ряд поступлений начинается в январе 2019 года.|January–April 2018 is available separately. Monthly figures for May–December are unverified. Continuous inflows start in January 2019.')+' '
-   const link=document.createElement('a')
-   link.href=d.early.source_url;link.textContent='CBU · 2018 ↗';link.target='_blank';link.rel='noopener'
-   note.append(link)
+
   }
   render()
  }
@@ -1340,19 +1338,22 @@ function explorer(date,unit){
    let x=a.values[s.sort],y=b.values[s.sort]
    return x==null&&y==null?0:x==null?1:y==null?-1:(s.asc?1:-1)*(x<y?-1:x>y?1:0)
   })
-  const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta,t('Manba|Манба|Источник|Source')]
-  root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th>'+(j===4?c:'<button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button>')+'</th>').join('')+'</tr>'
+  const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta]
+  root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th><button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button></th>').join('')+'</tr>'
   root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
   const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
-  function rowSources(codes){
-   if(codes==='WDI'){
+  function dataReference(code){
+   if(code==='WDI'){
     const id=s.key==='paid'?'BM.TRF.PWKR.CD.DT':'BX.TRF.PWKR.CD.DT'
     return '<a href="https://data.worldbank.org/indicator/'+id+'?locations=UZ" target="_blank" rel="noopener">'+t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')+' ↗</a>'
    }
-   if(codes==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
-   return codes.split('+').map(code=>source(code)||code).filter(Boolean).join('<br>')
+   if(code==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
+   return source(code)
   }
-  root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td><td>'+rowSources(r.source)+'</td></tr>').join('')
+  const refs=[...new Set(ordered.flatMap(r=>r.source.split('+')).filter(Boolean))].map(dataReference).filter(Boolean)
+  refs.push('<a href="#references">'+t('Barcha asl hisobotlar|Барча асл ҳисоботлар|Все первоисточники|All original reports')+' ↓</a>')
+  get('viewSources').querySelector('ul').innerHTML=refs.map(link=>'<li>'+link+'</li>').join('')
+  root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td></tr>').join('')
   if(lastPositions)motion.rows(grid,lastPositions)
   const records=ordered.map(r=>({series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
   const csv=[Object.keys(records[0]),...records.map(Object.values)].map(r=>r.join(',')).join('\r\n')
@@ -1510,7 +1511,7 @@ ${panels(date,unit)}
 <p>${t('Masalan, martni tanlasangiz, jami tushum yanvar, fevral va mart oylarida kelgan pulni qamrab oladi. Grafikdagi mart ustuni esa faqat shu oydagi tushumni ko‘rsatadi.|Масалан, мартни танласангиз, жами тушум январь, февраль ва март ойларида келган пулни қамраб олади. Графикдаги март устуни эса фақат шу ойдаги тушумни кўрсатади.|Например, если выбрать март, итоговая сумма покажет поступления за январь, февраль и март вместе. Столбец за март на графике покажет поступления только за этот месяц.|Choose March and the total includes January, February and March. The March bar on the chart shows March alone.')}</p>
 <p class="keyline">${t('«—» Ma’lumot yo‘q. Bu nol degani emas. «≈» Taxminiy summa.|«—» Маълумот йўқ. Бу нол дегани эмас. «≈» Тахминий сумма.|«—» Данных нет. Это не означает ноль. «≈» Приблизительная сумма.|A dash (—) means the figure is unavailable. It does not mean zero. The ≈ sign marks an approximate amount.')}</p>
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
-<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div></details>
+<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div></details>
 <details id=dataChecks><summary>${t('Ma’lumotlar qanday tekshiriladi?|Маълумотлар қандай текширилади?|Как мы проверяем данные|How we check the data')}</summary>
 <div id="uncdf" class="story" style="scroll-margin-top:130px">
 <strong>${t('Uslubiy manba|Услубий манба|Методическое руководство|Methodological reference')} · UNCDF</strong>
@@ -1569,7 +1570,7 @@ try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.get
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}
 draw()
 function openResearchPanel(){
- if(['#evidence','#wdiPanel'].includes(location.hash)){
+ if(['#evidence','#wdiPanel','#references'].includes(location.hash)){
   const panel=document.getElementById(location.hash.slice(1))
   panel.open=true
   panel.scrollIntoView({behavior:'instant'})
@@ -1577,7 +1578,8 @@ function openResearchPanel(){
 }
 addEventListener('hashchange',openResearchPanel)
 document.addEventListener('click',event=>{
- if(event.target.closest('a[href="#wdiPanel"]'))document.getElementById('wdiPanel').open=true
+ const link=event.target.closest('a[href="#wdiPanel"],a[href="#references"]')
+ if(link)document.getElementById(link.hash.slice(1)).open=true
 })
 openResearchPanel()
 </script></html>

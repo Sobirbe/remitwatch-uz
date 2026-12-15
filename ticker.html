@@ -91,6 +91,9 @@ const renderTicker=(()=>{
   const n=(v,digits=2)=>v.toLocaleString(locale==='en'?'en-US':'ru-RU',{minimumFractionDigits:digits,maximumFractionDigits:digits})
   const group=document.createElement('div');group.className='macroSet'
   panel.replaceChildren();node(panel,'h3',title)
+  const reports=node(panel,'a',tr('Pul o‘tkazmalari manbalari|Пул ўтказмалари манбалари|Источники данных о переводах|Remittance sources')+' ↓')
+  reports.href='#references'
+  reports.onclick=()=>{pinned=false;open(false)}
   for(const r of items){
    const name=r.labels[locale],fx=r.unit==='UZS'
    const value=fx?n(r.value)+' UZS':r.unit==='USD_bn'?'$'+n(r.value)+' '+tr('mlrd|млрд|млрд|bn'):n(r.value,r.derived?2:1)+'%'

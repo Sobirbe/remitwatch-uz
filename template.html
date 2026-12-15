@@ -270,10 +270,11 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 .monthlyLead h2{font-size:clamp(19px,2vw,25px);margin:0}
 .monthlyAmount{color:#076859;font-size:15px}
 .monthlyAmount strong{font-size:clamp(32px,5vw,49px);line-height:1.25}
-.monthlyChanges,.figureSource,.overviewActions{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.monthlyChanges,.overviewActions{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .monthlyChanges b{display:inline;font:inherit;font-weight:750;letter-spacing:normal}
-.figureSource{margin-top:7px}
-.figureSource a,#explorer td:last-child a{color:#076859;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;min-height:0;font-size:inherit;overflow-wrap:anywhere}
+#viewSources{margin:8px 0 0;font-size:14px}
+#viewSources summary{color:#076859;cursor:pointer;margin:0;padding:5px 0}
+#viewSources a{color:#076859;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;min-height:0;font-size:inherit;overflow-wrap:anywhere}
 .overviewActions{margin:13px 0;gap:7px}
 .overviewActions a{display:inline-flex;align-items:center;color:#076859}
 #guide[open]{max-height:none;overflow:visible}
@@ -393,7 +394,7 @@ function archiveTable(){
  const fields=['inflow','uzs_in','outflow','uzs_out']
  const rows=d.early.months.map(r=>[r.period,...fields.map(k=>num(r[k]))])
  rows.push(['2018 I–IV',...fields.map(k=>num(sum(d.early.months.map(r=>r[k]))))])
- return '<details id="earlyTransfers"><summary>'+label+' <small>2018 I–IV</small></summary><p>'+unit+' · '+t('So‘mdagi qism jami summaga kiradi. May–dekabr uchun ma’lumot yo‘q.|Сўмдаги қисм жами суммага киради. Май–декабрь учун маълумот йўқ.|Сумовые переводы включены в итог. За май–декабрь данных нет.|Soʻm amounts are included in totals. May–December monthly data are unavailable.')+'</p><div style="overflow:auto">'+table([['',t('Kirim|Кирим|Получено|Received'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm'),t('Chiqim|Чиқим|Отправлено|Sent'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm')],...rows])+'</div><a href="'+d.early.source_url+'">CBU · 2018 I–IV · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a></details>'
+ return '<details id="earlyTransfers"><summary>'+label+' <small>2018 I–IV</small></summary><p>'+unit+' · '+t('So‘mdagi qism jami summaga kiradi. May–dekabr uchun ma’lumot yo‘q.|Сўмдаги қисм жами суммага киради. Май–декабрь учун маълумот йўқ.|Сумовые переводы включены в итог. За май–декабрь данных нет.|Soʻm amounts are included in totals. May–December monthly data are unavailable.')+'</p><div style="overflow:auto">'+table([['',t('Kirim|Кирим|Получено|Received'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm'),t('Chiqim|Чиқим|Отправлено|Sent'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm')],...rows])+ '</div></details>'
 }
 const options=(list,value)=>list.map(x=>'<option '+(x==value?'selected':'')+'>'+x+'</option>').join('')
 function panels(date,unit){
@@ -432,7 +433,7 @@ function panels(date,unit){
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2><small>2024 · 2025 · 01–06/2025 · 01–06/2026</small>
  <div class=subrow>${labels.map((x,j)=>'<small><i class=dot style="background:'+c[j]+'"></i>'+x+'</small>').join('')}</div>
  ${channels.map(([label,ar])=>'<div class=row><strong>'+label+'</strong><small>'+ar.map(x=>fmt(x)+'%').join(' · ')+'</small></div><div class=channels>'+ar.map((x,j)=>'<span title="'+labels[j]+' '+fmt(x)+'%" style="width:'+x+'%;background:'+c[j]+'"></span>').join('')+'</div>').join('')}
- <p class=story>${t('2026-yilning birinchi yarmida har 100 dollarlik tushumning 51,70 dollari P2P orqali keldi. Bu ulush pul summasiga tegishli. U oluvchilar sonini ko‘rsatmaydi.|2026 йилнинг биринчи ярмида ҳар 100 долларлик тушумнинг 51,70 доллари P2P орқали келди. Бу улуш пул суммасига тегишли. У олувчилар сонини кўрсатмайди.|В первом полугодии 2026 года на P2P пришлось 51,7% суммы поступлений. Доля получателей по этим данным неизвестна.|In the first half of 2026, P2P accounted for 51.7% of incoming value. The share of recipients using P2P is unknown.')}</p><small>${['J','C','K'].map(code=>source(code)).join(' · ')}</small></section>
+ <p class=story>${t('2026-yilning birinchi yarmida har 100 dollarlik tushumning 51,70 dollari P2P orqali keldi. Bu ulush pul summasiga tegishli. U oluvchilar sonini ko‘rsatmaydi.|2026 йилнинг биринчи ярмида ҳар 100 долларлик тушумнинг 51,70 доллари P2P орқали келди. Бу улуш пул суммасига тегишли. У олувчилар сонини кўрсатмайди.|В первом полугодии 2026 года на P2P пришлось 51,7% суммы поступлений. Доля получателей по этим данным неизвестна.|In the first half of 2026, P2P accounted for 51.7% of incoming value. The share of recipients using P2P is unknown.')}</p></section>
  <section class=interactive id=archive><div class=sectionhead><h2>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Архив отчётов|Monthly reports')}</h2><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
  <p class=fine>${t('Oy tanlang. Hisobotlar hozirgi ma’lumotlar asosida qayta hisoblangan.|Ой танланг. Ҳисоботлар ҳозирги маълумотлар асосида қайта ҳисобланган.|Выберите месяц. Отчёты пересчитаны по последним доступным данным.|Select a month. These retrospective briefs use the latest data in this release.')}</p>
  <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></section>
@@ -482,7 +483,7 @@ function wire(date,unit){
   const lastYear=Number(timeline.at(-1)?.[0])
   const chart=timeline.length<2?'':spark(Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null),'#176b60')
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.map(([yr,n])=>[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]))+'<small>'+t('Mavjud davrlar|Мавжуд даврлар|Доступные периоды|Reported periods only')+'</small>'
-  geoLinks.innerHTML=[...new Set(d.countries_csv.trim().split('\n').map(line=>line.trim().split(',')).filter(r=>r[0]==countryYear&&r[1]===mode).map(r=>r[5]))].map(code=>source(code)).join('')+'<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
+  geoLinks.innerHTML='<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
  geoMode.onchange=()=>{mode=geoMode.value;countryYear=0;geo()}
@@ -596,7 +597,7 @@ ${panels(date,unit)}
 <p>${t('Masalan, martni tanlasangiz, jami tushum yanvar, fevral va mart oylarida kelgan pulni qamrab oladi. Grafikdagi mart ustuni esa faqat shu oydagi tushumni ko‘rsatadi.|Масалан, мартни танласангиз, жами тушум январь, февраль ва март ойларида келган пулни қамраб олади. Графикдаги март устуни эса фақат шу ойдаги тушумни кўрсатади.|Например, если выбрать март, итоговая сумма покажет поступления за январь, февраль и март вместе. Столбец за март на графике покажет поступления только за этот месяц.|Choose March and the total includes January, February and March. The March bar on the chart shows March alone.')}</p>
 <p class="keyline">${t('«—» Ma’lumot yo‘q. Bu nol degani emas. «≈» Taxminiy summa.|«—» Маълумот йўқ. Бу нол дегани эмас. «≈» Тахминий сумма.|«—» Данных нет. Это не означает ноль. «≈» Приблизительная сумма.|A dash (—) means the figure is unavailable. It does not mean zero. The ≈ sign marks an approximate amount.')}</p>
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
-<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div></details>
+<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div></details>
 <details id=dataChecks><summary>${t('Ma’lumotlar qanday tekshiriladi?|Маълумотлар қандай текширилади?|Как мы проверяем данные|How we check the data')}</summary>
 <div id="uncdf" class="story" style="scroll-margin-top:130px">
 <strong>${t('Uslubiy manba|Услубий манба|Методическое руководство|Methodological reference')} · UNCDF</strong>
@@ -655,7 +656,7 @@ try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.get
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}
 draw()
 function openResearchPanel(){
- if(['#evidence','#wdiPanel'].includes(location.hash)){
+ if(['#evidence','#wdiPanel','#references'].includes(location.hash)){
   const panel=document.getElementById(location.hash.slice(1))
   panel.open=true
   panel.scrollIntoView({behavior:'instant'})
@@ -663,7 +664,8 @@ function openResearchPanel(){
 }
 addEventListener('hashchange',openResearchPanel)
 document.addEventListener('click',event=>{
- if(event.target.closest('a[href="#wdiPanel"]'))document.getElementById('wdiPanel').open=true
+ const link=event.target.closest('a[href="#wdiPanel"],a[href="#references"]')
+ if(link)document.getElementById(link.hash.slice(1)).open=true
 })
 openResearchPanel()
 </script></html>

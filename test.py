@@ -26,10 +26,14 @@ with sync_playwright() as p:
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.locator('.welcome').count()==1
    assert tab.locator('.overviewActions a').count()==3
-   assert tab.locator('.monthlyLead a[href$="#page=8"]').count()==1
+   assert tab.locator('.monthlyLead a[href*="cbu.uz"]').count()==0
    assert '+4.8%' in tab.inner_text('.monthlyLead').replace(',','.')
    assert '+8.9%' in tab.inner_text('.stats').replace(',','.')
-   assert tab.locator('#explorer tbody tr[data-id="2026-09"] td:last-child a[href$="#page=8"]').count()==1
+   assert tab.locator('#explorer tbody td a').count()==0
+   assert not tab.locator('#viewSources a[href$="#page=8"]').is_visible()
+   tab.locator('#viewSources summary').click()
+   assert tab.locator('#viewSources a[href$="#page=8"]').count()==1
+   tab.locator('#viewSources summary').click()
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
     assert tab.locator('#profile .spark path').get_attribute('d').count('M')==2

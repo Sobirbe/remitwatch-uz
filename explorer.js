@@ -39,6 +39,7 @@ function explorer(date,unit){
  '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div>'+
  '<div class=row><small id=matches></small><div class=explorerActions><button id=copyView type=button aria-describedby=viewStatus>'+t('Ko‘rinish havolasini nusxalash|Кўриниш ҳаволасини нусхалаш|Скопировать ссылку на выборку|Copy view link')+'</button><a id=saveRows>↓ CSV</a><a id=saveJson>↓ JSON</a></div></div>'+
  '<small id=viewStatus role=status></small><input id=viewUrl readonly hidden aria-label="'+t('Ko‘rinish havolasi|Кўриниш ҳаволаси|Ссылка на выборку|View link')+'">'+
+ '<details id=viewSources><summary>'+t('Tanlangan ma’lumotlar manbalari|Танланган маълумотлар манбалари|Источники выбранных данных|Sources for this view')+'</summary><ul></ul></details>'+
  '<div class=scrollData tabindex=0><table><thead></thead><tbody></tbody></table></div>'
  const pick=get('seriesPick'),place=get('placePick'),from=get('rangeFrom'),to=get('rangeTo'),metric=get('graphMode')
  if(!Object.hasOwn(names,s.key))s.key='monthly'
@@ -173,9 +174,7 @@ function explorer(date,unit){
   if(key.startsWith('early')||key==='monthly'){
    const note=get('seriesNote')
    note.textContent=t('2018-yil yanvar–aprel alohida qatorda. May–dekabr uchun oylik ma’lumot tasdiqlanmagan. 2019-yil yanvardan uzluksiz kirim qatori mavjud.|2018 йил январь–апрель алоҳида қаторда. Май–декабрь учун ойлик маълумот тасдиқланмаган. 2019 йил январдан узлуксиз кирим қатори мавжуд.|Январь–апрель 2018 года показаны отдельно. Данные за май–декабрь не подтверждены. Непрерывный ряд поступлений начинается в январе 2019 года.|January–April 2018 is available separately. Monthly figures for May–December are unverified. Continuous inflows start in January 2019.')+' '
-   const link=document.createElement('a')
-   link.href=d.early.source_url;link.textContent='CBU · 2018 ↗';link.target='_blank';link.rel='noopener'
-   note.append(link)
+
   }
   render()
  }
@@ -187,19 +186,22 @@ function explorer(date,unit){
    let x=a.values[s.sort],y=b.values[s.sort]
    return x==null&&y==null?0:x==null?1:y==null?-1:(s.asc?1:-1)*(x<y?-1:x>y?1:0)
   })
-  const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta,t('Manba|Манба|Источник|Source')]
-  root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th>'+(j===4?c:'<button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button>')+'</th>').join('')+'</tr>'
+  const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta]
+  root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th><button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button></th>').join('')+'</tr>'
   root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
   const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
-  function rowSources(codes){
-   if(codes==='WDI'){
+  function dataReference(code){
+   if(code==='WDI'){
     const id=s.key==='paid'?'BM.TRF.PWKR.CD.DT':'BX.TRF.PWKR.CD.DT'
     return '<a href="https://data.worldbank.org/indicator/'+id+'?locations=UZ" target="_blank" rel="noopener">'+t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')+' ↗</a>'
    }
-   if(codes==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
-   return codes.split('+').map(code=>source(code)||code).filter(Boolean).join('<br>')
+   if(code==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
+   return source(code)
   }
-  root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td><td>'+rowSources(r.source)+'</td></tr>').join('')
+  const refs=[...new Set(ordered.flatMap(r=>r.source.split('+')).filter(Boolean))].map(dataReference).filter(Boolean)
+  refs.push('<a href="#references">'+t('Barcha asl hisobotlar|Барча асл ҳисоботлар|Все первоисточники|All original reports')+' ↓</a>')
+  get('viewSources').querySelector('ul').innerHTML=refs.map(link=>'<li>'+link+'</li>').join('')
+  root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td></tr>').join('')
   if(lastPositions)motion.rows(grid,lastPositions)
   const records=ordered.map(r=>({series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
   const csv=[Object.keys(records[0]),...records.map(Object.values)].map(r=>r.join(',')).join('\r\n')

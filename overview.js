@@ -13,23 +13,18 @@ function headline(a,b,yr,months,date){
   : '<span>'+t('Yillik taqqoslash uchun ma’lumot yo‘q|Йиллик таққослаш учун маълумот йўқ|Нет данных для сравнения год к году|Year-on-year comparison unavailable')+'</span>'
  const previousMonth=mom==null?'':'<span><b>'+percent(mom)+'</b> '+t('oldingi oyga nisbatan|олдинги ойга нисбатан|к предыдущему месяцу|vs the previous month')+'</span>'
  const latestBrief='?report='+monthID(m.length-1)+'&amp;lang='+lang.value+'#archive'
- const {source:sourceCode,release_date:released}=d.series[i]
- const selectedSource=source(sourceCode)
+ const released=d.series[i].release_date
  const releaseDate=released?'<span>'+t('Nashr sanasi|Нашр санаси|Дата публикации|Release date')+' · '+released+'</span>':''
- const outflowSource=d.coverage.find(r=>r.direction==='out'&&r.period===yr+(mm===5?'-H1':mm===8?'-9M':''))
  return '<section class="monthlyLead" aria-labelledby="monthlyTitle"><h2 id="monthlyTitle">'+
  t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i)+'</h2>'+
  '<div class="monthlyAmount"><strong>'+fmt(m[i])+'</strong> <span>'+monthUnit+'</span></div>'+
  '<div class="monthlyChanges">'+monthlyComparison+previousMonth+'</div>'+
- '<div class="figureSource fine">'+selectedSource+releaseDate+'</div></section>'+
+ (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section>'+
  '<div class=range>'+t('Yil boshidan|Йил бошидан|С начала года|Year to date')+' · '+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn)+
  card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn)+
  card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
- '<div class="figureSource fine"><span>'+t('Kirim: oylik summalar yig‘indisi|Кирим: ойлик суммалар йиғиндиси|Поступления: сумма за месяцы|Inflows: sum of monthly figures')+'</span>'+
- [...new Set(d.series.slice(i-mm,i+1).map(r=>r.source))].map(code=>source(code)).join(' ')+
- (outflowSource?'<span>'+t('Chiqim|Чиқим|Исходящие переводы|Outflows')+'</span>'+source(outflowSource.source,outflowSource.source_url):'')+'</div>'+
  insight(date)+
  '<div class="overviewActions"><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
  '<a href="#countries">'+t('Mamlakatlarni ko‘rish|Мамлакатларни кўриш|Переводы по странам|Explore countries')+'</a>'+
