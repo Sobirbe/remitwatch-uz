@@ -59,25 +59,33 @@ function worldView(now,share,unit,geo){
  const current=map.querySelector('.chosen')?.getAttribute('aria-label')||origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
  map.onmouseleave=map.onfocusout=()=>{mapTip.textContent=current}
 }
-function arrange(date,unit,yr){
+function arrange(date,unit){
  const by=id=>document.getElementById(id)
  function fold(node,label){
   const box=document.createElement('details')
   box.className='interactive extra'
   node.before(box);box.innerHTML='<summary>'+label+'</summary>';box.append(node)
  }
- by('trend').after(by('historicalTotals'))
- fold(by('historicalTotals'),t('Yillik kirim, chiqim va sof kirim|Йиллик кирим, чиқим ва соф кирим|Годовые поступления, выплаты и сальдо|Annual inflows, outflows and balance')+' · 2014–2025')
- const rows=[]
+ const period=t('Davr|Давр|Период|Period')
+ const growthLabel=t('Yillik o‘zgarish|Йиллик ўзгариш|Изменение за год|Year-on-year change')
+ const columns=[period,unit,growthLabel]
+ const monthly=m.slice(0,i+1).map((v,k)=>[date(k),fmt(v),pct(v,m[k-12])]).reverse()
+ const quarterly=[]
  for(let k=0;k+2<=i;k+=3){
   const v=sum(m.slice(k,k+3))
-  rows.unshift([date(k)+' – '+date(k+2),fmt(v),k>=12?pct(v,sum(m.slice(k-12,k-9))):'—'])
+  quarterly.unshift([date(k)+' – '+date(k+2),fmt(v),k>=12?pct(v,sum(m.slice(k-12,k-9))):'—'])
  }
- by('trend').insertAdjacentHTML('beforeend','<details class=interactive><summary>'+t('Choraklik kirim|Чораклик кирим|Приток по кварталам|Quarterly inflows')+' · '+unit+'</summary>'+table(rows)+'</details>')
- by('trend').insertAdjacentHTML('beforeend',archiveTable())
+ const disclosure=(id,title,range,rows)=>'<details id="'+id+'"><summary>'+t(title)+' <small>'+range+'</small></summary>'+
+  (rows.length?'<div class="scrollData" tabindex="0">'+table([columns,...rows])+'</div>':
+  '<p>'+t('To‘liq chorak uchun ma’lumot yo‘q.|Тўлиқ чорак учун маълумот йўқ.|Нет данных за полный квартал.|No complete quarter is available.')+'</p>')+'</details>'
+ const tables=by('trendTables')
+ tables.innerHTML=disclosure('monthlyTable','Oylik jadval|Ойлик жадвал|Таблица по месяцам|Monthly table',date(0)+' – '+date(i),monthly)+
+  disclosure('quarterlyTable','Choraklik tushumlar|Чораклик тушумлар|Поступления по кварталам|Quarterly inflows',unit,quarterly)+archiveTable()
+ tables.append(by('historicalTotals'))
+ fold(by('historicalTotals'),t('Yillik kirim, chiqim va sof kirim|Йиллик кирим, чиқим ва соф кирим|Годовые поступления, выплаты и сальдо|Annual inflows, outflows and balance')+' · 2014–2025')
  by('channels').after(by('warnings'))
  by('warnings').after(by('lab'))
  fold(by('lab'),t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows'))
- by('warnings').append(by('shock').closest('details'))
- fold(by('warnings').querySelector('.fxbox'),t('Valyuta kurslari|Валюта курслари|Валютные курсы|Exchange rates')+' · 13.11–13.12.2026')
+ const advanced=by('lab').closest('details')
+ advanced.after(by('fxContext'),by('shock').closest('details'))
 }

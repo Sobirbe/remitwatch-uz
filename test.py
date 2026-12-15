@@ -53,21 +53,29 @@ with sync_playwright() as p:
    tab.locator('#references summary').click()
    assert tab.locator('#sources a[href="undefined"]').count()==0
    assert '28.47' in tab.text_content('#trend').replace(',','.')
-   for key in ['evidence','costTest']:
-    tab.locator('#'+key).evaluate('e=>e.open=true')
+   assert tab.locator('#costTest').count()==0
+   tab.locator('#evidence').evaluate('e=>e.open=true')
    tab.select_option('#auditPeriod','0')
    assert tab.locator('#auditPeriod option').count()==6
    assert tab.inner_text('#auditResults').count('—')==4
    assert '15170' in ''.join(tab.inner_text('#auditResults').split()).replace(',','')
    tab.select_option('#auditPeriod','1')
    assert tab.locator('#auditResults tr').count()==5
-   tab.select_option('#principal','500')
-   assert '$7' in tab.inner_text('#costResult')
-   tab.locator('#fxLoss').fill('-1')
-   assert tab.inner_text('#costResult')=='—'
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
-   for key in ['evidence','costTest']:
-    tab.locator('#'+key).evaluate('e=>e.open=false')
+   tab.locator('#evidence').evaluate('e=>e.open=false')
+   assert tab.locator('#dataChecks + #wdiPanel').count()==1
+   assert tab.locator('#trendTables > details').count()==4
+   for section in ('monthlyTable','quarterlyTable','earlyTransfers'):
+    details=tab.locator('#'+section)
+    assert not details.locator('table').is_visible()
+    details.locator('summary').click()
+    assert details.locator('table').is_visible()
+    details.locator('summary').click()
+   tab.locator('a[href="#wdiPanel"]').click()
+   assert tab.locator('#wdiPanel #annual').is_visible()
+   if lang=='EN':
+    assert 'seasonal workers' in tab.inner_text('#wdiPanel')
+   tab.locator('#wdiPanel > summary').click()
    assert tab.locator('.welcome > strong').is_visible()
    assert tab.locator('.welcome > p').is_visible()
    assert not tab.locator('.welcome details[open]').count()
@@ -145,9 +153,12 @@ with sync_playwright() as p:
    tab.select_option('#period','91')
    assert tab.locator('.stats b').all_inner_texts()[1:3]==['—','—']
    assert '-4.7%' in tab.inner_text('.monthlyLead').replace(',','.')
+   assert tab.locator('#warnings .signal').count()==0
    if lang=='EN':
-    assert 'Watch threshold not crossed' in tab.locator('#warnings .signal').first.inner_text()
-    assert '≤ −5%' in tab.locator('#warnings .signal').first.inner_text()
+    assert 'No year-on-year decline of 5% or more' in tab.inner_text('#warnings')
+   tab.select_option('#period','14')
+   assert tab.locator('#warnings.has-alerts .signal').count()>=1
+   assert '-23.1%' in tab.locator('#warnings .signal').first.inner_text().replace(',','.')
    assert tab.locator('#world .missing[data-iso=RU]').count()==1
    tab.locator('#world [data-iso=US]').evaluate('e=>e.onclick()')
    assert tab.locator('#rankings [data-cc=US]').get_attribute('aria-pressed')=='true'
@@ -169,6 +180,8 @@ with sync_playwright() as p:
    tab.locator(f'#world [data-iso={code}]').evaluate('e=>e.onclick()')
    assert tab.locator('#world .journey').count()==1
   assert tab.locator('#world .journey').get_attribute('d').endswith('610 110')
+  assert tab.locator('#arrowEnd').get_attribute('markerUnits')=='userSpaceOnUse'
+  assert tab.locator('#arrowEnd').get_attribute('markerWidth')=='8'
   assert tab.evaluate("getComputedStyle(document.querySelector('#macroTape b')).fontSize")=="16px"
   if width>=1020:
    assert tab.evaluate("rankings.getBoundingClientRect().right<=world.getBoundingClientRect().left && world.getBoundingClientRect().right<=profile.getBoundingClientRect().left")

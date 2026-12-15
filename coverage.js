@@ -24,17 +24,3 @@ function evidence(){
  }
  select.onchange()
 }
-function costScenario(){
- const box=document.querySelector('#costTest')
- const title=t('Pul yuborish qancha turadi?|Пул юбориш қанча туради?|Сколько стоит перевод?|How much does a transfer cost?')
- const field=(name,id,value,max)=>'<label>'+name+'<input required type="number" step="any" min="0" max="'+max+'" id="'+id+'" value="'+value+'"></label>'
- box.innerHTML='<summary>'+title+'</summary><p>'+t('Shartli misol. Komissiya alohida to‘lanadi. Kursdagi yo‘qotish yuborilgan summaga nisbatan hisoblanadi.|Шартли мисол. Комиссия алоҳида тўланади. Курсдаги йўқотиш юборилган суммага нисбатан ҳисобланади.|Условный пример. Комиссия уплачивается отдельно. Потери на курсе рассчитываются от суммы перевода.|Illustrative scenario. The fee is paid separately and the exchange rate loss applies to the principal.')+'</p><div class="costFields"><label>'+t('Summa|Сумма|Сумма|Principal')+'<select id="principal"><option value="200">$200</option><option value="500">$500</option></select></label>'+
- field(t('Komissiya|Комиссия|Комиссия|Fee')+' (USD)','feeUsd',2,10000)+field(t('Kursdagi yo‘qotish|Курсдаги йўқотиш|Потери на курсе|FX loss')+' (%)','fxLoss',1,100)+'</div><output id="costResult"></output>'
- const [principal,fee,loss]=box.querySelectorAll('select,input')
- box.oninput=()=>{
-  const fx=+principal.value*loss.valueAsNumber/100,total=fee.valueAsNumber+fx
-  box.querySelector('output').textContent=fee.validity.valid&&loss.validity.valid?
-   t('Jami xarajat|Жами харажат|Итого расходов|Total cost')+' · $'+fmt(fee.valueAsNumber)+' + $'+fmt(fx)+' = $'+fmt(total)+' ('+fmt(100*total/+principal.value)+'%)':'—'
- }
- box.oninput()
-}
