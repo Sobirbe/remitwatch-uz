@@ -5,6 +5,8 @@
 #macroBar :focus-visible{outline:2px solid #9E2A2B;outline-offset:-2px}
 #macroBar #vintage{display:inline-flex;gap:6px;white-space:nowrap;border-left:1px solid #E5E0D8}
 #macroBar #motionToggle{border-right:1px solid #E5E0D8}
+#motionToggle::before{content:"";width:5px;height:11px;border-inline:2px solid currentColor}
+#macroBar[data-still] #motionToggle::before{width:0;height:0;border:6px solid transparent;border-left:9px solid currentColor;border-right:0}
 #macroWindow{flex:1;min-width:0;overflow:hidden;scrollbar-width:none;line-height:36px}
 #macroWindow::-webkit-scrollbar{display:none}
 #macroTape{width:max-content;display:flex;animation:rwTape 42s linear infinite}
@@ -33,7 +35,7 @@
 @media(max-width:480px){#macroBar #vintage{font-size:11px;padding-inline:3px;white-space:normal;line-height:1.05}}
 </style>
 <div id="macroBar" role="region">
- <button id="motionToggle" type="button">Ⅱ</button>
+ <button id="motionToggle" type="button"></button>
  <div id="macroWindow" tabindex="0"><div id="macroTape"></div></div>
  <button id="vintage" type="button" aria-expanded="false" aria-controls="syncBox"><span id="vintageText"></span><span class="syncIcon">i</span></button>
  <div id="syncBox" hidden></div>
@@ -49,7 +51,6 @@ const renderTicker=(()=>{
   const e=document.createElement(tag);e.textContent=text;parent.append(e);return e
  }
  function control(){
-  toggle.textContent=paused?'▶':'Ⅱ'
   const label=paused?tr('Davom ettirish|Давом эттириш|Продолжить|Play ticker'):tr('To‘xtatish|Тўхтатиш|Приостановить|Pause ticker')
   toggle.title=label;toggle.setAttribute('aria-label',label)
  }
@@ -69,7 +70,7 @@ const renderTicker=(()=>{
   clearTimeout(timer);panel.hidden=!value;bar.toggleAttribute('data-open',value)
   info.setAttribute('aria-expanded',String(value))
  }
- info.onpointerenter=e=>{if(e.pointerType==='mouse')open(true)}
+ info.onpointerenter=e=>{if(e.pointerType==='mouse'&&matchMedia('(min-width:901px) and (hover:hover)').matches)open(true)}
  info.onclick=()=>{pinned=!pinned;open(pinned)}
  panel.onpointerenter=()=>clearTimeout(timer)
  panel.onpointerleave=info.onpointerleave=()=>{if(!pinned)timer=setTimeout(()=>{if(!panel.contains(document.activeElement))open(false)},240)}

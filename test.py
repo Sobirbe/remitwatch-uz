@@ -14,6 +14,9 @@ with sync_playwright() as p:
   tab.click('#motionToggle')
   assert tab.locator('#macroBar[data-still]').count()
   tab.click('#motionToggle')
+  if width<=900:
+   tab.locator('#vintage').hover()
+   assert not tab.is_visible('#syncBox')
   tab.click('#vintage')
   assert tab.locator('#syncBox article').count()==7 and tab.is_visible('#syncBox')
   tab.keyboard.press('Escape')
