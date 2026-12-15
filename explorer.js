@@ -1,4 +1,19 @@
-const researchView={relative:true,groups:{},compare:new URLSearchParams(location.search).get('compare')==='1',places:['KZ','KR','TR','US'],key:'monthly',country:'RU',start:null,end:null,sort:0,asc:false,metric:1}
+const viewParams=new URLSearchParams(location.search)
+const viewSorts=['period','value','prior','change']
+const requestedMetric=viewParams.get('metric')
+const researchView={
+ relative:!['amount','yoy'].includes(requestedMetric),
+ groups:{},
+ compare:viewParams.get('compare')==='1',
+ places:[...new Set((viewParams.get('countries')||'KZ,KR,TR,US').split(',').filter(c=>/^[A-Z]{2}$/.test(c)))].slice(0,5),
+ key:viewParams.get('series')||'monthly',
+ country:viewParams.get('country')||'RU',
+ start:null,end:null,
+ sort:Math.max(0,viewSorts.indexOf(viewParams.get('sort'))),
+ asc:viewParams.get('order')==='asc',
+ metric:['yoy','pp'].includes(requestedMetric)?3:1
+}
+let initialViewRange={from:viewParams.get('from'),to:viewParams.get('to')}
 function explorer(date,unit){
  const root=document.querySelector('#explorer'),get=id=>root.querySelector('#'+id),s=researchView
  const incoming=t('Kirim|Кирим|Поступления|Inflows'),outgoing=t('Chiqim|Чиқим|Выплаты|Outflows'),net=t('Sof kirim|Соф кирим|Сальдо|Balance')
@@ -22,10 +37,11 @@ function explorer(date,unit){
  select('rangeFrom',t('Boshlanishi|Бошланиши|С|From'))+select('rangeTo',t('Tugashi|Тугаши|По|Through'))+'</div>'+
  '<div class=row><select id=graphMode aria-label="'+growthLabel+'"></select><button id=clearRange>'+t('Barcha davrlar|Барча даврлар|Все периоды|All periods')+'</button></div>'+
  '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div>'+
- '<div class=row><small id=matches></small><div><a id=saveRows>↓ CSV</a> <a id=saveJson>↓ JSON</a></div></div>'+
+ '<div class=row><small id=matches></small><div class=explorerActions><button id=copyView type=button aria-describedby=viewStatus>'+t('Ko‘rinish havolasini nusxalash|Кўриниш ҳаволасини нусхалаш|Скопировать ссылку на выборку|Copy view link')+'</button><a id=saveRows>↓ CSV</a><a id=saveJson>↓ JSON</a></div></div>'+
+ '<small id=viewStatus role=status></small><input id=viewUrl readonly hidden aria-label="'+t('Ko‘rinish havolasi|Кўриниш ҳаволаси|Ссылка на выборку|View link')+'">'+
  '<div class=scrollData tabindex=0><table><thead></thead><tbody></tbody></table></div>'
  const pick=get('seriesPick'),place=get('placePick'),from=get('rangeFrom'),to=get('rangeTo'),metric=get('graphMode')
- pick.innerHTML=Object.entries(names).map(([k,v])=>option(k,v,s.key)).join('')
+ if(!Object.hasOwn(names,s.key))s.key='monthly'
  const countries=d.countries_csv.trim().split(/\r?\n/).slice(1).map(x=>x.split(','))
  let rows=[],share=false,description='',measure='',delta=''
  const palette=['#087668','#2655ad','#b04716','#912256','#6742ab']
@@ -53,6 +69,23 @@ function explorer(date,unit){
  function number(v){
   return v==null?'—':(share||s.key.startsWith('early'))?v.toLocaleString(lang.value==='EN'?'en-US':'ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(v)
  }
+ function setupRange(label,defaultStart){
+  const last=rows.length-1
+  if(initialViewRange){
+   const validPeriod=id=>/^\d{4}(?:-(?:0[1-9]|1[0-2]|Q[1-4]))?$/.test(id||'')
+   const {from:low,to:high}=initialViewRange
+   initialViewRange=null
+   let start=validPeriod(low)?rows.findIndex(r=>r.id>=low):defaultStart
+   let end=validPeriod(high)?rows.findLastIndex(r=>r.id<=high):last
+   if(start<0)start=last
+   if(end<0)end=0
+   if(start<=end){s.start=start;s.end=end}
+  }
+  s.start=s.start??defaultStart
+  s.end=s.end??last
+  from.innerHTML=rows.map((r,j)=>option(j,label(r),s.start)).join('')
+  to.innerHTML=rows.map((r,j)=>option(j,label(r),s.end)).join('')
+ }
  function prepare(){
   if(s.compare&&!modes.includes(s.key))s.key='annual'
   pick.innerHTML=Object.entries(names).filter(([k])=>!s.compare||modes.includes(k)).map(([k,v])=>option(k,v,s.key)).join('')
@@ -74,7 +107,7 @@ function explorer(date,unit){
   description=names[key]+(geo.length?' · '+country(s.country):'')
   if(s.compare){
    description=names[key]
-   s.places=s.groups[key]||s.places.filter(c=>codes.includes(c))
+   s.places=(s.groups[key]||s.places).filter(c=>codes.includes(c))
    if(!s.places.length)s.places=codes.slice(0,4)
    s.groups[key]=s.places
    const tools=get('compareTools'),limit=s.places.length===5
@@ -96,7 +129,7 @@ function explorer(date,unit){
     })
     return {id,items}
    })
-   for(const el of [from,to])el.innerHTML=rows.map((r,j)=>option(j,r.id,el===from?s.start??0:s.end??rows.length-1)).join('')
+   setupRange(r=>r.id,0)
    get('seriesNote').textContent=t('Chiziqdagi uzilish yoki chiziqcha ma’lumot yo‘qligini bildiradi.|Чизиқдаги узилиш ёки чизиқча маълумот йўқлигини билдиради.|Разрыв линии или прочерк означает отсутствие данных.|Gaps and dashes indicate missing observations.')+' H1 = '+t('yanvar–iyun|январь–июнь|январь–июнь|January–June')+' · Q1 = '+t('yanvar–mart|январь–март|январь–март|January–March')
    if(calculated)get('seriesNote').textContent=t('Har bir mamlakat summasi shu davrdagi jami kirim yoki chiqimga bo‘linadi. Tanlov ulushlarni o‘zgartirmaydi. Chiziqcha — ma’lumot yo‘q.|Ҳар бир мамлакат суммаси шу даврдаги жами кирим ёки чиқимга бўлинади. Танлов улушларни ўзгартирмайди. Чизиқча — маълумот йўқ.|Сумма по стране делится на весь приток или отток за тот же период. Выбор стран не меняет доли. Прочерк означает отсутствие данных.|Each country’s amount is divided by national inflows or outflows for the same period. Changing the selection leaves shares unchanged. Dashes indicate missing data.')
    render()
@@ -133,10 +166,7 @@ function explorer(date,unit){
    const prev=values.get(r.prev)??null
    return {...r,values:[r.id,r.value,prev,prev==null?null:share?r.value-prev:prev?100*(r.value/prev-1):null]}
   })
-  const last=rows.length-1
-  s.start=s.start??Math.max(0,last-(key==='monthly'?23:rows.length))
-  s.end=s.end??last
-  for(const el of [from,to])el.innerHTML=rows.map((r,j)=>option(j,key==='monthly'?r.label.slice(0,3)+' '+r.id.slice(0,4):r.label,el===from?s.start:s.end)).join('')
+  setupRange(r=>key==='monthly'?r.label.slice(0,3)+' '+r.id.slice(0,4):r.label,key==='monthly'?Math.max(0,rows.length-24):0)
   get('seriesNote').textContent=geo.length?t('Faqat e’lon qilingan davrlar. H1 — yanvar–iyun, Q1 — yanvar–mart.|Фақат эълон қилинган даврлар. H1 — январь–июнь, Q1 — январь–март.|Только опубликованные периоды. H1 — январь–июнь, Q1 — январь–март.|Published periods only. H1 is January–June and Q1 is January–March.'):
    ['received','paid'].includes(key)?t('Jahon banki · shaxsiy pul o‘tkazmalari|Жаҳон банки · шахсий пул ўтказмалари|Всемирный банк · личные переводы|World Bank · personal remittances'):
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
@@ -150,6 +180,8 @@ function explorer(date,unit){
   render()
  }
  function render(sortOnly=false){
+  get('viewStatus').textContent=''
+  get('viewUrl').hidden=true
   s.start=+from.value;s.end=+to.value
   const data=rows.slice(s.start,s.end+1),ordered=data.flatMap(r=>r.items||[r]).sort((a,b)=>{
    let x=a.values[s.sort],y=b.values[s.sort]
@@ -232,5 +264,34 @@ function explorer(date,unit){
   prepare()
  }
  get('clearRange').onclick=()=>{from.value=0;to.value=rows.length-1;render()}
+ get('copyView').onclick=async()=>{
+  const url=new URL(location.pathname,location.href)
+  url.hash='history'
+  url.searchParams.set('series',s.key)
+  if(s.compare){
+   url.searchParams.set('compare','1')
+   url.searchParams.set('countries',s.places.join(','))
+  }else if(!place.parentElement.hidden){
+   url.searchParams.set('country',s.country)
+  }
+  url.searchParams.set('from',rows[s.start].id)
+  url.searchParams.set('to',rows[s.end].id)
+  url.searchParams.set('metric',share?(s.metric===1?'share':'pp'):(s.metric===1?'amount':'yoy'))
+  url.searchParams.set('sort',viewSorts[s.sort])
+  url.searchParams.set('order',s.asc?'asc':'desc')
+  url.searchParams.set('lang',lang.value)
+  const status=get('viewStatus'),field=get('viewUrl')
+  try{
+   await navigator.clipboard.writeText(url.href)
+   field.hidden=true
+   status.textContent=t('Havola nusxalandi. U eng so‘nggi e’lon qilingan ma’lumotlarni ochadi.|Ҳавола нусхаланди. У энг сўнгги эълон қилинган маълумотларни очади.|Ссылка скопирована. По ней откроются последние опубликованные данные.|Link copied. It opens the latest published data.')
+  }catch{
+   status.textContent=t('Quyidagi havolani nusxalang. U eng so‘nggi ma’lumotlarni ochadi.|Қуйидаги ҳаволани нусхаланг. У энг сўнгги маълумотларни очади.|Скопируйте ссылку ниже. По ней откроются последние данные.|Copy the link below. It opens the latest published data.')
+   field.value=url.href
+   field.hidden=false
+   field.focus()
+   field.select()
+  }
+ }
  prepare()
 }

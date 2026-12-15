@@ -202,4 +202,44 @@ with sync_playwright() as p:
   assert tab.locator('#reportbox h1').inner_text()=='September 2026'
   assert tab.locator('#reportbox a[href$="#page=8"]').count()==1
   assert 'Git' not in tab.inner_text('#reportbox')
+  # Copy a filtered comparison and reproduce the ordered export in a fresh page.
+  tab.locator('#dismiss').click()
+  tab.locator('#compareBtn').click()
+  tab.select_option('#seriesPick','half')
+  for code in ('TR','US'):
+   tab.locator('[data-remove='+code+']').click()
+  tab.select_option('#graphMode','pp')
+  tab.locator('#rangeFrom').select_option(label='2020')
+  tab.locator('#rangeTo').select_option(label='2026')
+  tab.locator('#explorer th button').nth(3).click()
+  tab.evaluate("""Object.defineProperty(navigator, 'clipboard', {configurable:true,
+   value:{writeText: async value=>{window.copiedView=value}}})""")
+  tab.locator('#copyView').click()
+  link=tab.evaluate('copiedView')
+  assert 'Link copied' in tab.inner_text('#viewStatus')
+  assert '#history' in link and 'from=2020' in link and 'to=2026' in link
+  fresh=b.new_page(viewport={'width':width,'height':850})
+  fresh.goto(link)
+  assert fresh.input_value('#seriesPick')=='half'
+  assert fresh.input_value('#graphMode')=='pp'
+  assert fresh.locator('#rangeFrom option:checked').inner_text()=='2020'
+  assert fresh.locator('#rangeTo option:checked').inner_text()=='2026'
+  assert fresh.locator('#compareTools [data-remove]').evaluate_all('els=>els.map(el=>el.dataset.remove)')==['KZ','KR']
+  for selector in ('#saveRows','#saveJson'):
+   assert fresh.get_attribute(selector,'href')==tab.get_attribute(selector,'href')
+  assert fresh.evaluate('document.documentElement.scrollWidth')<=width
+
+  # Check the manual-copy fallback with a single-country view and a sparse range.
+  fresh.goto(link.split('?')[0]+'?series=half&country=KR&from=2023&to=2026&metric=yoy&sort=value&order=asc&lang=EN#history')
+  assert fresh.input_value('#placePick')=='KR'
+  assert fresh.input_value('#graphMode')=='3'
+  assert fresh.locator('#rangeFrom option:checked').inner_text()=='2024'
+  fresh.evaluate("""Object.defineProperty(navigator, 'clipboard', {configurable:true,
+   value:{writeText: async()=>{throw new Error('Clipboard unavailable')}}})""")
+  fresh.locator('#copyView').click()
+  assert 'country=KR' in fresh.input_value('#viewUrl') and fresh.locator('#viewUrl').is_visible()
+  fresh.goto(link.split('?')[0]+'?series=__proto__&compare=1&countries=ZZ&from=bad&to=1900&metric=bad#history')
+  assert fresh.input_value('#seriesPick')=='annual'
+  assert fresh.locator('#explorer tbody tr').count()>0
+  fresh.close()
  b.close()
