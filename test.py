@@ -11,6 +11,18 @@ with sync_playwright() as p:
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
   assert tab.locator('.macroSet:first-child>span').count()==7
+  assert tab.locator('#totals > button').count()==0
+  assert tab.locator('.region-shapes path').count()==14
+  assert tab.locator('.region-dot').count()==14
+  assert tab.locator('.region-dot[data-region="UZ-TO"],.region-dot[data-region="UZ-TK"]').count()==2
+  assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='region-beat'
+  tab.locator('#regionMotion').click()
+  assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
+  tab.select_option('#period','91')
+  assert tab.locator('.region-figure[data-paused]').count()==1
+  tab.select_option('#period','92')
+  tab.locator('#regionMotion').click()
+
   tab.click('#motionToggle')
   assert tab.locator('#macroBar[data-still]').count()
   tab.click('#motionToggle')
@@ -195,6 +207,7 @@ with sync_playwright() as p:
     !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue,.fxgrid div')) &&
     getComputedStyle(document.querySelector('#world .chosen')).transitionDuration==='0s'"""
   tab.wait_for_function(still,timeout=5000)
+  assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
   tab.locator('#explorer th button').first.click()
   assert tab.evaluate(still)
   for link in ['trend','countries','warnings','archive','history','overview']:

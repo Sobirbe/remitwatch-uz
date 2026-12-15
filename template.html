@@ -20,7 +20,6 @@ h1{font-size:clamp(31px,3.7vw,48px);margin:10px 0 22px}h2{font-size:26px}main{pa
 main>small{color:var(--red);font-size:12px;letter-spacing:.085em;text-transform:uppercase;font-weight:650}
 section,article,footer{background:#fffefa;border:1px solid var(--line);border-radius:5px;padding:24px;min-width:0;margin:18px 0}article{margin:0}
 .controls,.step{display:flex;align-items:center;gap:8px}.controls{justify-content:space-between;flex-wrap:wrap;margin-bottom:17px}.step{gap:0}.step>*{border-radius:0}.step button{font:22px/1 var(--serif);padding:0;width:42px}.step button:first-child{border-radius:4px 0 0 4px;border-right:0}.step button:last-child{border-radius:0 4px 4px 0;border-left:0}.step button:disabled{color:#a8aaa4;cursor:default}.step select{font-weight:600}
-.controls>button{background:var(--ink);color:white;padding-inline:18px}
 .grid{gap:16px}.grid:first-of-type{gap:0}.stats{grid-template-columns:repeat(3,1fr);gap:0;background:#fffefa;border-block:1px solid var(--ink)}
 .stats article{border:0;border-radius:0;background:none;font-size:14px;color:var(--muted);padding:20px 24px}.stats article+article{border-left:1px solid var(--line)}
 .stats b{font:600 clamp(32px,3.4vw,46px)/1.15 var(--serif);color:var(--ink);margin:5px 0}.stats article:first-child b{color:var(--red)}.stats small{font-size:15px;color:var(--ink);font-weight:550}
@@ -47,7 +46,7 @@ main,nav{padding-inline:14px}main{padding-top:21px}body{font-size:15px}.grid:not
 .brand{font-size:19px;gap:5px}.brand svg{width:27px}#lang{font-size:13px;max-width:112px}h1{font-size:31px;margin-bottom:16px}h2{font-size:22px}
 main>small{font-size:10px;letter-spacing:.04em}.stats{grid-template-columns:1fr 1fr}.stats article{padding:12px 10px;font-size:12px}.stats small{font-size:13px}.stats b{font-size:28px}
 .stats article:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center}.stats article:first-child b{grid-row:1/3;grid-column:2;font-size:37px;margin:0}.stats article:nth-child(2){border-left:0}
-section,article,footer{padding:15px;margin-block:12px}article{margin:0}.controls>button{padding:8px 12px}.controls>button span{display:none}.step select{font-size:14px;max-width:46vw}.tabs{gap:19px}
+section,article,footer{padding:15px;margin-block:12px}article{margin:0}.step select{font-size:14px;max-width:46vw}.tabs{gap:19px}
 #plot{height:185px;gap:1.5%}.group small{font-size:10px}.group .bar{width:46%}#trend .row{gap:6px}#trend .row span{font-size:12px}#trend h2{font-size:21px}#tip{font-size:13px}
 td{font-size:13px;overflow-wrap:anywhere}#countries{margin-top:26px}#history p,footer p,#trend p{font-size:13px}footer{padding-bottom:58px}
 }
@@ -294,6 +293,32 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #sources summary{padding:10px 0;cursor:pointer;color:#076859}
 #sources .reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding-bottom:14px}
 #sources>.row{margin-top:18px;flex-wrap:wrap}
+
+.regional-hero{display:grid;grid-template-columns:minmax(180px,248px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.regional-hero .welcome{margin-bottom:18px}
+.region-figure{margin:10px 0 18px;padding:12px;background:#f8f6f4;border:1px solid #ebe3df;border-radius:10px}
+.region-map{display:block;width:100%;height:auto}
+.region-shapes{fill:#ecdcd9;stroke:#fff;stroke-width:1.1;stroke-linejoin:round;fill-rule:evenodd}
+.region-dot{fill:#871d3b;stroke:white;stroke-width:.75;transform-box:fill-box;transform-origin:center;animation:region-beat 4.8s ease-in-out var(--beat) infinite}
+@keyframes region-beat{
+ 0%,100%{opacity:.36;transform:scale(.78)}
+ 16%,30%{opacity:1;transform:scale(1.22)}
+ 23%,60%{opacity:.66;transform:scale(.94)}
+}
+.region-figure[data-paused] .region-dot{animation:none}
+.region-figure figcaption{font-size:13px;line-height:1.35;color:#43525b}
+#regionMapLabel{display:block;font-weight:700;color:#602038;margin-bottom:3px}
+.region-tools{display:flex;gap:4px 9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:5px}
+.region-tools a,.region-tools button{font:inherit;font-size:10px;min-height:24px;padding:3px 0;color:#506169;background:none;border:0;text-decoration:underline;text-underline-offset:2px}
+#regionMotion{font-size:12px}
+@media screen and (min-width:1120px){.regional-hero{margin-left:max(-80px,calc((1120px - 100vw)/2))}}
+@media screen and (max-width:759px){
+ .regional-hero{display:block}
+ .region-figure{display:grid;grid-template-columns:minmax(125px,46%) minmax(0,1fr);gap:8px;align-items:center;max-width:420px;margin:0 0 12px;padding:8px}
+ .region-figure figcaption{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#regionMotion{display:none}}
+@media print{.regional-hero{display:block}.region-figure{display:none}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 14H26L21 9M28 22H10L15 27" fill="none" stroke="white" stroke-width="2.3"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
@@ -313,7 +338,7 @@ const links=[
 
 
 ]
-let scrollTick=false,active='',shockValue=10,annualYear=Object.keys(d.w).at(-1)
+let scrollTick=false,active='',shockValue=10,regionMotionPaused=false,annualYear=Object.keys(d.w).at(-1)
 function hint(){tabs.classList.toggle('more',tabs.scrollLeft+tabs.clientWidth<tabs.scrollWidth-2)}
 tabs.onscroll=hint
 function track(){
@@ -566,6 +591,12 @@ document.documentElement.lang=['uz-Latn','uz-Cyrl','ru','en'][lang.selectedIndex
 const months=t('Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|January February March April May June July August September October November December').split(' ')
 let date=k=>months[k%12]+' '+(2019+Math.floor(k/12)),y=Math.floor(i/12),a=sum(m.slice(y*12,i+1)),b=sum(m.slice((y-1)*12,i-11)),unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million'),h=t('2025-yil yanvar–iyun|2025 йил январь–июнь|Январь–июнь 2025|January–June 2025'),yr=2019+y
 app.innerHTML=`<div id=overview></div>
+<div class=regional-hero><figure class=region-figure ${regionMotionPaused?'data-paused':''}>
+__REGIONAL_MAP__
+<figcaption><span id=regionMapLabel>${t('O‘zbekistonning 14 hududi|Ўзбекистоннинг 14 ҳудуди|14 регионов Узбекистана|Uzbekistan’s 14 regions')}</span>
+${t('Pul o‘tkazmalari hududlardagi oilalarni qo‘llab-quvvatlaydi.|Пул ўтказмалари ҳудудлардаги оилаларни қўллаб-қувватлайди.|Денежные переводы поддерживают семьи во всех регионах.|Remittances support families across the country.')}
+<div class=region-tools><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><button type=button id=regionMotion></button></div>
+</figcaption></figure><div>
 <h1>${t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')}</h1>
 <div class=welcome><strong>${t('RemitWatch UZ platformasiga xush kelibsiz!|RemitWatch UZ платформасига хуш келибсиз!|Добро пожаловать на RemitWatch UZ!|Welcome to RemitWatch UZ!')}</strong>
 <p>${t('O‘zbekistonga xorijdan qancha pul keladi va mamlakatimizdan chet elga qancha pul yuboriladi? RemitWatch UZ shu savollarga rasmiy ma’lumotlar asosida javob topishga yordam beradi. Quyida oyni tanlab, tushumlarni o‘tgan yilning shu oyi bilan taqqoslang. Interaktiv xaritada pul o‘tkazmalari yo‘nalishlarini ko‘rishingiz, jadvallardagi ma’lumotlarni esa o‘z tahlilingiz uchun yuklab olishingiz mumkin.|Ўзбекистонга хориждан қанча пул келади ва мамлакатимиздан чет элга қанча пул юборилади? RemitWatch UZ шу саволларга расмий маълумотлар асосида жавоб топишга ёрдам беради. Қуйида ойни танлаб, тушумларни ўтган йилнинг шу ойи билан таққосланг. Интерактив харитада пул ўтказмалари йўналишларини кўришингиз, жадваллардаги маълумотларни эса ўз таҳлилингиз учун юклаб олишингиз мумкин.|Сколько денег переводят в Узбекистан из-за рубежа и сколько отправляют за границу? На RemitWatch UZ мы собрали официальную статистику, чтобы помочь вам ответить на эти вопросы. Выберите месяц ниже и сравните поступления с тем же месяцем прошлого года. На интерактивной карте можно изучить направления переводов, а данные из таблиц — скачать для собственного анализа.|How much money do people send to and from Uzbekistan? RemitWatch UZ brings together official statistics to help you explore both flows. Choose a month below to compare inflows with the same month a year earlier. Explore transfer routes on the interactive map or download the data for your own analysis.')}</p>
@@ -573,8 +604,8 @@ app.innerHTML=`<div id=overview></div>
 <p><b>Sobir Shukurov</b> · ${t('Loyiha muallifi|Лойиҳа муаллифи|Автор проекта|Project creator')}<br><a href="https://imrs.uz/" target="_blank" rel="noopener">${t('Makroiqtisodiy va hududiy tadqiqotlar instituti|Макроиқтисодий ва ҳудудий тадқиқотлар институти|Институт макроэкономических и региональных исследований|Institute for Macroeconomic and Regional Studies')} (IMRS)</a></p>
 <p>${t('RemitWatch UZ mustaqil loyiha. Tahlillar muallifning shaxsiy fikrini aks ettiradi.|RemitWatch UZ мустақил лойиҳа. Таҳлиллар муаллифнинг шахсий фикрини акс эттиради.|RemitWatch UZ — независимый проект. Выводы отражают личное мнение автора.|RemitWatch UZ is an independent project. The analysis reflects the author’s own views.')}</p>
 <p>${t('O‘zbekiston Respublikasi Markaziy banki pul o‘tkazmalari haqidagi ma’lumotlarni turli sharh va byulletenlarda e’lon qiladi. Turli davrlarni taqqoslash uchun tadqiqotchilar va tahlilchilar ko‘pincha bir nechta PDF hujjatdagi jadvallarni qo‘lda birlashtirishiga to‘g‘ri keladi.|Ўзбекистон Республикаси Марказий банки пул ўтказмалари ҳақидаги маълумотларни турли шарҳ ва бюллетенларда эълон қилади. Турли даврларни таққослаш учун тадқиқотчилар ва таҳлилчилар кўпинча бир нечта PDF ҳужжатдаги жадвалларни қўлда бирлаштиришига тўғри келади.|Центральный банк Республики Узбекистан публикует статистику переводов в разных обзорах и бюллетенях. Чтобы сопоставить данные за несколько лет, исследователям и аналитикам часто приходится вручную сводить таблицы из нескольких PDF-документов.|The Central Bank of Uzbekistan publishes transfer statistics across periodic reviews and bulletins. To compare flows over time, researchers and policy analysts often have to extract and reconcile tables from several PDFs.')}</p>
-<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p></details></div>
-<div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div><button onclick="print()">↓ PDF<span> · ${t('Chop etish|Чоп этиш|Печать отчёта|Print report')}</span></button></div>
+<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p></details></div></div></div>
+<div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div></div>
 <div class=scope>${t('Tanlangan oy bo‘yicha yil boshidan jami tushum, oylik dinamika va xavf ko‘rsatkichlari yangilanadi. Mamlakatlar va kanallar uchun davr alohida ko‘rsatilgan.|Танланган ой бўйича йил бошидан жами тушум, ойлик динамика ва хавф кўрсаткичлари янгиланади. Мамлакатлар ва каналлар учун давр алоҳида кўрсатилган.|Месяц задаёт итог с начала года, динамику и сигналы риска. У стран и каналов свои периоды.|The month selector updates inflows, year-to-date totals and flow alerts. Countries and channels have their own reporting periods.')}</div>
 ${headline(a,b,yr,months,date)}
 ${visitorGuide()}
@@ -615,6 +646,16 @@ ${panels(date,unit)}
 <div class=row><small>${Object.keys(d.w)[0]}</small><small>${Object.keys(d.w).at(-1)}</small></div><output id=annual></output>
 <details id=wdiTable><summary>${t('Yillik jadval|Йиллик жадвал|Таблица по годам|Annual table')} · ${unit}</summary><div class=scrollData>${table([['WDI',t('Kirim|Кирим|Получено|Received'),t('Chiqim|Чиқим|Отправлено|Paid')],...Object.entries(d.w).reverse().map(([k,v])=>[k,fmt(v.received),fmt(v.paid)])])}</div></details></details>
 <div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
+const mapMotion=document.getElementById('regionMotion')
+function displayMapMotion(){
+ mapMotion.closest('figure').toggleAttribute('data-paused',regionMotionPaused)
+ mapMotion.textContent=regionMotionPaused?t('Davom ettirish|Давом эттириш|Возобновить|Play'):t('To‘xtatish|Тўхтатиш|Пауза|Pause')
+ mapMotion.setAttribute('aria-label',regionMotionPaused?
+  t('Xarita animatsiyasini davom ettirish|Харита анимациясини давом эттириш|Возобновить анимацию карты|Play map animation'):
+  t('Xarita animatsiyasini to‘xtatish|Харита анимациясини тўхтатиш|Приостановить анимацию карты|Pause map animation'))
+}
+mapMotion.onclick=()=>{regionMotionPaused=!regionMotionPaused;displayMapMotion()}
+displayMapMotion()
 labView()
 wire(date,unit)
 arrange(date,unit)
