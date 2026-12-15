@@ -4,27 +4,37 @@ function headline(a,b,yr,months,date){
  const range=(mm?months[0]+'–'+(lang.value==='EN'?months[mm]:months[mm].toLowerCase()):months[0])+' '+yr
  const bn=t('mlrd AQSH dollari|млрд АҚШ доллари|млрд долл. США|USD billion')
  const value=n=>(n/1000).toLocaleString(lang.value==='EN'?'en-US':'ru-RU',{maximumFractionDigits:2,minimumFractionDigits:1})
- const digits=n=>fmt(Math.abs(n))
- function change(v){
-  if(Math.abs(v)<.05)return t('o‘zgarmadi|ўзгармади|без изменений|was unchanged')
-  const p=digits(v)
-  return v>0?t(p+' foizga oshdi|'+p+' фоизга ошди|рост на '+p+'%|rose by '+p+'%'):t(p+' foizga kamaydi|'+p+' фоизга камайди|снижение на '+p+'%|fell by '+p+'%')
- }
  const note=t('Bu davr uchun ma’lumot yo‘q|Бу давр учун маълумот йўқ|Нет данных за период|Unavailable for this period')
  const same=t('O‘tgan yilning shu davriga nisbatan|Ўтган йилнинг шу даврига нисбатан|К тому же периоду прошлого года|Same period last year')
  const balance=t('Sof kirim|Соф кирим|Сальдо|Net inflows')
- const story=t('O‘zbekistonga '+value(a)+' mlrd AQSH dollari kelib tushdi.|Ўзбекистонга '+value(a)+' млрд АҚШ доллари келиб тушди.|В Узбекистан поступило '+value(a)+' млрд долларов США.|Uzbekistan received $'+value(a)+' billion.')
- const title=rate==null?t('Pul o‘tkazmalari|Пул ўтказмалари|Переводы|Transfers'):t('Yil boshidan tushumlar |Йил бошидан тушумлар |С начала года к прошлому году — |Year-to-date inflows ')+change(rate)
- const monthly=mom==null?'':t('O‘tgan oyga nisbatan tushum |Ўтган ойга нисбатан тушум |К предыдущему месяцу — |Compared with the previous month, inflows ')+change(mom)+'.'
- const sentence=lang.value==='UZ'?months[mm]+' oyida '+fmt(m[i])+' mln dollar kelib tushdi. '+monthly:lang.value==='CY'?months[mm]+' ойида '+fmt(m[i])+' млн доллар келиб тушди. '+monthly:date(i)+' · '+fmt(m[i])+(lang.value==='RU'?' млн долл. США. ':' million USD. ')+monthly
- return '<div class=range>'+range+'</div><div class="grid stats">'+
+ const monthUnit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
+ const monthlyComparison=i>=12
+  ? '<span><b>'+percent(growth(i))+'</b> '+t('o‘tgan yilning shu oyiga nisbatan|ўтган йилнинг шу ойига нисбатан|к тому же месяцу прошлого года|vs the same month last year')+'</span>'
+  : '<span>'+t('Yillik taqqoslash uchun ma’lumot yo‘q|Йиллик таққослаш учун маълумот йўқ|Нет данных для сравнения год к году|Year-on-year comparison unavailable')+'</span>'
+ const previousMonth=mom==null?'':'<span><b>'+percent(mom)+'</b> '+t('oldingi oyga nisbatan|олдинги ойга нисбатан|к предыдущему месяцу|vs the previous month')+'</span>'
+ const latestBrief='?report='+monthID(m.length-1)+'&amp;lang='+lang.value+'#archive'
+ const {source:sourceCode,release_date:released}=d.series[i]
+ const selectedSource=source(sourceCode)
+ const releaseDate=released?'<span>'+t('Nashr sanasi|Нашр санаси|Дата публикации|Release date')+' · '+released+'</span>':''
+ const outflowSource=d.coverage.find(r=>r.direction==='out'&&r.period===yr+(mm===5?'-H1':mm===8?'-9M':''))
+ return '<section class="monthlyLead" aria-labelledby="monthlyTitle"><h2 id="monthlyTitle">'+
+ t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i)+'</h2>'+
+ '<div class="monthlyAmount"><strong>'+fmt(m[i])+'</strong> <span>'+monthUnit+'</span></div>'+
+ '<div class="monthlyChanges">'+monthlyComparison+previousMonth+'</div>'+
+ '<div class="figureSource fine">'+selectedSource+releaseDate+'</div></section>'+
+ '<div class=range>'+t('Yil boshidan|Йил бошидан|С начала года|Year to date')+' · '+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn)+
  card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn)+
  card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
- '<div class=story><h2>'+title+'</h2><p>'+story+' '+sentence+'</p>'+insight(date)+'</div>'+
- '<p class=fine>'+t('Manba — O‘zbekiston Respublikasi Markaziy banki|Манба — Ўзбекистон Республикаси Марказий банки|Источник — Центральный банк Узбекистана|Source — Central Bank of Uzbekistan')+' · '+t('Oxirgi ma’lumot|Охирги маълумот|Последние данные|Latest available')+' · '+date(m.length-1)+' · <a href="#sources">'+t('Manbalarni ko‘rish|Манбаларни кўриш|Смотреть источники|View sources')+' ↗</a></p>'+
- (i===92?'<div class=fine>'+t('Oylik tushumlar yig‘indisi 15,17 mlrd dollar. Bir xona aniqligida bu 15,2 mlrd dollar. Chiqim va sof kirim yaxlitlangan.|Ойлик тушумлар йиғиндиси 15,17 млрд доллар. Бир хона аниқлигида бу 15,2 млрд доллар. Чиқим ва соф кирим яхлитланган.|Сумма за девять месяцев округляется с 15,17 до 15,2 млрд долларов. Отток и сальдо округлены.|The monthly sum of $15.17 billion rounds to $15.2 billion. Outflows and net inflows are rounded.')+'</div>':'')
+ '<div class="figureSource fine"><span>'+t('Kirim: oylik summalar yig‘indisi|Кирим: ойлик суммалар йиғиндиси|Поступления: сумма за месяцы|Inflows: sum of monthly figures')+'</span>'+
+ [...new Set(d.series.slice(i-mm,i+1).map(r=>r.source))].map(code=>source(code)).join(' ')+
+ (outflowSource?'<span>'+t('Chiqim|Чиқим|Исходящие переводы|Outflows')+'</span>'+source(outflowSource.source,outflowSource.source_url):'')+'</div>'+
+ insight(date)+
+ '<div class="overviewActions"><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
+ '<a href="#countries">'+t('Mamlakatlarni ko‘rish|Мамлакатларни кўриш|Переводы по странам|Explore countries')+'</a>'+
+ '<a href="'+latestBrief+'">'+t('So‘nggi oylik hisobot|Сўнгги ойлик ҳисобот|Последний месячный отчёт|Read the latest brief')+'</a></div>'
+
 }
 function worldView(now,share,unit,geo){
  const map=document.querySelector('#world'), out=mode.endsWith('_out')
@@ -33,7 +43,7 @@ function worldView(now,share,unit,geo){
   p.removeAttribute('tabindex')
   p.removeAttribute('role');p.removeAttribute('aria-label')
   p.onmouseenter=p.onfocus=p.onclick=p.onkeydown=null
-  p.setAttribute('class',cc==='UZ'?'home':cc==='RU'&&now.RU==null?'missing':'')
+  p.setAttribute('class',cc==='UZ'?'home':cc==='RU'&&mode==='half'&&countryYear===2026&&now.RU==null?'missing':'')
   if(!R.names[cc]||now[cc]==null)return
   p.setAttribute('class',cc===selected?'chosen':'mapped')
   p.setAttribute('tabindex','0')
