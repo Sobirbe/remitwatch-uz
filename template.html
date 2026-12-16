@@ -617,8 +617,11 @@ nav .brand svg.mark{width:46px;height:46px;flex-shrink:0}
 .analysisBlock h3{font-size:21px}
 section p,section li{font-size:17px}
 .fine{font-size:15px}
-/* nothing scrolls inside a box */
-#rankings,#profile{height:auto!important;max-height:none!important;overflow:visible!important}
+/* Keep the country profile in normal document flow; bound only the country ranking list. */
+#profile{height:auto!important;max-height:none!important;overflow:visible!important}
+#rankings{height:auto!important;max-height:var(--rank-window,480px)!important;overflow-y:auto!important;overflow-x:hidden!important;grid-auto-rows:max-content;align-content:start;scrollbar-width:thin;scrollbar-color:#9CA8B9 transparent;scrollbar-gutter:stable;overscroll-behavior-y:contain}
+#rankings:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+@media print{#rankings{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto}}
 .scrollData{max-height:none!important;overflow-y:visible!important}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-areas:"lead mid" "rail links"}.heroText,.hero .overviewActions{border-left:0;border-top:1px solid var(--ink);padding:16px 0 0;margin-top:20px}.hero .overviewActions{padding-left:24px;border-left:1px solid var(--rule)}}
 @media(max-width:720px){.hero{grid-template-columns:1fr!important;grid-template-areas:"rail" "lead" "mid" "links"}.heroText{border-top:0!important;margin:0 0 16px!important;padding:0!important}.hero h1{font-size:23px!important}.heroFigure{padding:0!important}.frontMid{border-left:0;border-top:1px solid var(--rule);padding:14px 0 0;margin-top:16px}.hero .overviewActions{padding-left:0;border-left:0}nav .brand{font-size:21px}nav .brand svg.mark{width:30px;height:30px}.tabs a{font-size:15.5px}}
@@ -844,7 +847,7 @@ function panels(date,unit){
   </div>
   <div class=subrow><select id=geoMode aria-label="${t('Davr|Давр|Период|Period type')}">${geoOptions()}</select><select id=geoYear aria-label="${t('Yil|Йил|Год|Year')}"></select></div>
  </div>
- <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>__WORLD__</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>__WORLD__</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
  <div class=subrow id=geoLinks></div>
  </section>
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
@@ -865,6 +868,20 @@ function panels(date,unit){
  ${table([['','RU → UZ','UZ → RU'],...Object.entries(R.russia_mto).map(([year,v])=>[year,...v.map(fmt)])])}<p>Bank of Russia · ${unit} · ${source('O')} ${source('P')}</p></details></section>
 `
 }
+// Fit precisely six ranking rows (five on narrow screens), including variable-height labels.
+function fitCountryRanks(list=document.getElementById('rankings')){
+ if(!list)return
+ const rows=list.querySelectorAll('.rank')
+ const count=matchMedia('(max-width:750px)').matches?5:6
+ if(!rows.length)return
+ if(rows.length<=count){list.style.setProperty('--rank-window','none');return}
+ const last=rows[count-1],rect=list.getBoundingClientRect()
+ const height=Math.ceil(last.getBoundingClientRect().bottom-rect.top+list.scrollTop-list.clientTop)
+ if(height>0)list.style.setProperty('--rank-window',height+'px')
+}
+let rankResizeFrame=0
+addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(()=>fitCountryRanks())})
+if(document.fonts)document.fonts.ready.then(()=>fitCountryRanks())
 function wire(date,unit){
  function geo(){
   const dataset=R[mode],years=Object.keys(dataset).reverse(),share=mode==='q1_pct'
@@ -893,6 +910,7 @@ function wire(date,unit){
   const row=([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>'
   const groups=entries.filter(group)
   rankings.innerHTML=entries.filter(e=>!group(e)).map(row).join('')+(groups.length?'<div class="aggregate">'+t('Hududlar va boshqa toifalar|Ҳудудлар ва бошқа тоифалар|Регионы и прочие категории|Regions and other categories')+'</div>'+groups.map(row).join(''):'')
+  fitCountryRanks(rankings)
   rankings.scrollTop=oldScroll
   const activeRow=rankings.querySelector('[aria-pressed=true]')?.getBoundingClientRect(),bounds=rankings.getBoundingClientRect()
   if(activeRow&&(activeRow.top<bounds.top||activeRow.bottom>bounds.bottom))

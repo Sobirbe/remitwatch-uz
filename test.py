@@ -97,6 +97,17 @@ with sync_playwright() as p:
    tab.locator('.welcome details summary').click()
    assert 'Sobir Shukurov' in tab.text_content('.welcome') and 'IMRS' in tab.text_content('.welcome')
    assert tab.locator('#rankings .aggregate').count()==1
+   ranking_window=tab.locator('#rankings').evaluate("""e=>{
+    const old=e.scrollTop;e.scrollTop=0;
+    const rows=[...e.querySelectorAll('.rank')],edge=e.getBoundingClientRect().top+e.clientHeight;
+    const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length;
+    const limit=matchMedia('(max-width:750px)').matches?5:6;
+    e.scrollTop=e.scrollHeight;const scrolled=e.scrollTop>0;e.scrollTop=old;
+    return {visible,total:rows.length,limit,scrolled,overflow:getComputedStyle(e).overflowY};
+   }""")
+   assert ranking_window['visible']<=ranking_window['limit']
+   if ranking_window['total']>ranking_window['limit']:
+    assert ranking_window['scrolled'] and ranking_window['overflow']=='auto'
    assert tab.locator('#world .traveller').count()==1
    assert tab.locator('#sources .keyline').is_visible()
    assert not tab.locator('#references .reports').is_visible()
