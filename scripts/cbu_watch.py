@@ -35,13 +35,14 @@ ALT = {8: ['sentyabr'], 9: ['oktyabr']}
 
 def fetch(url, tries=3):
     for attempt in range(tries):
+        time.sleep(0.8)  # be gentle with cbu.uz; it refuses bursts
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
         except Exception:
             if attempt == tries - 1:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(3 * 2 ** attempt)
 
 
 def pdf_text(raw):
