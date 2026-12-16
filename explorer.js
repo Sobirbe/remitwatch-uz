@@ -12,7 +12,8 @@ const researchView={
  start:null,end:null,
  sort:Math.max(0,viewSorts.indexOf(viewParams.get('sort'))),
  asc:viewParams.get('order')==='asc',
- metric:['yoy','pp'].includes(requestedMetric)?3:1
+ metric:['yoy','pp'].includes(requestedMetric)?3:1,
+ projection:viewParams.get('projection')!=='0'
 }
 let initialViewRange={from:viewParams.get('from'),to:viewParams.get('to')}
 function explorer(date,unit){
@@ -43,8 +44,8 @@ function explorer(date,unit){
  '<div class=filters><div class=indicator-filter>'+select('seriesPick',t('Ko‘rsatkich|Кўрсаткич|Показатель|Indicator'))+
  '<button id=seriesMore type=button aria-controls=seriesPick></button></div>'+select('placePick',t('Mamlakat|Мамлакат|Страна|Country'))+
  select('rangeFrom',t('Boshlanishi|Бошланиши|С|From'))+select('rangeTo',t('Tugashi|Тугаши|По|Through'))+'</div>'+
- '<div class=row><select id=graphMode aria-label="'+growthLabel+'"></select><button id=clearRange>'+t('Barcha davrlar|Барча даврлар|Все периоды|All periods')+'</button></div>'+
- '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div>'+
+ '<div class=row><select id=graphMode aria-label="'+growthLabel+'"></select><label id=projToggle class=projToggle hidden><input type=checkbox id=showProj> '+t('Model prognozini ko‘rsatish|Модель прогнозини кўрсатиш|Показать модельный прогноз|Show model projection')+'</label><button id=clearRange>'+t('Barcha davrlar|Барча даврлар|Все периоды|All periods')+'</button></div>'+
+ '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div><div id=projInfo hidden></div>'+
  '<div class=row><small id=matches></small><div class=explorerActions><button id=copyView type=button aria-describedby=viewStatus>'+t('Ko‘rinish havolasini nusxalash|Кўриниш ҳаволасини нусхалаш|Скопировать ссылку на выборку|Copy view link')+'</button><a id=saveRows>↓ CSV</a><a id=saveJson>↓ JSON</a></div></div>'+
  '<small id=viewStatus role=status></small><input id=viewUrl readonly hidden aria-label="'+t('Ko‘rinish havolasi|Кўриниш ҳаволаси|Ссылка на выборку|View link')+'">'+
  '<details id=viewSources><summary>'+t('Tanlangan ma’lumotlar manbalari|Танланган маълумотлар манбалари|Источники выбранных данных|Sources for this view')+'</summary><ul></ul></details>'+
@@ -205,10 +206,19 @@ function explorer(date,unit){
    let x=a.values[s.sort],y=b.values[s.sort]
    return x==null&&y==null?0:x==null?1:y==null?-1:(s.asc?1:-1)*(x<y?-1:x>y?1:0)
   })
+  // Model projection: monthly inflows only, shown when the view runs to the latest published month.
+  const F=d.forecast,projOK=!s.compare&&s.key==='monthly'&&F&&F.last_actual===rows.at(-1)?.id
+  get('projToggle').hidden=!projOK
+  get('showProj').checked=s.projection
+  const proj=projOK&&s.projection&&s.end===rows.length-1?F.path.map((p,i)=>{
+   const k=m.length+i,prior=i<12?m[k-12]:F.path[i-12].median
+   const conv=v=>s.metric===1?v:100*(v/prior-1)
+   return {id:p.period,label:date(k),k,median:conv(p.median),lo50:conv(p.lo50),hi50:conv(p.hi50),lo80:conv(p.lo80),hi80:conv(p.hi80),raw:p,prior}
+  }):[]
   const columns=[periodLabel,measure,t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),delta]
-  root.querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th><button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button></th>').join('')+'</tr>'
-  root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
-  const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
+  get('viewTable').querySelector('thead').innerHTML='<tr>'+columns.map((c,j)=>'<th><button>'+c+(s.sort===j?s.asc?' ↑':' ↓':' ↕')+'</button></th>').join('')+'</tr>'
+  get('viewTable').querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);get('viewTable').querySelectorAll('th button')[j].focus({preventScroll:true})})
+  const grid=get('viewTable').querySelector('table'),lastPositions=motion.positions(grid)
   function dataReference(code){
    if(code==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
    return source(code)
@@ -216,17 +226,20 @@ function explorer(date,unit){
   const refs=[...new Set(ordered.flatMap(r=>r.source.split('+')).filter(Boolean))].map(dataReference).filter(Boolean)
   refs.push('<a href="#references">'+t('Barcha asl hisobotlar|Барча асл ҳисоботлар|Все первоисточники|All original reports')+' ↓</a>')
   get('viewSources').querySelector('ul').innerHTML=refs.map(link=>'<li>'+link+'</li>').join('')
-  root.querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td></tr>').join('')
+  get('viewTable').querySelector('tbody').innerHTML=ordered.map(r=>'<tr data-id="'+r.id+'"><td><button>'+r.label+'</button></td><td>'+number(r.value)+'</td><td>'+number(r.values[2])+'</td><td>'+(r.values[3]>0?'+':'')+number(r.values[3])+'</td></tr>').join('')+
+   proj.map(p=>'<tr class=proj data-id="'+p.id+'"><td><button>'+p.label+' · '+t('prognoz|прогноз|прогноз|projection')+'</button></td><td>'+fmt(p.raw.median)+'</td><td>'+fmt(p.prior)+'</td><td>'+(p.raw.median>p.prior?'+':'')+(100*(p.raw.median/p.prior-1)).toFixed(1)+'</td></tr>').join('')
   if(lastPositions)motion.rows(grid,lastPositions)
-  const records=ordered.map(r=>({series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
-  const csv=[Object.keys(records[0]),...records.map(Object.values)].map(r=>r.join(',')).join('\r\n')
+  const records=ordered.map(r=>({...(proj.length?{status:'published'}:{}),series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
+  for(const p of proj)records.push({status:'model_projection',series:s.key,period:p.id,country:null,unit:'USD_million',value:p.raw.median,prior_year:p.prior,change:Math.round(1000*(p.raw.median/p.prior-1))/10,change_unit:'percent',source:'RemitWatch model combination',lo80:p.raw.lo80,hi80:p.raw.hi80,lo50:p.raw.lo50,hi50:p.raw.hi50})
+  const cols=[...new Set(records.flatMap(Object.keys))]
+  const csv=[cols,...records.map(r=>cols.map(c=>r[c]??''))].map(r=>r.join(',')).join('\r\n')
   for(const [id,ext,content] of [['saveRows','csv',csv],['saveJson','json',JSON.stringify(records,null,2)]]){
    get(id).download=['RemitWatch',s.key,share?'share':'usd',s.compare?s.places.join("-"):records[0].country,data[0].id,data.at(-1).id].filter(Boolean).join('-')+'.'+ext
    get(id).href='data:'+(ext==='csv'?'text/csv':'application/json')+';charset=utf-8,'+encodeURIComponent(content)
   }
   get('matches').textContent=description+' · '+data.length+' / '+rows.length
   const lines=s.compare?s.places.map((cc,j)=>data.map(r=>r.items[j].values[s.metric])):[data.map(r=>r.values[s.metric])]
-  const vals=lines[0],valid=lines.flat().filter(x=>x!=null)
+  const vals=lines[0],valid=lines.flat().concat(proj.flatMap(p=>[p.lo80,p.hi80])).filter(x=>x!=null)
   const axisPct=share&&s.metric===1&&valid.length
   const min=Math.min(0,...valid),peak=Math.max(0,...valid)
   const tick=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20].find(n=>n*5>=peak)||20
@@ -234,7 +247,7 @@ function explorer(date,unit){
   const step=axisPct?tick:nice(((peak-min)||1)/5)
   const lo=axisPct?0:Math.floor(min/step)*step,max=axisPct?tick*5:Math.ceil(peak/step)*step||step,span=max-lo||1
   const graph=get('curve'),W=Math.max(310,graph.clientWidth),left=68,right=W-30
-  const time=data.map((r,j)=>r.id.length===4?Number(r.id):j)
+  const time=data.map((r,j)=>r.id.length===4?Number(r.id):j).concat(proj.map((_,i)=>data.length+i))
   const x=j=>data.length===1?(left+right)/2:left+(right-left)*(time[j]-time[0])/(time.at(-1)-time[0]),y=v=>18+(max-v)*162/span
   let svg='<svg viewBox="0 0 '+W+' 220" width="100%" role="img" aria-label="'+description+'">'
   for(const v of Array.from({length:Math.round(span/step)+1},(_,i)=>Math.round((lo+i*step)*1e6)/1e6))svg+='<path stroke="'+(v===0?'#728592':'#dee6eb')+'" d="M'+left+' '+y(v)+'H'+right+'"/><text x="60" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+(share&&s.metric===1?'%':'')+'</text>'
@@ -248,11 +261,34 @@ function explorer(date,unit){
   svg+='<path fill="none" stroke="'+palette[index]+'" stroke-dasharray="'+['none','8 3','3 3','10 3 2 3','5 2'][index]+'" stroke-width="2.7"  d="'+path+'"/>'
   vals.forEach((v,j)=>{if(v!=null)svg+='<circle cx="'+x(j)+'" cy="'+y(v)+'" r="'+(vals.length>35?1.8:3.4)+'" fill="'+palette[index]+'"/>'})
   })
-  for(const j of new Set([0,...(data.length>2&&Math.min(x(Math.floor(data.length/2))-left,right-x(Math.floor(data.length/2)))>65?[Math.floor(data.length/2)]:[]),data.length-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+data[j].id+'</text>'
+  if(proj.length){
+   const n=data.length,last=vals[n-1],X=i=>x(n+i)
+   const band=(lo,hi)=>'M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p[hi])).join('')+proj.map((p,i)=>'L'+X(proj.length-1-i)+' '+y(proj[proj.length-1-i][lo])).join('')+'Z'
+   const head=svg.indexOf('>')+1
+   svg=svg.slice(0,head)+'<rect class=projShade x="'+x(n-1)+'" y="14" width="'+(right-x(n-1))+'" height="168" fill="#fbf3e6"/>'+svg.slice(head)
+   svg+='<g class=projection><path d="'+band('lo80','hi80')+'" fill="#e9a23b" opacity=".22"/><path d="'+band('lo50','hi50')+'" fill="#e9a23b" opacity=".38"/>'
+   svg+='<path fill="none" stroke="#b5651d" stroke-width="2.4" stroke-dasharray="6 4" d="M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p.median)).join('')+'"/>'
+   proj.forEach((p,i)=>svg+='<circle cx="'+X(i)+'" cy="'+y(p.median)+'" r="2.4" fill="#b5651d"/>')
+   svg+='<text class=projLabel x="'+(x(n-1)+6)+'" y="28" fill="#8a4b12">'+t('Prognoz →|Прогноз →|Прогноз →|Projection →')+'</text></g>'
+  }
+  const axisRows=data.concat(proj),N=axisRows.length
+  for(const j of new Set([0,...(N>2&&Math.min(x(Math.floor(N/2))-left,right-x(Math.floor(N/2)))>65?[Math.floor(N/2)]:[]),N-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+axisRows[j].id+'</text>'
   if(!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
   if(!sortOnly)graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
   const line=graph.querySelector('line'),dot=get('marker')
   function show(j){
+   if(j>=data.length){
+    const p=proj[j-data.length],pct=s.metric!==1
+    const f=v=>(pct&&v>0?'+':'')+(pct?v.toFixed(1)+'%':fmt(Math.round(v)))
+    get('probe').innerHTML='<span class=projProbe>'+p.label+' · '+t('model prognozi|модель прогнози|модельный прогноз|model projection')+' '+f(p.median)+(pct?'':' '+measure)+' · 80%: '+f(p.lo80)+'–'+f(p.hi80)+'</span>'
+    graph.setAttribute('aria-valuenow',j);graph.setAttribute('aria-valuetext',get('probe').textContent)
+    line.style.transform='translateX('+x(j)+'px)'
+    dot.style.display=''
+    dot.style.transform='translate('+x(j)+'px,'+y(p.median)+'px)'
+    root.querySelectorAll('tr.current').forEach(el=>el.classList.remove('current'))
+    root.querySelectorAll('tr[data-id="'+p.id+'"]').forEach(el=>el.classList.add('current'))
+    return
+   }
    const r=data[j],v=vals[j]
    if(s.compare){
     get('probe').innerHTML='<strong>'+r.id+' · '+(share?(s.metric===1?shareTitle:pp):(s.metric===1?measure:delta))+(share&&r.items[0].total?' · '+(s.key.endsWith('_out')?outgoing:incoming)+' UZ '+fmt(r.items[0].total)+' '+unit:'')+'</strong><div class="readings">'+r.items.map((item,h)=>'<span style="color:'+palette[h]+'">'+country(item.cc)+' <b>'+number(item.values[s.metric])+(share&&s.metric===1&&item.value!=null?'%':'')+'</b></span>').join('')+'</div>'
@@ -264,15 +300,30 @@ function explorer(date,unit){
    root.querySelectorAll('tr.current').forEach(el=>el.classList.remove('current'))
    root.querySelectorAll('tr[data-id="'+r.id+'"]').forEach(el=>el.classList.add('current'))
   }
-  graph.tabIndex=0;graph.setAttribute('role','slider');graph.setAttribute('aria-label',description);graph.setAttribute('aria-valuemin',0);graph.setAttribute('aria-valuemax',data.length-1)
-  const clamp=j=>Math.max(0,Math.min(data.length-1,j))
+  graph.tabIndex=0;graph.setAttribute('role','slider');graph.setAttribute('aria-label',description);graph.setAttribute('aria-valuemin',0);graph.setAttribute('aria-valuemax',data.length+proj.length-1)
+  const clamp=j=>Math.max(0,Math.min(data.length+proj.length-1,j))
   graph.onpointermove=graph.onclick=e=>{
    const px=(e.clientX-graph.getBoundingClientRect().left)*W/graph.clientWidth
    show(time.reduce((best,_,j)=>Math.abs(x(j)-px)<Math.abs(x(best)-px)?j:best,0))
   }
   graph.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(clamp(+graph.getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?-1:1)))}}
-  root.querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>show(data.findIndex(r=>r.id===ordered[j].id)))
+  get('viewTable').querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>{const id=b.closest('tr').dataset.id,k=data.findIndex(r=>r.id===id);show(k>=0?k:data.length+proj.findIndex(p=>p.id===id))})
+  get('projInfo').hidden=!proj.length
+  get('projInfo').innerHTML=proj.length?projNote(F):''
   show(sortOnly?+graph.getAttribute('aria-valuenow'):data.length-1)
+ }
+ get('showProj').onchange=e=>{s.projection=e.target.checked;render()}
+ function projNote(F){
+  const a=F.accuracy,pc=v=>v==null?'—':v.toFixed(1)+'%',bn=v=>fmt(Math.round(v/100)/10)
+  const names={benchmark:t('Mavsumiy benchmark|Мавсумий бенчмарк|Сезонный бенчмарк|Seasonal benchmark'),bvar:'BVAR',statespace:t('Dinamik holat-fazo modeli|Динамик ҳолат-фазо модели|Динамическая модель состояний|Dynamic state-space model'),midas:'MIDAS',combined:t('Kombinatsiya (saytda)|Комбинация (сайтда)|Комбинация (на сайте)|Combination (shown)')}
+  const w=F.path[0].weights
+  return '<p class=projLead><b>'+t('Faqat prognoz maqsadida.|Фақат прогноз мақсадида.|Только для оценки перспектив.|For projection purposes only.')+'</b> '+
+   t('Bu Markaziy bank yoki IMRS prognozi emas: to‘rt model natijasining vaznli o‘rtachasi. Qorong‘i soha — 50%, och soha — 80% ehtimollik oralig‘i.|Бу Марказий банк ёки IMRS прогнози эмас: тўрт модель натижасининг вазнли ўртачаси. Қоронғи соҳа — 50%, оч соҳа — 80% эҳтимоллик оралиғи.|Это не прогноз ЦБ или IMRS, а взвешенное среднее четырёх моделей. Тёмная полоса — 50%-й интервал, светлая — 80%-й.|Not a Central Bank or IMRS forecast: a weighted average of four models. The darker band is the 50% interval, the lighter one 80%.')+'</p>'+
+   (F.totals.length?'<p class=projTotals>'+F.totals.map(r=>'<span><b>'+r.year+'</b> '+(r.actual_months?t(`(${r.actual_months} oy haqiqiy)|(${r.actual_months} ой ҳақиқий)|(${r.actual_months} мес. факт)|(${r.actual_months} months actual)`):'')+' ≈ '+bn(r.median)+' '+t('mlrd dollar|млрд доллар|млрд долл.|bn USD')+' <small>(80%: '+bn(r.lo80)+'–'+bn(r.hi80)+')</small></span>').join('')+'</p>':'')+
+   '<details><summary>'+t('Modellar va ularning aniqligi|Моделлар ва уларнинг аниқлиги|Модели и их точность|Models and their accuracy')+'</summary>'+
+   '<div class=scrollData><table class=projTable><thead><tr><th>'+t('Model|Модель|Модель|Model')+'</th><th>'+t('Vazn (1 oy)|Вазн (1 ой)|Вес (1 мес.)|Weight (1 month)')+'</th>'+[1,3,6,12].map(h=>'<th>'+t(`Xato, ${h} oy|Хато, ${h} ой|Ошибка, ${h} мес.|Error, ${h} mo`)+'</th>').join('')+'</tr></thead><tbody>'+
+   ['benchmark','bvar','statespace','midas','combined'].map(k=>'<tr'+(k==='combined'?' class=best':'')+'><td>'+names[k]+'</td><td>'+(k==='combined'?'1.00':w[k]!=null?w[k].toFixed(2):'—')+'</td>'+[1,3,6,12].map(h=>'<td>'+pc(a[k][h])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+   '<p class=fine>'+t(`Xato — ${F.first_origin} dan beri har oy qayta baholangan modellarning haqiqiy natijadan o‘rtacha kvadratik log-chetlanishi (taxminan foizda). Modellar 2023-yil yanvardan (2022-yilgi keskin o‘sish va pasayishdan keyin) mavsumiy tozalangan qatorda baholanadi. BVAR — kirim va rubl/dollar kross-kursi bo‘yicha Minnesota prior bilan Bayes VAR(2). MIDAS — Markaziy bankning kunlik rubl kurslari orqali hali e’lon qilinmagan oylarni baholaydi. Holat-fazo modeli — so‘nuvchi trendli Kalman filtri. Benchmark — o‘tgan yilning shu oyi × so‘nggi 12 oylik o‘sish. Vaznlar har bir ufq uchun xatoga teskari proporsional. Har oy yangi ma’lumot bilan avtomatik qayta hisoblanadi.|Хато — ${F.first_origin} дан бери ҳар ой қайта баҳоланган моделларнинг ҳақиқий натижадан ўртача квадратик лог-четланиши (тахминан фоизда). Моделлар 2023 йил январдан (2022 йилги кескин ўсиш ва пасайишдан кейин) мавсумий тозаланган қаторда баҳоланади. BVAR — кирим ва рубль/доллар кросс-курси бўйича Minnesota prior билан Байес VAR(2). MIDAS — Марказий банкнинг кунлик рубль курслари орқали ҳали эълон қилинмаган ойларни баҳолайди. Ҳолат-фазо модели — сўнувчи трендли Калман фильтри. Бенчмарк — ўтган йилнинг шу ойи × сўнгги 12 ойлик ўсиш. Вазнлар ҳар бир уфқ учун хатога тескари пропорционал. Ҳар ой янги маълумот билан автоматик қайта ҳисобланади.|Ошибка — среднеквадратичное лог-отклонение (≈ в процентах) от факта для моделей, переоцениваемых каждый месяц с ${F.first_origin}. Модели оцениваются с января 2023 г. (после всплеска и спада 2022 г.) по сезонно сглаженному ряду. BVAR — байесовская VAR(2) по поступлениям и кросс-курсу рубля к доллару с априорным распределением Миннесоты. MIDAS оценивает ещё не опубликованные месяцы по дневным курсам рубля ЦБ. Модель состояний — фильтр Калмана с затухающим трендом. Бенчмарк — тот же месяц прошлого года × рост за последние 12 месяцев. Веса обратно пропорциональны ошибке на каждом горизонте. Пересчитывается автоматически с каждым новым месяцем.|Error is the root-mean-square log deviation from the outcome (≈ percent) for models re-estimated every month since ${F.first_origin}. Models are estimated from January 2023 (after the 2022 surge and reversal) on seasonally adjusted inflows. BVAR is a Bayesian VAR(2) of inflows and the ruble/dollar cross rate with a Minnesota prior. MIDAS nowcasts unpublished months from the CBU’s daily ruble rates. The state-space model is a Kalman filter with a damped trend. The benchmark is the same month last year × the latest 12-month growth. Weights are inverse to each model’s error at each horizon. Recomputed automatically with every new month.`)+' '+t('Ma’lumotlar|Маълумотлар|Данные|Data')+': '+F.last_actual+' · '+t('kurslar|курслар|курсы|rates')+': '+F.rates_through+'</p></details>'
  }
  pick.onchange=place.onchange=()=>{s.key=pick.value;if(place.value)s.country=place.value;s.start=s.end=null;prepare()}
  from.onchange=()=>{if(+from.value>+to.value)to.value=from.value;render()}
@@ -298,6 +349,7 @@ function explorer(date,unit){
   url.searchParams.set('metric',share?(s.metric===1?'share':'pp'):(s.metric===1?'amount':'yoy'))
   url.searchParams.set('sort',viewSorts[s.sort])
   url.searchParams.set('order',s.asc?'asc':'desc')
+  if(!s.projection)url.searchParams.set('projection','0')
   url.searchParams.set('lang',lang.value)
   const status=get('viewStatus'),field=get('viewUrl')
   try{

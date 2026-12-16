@@ -91,6 +91,18 @@ with open(p/'annual-coverage.csv','w') as f:
   c.writerow([year,annual.get('received'),annual.get('paid'),sum(months) if len(months)==12 else None,sum(months[:9]) if len(months)>=9 else None,len(months),research['historic_in'].get(str(year)),research['historic_out'].get(str(year)),next((r['rounded_usd_million'] for r in coverage_records if r['period']==f'{year}-9M' and r['direction']=='in'),None),next((r['rounded_usd_million'] for r in coverage_records if r['period']==f'{year}-9M' and r['direction']=='out'),None)])
 
 data['history_csv']=(p/'annual-coverage.csv').read_text()
+# Model projection of monthly inflows (projection only). Recomputed when numpy/scipy are present, else the cached run is used.
+try:
+ from scripts import forecast as _fc
+ _usd,_rub,_days=_fc.inputs()
+ data['forecast']=_fc.run(data['months'],data['start'],_usd,_rub,_days)
+ Path('data/forecast.json').write_text(json.dumps(data['forecast'],ensure_ascii=False,indent=1)+'\n')
+except ImportError as e:
+ print('forecast: using cached data/forecast.json (',e,')')
+ data['forecast']=json.loads(Path('data/forecast.json').read_text())
+if data['forecast']['last_actual']!=f"{int(data['start'][:4])+(int(data['start'][5:])-1+len(data['months'])-1)//12}-{(int(data['start'][5:])-1+len(data['months'])-1)%12+1:02d}":
+ print('forecast: cached projection is older than the latest month; hidden')
+ data['forecast']=None
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))

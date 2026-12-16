@@ -1,3 +1,4 @@
+import json
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import subprocess,sys,json as _json
@@ -138,6 +139,7 @@ with sync_playwright() as p:
    assert tab.locator('#curve svg circle').count()==2
    tab.select_option('#seriesPick','monthly')
    tab.select_option('#graphMode','1')
+   tab.locator('#showProj').uncheck()  # export checks below cover published months only (projection has its own test)
    tab.select_option('#rangeFrom','90')
    tab.select_option('#rangeTo','92')
    assert tab.locator('#explorer tbody tr').count()==3
@@ -310,6 +312,19 @@ with sync_playwright() as p:
   assert fresh.input_value('#seriesPick')=='annual'
   assert fresh.locator('#explorer tbody tr').count()>0
   fresh.close()
+  proj_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
+  proj_tab.goto(Path('site/index.html').resolve().as_uri()+'?lang=EN#history')
+  assert proj_tab.locator('#curve .projection').count()==1 and proj_tab.locator('#projInfo').is_visible()
+  assert 'For projection purposes only' in proj_tab.locator('#projInfo').inner_text()
+  with proj_tab.expect_download() as download:
+   proj_tab.locator('#saveRows').click()
+  rows=Path(download.value.path()).read_text().splitlines()
+  assert rows[0].startswith('status,') and sum('model_projection' in r for r in rows)==len(json.loads(Path('site/data.json').read_text())['forecast']['path'])
+  proj_tab.locator('#showProj').uncheck()
+  assert proj_tab.locator('#curve .projection').count()==0 and proj_tab.locator('#projInfo').is_hidden()
+  proj_tab.select_option('#seriesPick','ai')
+  assert proj_tab.locator('#projToggle').is_hidden()
+  proj_tab.close()
   fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
   fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')
   assert fx_tab.locator('h1').inner_text()=='Historical exchange rates'

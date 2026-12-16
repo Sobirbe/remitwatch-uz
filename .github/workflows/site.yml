@@ -14,6 +14,7 @@ jobs:
         with:
           ref: main
       - run: python scripts/update_data.py check
+      - run: pip install numpy scipy
       - run: BUILD_SHA=$(git rev-parse HEAD) python build.py
         env:
           SITE_URL: ${{ vars.SITE_URL }}
