@@ -146,8 +146,9 @@ with sync_playwright() as p:
    assert tab.locator('#wdiPanel').count()==0
    assert tab.locator('#history .data-links a').count()==1
    assert tab.locator('#history .data-links a').get_attribute('href')==f'exchange-rates/index.html?lang={lang}'
-   assert tab.locator('#trendTables > details').count()==4
-   for section in ('monthlyTable','quarterlyTable','earlyTransfers'):
+   assert tab.locator('#trendTables > details').count()==3
+   assert tab.locator('#earlyTransfers').count()==0
+   for section in ('monthlyTable','quarterlyTable'):
     details=tab.locator('#'+section)
     assert not details.locator('table').is_visible()
     details.locator('summary').click()

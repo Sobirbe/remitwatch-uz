@@ -915,15 +915,6 @@ const comparison=Math.abs(diff-ytd)<0.1?'':date(i)+': '+facts+(diff<ytd?
  '<div class="contextAmount"><strong>'+fmt(baseline)+'</strong> '+unit+'</div>'+
  (comparison?'<div class="contextComparison">'+comparison+'</div>':'')+'</section>'
 }
-function archiveTable(){
- const label=t('So‘mda amalga oshirilgan o‘tkazmalar|Сўмда амалга оширилган ўтказмалар|Переводы в сумах|Transfers settled in Uzbek soʻm')
- const unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
- const num=n=>n.toLocaleString(lang.value==='EN'?'en-US':'ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})
- const fields=['inflow','uzs_in','outflow','uzs_out']
- const rows=d.early.months.map(r=>[r.period,...fields.map(k=>num(r[k]))])
- rows.push(['2018 I–IV',...fields.map(k=>num(sum(d.early.months.map(r=>r[k]))))])
- return '<details id="earlyTransfers"><summary>'+label+' <small>2018 I–IV</small></summary><p>'+unit+' · '+t('So‘mdagi qism jami summaga kiradi. May–dekabr uchun ma’lumot yo‘q.|Сўмдаги қисм жами суммага киради. Май–декабрь учун маълумот йўқ.|Сумовые переводы включены в итог. За май–декабрь данных нет.|Soʻm amounts are included in totals. May–December monthly data are unavailable.')+'</p><div style="overflow:auto">'+table([['',t('Kirim|Кирим|Получено|Received'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm'),t('Chiqim|Чиқим|Отправлено|Sent'),t('Shundan so‘mda|Шундан сўмда|Из них в сумах|Of which in soʻm')],...rows])+ '</div></details>'
-}
 const options=(list,value)=>list.map(x=>'<option '+(x==value?'selected':'')+'>'+x+'</option>').join('')
 function panels(date,unit){
  const comparison=t('O‘tgan yilning shu davriga nisbatan|Ўтган йилнинг шу даврига нисбатан|К тому же периоду прошлого года|Compared with the same period a year earlier')
