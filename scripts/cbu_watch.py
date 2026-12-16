@@ -23,7 +23,8 @@ REVIEW = ROOT / 'review'
 UA = {'User-Agent': 'RemitWatchUZ/1.0 (+https://github.com/Sobirbe/remitwatch-uz)'}
 FEEDS = ['https://cbu.uz/uz/press_center/news/rss/', 'https://cbu.uz/ru/press_center/news/rss/']
 LISTS = ['https://cbu.uz/uz/press_center/releases/', 'https://cbu.uz/ru/press_center/releases/']
-KEYWORDS = re.compile(r"valyuta bozor|pul o.?tkazma|transchegaraviy|matbuot anjuman|денежн\w* перевод|валютн\w* рын|трансгранич|пресс-конференц|ички валюта|пул ўтказма", re.I)
+TRANSFER = r"(?:pul\s+)?(?:o.?|ö)tkazma|ўтказма|перевод"
+KEYWORDS = re.compile(r"valyuta bozor|pul (?:o.?|ö)tkazma|transchegaraviy|matbuot anjuman|içki valyuta|денежн\w* перевод|валютн\w* рын|трансгранич|пресс-конференц|ички валюта|пул ўтказма", re.I)
 MONTHS = {
     'uz': ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
     'cy': ['январ', 'феврал', 'март', 'апрел', 'май', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'],
@@ -86,8 +87,8 @@ def ytd_claims(text, month):
     names = [MONTHS['uz'][month], MONTHS['cy'][month], MONTHS['ru'][month]] + ALT.get(month, [])
     claims = []
     for m in re.finditer(r'(\d{1,2}[.,]\d{1,3})\s*(mlrd|млрд)', t, re.I):
-        window = t[max(0, m.start() - 260):m.start()].lower()
-        if any(re.search(n, window) for n in names) or re.search(rf'\b{month + 1}\s*(oy|ой|месяц)', window):
+        window = t[max(0, m.start() - 420):m.start()].lower()
+        if any(re.search(n, window) for n in names) or re.search(rf'\b{month + 1}\s*(oy|ой|месяц|-?oylik)', window):
             claims.append(float(m.group(1).replace(',', '.')) * 1000)
     return claims
 
@@ -159,7 +160,8 @@ def decide(series, docs, pretend_last=None):
         for v, run, stride in hits:
             found.setdefault(v, []).append(dict(url=url, day=day, run=run, stride=stride))
         names = [MONTHS['uz'][mth - 1], MONTHS['cy'][mth - 1], MONTHS['ru'][mth - 1]] + ALT.get(mth - 1, [])
-        if any(re.search(n, text.lower()) for n in names) and re.search(r'o.?tkazma|перевод|ўтказма', text, re.I):
+        low = text.lower()
+        if (any(re.search(n, low) for n in names) or re.search(rf'\b{mth}\s*(oy|ой|месяц|-?oylik)', low)) and re.search(TRANSFER, text, re.I):
             mentions.append(dict(url=url, day=day, ytd=ytd_claims(text, mth - 1)))
     year_start = len(vals) - (mth - 1)
     so_far = sum(vals[year_start:]) if mth > 1 else 0
@@ -193,6 +195,10 @@ def main():
     target, accepted, report = decide(series, docs, a.pretend_last)
     REVIEW.mkdir(exist_ok=True)
     (REVIEW / 'cbu_watch.json').write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str))
+    print('documents checked:', len(report['checked']))
+    for u in report['checked']:
+        print('  ', u)
+    print('mentions of', target, ':', json.dumps(report['mentions'], ensure_ascii=False))
     print(json.dumps({k: report[k] for k in ('target', 'candidates')}, ensure_ascii=False, indent=1, default=str))
     if accepted:
         v, where = accepted

@@ -56,4 +56,9 @@ assert decide(upto, [('https://cbu.uz/a.pdf', 'd', wild), ('https://cbu.uz/b.pdf
 # --pretend-last reproduces a past month (used for live dry runs)
 past = ' '.join(str(v) for v in jan_sep)
 assert decide(series, [('u', 'd', past), ('v', 'd', past)], pretend_last='2026-08')[1][0] == 1924
+# Variant Latin spelling used on cbu.uz press pages
+rel = '2026-yilning 9 oyida içki valyuta bozorida barqaror tendensiyalar saqlanib qoldi. ' + 'x ' * 60 + 'Xalqaro pul ötkazmalari orqali mamlakatga 15,2 mlrd dollar kelib tuşib, ötgan yilning mos davriga nisbatan 8,9 foizga oşdi.'
+assert ytd_claims(rel, 8) == [15200.0]
+pdf = ' '.join(str(v) for v in jan_sep)
+assert decide(series, [('pdf', 'd', pdf), ('rel', 'd', rel)], pretend_last='2026-08')[1][0] == 1924
 print('cbu_watch tests passed')
