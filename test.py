@@ -11,7 +11,7 @@ with sync_playwright() as p:
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
   assert tab.locator('.macroSet:first-child>span').count()==7
-  assert tab.locator('#totals > button,.scope,.region-figure figcaption,.region-figure button').count()==0
+  assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
   assert tab.locator('#totals').evaluate("""el=>{
    const box=el.getBoundingClientRect(), step=el.firstElementChild.getBoundingClientRect()
    return Math.abs(box.left+box.right-step.left-step.right)<1
@@ -29,6 +29,7 @@ with sync_playwright() as p:
     return aligned && label.bottom<=segment.top && (!index||label.left>=positions[index-1].right)
    })
   })""")
+  assert tab.locator('header .brand .region-map + svg').count()==1
   assert tab.locator('.region-shapes path').count()==14
   assert tab.locator('.region-dot').count()==14
   assert tab.locator('.region-dot[data-region="UZ-TO"],.region-dot[data-region="UZ-TK"]').count()==2
@@ -60,9 +61,11 @@ with sync_playwright() as p:
    assert '+8.9%' in tab.inner_text('.stats').replace(',','.')
    assert tab.locator('#explorer tbody td a').count()==0
    assert not tab.locator('#viewSources a[href$="#page=8"]').is_visible()
+   source_link=tab.locator('#viewSources a[href$="#page=8"]')
    tab.locator('#viewSources summary').click()
-   assert tab.locator('#viewSources a[href$="#page=8"]').count()==1
+   source_link.wait_for(state='visible')
    tab.locator('#viewSources summary').click()
+   source_link.wait_for(state='hidden')
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
     assert tab.locator('#profile .spark path').get_attribute('d').count('M')==2
@@ -87,15 +90,8 @@ with sync_playwright() as p:
    assert tab.locator('#sources a[href="undefined"]').count()==0
    assert '28.47' in tab.text_content('#trend').replace(',','.')
    assert tab.locator('#costTest').count()==0
-   tab.locator('#evidence').evaluate('e=>e.open=true')
-   tab.select_option('#auditPeriod','0')
-   assert tab.locator('#auditPeriod option').count()==6
-   assert tab.inner_text('#auditResults').count('—')==4
-   assert '15170' in ''.join(tab.inner_text('#auditResults').split()).replace(',','')
-   tab.select_option('#auditPeriod','1')
-   assert tab.locator('#auditResults tr').count()==5
+   assert tab.locator('#evidence,#channels .story').count()==0
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
-   tab.locator('#evidence').evaluate('e=>e.open=false')
    assert tab.locator('#dataChecks + #wdiPanel').count()==1
    assert tab.locator('#trendTables > details').count()==4
    for section in ('monthlyTable','quarterlyTable','earlyTransfers'):
