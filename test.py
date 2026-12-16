@@ -271,6 +271,42 @@ with sync_playwright() as p:
     assert report_tab.locator('#reportbox[open] .brief-sheet').count()==5
     assert report_tab.locator('#reportFormat option[value="forecast"]').is_disabled()
     assert report_tab.locator('#briefDownload').count()==0
+    # Custom report deep links preserve selected range, scope and metric.
+    if lang=='EN':
+     base=Path('site/index.html').resolve().as_uri()
+     report_tab.goto(base+'?lang=EN&series=monthly&from=2020-04&to=2020-04&report=custom#history')
+     assert report_tab.locator('#reportFormat').input_value()=='executive'
+     assert report_tab.locator('.selection-report .report-headline').is_visible()
+     assert '-41.7%' in report_tab.locator('.selection-report').inner_text()
+     assert 'COVID-19 restrictions' in report_tab.locator('.selection-report').inner_text()
+     assert report_tab.locator('#reportFormat option[value="forecast"]').is_disabled()
+     report_tab.locator('#dismiss').click()
+     assert report_tab.input_value('#seriesPick')=='monthly'
+     report_tab.locator('#selectionReportBtn').click()
+     assert report_tab.locator('.selection-report .report-date').inner_text()=='2020-04 – 2020-04'
+     report_tab.goto(base+'?lang=EN&series=monthly&from=2020-01&to=2023-12&format=analytical&report=custom#history')
+     assert report_tab.locator('.selection-report .brief-sheet').count()==2
+     for reason in ['COVID-19 restrictions','Russia–Ukraine war','Normalization after the 2022 surge']:
+      assert reason in report_tab.locator('.selection-report').inner_text()
+     assert 'Currency valuation' in report_tab.locator('.selection-report').inner_text()
+     report_tab.pdf(path='/tmp/remitwatch-custom-analytical.pdf',format='A4',print_background=True,prefer_css_page_size=True)
+     assert len(PdfReader('/tmp/remitwatch-custom-analytical.pdf').pages)==2
+     report_tab.goto(base+'?lang=EN&series=annual&compare=1&countries=KZ,KR,US&metric=share&from=2020&to=2025&report=custom#history')
+     assert report_tab.locator('.selection-report .brief-sheet').count()==1
+     assert 'Countries' in report_tab.locator('.selection-report').inner_text()
+     assert report_tab.locator('.selection-report .shock-notes').count()==0
+     assert report_tab.locator('#reportFormat option[value="forecast"]').is_disabled()
+     report_tab.pdf(path='/tmp/remitwatch-custom-compare.pdf',format='A4',print_background=True,prefer_css_page_size=True)
+     assert len(PdfReader('/tmp/remitwatch-custom-compare.pdf').pages)==1
+     report_tab.goto(base+'?lang=EN&series=monthly&from=2025-01&report=custom&format=forecast#history')
+     assert report_tab.locator('.selection-report .brief-sheet').count()==2
+     assert 'Scenario sensitivity' in report_tab.locator('.selection-report').inner_text()
+     report_tab.pdf(path='/tmp/remitwatch-custom-forecast.pdf',format='A4',print_background=True,prefer_css_page_size=True)
+     assert len(PdfReader('/tmp/remitwatch-custom-forecast.pdf').pages)==2
+     report_tab.goto(base+'?lang=EN&report=2022-06#archive')
+     assert 'Russia–Ukraine war' in report_tab.locator('#reportbox').inner_text()
+     report_tab.goto(base+'?lang=EN&report=2026-09#archive')
+     assert report_tab.locator('#reportbox .shock-notes').count()==0
     report_tab.close()
   tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
   assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'

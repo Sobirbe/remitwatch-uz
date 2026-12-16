@@ -177,6 +177,21 @@ browser test suite; older factual reports are printed/saved through the
 browser. The report link preserves language, selected month and format
 (`?report=2026-09&lang=EN&format=analytical#archive`). Reports are retrospective
 and use the current reviewed snapshot; they are not contemporaneous releases.
-The separate statistics explorer continues to offer selected-country and
-custom-range CSV/JSON exports. The report formats currently follow the
-monthly analysis/archive selection, not explorer-specific filters.
+From Interactive statistics, **Download report** opens a selection-specific
+Executive Brief (one page by default), two-page Analytical Report or, where
+the selected model is available and the view reaches the latest observation,
+two-page Forecast & Risk Outlook. The filters, display units, selected
+countries, periods and projection horizon are preserved in the shareable
+report link. Custom reports use browser Save PDF; CSV/JSON remain available
+for the underlying data. The comparison uses the last shared reported period
+when possible, and missing values are never treated as zero. Currency
+translation uses official month-end rates.
+ 
+Historical shock notes are included only for documented, directionally
+consistent USD inflow changes of at least 15% YoY in supported periods.
+The evidence covers the COVID-19 interruptions of spring 2020, the 2022
+transfer/value surge and 2023 normalization, with linked World Bank sources.
+These notes are evidence-based context, not causal effect estimates;
+unexplained changes do not receive a speculative reason. Forecast formats
+include an illustrative ±10% sensitivity of the model median, separate from
+the published model uncertainty ranges.
