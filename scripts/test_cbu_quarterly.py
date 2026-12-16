@@ -38,8 +38,11 @@ cov = copy.deepcopy(coverage)
 acc, rev = plan([('ru', 'd', 1, fy)], cov, research, series)
 assert [(a['type'], a['period'], a['value']) for a in acc] == [('coverage', '2026-FY', 2900)], (acc, rev)
 # Implausible outflow goes to review
-acc, rev = plan([('ru', 'd', 1, fy.replace('2,9', '9,9'))], cov, research, series)
+acc, rev = plan([('ru', 'd', 1, fy.replace('2,9', '4,9'))], cov, research, series)
 assert acc == [] and rev and rev[0]['reason'] == 'failed checks'
+# A wildly wrong value is a misread: ignored, not sent for review
+acc, rev = plan([('ru', 'd', 1, fy.replace('2,9', '9,9'))], cov, research, series)
+assert acc == [] and rev == [] and plan.ignored
 
 # A 9M inflow total that disagrees with the monthly series is not accepted (would also fail the build)
 bad = '2026-yilning yanvar-sentabr oylarida O‘zbekistonga kelib tushgan pul o‘tkazmalari 15,9 mlrd dollarni tashkil etdi.'
@@ -57,7 +60,7 @@ c27 = ('2027-yilning yanvar-iyun oylarida pul o‘tkazmalari Qozog‘istondan (5
 acc, rev = plan([('c', 'd', 2, c27)], coverage, res, upto)
 assert acc and acc[0]['type'] == 'countries' and acc[0]['value'] == {'KZ': 512, 'US': 401, 'KR': 350, 'TR': 320, 'GB': 160}, (acc, rev)
 # A wildly different country value fails
-acc, rev = plan([('c', 'd', 2, c27.replace('512', '5 120'))], coverage, res, upto)
+acc, rev = plan([('c', 'd', 2, c27.replace('512', '1 200'))], coverage, res, upto)
 assert not acc and rev
 
 # Russian Q1 shares
@@ -83,4 +86,9 @@ done = apply(acc, cov3, res3, ser3)
 rec = next(r for r in cov3 if r['period'] == '2026-9M' and r['direction'] == 'in')
 assert rec['channel_value_pct'] == [52.4, 46.1, 1.5] and done
 assert any(v.endswith('x.pdf#page=2') for v in res3['sources'].values())
+# Real-PDF style misreads: change amounts and jumbled chart percentages produce no review
+noise = ('2026-yilning yanvar-iyun oylarida O‘zbekistonga kelib tushgan pul o‘tkazmalari 1,1 mlrd AQSH dollariga oshdi. '
+         '2025-yil yanvar-iyun P2P 32 foiz an’anaviy 0,3 foiz SWIFT 43 foiz')
+acc, rev = plan([('n', 'd', 2, noise)], coverage, research, upto)
+assert acc == [] and rev == [], (acc, rev)
 print('cbu_quarterly tests passed')

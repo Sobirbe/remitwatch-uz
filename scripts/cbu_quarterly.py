@@ -43,9 +43,9 @@ AMOUNT = re.compile(r"\$?\s?(\d{1,3}(?: \d{3})+|\d+(?:[.,]\d+)?)\s*(mlrd|млр�
 def level(n, start=0):
     """First amount in n[start:] that states a level, not a change or a comparison."""
     for a in AMOUNT.finditer(n, start):
-        after, before = n[a.end():a.end() + 14], n[max(0, a.start() - 40):a.start()]
+        after, before = n[a.end():a.end() + 30], n[max(0, a.start() - 40):a.start()]
         change = re.search(r"(?:увелич|вырос|рост|снизи|сократи|больше|меньше|прибав)\w*\s+(?:\S+\s+){0,2}на\s*\$?\s*$", before)
-        if re.match(r"\s*(?:dollar|доллар|долл)?\w*ga\b|\s*\w*\s*(?:dollarga|долларга)", after) or re.search(r"(?:против|nisbatan|qarshi)\s*\$?\s*$", before) or change:
+        if re.match(r"\s*(?:\S+\s+){0,2}\S*?(?:ga|га)\b", after) or re.search(r"(?:против|nisbatan|qarshi)\s*\$?\s*$", before) or change:
             continue
         return a
     return None
@@ -191,7 +191,7 @@ def month_sum(series, year, end):
 def plan(docs, coverage, research, series):
     """Verified changes and items needing review."""
     cov = {(r['period'], r['direction']): r for r in coverage}
-    accepted, review = [], []
+    accepted, review, ignored = [], [], []
     by_doc = {}
     for url, day, page, text in docs:
         for item in extract(text):
@@ -215,8 +215,9 @@ def plan(docs, coverage, research, series):
             ev = dict(url=url, page=page, day=day, text=snip)
             have = cov.get((period, kind))
             if have:
-                if abs(have['rounded_usd_million'] - rounded) > 100:
-                    review.append(dict(what=f'{kind} {period}', found=rounded, stored=have['rounded_usd_million'], **ev))
+                st = have['rounded_usd_million']
+                if abs(st - rounded) > 100:
+                    (review if 0.6 * st <= rounded <= 1.6 * st else ignored).append(dict(what=f'{kind} {period}', found=rounded, stored=st, **ev))
                 continue
             if kind == 'in':
                 total = month_sum(series, year, SPAN_END[span])
@@ -226,7 +227,9 @@ def plan(docs, coverage, research, series):
                 earlier = [r['rounded_usd_million'] for (pp, d), r in cov.items() if d == 'out' and pp[:4] == str(year) and SPAN_END[pp[5:]] < SPAN_END[span]]
                 ok = (p is None or 0.6 * p <= rounded <= 1.6 * p) and all(rounded >= e for e in earlier) and rounded > 0
             entry = dict(type='coverage', period=period, direction=kind, value=rounded, **ev)
-            (accepted if ok else review).append(entry if ok else dict(entry, reason='failed checks'))
+            ref = (month_sum(series, year, SPAN_END[span]) if kind == 'in' else prior('out', span, year))
+            near = ref is None or 0.4 * ref <= rounded <= 2.5 * ref
+            (accepted if ok else review if near else ignored).append(entry if ok else dict(entry, reason='failed checks'))
             if ok:
                 cov[(period, kind)] = dict(period=period, direction=kind, rounded_usd_million=rounded)
         # channels
@@ -236,7 +239,7 @@ def plan(docs, coverage, research, series):
             period = f'{year}-{span}'
             ev = dict(url=url, page=page, day=day, text=snip)
             if abs(sum(shares) - 100) > 0.3:
-                review.append(dict(what=f'channels {period}', found=shares, reason='shares do not sum to 100', **ev))
+                ignored.append(dict(what=f'channels {period}', found=shares, reason='shares do not sum to 100', **ev))
                 continue
             have = cov.get((period, 'in'))
             if have and have.get('channel_value_pct'):
@@ -258,11 +261,18 @@ def plan(docs, coverage, research, series):
             stored = research.get(key, {}).get(str(year))
             if stored:
                 diff = {cc: (v, stored[cc]) for cc, v in values.items() if cc in stored and abs(v - stored[cc]) > max(1, 0.01 * stored[cc])}
-                if diff:
-                    review.append(dict(what=f'{key} {year}', differs=diff, **ev))
+                real = {cc: d for cc, d in diff.items() if 0.5 * d[1] <= d[0] <= 2 * d[1]}
+                if real:
+                    review.append(dict(what=f'{key} {year}', differs=real, **ev))
+                elif diff:
+                    ignored.append(dict(what=f'{key} {year}', differs=diff, **ev))
                 continue
             if len(values) < 3:
                 continue
+            def checks_near(vals):
+                if kind == 'share':
+                    return sum(v for k, v in vals.items() if k != 'Other') <= 110
+                return all(0.25 * prior('c', span, year, cc) <= v <= 4 * prior('c', span, year, cc) for cc, v in vals.items() if prior('c', span, year, cc))
             if kind == 'share':
                 ok = sum(values.values()) <= 100.1
                 if ok and sum(values.values()) < 99.9:
@@ -273,7 +283,7 @@ def plan(docs, coverage, research, series):
                 ok = all(checks) and (total is None or sum(values.values()) <= total * 1.01)
                 values = {cc: (int(round(v)) if v >= 10 else round(v, 1)) for cc, v in values.items()}
             entry = dict(type='countries', key=key, year=str(year), value=values, **ev)
-            (accepted if ok else review).append(entry if ok else dict(entry, reason='failed checks'))
+            (accepted if ok else review if checks_near(values) else ignored).append(entry if ok else dict(entry, reason='failed checks'))
     # revisions of past months
     vals = [r['usd_million'] for r in series]
     for url, day, page, text in docs:
@@ -304,6 +314,7 @@ def plan(docs, coverage, research, series):
         if k not in seen:
             seen.add(k)
             uniq.append(a)
+    plan.ignored = ignored
     return uniq, review
 
 
@@ -342,12 +353,15 @@ def main():
     docs = gather(a.url)
     changes, review = plan(docs, coverage, research, series)
     REVIEW.mkdir(exist_ok=True)
-    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs}), accepted=changes, review=review), ensure_ascii=False, indent=2))
+    ignored = getattr(plan, 'ignored', [])
+    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs}), accepted=changes, review=review, ignored=ignored), ensure_ascii=False, indent=2))
     print('documents read:', len({d[0] for d in docs}))
     for c in changes:
         print('VERIFIED', json.dumps({k: v for k, v in c.items() if k != 'text'}, ensure_ascii=False))
     for r in review:
         print('REVIEW  ', json.dumps({k: v for k, v in r.items() if k != 'text'}, ensure_ascii=False))
+    for r in ignored:
+        print('IGNORED ', json.dumps({k: v for k, v in r.items() if k != 'text'}, ensure_ascii=False))
     if a.dry_run:
         return
     if changes:
