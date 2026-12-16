@@ -480,6 +480,24 @@ body #syncBox,body #syncBox article{font-family:var(--ui)}body #syncBox h3{color
 /* period comparison on the monthly trend */
 .trend-compare{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 8px;font-size:14px}
 .trend-compare .lbl{font-weight:600;color:var(--muted,#57646a);margin-right:2px;font-size:14px}
+/* Keep the two primary period controls adjacent; selected-year chips have their own row. */
+.trend-controls{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;min-width:0;max-width:100%}
+.trend-controls .trend-year{flex:0 0 auto;white-space:nowrap}
+.trend-controls .trend-compare{flex:1 1 auto;flex-wrap:nowrap;min-width:0;margin:0;gap:7px}
+.trend-controls .lbl{white-space:nowrap;margin:0}
+.trend-controls select{min-height:40px}
+.trend-controls #trendAdd{width:180px;min-width:0;max-width:100%;font-size:15px}
+@media(max-width:720px){
+ .trend-controls{width:100%;gap:8px}
+ #trend .trend-controls .trend-year{gap:5px;font-size:13px!important}
+ .trend-controls .trend-compare{gap:5px}
+ .trend-controls .lbl{font-size:13px}
+ .trend-controls select{font-size:14px!important;min-height:36px;padding:4px 6px}
+ .trend-controls #trendYear{width:72px}
+ .trend-controls #trendAdd{width:0;flex:1 1 0;text-overflow:ellipsis}
+}
+@media(max-width:350px){#trend .trend-controls .trend-year,.trend-controls .lbl{font-size:12px!important}.trend-controls{gap:5px}.trend-controls #trendYear{width:66px}}
+
 .trend-compare .key,.trend-compare .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line,#d7d4c9);border-radius:3px;background:white;font:inherit;color:inherit;line-height:1.4}
 .trend-compare .key{border-color:transparent;padding-left:0;font-weight:600}
 .trend-compare .chip{cursor:pointer}.trend-compare .chip:hover,.trend-compare .chip:focus-visible{border-color:var(--lapis)}
@@ -491,7 +509,7 @@ body #syncBox,body #syncBox article{font-family:var(--ui)}body #syncBox h3{color
 #trend .group.multi{gap:2px}
 #trend .group .bar.cmp:hover,#trend .group .bar.cmp:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 .trend-delta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:14px;color:var(--muted,#57646a)}.trend-delta .v{color:var(--ink,#202d32);font-weight:600}.trend-delta i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-@media print{#trendAdd,.trend-compare .chip span,.trend-compare .clear{display:none}}
+@media print{.trend-controls .trend-compare,.trend-compare .chip span,.trend-compare .clear{display:none}}
 @font-face{font-family:Piazzolla;src:url(fonts/piazzolla-cyrillic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Piazzolla;src:url(fonts/piazzolla-cyrillic-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
 
@@ -1335,8 +1353,9 @@ app.innerHTML=`<div id=overview></div>
 ${headline(a,b,yr,months,date)}
 ${analysis(date,months)}
 <section id=trend><div class=row><h2>${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly Trend')}, ${unit}</h2>
-<label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label></div>
-<div class=trend-compare role=group aria-label="${t('Taqqoslash|Таққослаш|Сравнение|Comparison')}"><span class=lbl>${t('Taqqoslash|Таққослаш|Сравнить с|Compare with')}</span>${cmpYears.length?'<span class=key><i style="background:'+trendMain+'"></i>'+yr+'</span>':''}${cmpYears.map(c=>'<button type=button class=chip data-drop='+c+' title="'+t('Olib tashlash|Олиб ташлаш|Убрать|Remove')+' '+c+'"><i style="background:'+colorOf(c)+'"></i>'+c+' <span aria-hidden=true>×</span></button>').join('')}${cmpYears.length<3&&trendAddable.length?'<select id=trendAdd aria-label="'+t('Taqqoslash uchun yil qo‘shish|Таққослаш учун йил қўшиш|Добавить год для сравнения|Add a year to compare')+'"><option value="">+ '+t('Yil qo‘shish|Йил қўшиш|Добавить год|Add year')+'</option>'+trendAddable.map(c=>'<option value='+c+'>'+c+(c===yr-1?' · '+t('o‘tgan yil|ўтган йил|прошлый год|previous year'):'')+'</option>').join('')+'</select>':''}${cmpYears.length>1?'<button type=button class=clear id=trendClear>'+t('Tozalash|Тозалаш|Сбросить|Clear')+'</button>':''}</div>
+<div class=trend-controls><label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label>
+${cmpYears.length<3&&trendAddable.length?'<label class=trend-compare for=trendAdd><span class=lbl>'+t('Taqqoslash|Таққослаш|Сравнить с|Compare with')+'</span><select id=trendAdd aria-label="'+t('Taqqoslash uchun yil qo‘shish|Таққослаш учун йил қўшиш|Добавить год для сравнения|Add a year to compare')+'"><option value="">+ '+t('Yil qo‘shish|Йил қўшиш|Добавить год|Add year')+'</option>'+trendAddable.map(c=>'<option value='+c+'>'+c+(c===yr-1?' · '+t('o‘tgan yil|ўтган йил|прошлый год|previous year'):'')+'</option>').join('')+'</select></label>':''}</div></div>
+${cmpYears.length?'<div class="trend-compare trend-legend" role=group aria-label="'+t('Taqqoslash|Таққослаш|Сравнение|Comparison')+'"><span class=key><i style="background:'+trendMain+'"></i>'+yr+'</span>'+cmpYears.map(c=>'<button type=button class=chip data-drop='+c+' title="'+t('Olib tashlash|Олиб ташлаш|Убрать|Remove')+' '+c+'"><i style="background:'+colorOf(c)+'"></i>'+c+' <span aria-hidden=true>×</span></button>').join('')+(cmpYears.length>1?'<button type=button class=clear id=trendClear>'+t('Tozalash|Тозалаш|Сбросить|Clear')+'</button>':'')+'</div>':''}
 ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 <div id=plot><output id=trendHover role=tooltip hidden></output>${Array.from({length:groupCount},(_,j)=>{
  const bars=shown.map(c=>{

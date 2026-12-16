@@ -83,6 +83,10 @@ with sync_playwright() as p:
    assert hero_centered(tab), (width,lang,'hero alignment')
    assert tab.locator('#trend > .row:first-child > h2').inner_text()=={'EN':'Monthly Trend, USD million','RU':'Динамика по месяцам, млн долл. США','CY':'Ойлик динамика, млн АҚШ доллари','UZ':'Oylik dinamika, mln AQSH dollari'}[lang]
    assert tab.locator('#tip').count()==0 and tab.locator('#trendHover').is_hidden()
+   assert tab.locator('.trend-controls').evaluate('''el=>{
+    const a=el.querySelector('#trendYear').getBoundingClientRect(), b=el.querySelector('#trendAdd').getBoundingClientRect(), r=el.getBoundingClientRect()
+    return Math.abs((a.top+a.bottom)-(b.top+b.bottom))<2&&a.right<b.left&&b.right<=r.right+1&&r.right<=document.documentElement.clientWidth+1
+   }'''), (width,lang,'trend controls not adjacent')
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.title().endswith({'EN':'International money transfers in Uzbekistan','RU':'Международные денежные переводы в Узбекистане','CY':'Ўзбекистонда халқаро пул ўтказмалари','UZ':'O‘zbekistonda xalqaro pul o‘tkazmalari'}[lang])
    assert tab.locator('.welcome').count()==1
@@ -247,6 +251,12 @@ with sync_playwright() as p:
    latest_2026=min(95,tab.locator('#period option').count()-1)
    assert tab.input_value('#period')==str(latest_2026)
    assert tab.locator('#plot [data-k]').count()==latest_2026-83
+   tab.select_option('#trendAdd','2025')
+   assert tab.locator('#trend .trend-legend [data-drop="2025"]').count()==1
+   assert tab.locator('#plot [data-ck]').count()==12
+   assert tab.locator('.trend-controls #trendAdd').is_visible()
+   tab.locator('#trend .trend-legend [data-drop="2025"]').click()
+   assert tab.locator('#plot [data-ck]').count()==0
    tab.select_option('#period','92')
    if width==1280:
     report_tab=b.new_page(viewport={'width':1200,'height':900})
