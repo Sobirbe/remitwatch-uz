@@ -15,10 +15,12 @@ for key in ['annual','half','q1_pct','annual_out','half_out']:
    assert v>=0 and (key!='q1_pct' or v<=100)
    country_rows.append((year,key,cc,v,'percent' if key=='q1_pct' else 'USD million',source))
 assert len(country_rows)==len({r[:3] for r in country_rows})
+source_urls=data['sources']|research['sources']
+AGGREGATES={'EU','Europe','Other'}
 with open(p/'countries.csv','w') as f:
  writer=csv.writer(f,lineterminator="\n")
- writer.writerow(['year','period','origin','value','unit','source'])
- writer.writerows(country_rows)
+ writer.writerow(['year','period','origin','value','unit','source','is_aggregate','source_url'])
+ writer.writerows([r+(int(r[2] in AGGREGATES),source_urls.get(r[5],'')) for r in country_rows])
 data['countries_csv']=(p/'countries.csv').read_text()
 series=json.load(open('data/remittances_series.json'))
 data['series']=series
@@ -52,7 +54,7 @@ for name,code in [('received','BX'),('paid','BM')]:
  for r in records:
   assert r['countryiso3code']=='UZB' and r['indicator']['id']==code+'.TRF.PWKR.CD.DT'
   if r['value'] is None:continue
-  v=r['value']/1e6
+  v=round(r['value']/1e6,1)
   assert v>=0
   w.setdefault(r['date'],{})[name]=v
   rows.append((r['date'],'WDI',name,v,code+'.TRF.PWKR.CD.DT'))
@@ -66,8 +68,12 @@ with db:
  db.executemany('INSERT INTO countries VALUES(?,?,?,?,?,?)',country_rows)
  db.execute('create table if not exists metadata(id text primary key, payload text)')
  db.execute('replace into metadata values(?,?)',('CBU',json.dumps(data)))
+def flow_url(src):
+ if src.startswith('http'):return src
+ if '.TRF.PWKR.' in src:return 'https://api.worldbank.org/v2/country/UZB/indicator/'+src+'?format=json'
+ return source_urls.get(src.split()[0],'')
 with open(p/'flows.csv','w') as f:
- c=csv.writer(f);c.writerow(['period','series','direction','usd_million','source']);c.writerows(rows)
+ c=csv.writer(f,lineterminator="\n");c.writerow(['period','series','direction','usd_million','source','source_url']);c.writerows([r+(flow_url(r[4]),) for r in rows])
 data['w']=w
 print(len(rows),min(w),max(w),[sum(m[i:i+12]) for i in range(0,len(m),12)])
 with open(p/'annual-coverage.csv','w') as f:

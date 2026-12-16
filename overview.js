@@ -1,5 +1,5 @@
 function headline(a,b,yr,months,date){
- const mm=i%12, rate=i>=12&&b?100*(a/b-1):null, mom=i?100*(m[i]/m[i-1]-1):null
+ const mm=i%12, rate=i>=12&&b?100*(a/b-1):null
  const out=({ '2025-06':1200,'2026-06':1300,'2026-09':2000 })[monthID(i)]??(mm===11?R.historic_out[yr]:null)
  const range=(mm?months[0]+'–'+(lang.value==='EN'?months[mm]:months[mm].toLowerCase()):months[0])+' '+yr
  const bn=t('mlrd AQSH dollari|млрд АҚШ доллари|млрд долл. США|USD billion')
@@ -11,19 +11,18 @@ function headline(a,b,yr,months,date){
  const monthlyComparison=i>=12
   ? '<span><b>'+percent(growth(i))+'</b> '+t('o‘tgan yilning shu oyiga nisbatan|ўтган йилнинг шу ойига нисбатан|к тому же месяцу прошлого года|vs the same month last year')+'</span>'
   : '<span>'+t('Yillik taqqoslash uchun ma’lumot yo‘q|Йиллик таққослаш учун маълумот йўқ|Нет данных для сравнения год к году|Year-on-year comparison unavailable')+'</span>'
- const previousMonth=mom==null?'':'<span><b>'+percent(mom)+'</b> '+t('oldingi oyga nisbatan|олдинги ойга нисбатан|к предыдущему месяцу|vs the previous month')+'</span>'
  const latestBrief='?report='+monthID(m.length-1)+'&amp;lang='+lang.value+'#archive'
  const released=d.series[i].release_date
  const releaseDate=released?'<span>'+t('Nashr sanasi|Нашр санаси|Дата публикации|Release date')+' · '+released+'</span>':''
  return '<section class="monthlyLead" aria-labelledby="monthlyTitle"><h2 id="monthlyTitle">'+
  t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i)+'</h2>'+
  '<div class="monthlyAmount"><strong>'+fmt(m[i])+'</strong> <span>'+monthUnit+'</span></div>'+
- '<div class="monthlyChanges">'+monthlyComparison+previousMonth+'</div>'+
+ '<div class="monthlyChanges">'+monthlyComparison+'</div>'+
  (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section>'+
  '<div class=range>'+t('Yil boshidan|Йил бошидан|С начала года|Year to date')+' · '+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
- card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn)+
- card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn)+
+ card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn+' · '+t('Markaziy bank yaxlitlagan|Марказий банк яхлитлаган|округлено ЦБ|rounded by the CBU'))+
+ card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn+' · '+t('kirim − chiqim|кирим − чиқим|приток − отток|inflows − outflows'))+
  card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
  insight(date)+
  '<div class="overviewActions"><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+

@@ -99,7 +99,7 @@ const renderTicker=(()=>{
   history.href='exchange-rates/index.html?lang='+({uz_lat:'UZ',uz_cyrl:'CY',ru:'RU',en:'EN'})[locale]
   for(const r of items){
    const name=r.labels[locale],fx=r.unit==='UZS'
-   const value=fx?n(r.value)+' UZS':r.unit==='USD_bn'?'$'+n(r.value)+' '+tr('mlrd|млрд|млрд|bn'):n(r.value,r.derived?2:1)+'%'
+   const value=fx?n(r.value)+' UZS':r.unit==='USD_bn'?'$'+n(r.value)+' '+tr('mlrd|млрд|млрд|bn'):n(r.value,1)+'%'
    const el=node(group,'span',name)
    node(el,'b',value)
    if(fx&&r.delta!=null)node(el,'em',(r.delta>0?'+':'')+n(r.delta)+'%')

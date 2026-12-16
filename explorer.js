@@ -187,7 +187,7 @@ function explorer(date,unit){
    const prev=values.get(r.prev)??null
    return {...r,values:[r.id,r.value,prev,prev==null?null:share?r.value-prev:prev?100*(r.value/prev-1):null]}
   })
-  setupRange(r=>key==='monthly'?r.label.slice(0,3)+' '+r.id.slice(0,4):r.label,key==='monthly'?Math.max(0,rows.length-24):0)
+  setupRange(r=>r.label,key==='monthly'?Math.max(0,rows.length-24):0)
   get('seriesNote').textContent=geo.length?t('Faqat e’lon qilingan davrlar. H1 — yanvar–iyun, Q1 — yanvar–mart.|Фақат эълон қилинган даврлар. H1 — январь–июнь, Q1 — январь–март.|Только опубликованные периоды. H1 — январь–июнь, Q1 — январь–март.|Published periods only. H1 is January–June and Q1 is January–March.'):
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
   if(key.startsWith('early')||key==='monthly'){
@@ -230,12 +230,14 @@ function explorer(date,unit){
   const axisPct=share&&s.metric===1&&valid.length
   const min=Math.min(0,...valid),peak=Math.max(0,...valid)
   const tick=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20].find(n=>n*5>=peak)||20
-  const max=axisPct?tick*5:peak,span=max-min||1
+  const nice=raw=>{const e=10**Math.floor(Math.log10(raw||1)),f=raw/e;return e*(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)}
+  const step=axisPct?tick:nice(((peak-min)||1)/5)
+  const lo=axisPct?0:Math.floor(min/step)*step,max=axisPct?tick*5:Math.ceil(peak/step)*step||step,span=max-lo||1
   const graph=get('curve'),W=Math.max(310,graph.clientWidth),left=68,right=W-30
   const time=data.map((r,j)=>r.id.length===4?Number(r.id):j)
   const x=j=>data.length===1?(left+right)/2:left+(right-left)*(time[j]-time[0])/(time.at(-1)-time[0]),y=v=>18+(max-v)*162/span
   let svg='<svg viewBox="0 0 '+W+' 220" width="100%" role="img" aria-label="'+description+'">'
-  for(const v of axisPct?Array.from({length:6},(_,i)=>i*tick):new Set([max,...(min===0||max===0?[(max+min)/2]:[]),0,min]))svg+='<path stroke="'+(v===0?'#728592':'#dee6eb')+'" d="M'+left+' '+y(v)+'H'+right+'"/><text x="60" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+(share&&s.metric===1?'%':'')+'</text>'
+  for(const v of Array.from({length:Math.round(span/step)+1},(_,i)=>Math.round((lo+i*step)*1e6)/1e6))svg+='<path stroke="'+(v===0?'#728592':'#dee6eb')+'" d="M'+left+' '+y(v)+'H'+right+'"/><text x="60" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+(share&&s.metric===1?'%':'')+'</text>'
   lines.forEach((vals,index)=>{
   let path=''
   vals.forEach((v,j)=>{

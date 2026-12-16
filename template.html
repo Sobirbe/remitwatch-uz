@@ -253,7 +253,7 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .geoMap button[hidden]{display:none}
 #world path.journey{stroke-width:4}
 @media(min-width:1020px){
-#countries{width:min(1380px,calc(100vw - 72px));margin-inline:calc((100% - min(1380px,100vw - 72px))/2)}
+
 .geoBoard{grid-template-areas:"list map profile";grid-template-columns:minmax(215px,21fr) minmax(0,56fr) minmax(214px,23fr)}
 .geoBoard #profile,.geoBoard #rankings{max-height:clamp(345px,31vw,440px)}
 .geoBoard #profile h3{font-size:22px}
@@ -326,6 +326,16 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
  23%,60%{opacity:.66;transform:scale(.94)}
 }
 body:has(#macroBar[data-still]) .region-dot{animation:none}
+
+.conceptNote{font-size:14px;line-height:1.5;background:#fff8e8;border-left:3px solid #c48c30;padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+
+.conceptNote b{font:inherit;font-weight:700;display:inline;margin:0;color:inherit}
+/* use wide screens: one content width for all sections */
+main,nav{max-width:1440px}
+.welcome p,.story,#sources p{max-width:110ch}
+/* full month names on trend bars */
+#trend .group small{white-space:nowrap}
+@media(max-width:760px){#trend .group small{transform:rotate(-55deg);transform-origin:right top;right:50%;top:104%;font-size:10px}#trend #plot{margin-bottom:72px}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
@@ -418,9 +428,10 @@ function insight(date){
  const baseline=sum(m.slice(i-11,i+1))
  const previous=sum(m.slice(Math.floor(i/12)*12-12,i-11))
  const ytd=100*(sum(m.slice(Math.floor(i/12)*12,i+1))/previous-1)
- const comparison=Math.abs(diff-ytd)<0.1?'':diff<ytd?
- t('Oylik o‘sish sur’ati yil boshidan beri qayd etilgan ko‘rsatkichdan past.|Ойлик ўсиш суръати йил бошидан бери қайд этилган кўрсаткичдан паст.|Годовой темп роста за месяц ниже темпа с начала года.|Year-on-year growth for this month was below the year-to-date growth rate.'):
- t('Oylik o‘sish sur’ati yil boshidan beri qayd etilgan ko‘rsatkichdan yuqori.|Ойлик ўсиш суръати йил бошидан бери қайд этилган кўрсаткичдан юқори.|Годовой темп роста за месяц выше темпа с начала года.|Year-on-year growth for this month exceeded the year-to-date growth rate.')
+ const facts=t('yillik o‘sish|йиллик ўсиш|рост год к году|year on year')+' '+percent(diff)+', '+t('yil boshidan buyon|йил бошидан буён|с начала года|year to date')+' '+percent(ytd)+'. '
+const comparison=Math.abs(diff-ytd)<0.1?'':date(i)+': '+facts+(diff<ytd?
+ t('O‘sish sekinlashgan.|Ўсиш секинлашган.|Рост замедлился.|Growth has slowed.'):
+ t('O‘sish tezlashgan.|Ўсиш тезлашган.|Рост ускорился.|Growth has picked up.'))
  const period=t('So‘nggi 12 oy|Сўнгги 12 ой|За 12 месяцев|Trailing 12 months')+' ('+date(i-11)+' – '+date(i)+')'
  const unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
  return '<section class="context" aria-labelledby="trailingPeriod"><div class="contextPeriod" id="trailingPeriod">'+period+'</div>'+
@@ -484,7 +495,7 @@ function panels(date,unit){
  <small>2014–2025 · ${unit} · CBU</small>
  ${table([['',...names],...Array.from({length:12},(_,j)=>{let y=2025-j,k=(y-2019)*12,v=y<2022?R.historic_in[y]:sum(m.slice(k,k+12)),o=R.historic_out[y];return [y,fmt(v),fmt(o),o==null?'—':'≈ '+fmt(v-o)]})])}
  <small>${t('2022-yildan kirim oylik summalardan hisoblangan. Chiqimlar yaxlitlangan.|2022 йилдан кирим ойлик суммалардан ҳисобланган. Чиқимлар яхлитланган.|С 2022 года приток рассчитан по месяцам. Отток округлён.|Inflows from 2022 sum monthly observations. Outflows are rounded.')}</small>
- <p><a download="annual-coverage.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(d.history_csv)}">↓ CSV · 1995–2026</a></p>
+ <p><a download="annual-coverage.csv" href="annual-coverage.csv">↓ CSV · 1995–2026</a></p>
  <details><summary>2008–09 · ${t('Rossiya bilan pul o‘tkazmalari|Россия билан пул ўтказмалари|Переводы между Россией и Узбекистаном|Russia–Uzbekistan transfers')} · MTO</summary>
  ${table([['','RU → UZ','UZ → RU'],...Object.entries(R.russia_mto).map(([year,v])=>[year,...v.map(fmt)])])}<p>Bank of Russia · ${unit} · ${source('O')} ${source('P')}</p></details></section>
 `
@@ -502,7 +513,10 @@ function wire(date,unit){
   const growthOnly=mode==='half'&&countryYear===2026&&now.RU==null
   growthLegend.hidden=!growthOnly
   reportedGrowth.textContent=growthOnly?country('RU')+' · '+t('Tushum hajmi o‘tgan yilning mos davriga nisbatan 8,8% oshgan. Markaziy bank summani e’lon qilmagan.|Тушум ҳажми ўтган йилнинг мос даврига нисбатан 8,8% ошган. Марказий банк суммани эълон қилмаган.|Объём поступлений вырос на 8,8% год к году. ЦБ не указал сумму.|Inflow value rose 8.8% year on year. The CBU did not publish the amount in this release.'):''
+  const ruYear=Object.keys(R.q1_pct).sort().at(-1),ruShare=R.q1_pct[ruYear]?.RU
+  const ruLead=ruShare!=null&&now.RU==null&&!share&&!mode.endsWith('_out')?t('Rossiya — eng yirik manba: '+ruYear+'-yil I chorakda jami kirimdagi ulushi '+fmt(ruShare)+'%. Quyidagi ro‘yxatda summasi e’lon qilingan mamlakatlar.|Россия — энг йирик манба: '+ruYear+' йил I чоракда жами киримдаги улуши '+fmt(ruShare)+'%. Қуйидаги рўйхатда суммаси эълон қилинган мамлакатлар.|Россия — крупнейший источник: '+fmt(ruShare)+'% всех поступлений в I квартале '+ruYear+' г. Ниже — страны с опубликованными суммами.|Russia is by far the largest source: '+fmt(ruShare)+'% of all inflows in Q1 '+ruYear+'. The list below shows countries with published amounts.')+' ':''
   if(!growthOnly&&now.RU==null&&!share)reportedGrowth.textContent=country('RU')+' · '+t('Tanlangan davr uchun summa yo‘q|Танланган давр учун сумма йўқ|Сумма за выбранный период недоступна|Amount unavailable for the selected period')
+  if(ruLead)reportedGrowth.textContent=ruLead+reportedGrowth.textContent.replace(country('RU')+' · ','')
   const coverage=share?t('E’lon qilingan ulushlar|Эълон қилинган улушлар|Опубликованные доли|Published shares'):t('Summasi e’lon qilingan mamlakatlar|Суммаси эълон қилинган мамлакатлар|Страны с опубликованными суммами|Countries with published amounts')
   geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
@@ -525,8 +539,8 @@ function wire(date,unit){
   const firstYear=Number(timeline[0]?.[0])
   const lastYear=Number(timeline.at(-1)?.[0])
   const chart=timeline.length<2?'':spark(Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null),'#176b60')
-  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.map(([yr,n])=>[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]))+'<small>'+t('Mavjud davrlar|Мавжуд даврлар|Доступные периоды|Reported periods only')+'</small>'
-  geoLinks.innerHTML='<a download="countries.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(d.countries_csv)+'">↓ CSV</a>'
+  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
  geoMode.onchange=()=>{mode=geoMode.value;countryYear=0;geo()}
@@ -620,9 +634,10 @@ app.innerHTML=`<div id=overview></div>
 <h1>${t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')}</h1>
 <div class=welcome><strong>${t('RemitWatch UZ platformasiga xush kelibsiz!|RemitWatch UZ платформасига хуш келибсиз!|Добро пожаловать на RemitWatch UZ!|Welcome to RemitWatch UZ!')}</strong>
 <p>${t('O‘zbekistonga xorijdan qancha pul keladi va mamlakatimizdan chet elga qancha pul yuboriladi? RemitWatch UZ shu savollarga rasmiy ma’lumotlar asosida javob topishga yordam beradi. Quyida oyni tanlab, tushumlarni o‘tgan yilning shu oyi bilan taqqoslang. Interaktiv xaritada pul o‘tkazmalari yo‘nalishlarini ko‘rishingiz, jadvallardagi ma’lumotlarni esa o‘z tahlilingiz uchun yuklab olishingiz mumkin.|Ўзбекистонга хориждан қанча пул келади ва мамлакатимиздан чет элга қанча пул юборилади? RemitWatch UZ шу саволларга расмий маълумотлар асосида жавоб топишга ёрдам беради. Қуйида ойни танлаб, тушумларни ўтган йилнинг шу ойи билан таққосланг. Интерактив харитада пул ўтказмалари йўналишларини кўришингиз, жадваллардаги маълумотларни эса ўз таҳлилингиз учун юклаб олишингиз мумкин.|Сколько денег переводят в Узбекистан из-за рубежа и сколько отправляют за границу? На RemitWatch UZ мы собрали официальную статистику, чтобы помочь вам ответить на эти вопросы. Выберите месяц ниже и сравните поступления с тем же месяцем прошлого года. На интерактивной карте можно изучить направления переводов, а данные из таблиц — скачать для собственного анализа.|How much money do people send to and from Uzbekistan? RemitWatch UZ brings together official statistics to help you explore both flows. Choose a month below to compare inflows with the same month a year earlier. Explore transfer routes on the interactive map or download the data for your own analysis.')}</p>
+<div class=conceptNote>${t('Muhim: asosiy ko‘rsatkich — Markaziy bankning <b>transchegaraviy o‘tkazmalar</b> statistikasi. U Jahon bankining to‘lov balansiga asoslangan «shaxsiy pul o‘tkazmalari» ko‘rsatkichi bilan bir xil emas: masalan, 2025-yilda 18,9 va 21,1 mlrd AQSH dollari. Ikki qatorni qo‘shmang va almashtirmang.|Муҳим: асосий кўрсаткич — Марказий банкнинг <b>трансчегаравий ўтказмалар</b> статистикаси. У Жаҳон банкининг тўлов балансига асосланган «шахсий пул ўтказмалари» кўрсаткичи билан бир хил эмас: масалан, 2025 йилда 18,9 ва 21,1 млрд АҚШ доллари. Икки қаторни қўшманг ва алмаштирманг.|Важно: основной показатель — статистика ЦБ по <b>трансграничным переводам</b>. Она не совпадает с «личными переводами» Всемирного банка по методологии платёжного баланса: например, в 2025 г. 18,9 и 21,1 млрд долл. США. Не складывайте и не подменяйте эти ряды.|Note: the headline series is the CBU’s <b>cross-border transfers</b>. It is not the same as the World Bank’s balance-of-payments “personal remittances”: in 2025 the two were USD 18.9 and 21.1 billion. Do not add or swap the two series.')}</div>
 <details><summary>${t('Portal va ma’lumotlar haqida|Портал ва маълумотлар ҳақида|О портале и данных|About the portal and its data')}</summary>
 <p class="author-credit"><b>Sobir Shukurov</b> · <a href="https://imrs.uz/" target="_blank" rel="noopener">${t('Makroiqtisodiy va hududiy tadqiqotlar instituti|Макроиқтисодий ва ҳудудий тадқиқотлар институти|Институт макроэкономических и региональных исследований|Institute for Macroeconomic and Regional Studies')} (IMRS)</a></p>
-<p>${t('RemitWatch UZ mustaqil loyiha. Tahlillar muallifning shaxsiy fikrini aks ettiradi.|RemitWatch UZ мустақил лойиҳа. Таҳлиллар муаллифнинг шахсий фикрини акс эттиради.|RemitWatch UZ — независимый проект. Выводы отражают личное мнение автора.|RemitWatch UZ is an independent project. The analysis reflects the author’s own views.')}</p>
+<p>${t('RemitWatch UZ mustaqil loyiha. Tahlillar muallifning shaxsiy fikrini aks ettiradi va IMRSning rasmiy pozitsiyasi emas.|RemitWatch UZ мустақил лойиҳа. Таҳлиллар муаллифнинг шахсий фикрини акс эттиради ва IMRSнинг расмий позицияси эмас.|RemitWatch UZ — независимый проект. Выводы отражают личное мнение автора и не являются официальной позицией IMRS.|RemitWatch UZ is an independent project. The analysis reflects the author’s own views, not IMRS’s official position.')}</p>
 <p>${t('O‘zbekiston Respublikasi Markaziy banki pul o‘tkazmalari haqidagi ma’lumotlarni turli sharh va byulletenlarda e’lon qiladi. Turli davrlarni taqqoslash uchun tadqiqotchilar va tahlilchilar ko‘pincha bir nechta PDF hujjatdagi jadvallarni qo‘lda birlashtirishiga to‘g‘ri keladi.|Ўзбекистон Республикаси Марказий банки пул ўтказмалари ҳақидаги маълумотларни турли шарҳ ва бюллетенларда эълон қилади. Турли даврларни таққослаш учун тадқиқотчилар ва таҳлилчилар кўпинча бир нечта PDF ҳужжатдаги жадвалларни қўлда бирлаштиришига тўғри келади.|Центральный банк Республики Узбекистан публикует статистику переводов в разных обзорах и бюллетенях. Чтобы сопоставить данные за несколько лет, исследователям и аналитикам часто приходится вручную сводить таблицы из нескольких PDF-документов.|The Central Bank of Uzbekistan publishes transfer statistics across periodic reviews and bulletins. To compare flows over time, researchers and policy analysts often have to extract and reconcile tables from several PDFs.')}</p>
 <p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p></details></div>
 <div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div></div>
@@ -632,7 +647,7 @@ ${visitorGuide()}
 <label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label></div><output id=tip>${unit}</output>
 <div id=plot>${m.slice(trendStart,trendEnd).map((value,j)=>{
  const k=trendStart+j
- const label=months[j].slice(0,lang.value==='UZ'&&[5,6].includes(j)?4:3)
+ const label=months[j]
  return '<div class=group><button type=button data-k='+k+' aria-label="'+date(k)+' · '+fmt(value)+' '+unit+'" aria-pressed="'+(k===i)+'" class=bar style="height:'+100*value/axisMax+'%"></button><small>'+label+'</small></div>'
 }).join('')}</div>
 ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги жами тушум|Поступления за последние три месяца|Trailing three-month inflows')+' · '+fmt(sum(m.slice(i-2,i+1)))+' '+unit+' · '+t('Oylik o‘rtacha|Ойлик ўртача|В среднем за месяц|Monthly average')+' '+fmt(sum(m.slice(i-2,i+1))/3)+'</p>':''}
@@ -700,7 +715,7 @@ for(const el of disclosures()){
 refresh()
 const worldBankRows=Object.entries(d.w).map(([year,{received,paid}])=>[year,received,paid].join(','))
 wdiCsv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(['year,received_usd_million,paid_usd_million',...worldBankRows].join('\n')+'\n')
-csv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(__CSV__)
+csv.href='flows.csv'
 jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }
 let printOpen=[]

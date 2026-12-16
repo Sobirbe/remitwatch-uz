@@ -68,7 +68,7 @@ const text=(id,words)=>{$(id).textContent=t(words)}
 let selection=[],plotWidth=0
 const dateLabel=date=>date.length===7
  ? new Intl.DateTimeFormat(locales[language.value],{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(date+'-01T00:00:00Z'))
- : new Intl.DateTimeFormat(locales[language.value],{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))
+ : new Intl.DateTimeFormat(locales[language.value],{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))
 const fmt=(value,maximumFractionDigits=2)=>new Intl.NumberFormat(locales[language.value],{maximumFractionDigits}).format(Number(value))
 const monthNumber=value=>Number(value.slice(0,4))*12+Number(value.slice(5,7))
 const time=value=>Date.parse((value.length===7?value+'-01':value)+'T00:00:00Z')
