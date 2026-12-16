@@ -266,7 +266,6 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .geoBoard .rank span:nth-child(3){min-width:64px}
 }
 }
-@media(prefers-reduced-motion:reduce),print{#replayRoute{display:none}}
 main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14px}
 .welcome details[open] p{margin:12px 0}
 .aggregate,#reportedGrowth:not(:empty){font-size:14px;line-height:1.55;background:#eff6f5;padding:10px 14px;border-radius:7px;color:#194b46}
@@ -861,7 +860,7 @@ function panels(date,unit){
 <path data-iso="TT" d="M297,185 298,185 299,185 299,187 297,187 296,187 297,186 297,185Z"/>
 <path data-iso="SS" d="M526,203 524,202 524,201 522,201 521,201 521,201 519,201 518,199 517,198 516,197 515,196 514,195 512,193 512,193 511,192 509,191 510,190 511,190 511,188 512,187 514,186 514,187 516,188 516,189 517,188 519,188 519,189 522,189 522,188 523,188 523,187 524,186 526,188 528,188 529,186 530,185 530,183 530,182 531,182 531,182 532,182 532,184 532,185 534,186 534,187 534,188 534,189 534,190 534,191 533,191 532,193 533,193 535,194 535,195 536,196 538,198 536,200 534,201 533,203 531,203 529,203 527,203 526,203Z"/>
 </svg>
-</div><strong id=mapTip></strong><div class=row><button type=button id=replayRoute>↻ ${t('Takrorlash|Такрорлаш|Повторить|Replay route')}</button><small>Natural Earth · <a href="https://github.com/topojson/world-atlas">World Atlas</a></small></div></div><div id=profile aria-live=polite></div></div>
+</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
  <div class=subrow id=geoLinks></div>
  </section>
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
@@ -903,9 +902,7 @@ function wire(date,unit){
   geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
-  replayRoute.hidden=!world.querySelector('.journey')
-  replayRoute.onclick=()=>motion.ink(world.querySelector('svg'),true)
-  if(replayRoute.hidden)mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
+  if(!world.querySelector('.journey'))mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
   const lastRanks=motion.positions(rankings),oldScroll=rankings.scrollTop
   const group=([cc])=>['EU','Europe','Other'].includes(cc)
   const row=([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>'

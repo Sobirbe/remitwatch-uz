@@ -231,7 +231,7 @@ with sync_playwright() as p:
   assert tab.evaluate("getComputedStyle(document.querySelector('#macroTape b')).fontSize")=="16px"
   if width>=1020:
    assert tab.evaluate("world.getBoundingClientRect().bottom<=rankings.getBoundingClientRect().top && rankings.getBoundingClientRect().right<=profile.getBoundingClientRect().left && Math.abs(rankings.getBoundingClientRect().height-profile.getBoundingClientRect().height)<2")
-  tab.locator("#replayRoute").evaluate("e=>e.click()")
+  assert tab.locator("#replayRoute").count()==0
   tab.emulate_media(reduced_motion='reduce')
   still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
     !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue')) &&

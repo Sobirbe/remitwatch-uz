@@ -266,7 +266,6 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .geoBoard .rank span:nth-child(3){min-width:64px}
 }
 }
-@media(prefers-reduced-motion:reduce),print{#replayRoute{display:none}}
 main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14px}
 .welcome details[open] p{margin:12px 0}
 .aggregate,#reportedGrowth:not(:empty){font-size:14px;line-height:1.55;background:#eff6f5;padding:10px 14px;border-radius:7px;color:#194b46}
@@ -504,7 +503,7 @@ function panels(date,unit){
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
  <div class=subrow><select id=geoMode aria-label="Period type">${['half','annual','q1_pct','annual_out','half_out'].map((k,j)=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+t(['Kirim · yanvar–iyun|Кирим · январь–июнь|Приток · январь–июнь|Inflows · Jan–Jun','Kirim · yillik|Кирим · йиллик|Приток · год|Inflows · annual','Kirim ulushi · yanvar–mart|Кирим улуши · январь–март|Доля поступлений · январь–март|Jan–Mar · Share of inflows','Chiqim · yillik|Чиқим · йиллик|Отток · год|Outflows · annual','Chiqim · yanvar–iyun|Чиқим · январь–июнь|Отток · январь–июнь|Outflows · Jan–Jun'][j])+'</option>').join('')}</select><select id=geoYear aria-label="Year"></select></div></div>
- <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class=fine id=geoLegend><span>${t('Yashil — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Яшил — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Зелёный — есть данные · Синий — выбор · Серый — нет данных|Green — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Sariq — o‘sish foizi bor, summa yo‘q|Сариқ — ўсиш фоизи бор, сумма йўқ|Янтарный — известен рост, сумма неизвестна|Amber — growth reported, amount unavailable')}</span></div><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div id=world>__WORLD__</div><strong id=mapTip></strong><div class=row><button type=button id=replayRoute>↻ ${t('Takrorlash|Такрорлаш|Повторить|Replay route')}</button><small>Natural Earth · <a href="https://github.com/topojson/world-atlas">World Atlas</a></small></div></div><div id=profile aria-live=polite></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class=fine id=geoLegend><span>${t('Yashil — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Яшил — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Зелёный — есть данные · Синий — выбор · Серый — нет данных|Green — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Sariq — o‘sish foizi bor, summa yo‘q|Сариқ — ўсиш фоизи бор, сумма йўқ|Янтарный — известен рост, сумма неизвестна|Amber — growth reported, amount unavailable')}</span></div><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div id=world>__WORLD__</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
  <div class=subrow id=geoLinks></div>
  </section>
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
@@ -546,9 +545,7 @@ function wire(date,unit){
   geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
-  replayRoute.hidden=!world.querySelector('.journey')
-  replayRoute.onclick=()=>motion.ink(world.querySelector('svg'),true)
-  if(replayRoute.hidden)mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
+  if(!world.querySelector('.journey'))mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
   const lastRanks=motion.positions(rankings),oldScroll=rankings.scrollTop
   const group=([cc])=>['EU','Europe','Other'].includes(cc)
   const row=([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>'
