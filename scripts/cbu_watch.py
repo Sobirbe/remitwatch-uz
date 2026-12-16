@@ -23,7 +23,7 @@ REVIEW = ROOT / 'review'
 UA = {'User-Agent': 'RemitWatchUZ/1.0 (+https://github.com/Sobirbe/remitwatch-uz)'}
 FEEDS = ['https://cbu.uz/uz/press_center/news/rss/', 'https://cbu.uz/ru/press_center/news/rss/']
 LISTS = ['https://cbu.uz/uz/press_center/releases/', 'https://cbu.uz/ru/press_center/releases/']
-TRANSFER = r"(?:pul\s+)?(?:o.?|ö)tkazma|ўтказма|перевод"
+TRANSFER = r"pul\s+(?:o.?|ö)tkazma|transchegaraviy|пул\s+ўтказма|денежн\w*\s+перевод|трансграничн\w*\s+(?:денежн\w*\s+)?перевод"
 KEYWORDS = re.compile(r"valyuta bozor|pul (?:o.?|ö)tkazma|transchegaraviy|matbuot anjuman|içki valyuta|денежн\w* перевод|валютн\w* рын|трансгранич|пресс-конференц|ички валюта|пул ўтказма", re.I)
 MONTHS = {
     'uz': ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
@@ -161,7 +161,7 @@ def decide(series, docs, pretend_last=None):
             found.setdefault(v, []).append(dict(url=url, day=day, run=run, stride=stride))
         names = [MONTHS['uz'][mth - 1], MONTHS['cy'][mth - 1], MONTHS['ru'][mth - 1]] + ALT.get(mth - 1, [])
         low = text.lower()
-        if (any(re.search(n, low) for n in names) or re.search(rf'\b{mth}\s*(oy|ой|месяц|-?oylik)', low)) and re.search(TRANSFER, text, re.I):
+        if (any(re.search(n, low) for n in names) or re.search(rf'\b{mth}\s*(oy|ой|месяц|-?oylik)', low)) and re.search(TRANSFER, text, re.I) and re.search(r'dollar|долл|\$', text, re.I):
             mentions.append(dict(url=url, day=day, ytd=ytd_claims(text, mth - 1)))
     year_start = len(vals) - (mth - 1)
     so_far = sum(vals[year_start:]) if mth > 1 else 0

@@ -61,4 +61,7 @@ rel = '2026-yilning 9 oyida içki valyuta bozorida barqaror tendensiyalar saqlan
 assert ytd_claims(rel, 8) == [15200.0]
 pdf = ' '.join(str(v) for v in jan_sep)
 assert decide(series, [('pdf', 'd', pdf), ('rel', 'd', rel)], pretend_last='2026-08')[1][0] == 1924
+# A fraud-statistics release that says "переводы денег ... октября" is not a remittance publication
+fraud = 'По итогам анализа случаев с 1 января по 1 октября 2026 года. Переводы денег с обещанием их приумножить. Ущерб 14,0 млрд сумов.'
+assert decide(upto, [('f', 'd', fraud)])[2]['mentions'] == []
 print('cbu_watch tests passed')
