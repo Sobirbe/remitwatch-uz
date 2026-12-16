@@ -55,7 +55,7 @@ function explorer(date,unit){
  if(!Object.hasOwn(names,s.key))s.key='monthly'
  const countries=d.countries_csv.trim().split(/\r?\n/).slice(1).map(x=>x.split(','))
  let rows=[],share=false,description='',measure='',delta=''
- const palette=['#087F83','#2655ad','#b04716','#912256','#6742ab']
+ const palette=['#2F5DA8','#A32D48','#5B9BD5','#3E4B5E','#6742ab']
  const compareLabel=t('Mamlakatlarni taqqoslash|Мамлакатларни таққослаш|Сравнить страны|Compare countries')
  root.querySelector('h2').insertAdjacentHTML('afterend','<button id="compareBtn"></button>')
  get('seriesNote').insertAdjacentHTML('beforebegin','<div id="compareTools"></div>')
@@ -265,11 +265,11 @@ function explorer(date,unit){
    const n=data.length,last=vals[n-1],X=i=>x(n+i)
    const band=(lo,hi)=>'M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p[hi])).join('')+proj.map((p,i)=>'L'+X(proj.length-1-i)+' '+y(proj[proj.length-1-i][lo])).join('')+'Z'
    const head=svg.indexOf('>')+1
-   svg=svg.slice(0,head)+'<rect class=projShade x="'+x(n-1)+'" y="14" width="'+(right-x(n-1))+'" height="168" fill="#FBF5E7"/>'+svg.slice(head)
-   svg+='<g class=projection><path d="'+band('lo80','hi80')+'" fill="#D6A23B" opacity=".22"/><path d="'+band('lo50','hi50')+'" fill="#D6A23B" opacity=".38"/>'
-   svg+='<path fill="none" stroke="#A87A1F" stroke-width="2.4" stroke-dasharray="6 4" d="M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p.median)).join('')+'"/>'
-   proj.forEach((p,i)=>svg+='<circle cx="'+X(i)+'" cy="'+y(p.median)+'" r="2.4" fill="#A87A1F"/>')
-   svg+='<text class=projLabel x="'+(x(n-1)+6)+'" y="28" fill="#7A5714">'+t('Prognoz →|Прогноз →|Прогноз →|Projection →')+'</text></g>'
+   svg=svg.slice(0,head)+'<rect class=projShade x="'+x(n-1)+'" y="14" width="'+(right-x(n-1))+'" height="168" fill="#E8F1FA"/>'+svg.slice(head)
+   svg+='<g class=projection><path d="'+band('lo80','hi80')+'" fill="#5B9BD5" opacity=".22"/><path d="'+band('lo50','hi50')+'" fill="#5B9BD5" opacity=".38"/>'
+   svg+='<path fill="none" stroke="#2663A1" stroke-width="2.4" stroke-dasharray="6 4" d="M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p.median)).join('')+'"/>'
+   proj.forEach((p,i)=>svg+='<circle cx="'+X(i)+'" cy="'+y(p.median)+'" r="2.4" fill="#2663A1"/>')
+   svg+='<text class=projLabel x="'+(x(n-1)+6)+'" y="28" fill="#1B4773">'+t('Prognoz →|Прогноз →|Прогноз →|Projection →')+'</text></g>'
   }
   const axisRows=data.concat(proj),N=axisRows.length
   for(const j of new Set([0,...(N>2&&Math.min(x(Math.floor(N/2))-left,right-x(Math.floor(N/2)))>65?[Math.floor(N/2)]:[]),N-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+axisRows[j].id+'</text>'

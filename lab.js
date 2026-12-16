@@ -53,7 +53,7 @@ function labView(){
     const pos=j*48+25,mid=values.length*24,from=out?282:210,to=out?210:282
     const g=document.createElementNS(svg.namespaceURI,'g')
     g.setAttribute('tabindex','0')
-    g.innerHTML='<path fill="none" stroke="'+(out?'#ffbd80':'#72ddbf')+'" opacity=".8" stroke-width="'+(1+20*v/max)+'" d="M'+from+' '+(out?mid:pos)+' C260 '+(out?mid:pos)+' 260 '+(out?pos:mid)+' '+to+' '+(out?pos:mid)+'"/><text fill="white" font-size="13" y="'+(pos-3)+'"></text><text fill="#96e1cf" font-size="13" y="'+(pos+14)+'"></text>'
+    g.innerHTML='<path fill="none" stroke="'+(out?'#98BFE7':'#759CDA')+'" opacity=".8" stroke-width="'+(1+20*v/max)+'" d="M'+from+' '+(out?mid:pos)+' C260 '+(out?mid:pos)+' 260 '+(out?pos:mid)+' '+to+' '+(out?pos:mid)+'"/><text fill="white" font-size="13" y="'+(pos-3)+'"></text><text fill="#96B3E1" font-size="13" y="'+(pos+14)+'"></text>'
     g.children[1].textContent=name
     g.children[2].textContent=fmt(n)+(mode==='YoY %'?'%':'')
     g.onfocus=g.onmouseenter=g.onclick=()=>q('detail').textContent=name+' · '+fmt(n)+' '+units+' · '+fmt(v)+' mln USD'

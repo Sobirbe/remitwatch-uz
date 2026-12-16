@@ -69,7 +69,7 @@ function analysis(date,months){
     :T(' Bu 12 oylik sur’atga yaqin.',' Бу 12 ойлик суръатга яқин.',' Это близко к 12-месячному темпу.',' That is close to the 12-month pace.'))+'</p>'
   }
   const from=Math.max(11,k-35),line=[];for(let j=from;j<=k;j++)line.push(s12(j))
-  trend+=spark(line,'#176b60')+'<div class=row><small>'+date(from)+'</small><small>'+t('12 oylik jami|12 ойлик жами|Сумма за 12 мес.|12-month total')+'</small><small>'+date(k)+'</small></div>'
+  trend+=spark(line,'#1B3867')+'<div class=row><small>'+date(from)+'</small><small>'+t('12 oylik jami|12 ойлик жами|Сумма за 12 мес.|12-month total')+'</small><small>'+date(k)+'</small></div>'
  }else trend='<p>'+t('12 oylik taqqoslash uchun ma’lumot yetarli emas.|12 ойлик таққослаш учун маълумот етарли эмас.|Недостаточно данных для 12-месячного сравнения.|Not enough data for a 12-month comparison.')+'</p>'
 
  // 3. seasonality (ratio to calendar-year mean; 2020 and 2022 excluded as shock years)
