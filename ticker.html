@@ -102,7 +102,7 @@ const renderTicker=(()=>{
    const value=fx?n(r.value)+' UZS':r.unit==='USD_bn'?'$'+n(r.value)+' '+tr('mlrd|млрд|млрд|bn'):n(r.value,1)+'%'
    const el=node(group,'span',name)
    node(el,'b',value)
-   if(fx&&r.delta!=null)node(el,'em',(r.delta>0?'+':'')+n(r.delta)+'%')
+   if(fx&&r.delta!=null)node(el,'em',(r.delta>0?'+':'')+n(r.delta)+'%').className=r.delta<0?'neg':r.delta>0?'pos':''
    if(!fx&&r.period)node(el,'time',r.period)
    const entry=node(panel,'article','')
    node(entry,'strong',name+' · '+value)
