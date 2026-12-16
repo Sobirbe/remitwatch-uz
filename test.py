@@ -81,7 +81,7 @@ with sync_playwright() as p:
   for lang in ('EN','RU','CY','UZ'):
    tab.select_option('#lang',lang)
    assert hero_centered(tab), (width,lang,'hero alignment')
-   assert tab.locator('#trend h2').inner_text()=={'EN':'Monthly Trend, USD million','RU':'Динамика по месяцам, млн долл. США','CY':'Ойлик динамика, млн АҚШ доллари','UZ':'Oylik dinamika, mln AQSH dollari'}[lang]
+   assert tab.locator('#trend > .row:first-child > h2').inner_text()=={'EN':'Monthly Trend, USD million','RU':'Динамика по месяцам, млн долл. США','CY':'Ойлик динамика, млн АҚШ доллари','UZ':'Oylik dinamika, mln AQSH dollari'}[lang]
    assert tab.locator('#tip').count()==0 and tab.locator('#trendHover').is_hidden()
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.title().endswith({'EN':'International money transfers in Uzbekistan','RU':'Международные денежные переводы в Узбекистане','CY':'Ўзбекистонда халқаро пул ўтказмалари','UZ':'O‘zbekistonda xalqaro pul o‘tkazmalari'}[lang])
@@ -375,7 +375,7 @@ with sync_playwright() as p:
   tab.locator('#nextMonth').click()
   assert tab.input_value('#period')=='92'
   assert tab.locator('#tip').count()==0
-  assert tab.locator('#trend h2').inner_text()=='Oylik dinamika, mln AQSH dollari'
+  assert tab.locator('#trend > .row:first-child > h2').inner_text()=='Oylik dinamika, mln AQSH dollari'
   assert tab.locator('#trendHover').is_hidden()
   tab.evaluate('document.activeElement&&document.activeElement.blur()')
   tab.locator('#plot [data-k="92"]').focus()
