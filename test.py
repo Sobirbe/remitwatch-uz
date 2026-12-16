@@ -1,6 +1,11 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import subprocess,sys
+import subprocess,sys,json as _json
+# Latest month in the built data: tests that look at "the newest release" follow it, so a new CBU month does not break them.
+_D=_json.loads(Path('site/data.json').read_text())
+_LAST=_D['series'][-1]
+LATEST_EN=['January','February','March','April','May','June','July','August','September','October','November','December'][int(_LAST['period'][5:])-1]+' '+_LAST['period'][:4]
+LATEST_URL=(_D['sources']|_D['research']['sources']).get(_LAST['source'],'')
 subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('os').getenv('CHROME',None),args=['--no-sandbox'])
@@ -243,6 +248,7 @@ with sync_playwright() as p:
   tab.locator('#nextMonth').click()
   assert tab.input_value('#period')=='92'
   assert tab.inner_text('#tip')=='mln AQSH dollari'
+  tab.evaluate('document.activeElement&&document.activeElement.blur()')
   tab.locator('#plot [data-k="92"]').focus()
   assert 'Sentabr' in tab.inner_text('#tip')
   tab.locator('.tabs a[href="#countries"]').click()
@@ -252,8 +258,8 @@ with sync_playwright() as p:
   tab.wait_for_function('scrollY<50',timeout=2000)
   assert not errors
   tab.locator('.overviewActions a[href*="?report="]').click()
-  assert tab.locator('#reportbox h1').inner_text()=='September 2026'
-  assert tab.locator('#reportbox a[href$="#page=8"]').count()==1
+  assert tab.locator('#reportbox h1').inner_text()==LATEST_EN
+  assert tab.evaluate('u=>[...document.querySelectorAll("#reportbox a")].filter(a=>a.getAttribute("href")===u).length',LATEST_URL)==1
   assert 'Git' not in tab.inner_text('#reportbox')
   # Copy a filtered comparison and reproduce the ordered export in a fresh page.
   tab.locator('#dismiss').click()
