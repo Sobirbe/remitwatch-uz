@@ -241,15 +241,36 @@ with sync_playwright() as p:
    tab.select_option('#period','92')
    if width==1280:
     report_tab=b.new_page(viewport={'width':1200,'height':900})
-    report_tab.goto(Path('site/index.html').resolve().as_uri()+f'?lang={lang}&report={_LAST["period"]}#archive')
-    assert report_tab.locator('#reportbox[open] .brief-sheet').count()==2
-    assert report_tab.locator('#reportbox .report-chart rect').count()>0
-    assert report_tab.locator('#reportbox .report-headline').inner_text()
-    Path('site/reports').mkdir(exist_ok=True)
-    pdf_path=Path('site/reports')/f'remitwatch-{_LAST["period"]}-{lang}.pdf'
-    report_tab.pdf(path=str(pdf_path),format='A4',print_background=True,prefer_css_page_size=True)
     from pypdf import PdfReader
-    assert len(PdfReader(pdf_path).pages)==2, (lang,len(PdfReader(pdf_path).pages))
+    period=_LAST["period"]
+    report_tab.goto(Path('site/index.html').resolve().as_uri()+f'?lang={lang}&report={period}#archive')
+    assert report_tab.locator('#reportFormat').input_value()=='executive'
+    for report_format,count in [('executive',2),('analytical',5),('forecast',4)]:
+     option=report_tab.locator(f'#reportFormat option[value="{report_format}"]')
+     if option.is_disabled():
+      assert report_format=='forecast'
+      continue
+     if report_format!='executive':
+      report_tab.select_option('#reportFormat',report_format)
+     assert report_tab.locator('#reportbox[open] .brief-sheet').count()==count
+     assert report_tab.locator('#reportbox .report-chart').count()>0
+     assert report_tab.locator('#reportbox .report-headline').inner_text()
+     assert report_tab.locator('#reportbox .report-method').count()==count
+     assert not any(x in report_tab.locator('#reportbox').inner_text() for x in ['NaN','undefined','Infinity'])
+     suffix='' if report_format=='executive' else '-'+report_format
+     Path('site/reports').mkdir(exist_ok=True)
+     pdf_path=Path('site/reports')/f'remitwatch-{period}-{lang}{suffix}.pdf'
+     assert report_tab.locator('#briefDownload').get_attribute('href')=='reports/'+pdf_path.name
+     report_tab.pdf(path=str(pdf_path),format='A4',print_background=True,prefer_css_page_size=True)
+     pdf=PdfReader(pdf_path)
+     assert len(pdf.pages)==count, (lang,report_format,len(pdf.pages))
+     assert all((p.extract_text() or '').strip() for p in pdf.pages), (lang,report_format,'empty page')
+    # Historical releases may be printed in either factual format, not as hindsight forecasts.
+    report_tab.goto(Path('site/index.html').resolve().as_uri()+f'?lang={lang}&report=2019-01&format=analytical#archive')
+    assert report_tab.locator('#reportFormat').input_value()=='analytical'
+    assert report_tab.locator('#reportbox[open] .brief-sheet').count()==5
+    assert report_tab.locator('#reportFormat option[value="forecast"]').is_disabled()
+    assert report_tab.locator('#briefDownload').count()==0
     report_tab.close()
   tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
   assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'

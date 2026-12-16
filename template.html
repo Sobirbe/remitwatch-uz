@@ -742,6 +742,37 @@ html{scroll-padding-top:172px!important}
  .report-kpi strong{font-size:30px}
  .report-refs a{font-size:11px}
 }
+/* RemitWatch original report identity: editorial navy, teal, and restrained data accents. */
+#reportbox{width:min(940px,96vw)}
+.report-format{display:flex;flex-direction:column;font-size:11px;gap:2px;color:#40566b}
+.report-format select{font-size:14px;max-width:100%;min-height:36px}
+#briefDownload{background:#176b73;color:white;border-color:#176b73;font-weight:700}
+.report-top{border-bottom-color:#176b73}
+.report-kpi{border-top-color:#176b73;background:#edf5f5}.report-kpi strong{color:#124b55}
+.report-kpis.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.report-method{margin-top:auto;border-top:1px solid #cddde1;padding-top:7px;font-size:11px;line-height:1.35;color:#546775;overflow-wrap:anywhere}
+.report-method .report-refs{gap:3px;margin:4px 0}.report-method .report-refs a{font-size:10px;padding:1px 3px;border:0;min-height:0}
+.report-foot{margin-top:0}
+.report-takeaway{background:#edf5f5;border-left:3px solid #176b73;padding:9px 11px;font-size:13px;color:#194853}
+.report-share{display:grid;gap:8px}.report-share>div{display:grid;grid-template-columns:80px 1fr 65px;align-items:center;gap:10px}.report-share strong{text-align:right}
+.report-table{table-layout:auto;font-size:14px;color:#243347}.report-table td,.report-table th{padding:7px 5px;border-bottom:1px solid #e2e9ed}.report-table th{color:#123f50;background:#edf5f5}.report-table tbody tr:nth-child(2n){background:#f7fafb}
+.report-season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;text-align:center;font-size:11px}.report-season i{display:block;width:100%;border-radius:2px 2px 0 0}.report-season strong{font-size:10px}.report-season span{font-size:10px}
+@media screen and (max-width:600px){.report-format{width:100%}.report-table{font-size:11px}.report-table td,.report-table th{padding:4px 2px}.report-share>div{grid-template-columns:65px 1fr 50px}.report-season{gap:2px}.report-season span,.report-season strong{font-size:8px}}
+@media print{
+ .brief-sheet{min-height:265mm;gap:9px!important}
+ .executive-brief .report-section{padding-top:8px}
+ .executive-brief h2{font-size:18px;margin-bottom:5px}
+ .executive-brief .report-second-title{font-size:26px}
+ .executive-brief .report-deck{font-size:15px}
+ .executive-brief .report-headline{font-size:30px!important}
+ .report-top{padding-bottom:7px}.report-kpis{margin:2px 0;gap:8px}.report-kpi{padding:9px;gap:3px}.report-kpi strong{font-size:27px}
+ .report-chart{max-height:180px!important}.report-note{font-size:11px!important;line-height:1.35}
+ .report-rbar{margin-top:5px}.report-track{height:9px}.report-rbar>div:first-child{font-size:13px}
+ .report-method{font-size:9.5px;line-height:1.35}.report-method .report-refs a{font-size:9px;padding:0 3px}
+ .report-table{font-size:12px}.report-table td,.report-table th{padding:5px 4px}
+ .report-foot{font-size:10px;padding-top:5px}
+}
+
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
@@ -946,7 +977,11 @@ let rankResizeFrame=0
 addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(()=>fitCountryRanks())})
 if(document.fonts)document.fonts.ready.then(()=>fitCountryRanks())
 // Executive brief: period-specific actuals only, with a separate coverage page.
-function executiveReport(k,date,unit){
+function reportFormatLabel(format){
+ const labels={executive:'Qisqa tahliliy hisobot|Қисқа таҳлилий ҳисобот|Краткий аналитический отчёт|Executive Brief',analytical:'Batafsil tahliliy hisobot|Батафсил таҳлилий ҳисобот|Расширенный аналитический отчёт|Analytical Report',forecast:'Prognoz va xatarlar|Прогноз ва хатарлар|Прогноз и риски|Forecast & Risk Outlook'}
+ return t(labels[format]||labels.executive)
+}
+function executiveReport(k,date,unit,format="executive"){
  const T=(...v)=>v[lang.selectedIndex],yr=2019+Math.floor(k/12),first=k-k%12,n=k%12+1
  const current=m.slice(first,k+1),previous=k>=12?m.slice(first-12,first-12+n):[]
  const ytd=sum(current),prior=previous.length===n?sum(previous):null,chg=growth(k),ytdChange=prior?100*(ytd/prior-1):null
@@ -954,7 +989,7 @@ function executiveReport(k,date,unit){
  const month=date(k),period=date(first)+' – '+month
  const headline=chg==null?T('Oylik kirim '+money(m[k]),'Ойлик кирим '+money(m[k]),'Месячный приток: '+money(m[k]),'Monthly inflows reached '+money(m[k])):
   T('Pul o‘tkazmalari yillik '+rate(chg)+' o‘zgardi','Пул ўтказмалари йиллик '+rate(chg)+' ўзгарди','Денежные переводы: '+rate(chg)+' год к году','Remittance inflows '+(chg>0?'rose ':chg<0?'fell ':'were unchanged ')+(chg===0?'year on year':fmt(Math.abs(chg))+'% year on year'))
- const label=T('Oylik tahliliy hisobot','Ойлик таҳлилий ҳисобот','Ежемесячный аналитический отчёт','Monthly analytical brief')
+ const label=reportFormatLabel(format)
  const card=(a,b,c)=>'<div class=report-kpi><small>'+a+'</small><strong>'+b+'</strong><span>'+c+'</span></div>'
  const value=(a)=>fmt(a)
  const color='#244c83',muted='#b7c8dc',W=700,base=205,top=25,left=61,right=686
@@ -988,24 +1023,158 @@ function executiveReport(k,date,unit){
  const geoPeriod=geo?(geo.key==='annual'?geo.year:T('Yanvar–iyun','Январь–июнь','Январь–июнь','January–June')+' '+geo.year):'—'
  const geoBars=ranked.length?ranked.map(([cc,v])=>rbar(country(cc),v,ranked[0][1],color)).join(''):
   '<p>'+T('Ma’lumot e’lon qilinmagan.','Маълумот эълон қилинмаган.','Данные не опубликованы.','No breakdown is available.')+'</p>'
- const sourceIDs=new Set([d.series[k]?.source,d.series[k-12]?.source])
+ const sourceIDs=new Set([...d.series.slice(first,k+1),...(previous.length?d.series.slice(first-12,first-12+n):[])].map(r=>r.source))
  if(geo){for(const [y,key,cc,v,u,src] of d.countries_csv.trim().split(/\r?\n/).slice(1).map(v=>v.split(',')))if(y===geo.year&&key===geo.key&&ranked.some(r=>r[0]===cc))sourceIDs.add(src)}
  const outRec=(d.coverage||[]).find(r=>r.direction==='out'&&r.period.slice(0,4)===String(yr)&&spanEnd[r.period.slice(5)]===n)
  if(outRec)sourceIDs.add(outRec.source)
+ // Separate source-period coverage from the selected monthly period; never treat missing as zero.
+ const fmtSigned=v=>v==null?'—':(v>0?'+':'')+fmt(v)
+ const pp=v=>v==null?'—':fmtSigned(v)+' '+T('f.b.','ф.б.','п.п.','pp')
+ const qYear=Object.keys(R.q1_pct).map(Number).filter(y=>(y-2019)*12+2<=k&&Number.isFinite(R.q1_pct[y]?.RU)).sort((a,b)=>b-a)[0]
+ const qShare=qYear?R.q1_pct[qYear].RU:null,qPrior=qYear?R.q1_pct[qYear-1]?.RU:null
+ if(qYear)sourceIDs.add('L')
+ const shareChange=qPrior!=null?qShare-qPrior:null
+ const shareText=qShare==null?'':T('Rossiya ulushi, I chorak','Россия улуши, I чорак','Доля России, I квартал','Russia share, Q1')+' '+qYear+': '+fmt(qShare)+'%'+(shareChange!=null?' ('+pp(shareChange)+')':'')
+ const geoBefore=geo?R[geo.key][Number(geo.year)-1]||{}:{}
+ const nationalTotal=(which,y)=>{
+  if(which==='half'&&R.h1Totals?.in[y]!=null)return R.h1Totals.in[y]
+  if(which==='annual'&&R.historic_in[y]!=null)return R.historic_in[y]
+  const a=(y-2019)*12,b=which==='half'?6:12
+  return a>=0&&a+b<=k+1?sum(m.slice(a,a+b)):null
+ }
+ const denominator=geo?nationalTotal(geo.key,Number(geo.year)-1):null
+ const contributions=geo?Object.entries(R[geo.key][geo.year]).filter(([cc,v])=>R.names[cc]&&!['EU','Europe','Other'].includes(cc)&&Number.isFinite(v)&&Number.isFinite(geoBefore[cc])).map(([cc,v])=>({cc,v,old:geoBefore[cc],delta:v-geoBefore[cc]})).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)):[]
+ // No index of concentration is claimed from partial country releases.
+ const missingRussia=geo&&R[geo.key][geo.year].RU==null
+ const sourceName=T('O‘zbekiston Respublikasi Markaziy banki','Ўзбекистон Республикаси Марказий банки','Центральный банк Республики Узбекистан','Central Bank of the Republic of Uzbekistan')
+ const noData=T('Ushbu davr uchun taqqoslanadigan ma’lumot yo‘q.','Ушбу давр учун таққосланадиган маълумот йўқ.','За этот период нет сопоставимых данных.','No comparable data for this period.')
+ const note=s=>'<p class=report-note>'+s+'</p>'
+ const sec=(title,body)=>'<div class=report-section><h2>'+title+'</h2>'+body+'</div>'
+ const tab=(headers,rows)=>'<table class=report-table><thead><tr>'+headers.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ const flowHead=out!=null?T('Sof kirim','Соф кирим','Чистый приток','Net inflows')+' ≈ '+money(ytd-out):T('Yil boshidan kirim','Йил бошидан кирим','Приток с начала года','Year-to-date inflows')+' '+money(ytd)
+ const deltaHead=ytdChange==null?flowHead:T('Yil boshidan kirim','Йил бошидан кирим','Приток с начала года','Year-to-date inflows')+' '+rate(ytdChange)
+ const absChange=chg!=null?m[k]-m[k-12]:null
+ const from2019=T('2019-yildan beri','2019 йилдан бери','С 2019 года','Since 2019')
+ const sameMonths=m.filter((v,j)=>j<=k&&j%12===k%12),rank=1+sameMonths.filter(v=>v>m[k]).length
+ const rankText=T('Shu kalendar oyi bo‘yicha o‘rin','Шу календарь ойи бўйича ўрин','Место среди значений этого месяца','Rank for this calendar month')+': '+rank+' / '+sameMonths.length+' · '+from2019
+ const definition=T('CBU transchegaraviy o‘tkazmalari BPM6 shaxsiy pul o‘tkazmalariga teng emas. USD qiymati kurs ta’sirini ham aks ettiradi. Ma’lumotlar qayta ko‘rib chiqilishi mumkin.','CBU трансчегаравий ўтказмалари BPM6 шахсий пул ўтказмаларига тенг эмас. USD қиймати курс таъсирини ҳам акс эттиради. Маълумотлар қайта кўриб чиқилиши мумкин.','Трансграничные переводы ЦБ не равны личным переводам по BPM6. На долларовые суммы влияют курсы валют. Данные могут пересматриваться.','CBU cross-border transfers differ from BPM6 personal remittances. USD changes include exchange-rate effects. Figures may be revised.')
+ const cite=T('Iqtibos','Иқтибос','Цитирование','Suggested citation')+': RemitWatch UZ · '+label+' · '+month+' · https://remitwatch-uz.fly.dev/?report='+monthID(k)+'&amp;format='+format+'&amp;lang='+lang.value
+ const warnings=missingRussia?T('Rossiya summasi bu davr uchun e’lon qilinmagan; reyting to‘liq emas.','Россия суммаси бу давр учун эълон қилинмаган; рейтинг тўлиқ эмас.','Сумма по России за этот период не опубликована; рейтинг неполный.','Russia’s amount was not reported for this period; the ranking is incomplete.'):''
+ const periodSources=geo?d.countries_csv.trim().split(/\r?\n/).slice(1).map(v=>v.split(',')).filter(([y,key])=>key===geo.key&&(y===geo.year||Number(y)===Number(geo.year)-1)).map(x=>x[5]):[]
+ if(format==='analytical')periodSources.forEach(id=>sourceIDs.add(id))
+ // Shared report graphics (actuals and projection ranges are visually distinct).
+ const lineChart=(items,projection=[],label=unit)=>{
+  const values=items.map(r=>r.value).concat(projection.flatMap(r=>[r.lo80,r.hi80,r.median])).filter(Number.isFinite)
+  if(!values.length)return note(noData)
+  const W=700,H=220,L=64,Rt=675,B=181,U=16,lo=Math.min(0,...values),hi=Math.max(1,...values),step=Math.pow(10,Math.floor(Math.log10((hi-lo)/5)))*Math.ceil((hi-lo)/5/Math.pow(10,Math.floor(Math.log10((hi-lo)/5)))),min=Math.floor(lo/step)*step,max=Math.ceil(hi/step)*step
+  const count=items.length+projection.length,x=j=>count===1?(L+Rt)/2:L+(Rt-L)*j/(count-1),y=v=>B-(B-U)*(v-min)/(max-min||1),path=(rows,key,start)=>rows.map((r,j)=> (j?'L':'M')+x(start+j)+' '+y(r[key])).join(' ')
+  let svg='<svg class=report-chart role=img aria-label="'+label+'" viewBox="0 0 '+W+' '+H+'">'
+  for(let v=min;v<=max+step/100;v+=step)svg+='<path d="M'+L+' '+y(v)+'H'+Rt+'" stroke="#dce4ea"/><text x="55" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
+  let dpath='',prev=false
+  items.forEach((r,j)=>{if(!Number.isFinite(r.value)){prev=false;return}dpath+=(prev?'L':'M')+x(j)+' '+y(r.value)+' ';prev=true})
+  svg+='<path d="'+dpath+'" stroke="#176b73" stroke-width="3" fill="none"/>'
+  items.forEach((r,j)=>{if(Number.isFinite(r.value))svg+='<circle cx="'+x(j)+'" cy="'+y(r.value)+'" r="3" fill="#176b73"/>'})
+  if(projection.length){
+   const n=items.length,last=items.at(-1),poly=(lower,upper)=>projection.map((p,j)=>x(n+j)+','+y(p[upper])).concat(projection.map((p,j)=>x(n+projection.length-1-j)+','+y(projection[projection.length-1-j][lower]))).join(' ')
+   svg+='<line x1="'+x(n-1)+'" x2="'+x(n-1)+'" y1="'+U+'" y2="'+B+'" stroke="#8b9aaf" stroke-dasharray="3 4"/><polygon points="'+poly('lo80','hi80')+'" fill="#c2d4e3" opacity=".65"/><polygon points="'+poly('lo50','hi50')+'" fill="#87b6c2" opacity=".6"/><path d="M'+x(n-1)+' '+y(last.value)+' '+path(projection,'median',n).replace(/^M/,'L')+'" fill="none" stroke="#17345b" stroke-width="2.5" stroke-dasharray="7 4"/>'
+  }
+  const all=items.concat(projection.map(p=>({period:p.period})))
+  const marks=new Set([0,Math.floor((count-1)/3),Math.floor(2*(count-1)/3),count-1,...(projection.length?[items.length-1]:[])])
+  // Avoid crowding labels when actual and forecast boundaries nearly coincide.
+  let lastLabel=-100
+  for(const j of [...marks].sort((a,b)=>a-b)){if(x(j)-lastLabel<72&&j!==count-1)continue;svg+='<text x="'+x(j)+'" y="202" text-anchor="middle">'+all[j].period+'</text>';lastLabel=x(j)}
+  return svg+'</svg>'
+ }
+ const monthlyPoints=(start,end)=>m.slice(start,end+1).map((v,j)=>({period:monthID(start+j),value:v}))
+ const contributionsChart=()=>{
+  if(!contributions.length)return note(noData)
+  const rows=contributions.slice(0,6),max=Math.max(1,...rows.map(r=>Math.abs(r.delta))),center=365,scale=175/max
+  let svg='<svg class=report-chart role=img aria-label="'+T('Tushum o‘zgarishi','Тушум ўзгариши','Изменение поступлений','Change in inflows')+'" viewBox="0 0 700 '+(rows.length*35+28)+'"><path d="M'+center+' 4V'+(rows.length*35)+'" stroke="#9aabb7"/>'
+  rows.forEach((r,j)=>{const y=11+j*35,w=Math.abs(r.delta)*scale;svg+='<text x="4" y="'+(y+14)+'">'+country(r.cc)+'</text><rect x="'+(r.delta<0?center-w:center)+'" y="'+y+'" width="'+w+'" height="20" fill="'+(r.delta<0?'#ab5260':'#176b73')+'"/><text x="695" y="'+(y+14)+'" text-anchor="end" class=chart-value>'+fmtSigned(r.delta)+'</text>'})
+  return svg+'</svg>'
+ }
+
  const urls=new Set(),refs=[...sourceIDs].filter(Boolean).map(code=>{const url=R.sources[code]||d.sources[code];if(!url||urls.has(url))return '';urls.add(url);return source(code)}).filter(Boolean)
  const release=d.series[k]?.release_date
  const header=page=>'<div class=report-top><strong>RemitWatch <span>UZ</span></strong><span>'+label+' · '+month+'</span></div>'
- const foot=page=>'<div class=report-foot><span>RemitWatch UZ · '+T('Markaziy bank ma’lumotlari','Марказий банк маълумотлари','Данные Центрального банка','Central Bank data')+'</span><span>'+page+' / 2</span></div>'
+ const pages=format==='analytical'?5:format==='forecast'?4:2
+ const foot=page=>'<div class=report-foot><span>RemitWatch UZ · '+T('Markaziy bank ma’lumotlari','Марказий банк маълумотлари','Данные Центрального банка','Central Bank data')+' · remitwatch-uz.fly.dev</span><span>'+page+' / '+pages+'</span></div>'
  const ytdText=ytdChange!=null?T('Yil boshidan '+rate(ytdChange)+' o‘zgarish.','Йил бошидан '+rate(ytdChange)+' ўзгариш.','С начала года '+rate(ytdChange)+'.','Year-to-date inflows were '+rate(ytdChange)+' versus the same period last year.'):T('O‘tgan yil bilan taqqoslash mavjud emas.','Ўтган йил билан таққослаш мавжуд эмас.','Сравнение с прошлым годом недоступно.','Prior-year comparison is unavailable.')
- return '<div class="brief executive-brief">'+
-  '<div class=brief-sheet>'+header(1)+'<div class=report-date>'+month+'</div><h1 class=report-headline>'+headline+'</h1><p class=report-deck>'+ytdText+'</p>'+
-  '<div class=report-kpis>'+card(T('Oylik kirim','Ойлик кирим','Приток за месяц','Monthly inflows'),value(m[k]),unit)+card(T('Yillik o‘zgarish','Йиллик ўзгариш','Год к году','Year on year'),rate(chg),chg!=null?T('O‘tgan yilning shu oyiga nisbatan','Ўтган йилнинг шу ойига нисбатан','К тому же месяцу прошлого года','vs same month last year'):T('Taqqoslash yo‘q','Таққослаш йўқ','Нет сравнения','No comparison'))+card(T('Yil boshidan','Йил бошидан','С начала года','Year to date'),value(ytd),unit+' · '+rate(ytdChange))+'</div>'+
-  '<div class=report-section><h2>'+T('Oylik kirimlar: yil boshidan','Ойлик киримлар: йил бошидан','Поступления по месяцам с начала года','Monthly inflows from the start of the year')+'</h2>'+legend+chart+'</div>'+
-  '<div class=report-section><h2>'+T('Yil boshidan pul oqimlari','Йил бошидан пул оқимлари','Потоки с начала года','Year-to-date flows')+'</h2><p class=report-note>'+period+'</p>'+flows+'</div>'+foot(1)+'</div>'+
-  '<div class=brief-sheet>'+header(2)+'<div class=report-date>'+T('Mamlakatlar va metodika','Мамлакатлар ва методика','География и методика','Corridors and methodology')+'</div><h2 class=report-second-title>'+T('E’lon qilingan yo‘nalishlar','Эълон қилинган йўналишлар','Опубликованные направления','Largest reported source countries')+'</h2><p class=report-deck>'+geoPeriod+' · '+T('Tanlangan oydan keyingi davrlar hisobga olinmagan.','Танланган ойдан кейинги даврлар ҳисобга олинмаган.','Периоды после выбранного месяца не учитываются.','Latest breakdown ending no later than the selected month.')+'</p>'+
-  '<div class=report-country-bars>'+geoBars+'</div><p class=report-note>'+T('Faqat summalari e’lon qilingan mamlakatlar; ro‘yxat barcha yo‘nalishlarni qamramasligi mumkin.','Фақат суммалари эълон қилинган мамлакатлар; рўйхат барча йўналишларни қамрамаслиги мумкин.','Только страны с опубликованными суммами; перечень может быть неполным.','Only countries with reported amounts are shown; coverage may be partial.')+'</p>'+
-  '<div class=report-section><h2>'+T('Talqin va cheklovlar','Талқин ва чекловлар','Интерпретация и ограничения','Interpretation and limitations')+'</h2><ul class=report-caveats><li>'+T('Markaziy bankning transchegaraviy o‘tkazmalari to‘lov balansidagi shaxsiy pul o‘tkazmalaridan farq qiladi.','Марказий банкнинг трансчегаравий ўтказмалари тўлов балансидаги шахсий пул ўтказмаларидан фарқ қилади.','Трансграничные переводы ЦБ отличаются от личных переводов в платёжном балансе.','CBU cross-border transfers differ from balance-of-payments personal remittances.')+'</li><li>'+T('AQSH dollaridagi o‘zgarish valyuta kurslari ta’sirini ham aks ettiradi.','АҚШ долларидаги ўзгариш валюта курслари таъсирини ҳам акс эттиради.','Изменение в долларах отражает и валютные курсы.','USD changes also reflect exchange-rate effects.')+'</li><li>'+T('Ma’lumotlar qayta ko‘rib chiqilishi mumkin; hisobot rasmiy prognoz emas.','Маълумотлар қайта кўриб чиқилиши мумкин; ҳисобот расмий прогноз эмас.','Данные могут пересматриваться; отчёт не является официальным прогнозом.','Figures may be revised. This brief is independent analysis, not an official forecast.')+'</li></ul></div>'+
-  '<div class=report-section><h2>'+T('Manbalar','Манбалар','Источники','Sources')+'</h2><p class=report-note>'+T('O‘zbekiston Respublikasi Markaziy banki','Ўзбекистон Республикаси Марказий банки','Центральный банк Республики Узбекистан','Central Bank of the Republic of Uzbekistan')+(release?' · '+T('Nashr sanasi','Нашр санаси','Дата публикации','Release date')+': '+release:'')+'</p><div class=report-refs>'+refs.join('')+'</div></div>'+foot(2)+'</div></div>'
+ const footerNotes=(extra='')=>'<div class=report-method><strong>'+T('Manba va metodika','Манба ва методика','Источник и методика','Source & methodology')+'</strong> · '+sourceName+'. '+definition+' '+extra+(release?' · '+release:'')+'<div class=report-refs>'+refs.join('')+'</div><div>'+cite+'</div></div>'
+ const smallMethod=(extra='')=>'<div class=report-method>'+sourceName+' · '+extra+'</div>'
+ const sheet=(page,content,method='')=>'<div class=brief-sheet>'+header(page)+content+method+foot(page)+'</div>'
+ const title=(heading,sub='')=>'<h2 class=report-second-title>'+heading+'</h2>'+(sub?'<p class=report-deck>'+sub+'</p>':'')
+ const noProjection=T('Prognoz faqat eng so‘nggi kuzatuvdan boshlab mavjud.','Прогноз фақат энг сўнгги кузатувдан бошлаб мавжуд.','Прогноз доступен только от последнего наблюдения.','The current model is available only from the latest observation.')
+ const wrap=pages=>'<div class="brief executive-brief">'+pages.join('')+'</div>'
+ // The default brief contains two decision-oriented pages, not a dashboard screenshot.
+ const p1=sheet(1,'<div class=report-date>'+month+'</div><h1 class=report-headline>'+headline+'</h1><p class=report-deck>'+ytdText+'</p>'+
+  '<div class=report-kpis>'+card(T('Oylik kirim','Ойлик кирим','Приток за месяц','Monthly inflows'),value(m[k]),unit)+card(T('Yillik o‘zgarish','Йиллик ўзгариш','Год к году','Year on year'),rate(chg),absChange!=null?fmtSigned(absChange)+' '+unit:'—')+card(T('Yil boshidan','Йил бошидан','С начала года','Year to date'),value(ytd),unit+' · '+rate(ytdChange))+'</div>'+
+  sec(deltaHead,legend+chart+note(rankText))+
+  sec(flowHead,note(period)+flows)+
+  '<div class=report-takeaway><strong>'+T('Kuzatish uchun','Кузатиш учун','На что обратить внимание','Watch point')+'</strong> '+(shareText||T('Kirim va chiqimning bir xil davrlarini taqqoslang.','Кирим ва чиқимнинг бир хил даврларини таққосланг.','Сопоставляйте приток и отток за одинаковые периоды.','Evaluate inflows and outflows over matching periods.'))+'</div>',
+  smallMethod(T('Oylik kirim va bir xil davrdagi yillik taqqoslash.','Ойлик кирим ва бир хил даврдаги йиллик таққослаш.','Месячный приток и сопоставление одинаковых периодов.','Monthly inflows; year-on-year comparisons use matching periods.')))
+ const p2=sheet(2,title(ranked.length?T('E’lon qilingan summalar orasida '+country(ranked[0][0])+' yetakchi','Эълон қилинган суммалар орасида '+country(ranked[0][0])+' етакчи','Среди опубликованных сумм лидирует '+country(ranked[0][0]),country(ranked[0][0])+' leads among published amounts'):T('Pul o‘tkazmalari geografiyasi','Пул ўтказмалари географияси','География переводов','The geography of transfers'),geoPeriod+' · '+T('Eng so‘nggi mavjud davr, tanlangan oygacha','Энг сўнгги мавжуд давр, танланган ойгача','Последний доступный период до выбранного месяца','Latest available period ending by the selected month'))+
+  sec(T('E’lon qilingan eng katta summalar','Эълон қилинган энг катта суммалар','Наибольшие опубликованные суммы','Largest reported country amounts'),'<div class=report-country-bars>'+geoBars+'</div>'+note(warnings||T('Faqat summasi e’lon qilingan mamlakatlar.','Фақат суммаси эълон қилинган мамлакатлар.','Только страны с опубликованными суммами.','Only countries with published amounts are shown.')))+
+  (shareText?sec(T('Rossiya ulushi: I chorakdagi taqqoslash','Россия улуши: I чоракдаги таққослаш','Доля России: сравнение I квартала','Russia’s share: like-for-like Q1 comparison'),
+   '<div class=report-share>'+[qPrior!=null?[qYear-1,qPrior]:null,[qYear,qShare]].filter(Boolean).map(([y,v])=>'<div><span>'+y+' · Q1</span><div class=report-track><i style="width:'+v+'%;background:#176b73"></i></div><strong>'+fmt(v)+'%</strong></div>').join('')+'</div>'+note(shareText)):note(noData)),
+  footerNotes(T('Mamlakatlar bo‘yicha to‘liq qamrov bo‘lmasa, konsentratsiya indeksi hisoblanmaydi.','Мамлакатлар бўйича тўлиқ қамров бўлмаса, концентрация индекси ҳисобланмайди.','При неполном охвате стран индекс концентрации не рассчитывается.','A full concentration index is not calculated from incomplete country coverage.')))
+ if(format==='executive')return wrap([p1,p2])
+ if(format==='analytical'){
+  const histStart=Math.max(0,k-35),series=monthlyPoints(histStart,k)
+  const histYears=[]
+  for(let year=2019;year<=yr;year++){
+   const a=(year-2019)*12,b=a+n
+   if(b<=k+1)histYears.push([year,sum(m.slice(a,b)),year>2019?sum(m.slice(a-12,b-12)):null])
+  }
+  const p3=sheet(3,title(T('Tarixiy dinamika va o‘sish sur’ati','Тарихий динамика ва ўсиш суръати','Динамика и темп роста','Historical dynamics and growth momentum'))+
+   sec(T('So‘nggi 36 oygacha kirim','Сўнгги 36 ойгача кирим','Приток за последние 36 месяцев','Up to 36 months of inflows')+' · '+unit,lineChart(series))+
+   sec(T('Yil boshidan bir xil davrlar','Йил бошидан бир хил даврлар','Сопоставимые периоды с начала года','Comparable year-to-date periods'),tab([T('Yil','Йил','Год','Year'),unit,T('Yillik o‘zgarish','Йиллик ўзгариш','Год к году','YoY')],histYears.map(([y,v,prev])=>[y,fmt(v),prev?rate(100*(v/prev-1)):'—']))),smallMethod(T('Har yili bir xil oylar; yetishmagan qiymatlar to‘ldirilmaydi.','Ҳар йили бир хил ойлар; етишмаган қийматлар тўлдирилмайди.','Одинаковые месяцы каждого года; пропуски не заполняются.','Same months in each year; missing values are not imputed.')))
+  const seasonalYears=Array.from({length:Math.max(0,yr-2019)},(_,j)=>2019+j).filter(y=>![2020,2022].includes(y))
+  const seasonal=seasonalYears.length>=2?Array.from({length:12},(_,j)=>seasonalYears.reduce((a,y)=>{const row=m.slice((y-2019)*12,(y-2019)*12+12);return a+row[j]/(sum(row)/12)*100},0)/seasonalYears.length):[]
+  const rawMoM=k>0?100*(m[k]/m[k-1]-1):null,adjusted=seasonal.length&&k>0?100*((m[k]/seasonal[k%12])/(m[k-1]/seasonal[(k+11)%12])-1):null
+  const fxRows=[]
+  for(const [name,series] of [['UZS',d.uzs],['RUB',d.rub]]){
+   const a=series?.[monthID(k)],b=k>=12?series?.[monthID(k-12)]:null
+   if(a>0&&b>0){
+    const fa=name==='RUB'?d.uzs?.[monthID(k)]/a:a,fb=name==='RUB'?d.uzs?.[monthID(k-12)]/b:b
+    if(fa>0&&fb>0)fxRows.push([name,fmt(fa),rate(100*(fa/fb-1)),rate(100*(m[k]*fa/(m[k-12]*fb)-1))])
+   }
+  }
+  const seasonChart=seasonal.length?'<div class=report-season>'+seasonal.map((v,j)=>'<div><span>'+date(first+j).split(' ')[0].slice(0,3)+'</span><div style="height:74px;display:flex;align-items:end"><i style="height:'+Math.min(100,v/Math.max(...seasonal)*100)+'%;background:'+(j===k%12?'#176b73':'#9abdc7')+'"></i></div><strong>'+fmt(v)+'</strong></div>').join('')+'</div>'+note(T('100 = yillik o‘rtacha','100 = йиллик ўртача','100 = среднее за год','100 = annual monthly average')+' · '+seasonalYears.join(', ')):note(noData)
+  const p4=sheet(4,title(T('Mavsumiylik va valyuta bahosi','Мавсумийлик ва валюта баҳоси','Сезонность и валютная оценка','Seasonality and currency valuation'))+
+   sec(T('Kalendar oyi bo‘yicha mavsumiy indeks','Календарь ойи бўйича мавсумий индекс','Сезонный индекс по месяцам','Seasonal index by calendar month'),seasonChart+
+   '<div class=report-kpis two>'+card(T('Oylik o‘zgarish','Ойлик ўзгариш','Месяц к месяцу','Raw MoM'),rate(rawMoM),'')+card(T('Mavsumiy tuzatishdan keyin','Мавсумий тузатишдан кейин','С сезонной поправкой','Season-adjusted MoM'),rate(adjusted),'')+'</div>')+
+   sec(T('Valyutaga qayta hisoblash','Валютага қайта ҳисоблаш','Пересчёт в валюту','Currency translation'),fxRows.length?tab([T('Valyuta','Валюта','Валюта','Currency'),T('Bir USD uchun','Бир USD учун','За 1 USD','Per USD'),T('Kurs YoY','Курс YoY','Курс за год','Rate YoY'),T('Mahalliy qiymat YoY','Маҳаллий қиймат YoY','Сумма за год','Translated YoY')],fxRows):note(noData)),smallMethod(T('Mavsumiy omillar 2020 va 2022-yillarsiz hisoblanadi. Oy oxiri kursida qayta hisoblash sababiy tahlil emas.','Мавсумий омиллар 2020 ва 2022-йилларсиз ҳисобланади. Ой охири курсида қайта ҳисоблаш сабабий таҳлил эмас.','Сезонность без 2020 и 2022 гг. Пересчёт по курсу на конец месяца не устанавливает причинность.','Seasonality excludes 2020 and 2022. Month-end FX translation is not a causal decomposition.')))
+  const p5=sheet(5,title(T('Qaysi yo‘nalishlar o‘zgarishga hissa qo‘shdi?','Қайси йўналишлар ўзгаришга ҳисса қўшди?','Какие направления внесли вклад в изменение?','Which corridors contributed to the change?'),geoPeriod)+
+   sec(T('Ikki davrda ham e’lon qilingan mamlakatlar','Икки даврда ҳам эълон қилинган мамлакатлар','Страны, опубликованные в обоих периодах','Countries reported in both periods')+' · '+unit,contributionsChart())+
+   sec(T('O‘sish hissasi','Ўсиш ҳиссаси','Вклад в рост','Growth contribution'),contributions.length?tab([T('Mamlakat','Мамлакат','Страна','Country'),T('Avvalgi davr','Аввалги давр','Ранее','Prior'),T('Joriy davr','Жорий давр','Текущий','Current'),T('Farq','Фарқ','Разница','Change'),T('Hissa (f.b.)','Ҳисса (ф.б.)','Вклад (п.п.)','Contribution (pp)')],contributions.slice(0,8).map(r=>[country(r.cc),fmt(r.old),fmt(r.v),fmtSigned(r.delta),denominator>0?fmtSigned(100*r.delta/denominator):'—'])):note(noData))+
+   note(warnings+' '+T('Hissalar milliy o‘sish yig‘indisi emas: faqat ikki davr uchun mavjud mamlakatlar kiritildi.','Ҳиссалар миллий ўсиш йиғиндиси эмас: фақат икки давр учун мавжуд мамлакатлар киритилди.','Вклады не суммируются в национальный рост: включены только страны с данными за оба периода.','Contributions do not sum to national growth: only matched published countries are included.')),smallMethod(T('Hissa = mamlakat summasi farqi / avvalgi milliy jami × 100.','Ҳисса = мамлакат суммаси фарқи / аввалги миллий жами × 100.','Вклад = изменение суммы страны / предыдущий национальный итог × 100.','Contribution = corridor amount change / previous national total × 100.')+' '+(denominator>0?money(denominator):'—')))
+  return wrap([p1,p2,p3,p4,p5])
+ }
+ const F=d.forecast,available=k===m.length-1&&F?.last_actual===monthID(k)&&F.path?.length
+ if(!available)return wrap([sheet(1,title(noProjection),footerNotes())])
+ const fp=F.path.slice(0,12),last=fp.at(-1)
+ const forecastLegend='<div class=report-legend><span><i style="background:#176b73"></i>'+T('Haqiqiy','Ҳақиқий','Факт','Actual')+'</span><span><i style="background:#17345b"></i>'+T('Model medianasi','Модель медианаси','Медиана модели','Model median')+'</span><span><i style="background:#87b6c2"></i>50%</span><span><i style="background:#c2d4e3"></i>80%</span><span>'+unit+'</span></div>'
+ const pF1=sheet(1,'<div class=report-date>'+month+'</div><h1 class=report-headline>'+T('Kelgusi oylar: model prognozi va noaniqlik','Келгуси ойлар: модель прогнози ва ноаниқлик','Ближайшие месяцы: прогноз и неопределённость','The outlook: projected inflows and uncertainty')+'</h1><p class=report-deck>'+T('Mustaqil model; rasmiy prognoz emas.','Мустақил модель; расмий прогноз эмас.','Независимая модель, не официальный прогноз.','Independent model, not an official forecast.')+'</p>'+
+  '<div class=report-kpis>'+card(T('So‘nggi haqiqiy','Сўнгги ҳақиқий','Последний факт','Last actual'),fmt(m[k]),monthID(k)+' · '+unit)+card(T('Keyingi oy medianasi','Кейинги ой медианаси','Медиана следующего месяца','Next-period median'),fmt(fp[0].median),fp[0].period+' · '+unit)+card(T('80% oraliq','80% оралиқ','Интервал 80%','80% range'),fmt(fp[0].lo80)+'–'+fmt(fp[0].hi80),unit)+'</div>'+
+  sec(T('Tarixiy kirim va prognoz oralig‘i','Тарихий кирим ва прогноз оралиғи','Приток и прогнозные интервалы','Observed inflows and forecast range'),forecastLegend+lineChart(monthlyPoints(Math.max(0,k-11),k),fp))+
+  sec(T('Prognoz ufqi','Прогноз уфқи','Горизонт прогноза','Forecast horizon'),tab([T('Davr','Давр','Период','Period'),T('Median','Медиана','Медиана','Median'),T('Quyi 80%','Қуйи 80%','Нижняя 80%','Lower 80%'),T('Yuqori 80%','Юқори 80%','Верхняя 80%','Upper 80%')],[0,2,5,11].filter(j=>j<fp.length).map(j=>[fp[j].period,fmt(fp[j].median),fmt(fp[j].lo80),fmt(fp[j].hi80)]))),smallMethod(T('Prognoz diapazonlari model noaniqligini aks ettiradi; kafolat emas.','Прогноз диапазонлари модель ноаниқлигини акс эттиради; кафолат эмас.','Интервалы отражают неопределённость модели, а не гарантии.','Intervals describe model uncertainty, not guarantees.')+' · '+F.made))
+ const modelNames={benchmark:T('Mavsumiy benchmark','Мавсумий бенчмарк','Сезонный ориентир','Seasonal benchmark'),bvar:'BVAR',statespace:T('Holat-fazo modeli','Ҳолат-фазо модели','Модель состояний','State-space'),midas:'MIDAS',combined:T('Kombinatsiya','Комбинация','Комбинация','Combined')}
+ const pF2=sheet(2,title(T('Model sifati va prognoz xatarlari','Модель сифати ва прогноз хатарлари','Качество модели и риски','Model accuracy and forecast risks'))+
+  sec(T('Tarixiy sinov xatosi, taxminan %','Тарихий синов хатоси, тахминан %','Ошибка ретротеста, около %','Backtest error, approximately %'),tab([T('Model','Модель','Модель','Model'),'1m','3m','6m','12m'],Object.entries(modelNames).map(([a,name])=>[name,...[1,3,6,12].map(h=>F.accuracy?.[a]?.[h]!=null?fmt(F.accuracy[a][h]):'—')])))+
+  sec(T('Kuzatilishi lozim bo‘lgan ko‘rsatkichlar','Кузатилиши лозим бўлган кўрсаткичлар','Индикаторы наблюдения','Indicators to monitor'),tab([T('Indikator','Индикатор','Индикатор','Indicator'),T('So‘nggi qiymat','Сўнгги қиймат','Последнее значение','Latest value')],[[T('3 oylik YoY','3 ойлик YoY','3 мес. год к году','Trailing 3-month YoY'),rate(rolling(k))],[T('Yil boshidan YoY','Йил бошидан YoY','С начала года','Year-to-date YoY'),rate(ytdChange)],[T('Rossiya ulushi, I chorak','Россия улуши, I чорак','Доля России, I квартал','Russia share, Q1'),qShare==null?'—':fmt(qShare)+'% · '+qYear],[T('Chiqim/kirim','Чиқим/кирим','Отток/приток','Outflow/inflow'),out==null?'—':fmt(100*out/ytd)+'%']]))+
+  note(T('Valyuta kursi, migratsiya siyosati va mehnat bozoridagi o‘zgarishlar model chegaralaridan tashqaridagi xatarlarni keltirib chiqarishi mumkin.','Валюта курси, миграция сиёсати ва меҳнат бозоридаги ўзгаришлар модель чегараларидан ташқаридаги хатарларни келтириб чиқариши мумкин.','Валютные курсы, миграционная политика и рынок труда могут создавать риски вне модели.','Exchange rates, migration policies and labour markets may generate risks outside model assumptions.')),smallMethod(T('Xato — ketma-ket tarixiy sinovlarda log-RMSE; 1/3/6/12 oylik ufqlar.','Хато — кетма-кет тарихий синовларда log-RMSE; 1/3/6/12 ойлик уфқлар.','Ошибка — log-RMSE скользящих ретротестов, горизонты 1/3/6/12 мес.','Errors are rolling-origin log-RMSE, at 1/3/6/12-month horizons.')+' · '+F.first_origin))
+ const annual=d.country_forecasts?.ai?.UZ,ap=annual?.path||[],obs=Object.entries(R.historic_in).filter(([y,v])=>Number(y)<=Number(annual?.last_actual)&&Number.isFinite(v)).map(([period,value])=>({period,value}))
+ for(let y=2019;y<=Number(annual?.last_actual);y++){if(!obs.some(r=>r.period===String(y))){const a=(y-2019)*12;if(a+12<=m.length)obs.push({period:String(y),value:sum(m.slice(a,a+12))})}}
+ obs.sort((a,b)=>Number(a.period)-Number(b.period))
+ const pF3=sheet(3,title(T('Uzoq muddatli yillik istiqbol','Узоқ муддатли йиллик истиқбол','Долгосрочная годовая перспектива','Longer-term annual outlook'),T('Mustaqil yillik model; oylik modelga yig‘ilmaydi.','Мустақил йиллик модель; ойлик моделга йиғилмайди.','Отдельная годовая модель, не сумма месячной.','Separate annual model, not an aggregation of monthly forecasts.'))+
+  (ap.length&&obs.length?sec(T('Milliy yillik kirim','Миллий йиллик кирим','Годовой приток','National annual inflows')+' · '+unit,forecastLegend+lineChart(obs.slice(-8),ap)+note(T('Taxminiy 50% va 80% diapazonlar','Тахминий 50% ва 80% диапазонлар','Ориентировочные интервалы 50% и 80%','Illustrative 50% and 80% ranges')))+sec(T('Tanlangan ufqlar','Танланган уфқлар','Выбранные горизонты','Selected horizons'),tab([T('Yil','Йил','Год','Year'),T('Median','Медиана','Медиана','Median'),T('Quyi 80%','Қуйи 80%','Нижняя 80%','Lower 80%'),T('Yuqori 80%','Юқори 80%','Верхняя 80%','Upper 80%')],[0,2,4,9].filter(j=>j<ap.length).map(j=>[ap[j].period,fmt(ap[j].median),fmt(ap[j].lo80),fmt(ap[j].hi80)]))):note(noData)),
+  footerNotes(T('Oylik model: mavsumiy benchmark, BVAR, holat-fazo va MIDAS kombinatsiyasi. Yillik model: oxirgi daraja va so‘nuvchi Theil–Sen log-trendi. Yillik diapazonlar kafolatlangan ehtimollik chegaralari emas.','Ойлик модель: мавсумий benchmark, BVAR, ҳолат-фазо ва MIDAS комбинацияси. Йиллик модель: охирги даража ва сўнувчи Theil–Sen log-тренди. Йиллик диапазонлар кафолатланган эҳтимоллик чегаралари эмас.','Месячная модель: комбинация сезонного ориентира, BVAR, модели состояний и MIDAS. Годовая: последний уровень и затухающий лог-тренд Тейла–Сена. Годовые интервалы не гарантируют заданную вероятность.','Monthly model: seasonal benchmark, BVAR, state-space and MIDAS combination. Annual model: persistence and damped Theil–Sen log trend. Annual intervals are not guaranteed probability bounds.')))
+ const corridorModels=Object.entries(d.country_forecasts?.annual||{}).filter(([cc,f])=>R.names[cc]&&!['EU','Europe','Other'].includes(cc)&&f.path?.length>=5).sort(([a],[b])=>country(a).localeCompare(country(b))).slice(0,12)
+ const pF4=sheet(4,title(T('Mamlakatlar bo‘yicha besh yillik prognozlar','Мамлакатлар бўйича беш йиллик прогнозлар','Пятилетние прогнозы по странам','Five-year corridor projections'),T('Har bir mamlakatning oxirgi e’lon qilingan yili asosida','Ҳар бир мамлакатнинг охирги эълон қилинган йили асосида','От последнего опубликованного года каждой страны','From each country’s last reported year')+' · '+unit)+
+  sec(T('Mavjud modellar va ularning noaniqligi','Мавжуд моделлар ва уларнинг ноаниқлиги','Доступные модели и их неопределённость','Available models and their uncertainty'),corridorModels.length?tab([T('Mamlakat','Мамлакат','Страна','Country'),T('Bazaviy yil','Базавий йил','Базовый год','Base year'),T('Kuzatuvlar','Кузатувлар','Наблюдения','Observations'),T('Prognoz yili','Прогноз йили','Год прогноза','Target year'),T('Median','Медиана','Медиана','Median'),'80%'],corridorModels.map(([cc,f])=>[country(cc),f.last_actual,f.n,f.path[4].period,fmt(f.path[4].median),fmt(f.path[4].lo80)+'–'+fmt(f.path[4].hi80)])):note(noData))+
+  '<div class=report-takeaway>'+T('Bazaviy yillar farq qilishi mumkin. Yetarli kuzatuvlari bo‘lmagan yoki eskirgan qatorlar chiqarib tashlangan. Mamlakat prognozlari milliy jami bilan qo‘shilmaydi.','Базавий йиллар фарқ қилиши мумкин. Етарли кузатувлари бўлмаган ёки эскирган қаторлар чиқариб ташланган. Мамлакат прогнозлари миллий жами билан қўшилмайди.','Базовые годы могут различаться. Ряды с недостатком наблюдений или устаревшими сведениями исключены. Прогнозы стран не суммируются в национальный итог.','Base years may differ. Insufficient or stale series are excluded. Country projections do not sum to the national projection.')+'</div>',smallMethod(T('Mustaqil so‘nuvchi log-trend va oxirgi daraja. Oraliqlar taxminiy, kafolatlangan ehtimollik chegaralari emas.','Мустақил сўнувчи log-тренд ва охирги даража. Оралиқлар тахминий, кафолатланган эҳтимоллик чегаралари эмас.','Независимые модели уровня и затухающего лог-тренда; интервалы ориентировочные, не гарантированные.','Independent persistence and damped log-trend models; illustrative, not guaranteed probability bounds.')))
+ return wrap([pF1,pF2,pF3,pF4])
 }
 
 function wire(date,unit){
@@ -1079,26 +1248,30 @@ function wire(date,unit){
  yearPick.value=String(archiveYear)
  yearPick.onchange=()=>{archiveYear=+yearPick.value;issues()}
  issues()
- function brief(k){
+ function brief(k,format='executive'){
   if(!Number.isInteger(k)||k<0||k>=m.length)return
-  const first=k-k%12,yr=2019+Math.floor(k/12),total=sum(m.slice(first,k+1)),range=m.slice(Math.max(0,k-11),k+1),change=growth(k),trail=rolling(k)
-  const label=t('Oylik hisobot|Ойлик ҳисобот|Месячный отчёт|Monthly brief')
-  let url=new URL(location.href)
-  url.searchParams.set('report',monthID(k));url.searchParams.set('lang',lang.value);url.hash='archive'
+  const forecastOK=k===m.length-1&&d.forecast?.last_actual===monthID(k)&&d.forecast?.path?.length
+  if(!['executive','analytical','forecast'].includes(format)||(format==='forecast'&&!forecastOK))format='executive'
+  const url=new URL(location.href)
+  url.searchParams.set('report',monthID(k));url.searchParams.set('lang',lang.value);url.searchParams.set('format',format);url.hash='archive'
+  if(format==='executive')url.searchParams.delete('format')
   window.history.replaceState(null,'',url)
-  reportbox.innerHTML='<div class=dialogtools>'+(k===m.length-1?'<a id=briefDownload download href="reports/remitwatch-'+monthID(k)+'-'+lang.value+'.pdf">'+t('PDF yuklab olish|PDF юклаб олиш|Скачать PDF|Download PDF')+' ↓</a>':'')+'<button id=briefPrint>'+t('PDF saqlash|PDF сақлаш|Сохранить PDF|Save PDF')+'</button><button id=shareLink>'+t('Havola|Ҳавола|Ссылка|Link')+'</button><button id=dismiss>'+t('Yopish|Ёпиш|Закрыть|Close')+' ×</button></div>'+executiveReport(k,date,unit)
+  const formats=['executive','analytical','forecast'].map(f=>'<option value="'+f+'"'+(f===format?' selected':'')+(f==='forecast'&&!forecastOK?' disabled':'')+'>'+reportFormatLabel(f)+'</option>').join('')
+  const suffix=format==='executive'?'':'-'+format
+  reportbox.innerHTML='<div class=dialogtools><label class=report-format>'+t('Hisobot turi|Ҳисобот тури|Тип отчёта|Report format')+'<select id=reportFormat>'+formats+'</select></label>'+(k===m.length-1?'<a id=briefDownload download href="reports/remitwatch-'+monthID(k)+'-'+lang.value+suffix+'.pdf">'+t('PDF yuklab olish|PDF юклаб олиш|Скачать PDF|Download PDF')+' ↓</a>':'')+'<button id=briefPrint>'+t('PDF saqlash|PDF сақлаш|Сохранить PDF|Save PDF')+'</button><button id=shareLink>'+t('Havola|Ҳавола|Ссылка|Link')+'</button><button id=dismiss>'+t('Yopish|Ёпиш|Закрыть|Close')+' ×</button></div>'+executiveReport(k,date,unit,format)
   if(!reportbox.open)reportbox.showModal()
   reportbox.scrollTop=0
-  document.title='RemitWatch UZ · '+monthID(k)
+  document.title='RemitWatch UZ · '+monthID(k)+' · '+reportFormatLabel(format)
+  document.getElementById('reportFormat').onchange=e=>brief(k,e.target.value)
   briefPrint.onclick=()=>print()
   shareLink.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);shareLink.textContent=t('Nusxalandi|Нусхаланди|Скопировано|Copied')}catch{prompt('URL',url.href)}}
   dismiss.onclick=()=>reportbox.close()
-  reportbox.onclose=()=>{if(reportbox.open)return;document.title='RemitWatch UZ';url.searchParams.delete('report');window.history.replaceState(null,'',url)}
+  reportbox.onclose=()=>{if(reportbox.open)return;document.title='RemitWatch UZ';url.searchParams.delete('report');url.searchParams.delete('format');window.history.replaceState(null,'',url)}
  }
  const currentReport=document.getElementById('analysisReport')
  if(currentReport)currentReport.onclick=()=>brief(i)
  const deep=new URLSearchParams(location.search).get('report')
- if(deep&&m.some((_,k)=>monthID(k)===deep)){archiveYear=Number(deep.slice(0,4));yearPick.value=String(archiveYear);issues();brief(m.findIndex((_,k)=>monthID(k)===deep))}
+ if(deep&&m.some((_,k)=>monthID(k)===deep)){archiveYear=Number(deep.slice(0,4));yearPick.value=String(archiveYear);issues();brief(m.findIndex((_,k)=>monthID(k)===deep),new URLSearchParams(location.search).get('format')||'executive')}
 }
 
 __LAB__

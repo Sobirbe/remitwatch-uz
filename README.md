@@ -148,12 +148,35 @@ New data rebuilds the models automatically. Exports identify forecasts and
 include ranges, period and country. The original short-horizon national
 monthly model remains separate.
 
-### Executive report PDF
+### Downloadable reports
 
-The selected monthly report opens from the overview, independent analysis
-or monthly archive. It contains a period-specific headline, KPI cards,
-comparative monthly bars, year-to-date flows, the most recent reported
-country breakdown ending no later than the selected month, sources and
-limitations. It contains published data only. Browser Save PDF supports any
-selected historical month. The browser tests render the latest two-page
-A4 PDF in all four languages for direct download from the report preview.
+The monthly analysis and archive open the **Executive Brief** by default.
+A shared report renderer offers three formats in Uzbek Latin, Uzbek Cyrillic,
+Russian and English:
+
+- Executive Brief (2 pages): headline, monthly, YoY and year-to-date KPIs,
+  comparison chart, matched-period net flows, published corridor amounts and
+  Russia's explicitly dated Q1 share where available. Compact notes and source
+  references are placed at the bottom of each page.
+- Analytical Report (5 pages): the executive brief plus historical benchmarks,
+  seasonality, exchange-rate translation, and matched corridor contributions.
+  Contribution is a corridor's absolute change divided by the matching prior
+  national inflow total in USD. Missing countries and aggregate groups are
+  excluded. No full HHI is calculated from partial data. FX conversion is
+  descriptive, not a causal decomposition.
+- Forecast & Risk Outlook (4 pages): current monthly forecast median and
+  50/80% ranges, rolling backtest errors and risk indicators, independent
+  annual national projections, and available five-year country projections.
+  Country base years may differ; independent projections do not add up to
+  national totals. Annual model ranges are illustrative, not probability
+  guarantees. The forecast format is enabled only when the selected period
+  is the latest observation and the model is current.
+
+The latest month PDFs for all supported formats are generated during the
+browser test suite; older factual reports are printed/saved through the
+browser. The report link preserves language, selected month and format
+(`?report=2026-09&lang=EN&format=analytical#archive`). Reports are retrospective
+and use the current reviewed snapshot; they are not contemporaneous releases.
+The separate statistics explorer continues to offer selected-country and
+custom-range CSV/JSON exports. The report formats currently follow the
+monthly analysis/archive selection, not explorer-specific filters.
