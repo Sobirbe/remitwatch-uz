@@ -645,6 +645,7 @@ ${panels(date,unit)}
 <p class=fine>${t('Yil ustiga bosing. Summalar joriy AQSH dollarida. 1995–2004-yillar uchun qiymatlar yo‘q.|Йил устига босинг. Суммалар жорий АҚШ долларида. 1995–2004-йиллар учун қийматлар йўқ.|Выберите год. Суммы приведены в текущих долларах США. За 1995–2004 годы данные отсутствуют.|Select a year. Values are in current US dollars. Figures for 1995–2004 are unavailable.')}</p>
 <div class=wdi-chart>${Object.entries(d.w).map(([k,v])=>'<button class=bar data-year='+k+' aria-label="'+k+'" style="height:'+100*v.received/Math.max(...Object.values(d.w).map(row=>row.received))+'%"></button>').join('')}</div>
 <div class=row><small>${Object.keys(d.w)[0]}</small><small>${Object.keys(d.w).at(-1)}</small></div><output id=annual></output>
+<a id=wdiCsv download="world-bank-remittances.csv">↓ CSV</a>
 <details id=wdiTable><summary>${t('Yillik jadval|Йиллик жадвал|Таблица по годам|Annual table')} · ${unit}</summary><div class=scrollData>${table([['WDI',t('Kirim|Кирим|Получено|Received'),t('Chiqim|Чиқим|Отправлено|Paid')],...Object.entries(d.w).reverse().map(([k,v])=>[k,fmt(v.received),fmt(v.paid)])])}</div></details></details>
 <div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
 labView()
@@ -673,6 +674,8 @@ for(const el of disclosures()){
  if(state){el.open=state[0];el.scrollTop=state[1]}
 }
 refresh()
+const worldBankRows=Object.entries(d.w).map(([year,{received,paid}])=>[year,received,paid].join(','))
+wdiCsv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(['year,received_usd_million,paid_usd_million',...worldBankRows].join('\n')+'\n')
 csv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(__CSV__)
 jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }
@@ -699,5 +702,9 @@ document.addEventListener('click',event=>{
  const link=event.target.closest('a[href="#wdiPanel"],a[href="#references"]')
  if(link)document.getElementById(link.hash.slice(1)).open=true
 })
+if(['received','paid'].includes(viewParams.get('series'))&&['','#history'].includes(location.hash)){
+ history.replaceState(null,'','#wdiPanel')
+ if(viewParams.get('series')==='paid')wdiTable.open=true
+}
 openResearchPanel()
 </script></html>

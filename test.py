@@ -15,8 +15,8 @@ with sync_playwright() as p:
   assert tab.locator('#saveRows').is_visible()
   assert tab.locator('#seriesPick option').count()==5
   tab.locator('#seriesMore').click()
-  assert tab.locator('#seriesPick optgroup').count()==4
-  assert tab.locator('#seriesPick option').count()==15
+  assert tab.locator('#seriesPick optgroup').count()==3
+  assert tab.locator('#seriesPick option').count()==13
   assert tab.input_value('#seriesPick')=='monthly'
   assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
   assert tab.locator('#totals').evaluate("""el=>{
@@ -280,7 +280,7 @@ with sync_playwright() as p:
   assert fresh.input_value('#placePick')=='KR'
   assert fresh.locator('#seriesPick option').count()==6
   fresh.locator('#seriesMore').click()
-  assert fresh.locator('#seriesPick option').count()==15
+  assert fresh.locator('#seriesPick option').count()==13
   fresh.locator('#seriesMore').click()
   assert fresh.input_value('#seriesPick')=='half'
   assert fresh.input_value('#graphMode')=='3'

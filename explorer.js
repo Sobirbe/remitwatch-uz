@@ -29,13 +29,11 @@ function explorer(date,unit){
   annual:incoming+' · '+year,annual_out:outgoing+' · '+year,
   half:incoming+' · '+firstHalf,half_out:outgoing+' · '+firstHalf,
   q1_pct:t('Kirim ulushi|Кирим улуши|Доля поступлений|Share of inflows')+' · '+firstQuarter,
-  received:incoming+' · '+year,paid:outgoing+' · '+year,
   earlyIn:incoming,earlyOut:outgoing,earlyNet:net
  }
  const groups=[
   [t('O‘zbekiston · Markaziy bank|Ўзбекистон · Марказий банк|Узбекистан · ЦБ|Uzbekistan · Central Bank'),['monthly','quarter','ai','ao','net']],
   [t('Mamlakatlar bo‘yicha|Мамлакатлар бўйича|По странам|By country'),['annual','annual_out','half','half_out','q1_pct']],
-  [t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank'),['received','paid']],
   [t('Tarixiy ma’lumotlar · 2018 I–IV|Тарихий маълумотлар · 2018 I–IV|Архив · январь–апрель 2018|Historical · Jan–Apr 2018'),['earlyIn','earlyOut','earlyNet']]
  ]
  const modes=groups[1][1]
@@ -176,8 +174,6 @@ function explorer(date,unit){
     const id=j=>step===1?monthID(j):String(2019+Math.floor(j/12))+'-Q'+(j%12/3+1)
     add(id(k),step===1?date(k):id(k),sum(m.slice(k,k+step)),k>=12?id(k-12):null,[...new Set(d.series.slice(k,k+step).map(x=>x.source))].join('+'))
    }
-  }else if(['received','paid'].includes(key)){
-   for(const [y,v] of Object.entries(d.w))if(v[key]!=null)add(y,y,v[key],String(+y-1),'WDI')
   }else{
    for(let y=2014;y<=2019+Math.floor(m.length/12);y++){
     const k=(y-2019)*12,inc=R.historic_in[y]??(k>=0&&k+12<=m.length?sum(m.slice(k,k+12)):null),out=R.historic_out[y]
@@ -193,7 +189,6 @@ function explorer(date,unit){
   })
   setupRange(r=>key==='monthly'?r.label.slice(0,3)+' '+r.id.slice(0,4):r.label,key==='monthly'?Math.max(0,rows.length-24):0)
   get('seriesNote').textContent=geo.length?t('Faqat e’lon qilingan davrlar. H1 — yanvar–iyun, Q1 — yanvar–mart.|Фақат эълон қилинган даврлар. H1 — январь–июнь, Q1 — январь–март.|Только опубликованные периоды. H1 — январь–июнь, Q1 — январь–март.|Published periods only. H1 is January–June and Q1 is January–March.'):
-   ['received','paid'].includes(key)?t('Jahon banki · shaxsiy pul o‘tkazmalari|Жаҳон банки · шахсий пул ўтказмалари|Всемирный банк · личные переводы|World Bank · personal remittances'):
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
   if(key.startsWith('early')||key==='monthly'){
    const note=get('seriesNote')
@@ -215,10 +210,6 @@ function explorer(date,unit){
   root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
   const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
   function dataReference(code){
-   if(code==='WDI'){
-    const id=s.key==='paid'?'BM.TRF.PWKR.CD.DT':'BX.TRF.PWKR.CD.DT'
-    return '<a href="https://data.worldbank.org/indicator/'+id+'?locations=UZ" target="_blank" rel="noopener">'+t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')+' ↗</a>'
-   }
    if(code==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
    return source(code)
   }

@@ -1221,13 +1221,11 @@ function explorer(date,unit){
   annual:incoming+' · '+year,annual_out:outgoing+' · '+year,
   half:incoming+' · '+firstHalf,half_out:outgoing+' · '+firstHalf,
   q1_pct:t('Kirim ulushi|Кирим улуши|Доля поступлений|Share of inflows')+' · '+firstQuarter,
-  received:incoming+' · '+year,paid:outgoing+' · '+year,
   earlyIn:incoming,earlyOut:outgoing,earlyNet:net
  }
  const groups=[
   [t('O‘zbekiston · Markaziy bank|Ўзбекистон · Марказий банк|Узбекистан · ЦБ|Uzbekistan · Central Bank'),['monthly','quarter','ai','ao','net']],
   [t('Mamlakatlar bo‘yicha|Мамлакатлар бўйича|По странам|By country'),['annual','annual_out','half','half_out','q1_pct']],
-  [t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank'),['received','paid']],
   [t('Tarixiy ma’lumotlar · 2018 I–IV|Тарихий маълумотлар · 2018 I–IV|Архив · январь–апрель 2018|Historical · Jan–Apr 2018'),['earlyIn','earlyOut','earlyNet']]
  ]
  const modes=groups[1][1]
@@ -1368,8 +1366,6 @@ function explorer(date,unit){
     const id=j=>step===1?monthID(j):String(2019+Math.floor(j/12))+'-Q'+(j%12/3+1)
     add(id(k),step===1?date(k):id(k),sum(m.slice(k,k+step)),k>=12?id(k-12):null,[...new Set(d.series.slice(k,k+step).map(x=>x.source))].join('+'))
    }
-  }else if(['received','paid'].includes(key)){
-   for(const [y,v] of Object.entries(d.w))if(v[key]!=null)add(y,y,v[key],String(+y-1),'WDI')
   }else{
    for(let y=2014;y<=2019+Math.floor(m.length/12);y++){
     const k=(y-2019)*12,inc=R.historic_in[y]??(k>=0&&k+12<=m.length?sum(m.slice(k,k+12)):null),out=R.historic_out[y]
@@ -1385,7 +1381,6 @@ function explorer(date,unit){
   })
   setupRange(r=>key==='monthly'?r.label.slice(0,3)+' '+r.id.slice(0,4):r.label,key==='monthly'?Math.max(0,rows.length-24):0)
   get('seriesNote').textContent=geo.length?t('Faqat e’lon qilingan davrlar. H1 — yanvar–iyun, Q1 — yanvar–mart.|Фақат эълон қилинган даврлар. H1 — январь–июнь, Q1 — январь–март.|Только опубликованные периоды. H1 — январь–июнь, Q1 — январь–март.|Published periods only. H1 is January–June and Q1 is January–March.'):
-   ['received','paid'].includes(key)?t('Jahon banki · shaxsiy pul o‘tkazmalari|Жаҳон банки · шахсий пул ўтказмалари|Всемирный банк · личные переводы|World Bank · personal remittances'):
    t('Markaziy bank · transchegaraviy o‘tkazmalar|Марказий банк · трансчегаравий ўтказмалар|Центральный банк · трансграничные переводы|Central Bank · cross-border transfers')+(['ao','net'].includes(key)?t(' · 2022-yildan yaxlitlangan| · 2022 йилдан яхлитланган| · с 2022 г. округлено| · rounded from 2022'):'')
   if(key.startsWith('early')||key==='monthly'){
    const note=get('seriesNote')
@@ -1407,10 +1402,6 @@ function explorer(date,unit){
   root.querySelectorAll('th button').forEach((el,j)=>el.onclick=()=>{s.asc=s.sort===j?!s.asc:true;s.sort=j;render(true);root.querySelectorAll('th button')[j].focus({preventScroll:true})})
   const grid=root.querySelector('table'),lastPositions=motion.positions(grid)
   function dataReference(code){
-   if(code==='WDI'){
-    const id=s.key==='paid'?'BM.TRF.PWKR.CD.DT':'BX.TRF.PWKR.CD.DT'
-    return '<a href="https://data.worldbank.org/indicator/'+id+'?locations=UZ" target="_blank" rel="noopener">'+t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')+' ↗</a>'
-   }
    if(code==='CBU 2018 · 2')return '<a href="'+d.early.source_url+'" target="_blank" rel="noopener">CBU · 2018 · '+t('2-jadval|2-жадвал|Таблица 2|Table 2')+' ↗</a>'
    return source(code)
   }
@@ -1592,6 +1583,7 @@ ${panels(date,unit)}
 <p class=fine>${t('Yil ustiga bosing. Summalar joriy AQSH dollarida. 1995–2004-yillar uchun qiymatlar yo‘q.|Йил устига босинг. Суммалар жорий АҚШ долларида. 1995–2004-йиллар учун қийматлар йўқ.|Выберите год. Суммы приведены в текущих долларах США. За 1995–2004 годы данные отсутствуют.|Select a year. Values are in current US dollars. Figures for 1995–2004 are unavailable.')}</p>
 <div class=wdi-chart>${Object.entries(d.w).map(([k,v])=>'<button class=bar data-year='+k+' aria-label="'+k+'" style="height:'+100*v.received/Math.max(...Object.values(d.w).map(row=>row.received))+'%"></button>').join('')}</div>
 <div class=row><small>${Object.keys(d.w)[0]}</small><small>${Object.keys(d.w).at(-1)}</small></div><output id=annual></output>
+<a id=wdiCsv download="world-bank-remittances.csv">↓ CSV</a>
 <details id=wdiTable><summary>${t('Yillik jadval|Йиллик жадвал|Таблица по годам|Annual table')} · ${unit}</summary><div class=scrollData>${table([['WDI',t('Kirim|Кирим|Получено|Received'),t('Chiqim|Чиқим|Отправлено|Paid')],...Object.entries(d.w).reverse().map(([k,v])=>[k,fmt(v.received),fmt(v.paid)])])}</div></details></details>
 <div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
 labView()
@@ -1620,6 +1612,8 @@ for(const el of disclosures()){
  if(state){el.open=state[0];el.scrollTop=state[1]}
 }
 refresh()
+const worldBankRows=Object.entries(d.w).map(([year,{received,paid}])=>[year,received,paid].join(','))
+wdiCsv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(['year,received_usd_million,paid_usd_million',...worldBankRows].join('\n')+'\n')
 csv.href='data:text/csv;charset=utf-8,'+encodeURIComponent("period,series,direction,usd_million,source\n2019-01,CBU,in,312,E\n2019-02,CBU,in,367,E\n2019-03,CBU,in,385,E\n2019-04,CBU,in,429,E\n2019-05,CBU,in,542,E\n2019-06,CBU,in,558,E\n2019-07,CBU,in,658,E\n2019-08,CBU,in,614,E\n2019-09,CBU,in,591,E\n2019-10,CBU,in,575,E\n2019-11,CBU,in,492,E\n2019-12,CBU,in,487,E\n2020-01,CBU,in,400,E\n2020-02,CBU,in,385,E\n2020-03,CBU,in,296,E\n2020-04,CBU,in,250,E\n2020-05,CBU,in,485,E\n2020-06,CBU,in,621,E\n2020-07,CBU,in,597,E\n2020-08,CBU,in,608,E\n2020-09,CBU,in,638,E\n2020-10,CBU,in,603,E\n2020-11,CBU,in,555,E\n2020-12,CBU,in,587,E\n2021-01,CBU,in,427,F\n2021-02,CBU,in,464,F\n2021-03,CBU,in,525,F\n2021-04,CBU,in,577,F\n2021-05,CBU,in,616,F\n2021-06,CBU,in,720,F\n2021-07,CBU,in,736,F\n2021-08,CBU,in,852,F\n2021-09,CBU,in,827,F\n2021-10,CBU,in,829,F\n2021-11,CBU,in,756,F\n2021-12,CBU,in,742,F\n2022-01,CBU,in,506,F\n2022-02,CBU,in,574,F\n2022-03,CBU,in,386,F\n2022-04,CBU,in,1076,F\n2022-05,CBU,in,1648,F\n2022-06,CBU,in,2344,F\n2022-07,CBU,in,2108,F\n2022-08,CBU,in,2127,F\n2022-09,CBU,in,1845,F\n2022-10,CBU,in,1655,F\n2022-11,CBU,in,1605,F\n2022-12,CBU,in,1056,F\n2023-01,CBU,in,793,D\n2023-02,CBU,in,695,D\n2023-03,CBU,in,819,D\n2023-04,CBU,in,775,D\n2023-05,CBU,in,1038,D\n2023-06,CBU,in,1037,D\n2023-07,CBU,in,1071,D\n2023-08,CBU,in,1076,D\n2023-09,CBU,in,1055,D\n2023-10,CBU,in,1060,D\n2023-11,CBU,in,1045,D\n2023-12,CBU,in,963,D\n2024-01,CBU,in,805,C\n2024-02,CBU,in,738,C\n2024-03,CBU,in,963,C\n2024-04,CBU,in,1164,C\n2024-05,CBU,in,1395,C\n2024-06,CBU,in,1392,C\n2024-07,CBU,in,1785,C\n2024-08,CBU,in,1555,C\n2024-09,CBU,in,1466,C\n2024-10,CBU,in,1361,C\n2024-11,CBU,in,1155,C\n2024-12,CBU,in,1072,C\n2025-01,CBU,in,1060,A\n2025-02,CBU,in,1078,A\n2025-03,CBU,in,1218,A\n2025-04,CBU,in,1432,A\n2025-05,CBU,in,1642,A\n2025-06,CBU,in,1785,A\n2025-07,CBU,in,1973,A\n2025-08,CBU,in,1907,A\n2025-09,CBU,in,1836,A\n2025-10,CBU,in,1862,A\n2025-11,CBU,in,1498,A\n2025-12,CBU,in,1656,A\n2026-01,CBU,in,1228,G\n2026-02,CBU,in,1226,G\n2026-03,CBU,in,1337,G\n2026-04,CBU,in,1585,G\n2026-05,CBU,in,1718,G\n2026-06,CBU,in,2191,G\n2026-07,CBU,in,2144,G\n2026-08,CBU,in,1817,G\n2026-09,CBU,in,1924,G\n2018-01,CBU_UZS_subset,in,4.42,https://cbu.uz/ru/press_center/reviews/38771/\n2018-01,CBU_UZS_subset,out,7.56,https://cbu.uz/ru/press_center/reviews/38771/\n2018-01,CBU,in,322.2,https://cbu.uz/ru/press_center/reviews/38771/\n2018-01,CBU,out,58.4,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU_UZS_subset,in,7.04,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU_UZS_subset,out,6.59,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU,in,293.8,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU,out,64.6,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU_UZS_subset,in,7.78,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU_UZS_subset,out,7.16,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU,in,333.4,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU,out,78.0,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU_UZS_subset,in,9.23,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU_UZS_subset,out,7.53,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU,in,353.18,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU,out,68.15,https://cbu.uz/ru/press_center/reviews/38771/\n2024,CBU,out,2800,D (rounded)\n2025-H1,CBU,out,1200,C (rounded)\n2026-H1,CBU,out,1300,H (rounded)\n2025,WDI,received,21100.9025106854,BX.TRF.PWKR.CD.DT\n2024,WDI,received,16579.258955340098,BX.TRF.PWKR.CD.DT\n2023,WDI,received,14168.8838032474,BX.TRF.PWKR.CD.DT\n2022,WDI,received,15512.1236437067,BX.TRF.PWKR.CD.DT\n2021,WDI,received,9276.84518110841,BX.TRF.PWKR.CD.DT\n2020,WDI,received,7083.72580644577,BX.TRF.PWKR.CD.DT\n2019,WDI,received,8546.15377320434,BX.TRF.PWKR.CD.DT\n2018,WDI,received,7609.613691871629,BX.TRF.PWKR.CD.DT\n2017,WDI,received,7130.15173946001,BX.TRF.PWKR.CD.DT\n2016,WDI,received,5795.06140125167,BX.TRF.PWKR.CD.DT\n2015,WDI,received,4843.17972212111,BX.TRF.PWKR.CD.DT\n2014,WDI,received,6814.316319567411,BX.TRF.PWKR.CD.DT\n2013,WDI,received,6441.5348707105195,BX.TRF.PWKR.CD.DT\n2012,WDI,received,6087.9714289721005,BX.TRF.PWKR.CD.DT\n2011,WDI,received,4907.42001868114,BX.TRF.PWKR.CD.DT\n2010,WDI,received,3435.37905547969,BX.TRF.PWKR.CD.DT\n2009,WDI,received,2178.09213628341,BX.TRF.PWKR.CD.DT\n2008,WDI,received,3629.95909545539,BX.TRF.PWKR.CD.DT\n2007,WDI,received,1706.57327845895,BX.TRF.PWKR.CD.DT\n2006,WDI,received,1417.69434182363,BX.TRF.PWKR.CD.DT\n2005,WDI,received,1026.12552412169,BX.TRF.PWKR.CD.DT\n2025,WDI,paid,1163.04967762809,BM.TRF.PWKR.CD.DT\n2024,WDI,paid,737.254767165282,BM.TRF.PWKR.CD.DT\n2023,WDI,paid,595.034916045974,BM.TRF.PWKR.CD.DT\n2022,WDI,paid,625.4587015499341,BM.TRF.PWKR.CD.DT\n2021,WDI,paid,447.730939372381,BM.TRF.PWKR.CD.DT\n2020,WDI,paid,341.07759527974804,BM.TRF.PWKR.CD.DT\n2019,WDI,paid,274.72197695949,BM.TRF.PWKR.CD.DT\n2018,WDI,paid,244.06439129,BM.TRF.PWKR.CD.DT\n2017,WDI,paid,174.31176,BM.TRF.PWKR.CD.DT\n2016,WDI,paid,159.2892,BM.TRF.PWKR.CD.DT\n2015,WDI,paid,335.51624,BM.TRF.PWKR.CD.DT\n2014,WDI,paid,607.0715,BM.TRF.PWKR.CD.DT\n2013,WDI,paid,676.7786,BM.TRF.PWKR.CD.DT\n2012,WDI,paid,402.3045,BM.TRF.PWKR.CD.DT\n2011,WDI,paid,341.06613,BM.TRF.PWKR.CD.DT\n2010,WDI,paid,260.82519,BM.TRF.PWKR.CD.DT\n2009,WDI,paid,385.68358725,BM.TRF.PWKR.CD.DT\n2008,WDI,paid,473.92905,BM.TRF.PWKR.CD.DT\n2007,WDI,paid,327.699,BM.TRF.PWKR.CD.DT\n2006,WDI,paid,189.5616,BM.TRF.PWKR.CD.DT\n2005,WDI,paid,148.2966,BM.TRF.PWKR.CD.DT\n")
 jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }
@@ -1646,5 +1640,9 @@ document.addEventListener('click',event=>{
  const link=event.target.closest('a[href="#wdiPanel"],a[href="#references"]')
  if(link)document.getElementById(link.hash.slice(1)).open=true
 })
+if(['received','paid'].includes(viewParams.get('series'))&&['','#history'].includes(location.hash)){
+ history.replaceState(null,'','#wdiPanel')
+ if(viewParams.get('series')==='paid')wdiTable.open=true
+}
 openResearchPanel()
 </script></html>
