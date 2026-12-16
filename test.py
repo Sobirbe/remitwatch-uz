@@ -32,11 +32,17 @@ with sync_playwright() as p:
   assert tab.locator('[data-exp-scope=country]').is_visible()
   assert tab.input_value('#seriesPick')=='monthly'
   assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
-  # The period picker sits in the hero, left-aligned with the month's figure it controls.
-  assert tab.locator('#totals').evaluate("""el=>{
-   const step=el.firstElementChild.getBoundingClientRect(), lead=document.querySelector('.hero .monthlyLead').getBoundingClientRect()
-   return el.closest('.hero')!==null && Math.abs(step.left-lead.left)<1
-  }""")
+  # The selector, headline, amount and change share the lead panel's horizontal centre.
+  def hero_centered(page):
+   return page.locator('#totals').evaluate("""el=>{
+    const lead=document.querySelector('.hero .monthlyLead'),center=r=>(r.left+r.right)/2
+    const mid=center(lead.getBoundingClientRect()),step=el.firstElementChild.getBoundingClientRect()
+    const rangeFor=node=>{const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect()}
+    const text=[lead.querySelector('h2'),lead.querySelector('.monthlyAmount'),lead.querySelector('.monthlyChanges span')]
+    return el.closest('.hero')!==null && Math.abs(center(step)-mid)<1 &&
+     text.every(node=>Math.abs(center(rangeFor(node))-mid)<3)
+   }""")
+  assert hero_centered(tab)
   assert tab.locator('#channels .channel-row').count()==4
   assert [x.replace(',','.') for x in tab.locator('#channels .channel-row').last.locator('.channel-values span').all_inner_texts()]==['51.7%','46.7%','1.6%']
   assert tab.locator('#channels .channel-row').evaluate_all("""rows=>rows.every(row=>{
@@ -74,6 +80,7 @@ with sync_playwright() as p:
   assert not tab.is_visible('#syncBox')
   for lang in ('EN','RU','CY','UZ'):
    tab.select_option('#lang',lang)
+   assert hero_centered(tab), (width,lang,'hero alignment')
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.title().endswith({'EN':'International money transfers in Uzbekistan','RU':'Международные денежные переводы в Узбекистане','CY':'Ўзбекистонда халқаро пул ўтказмалари','UZ':'O‘zbekistonda xalqaro pul o‘tkazmalari'}[lang])
    assert tab.locator('.welcome').count()==1
