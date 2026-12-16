@@ -44,7 +44,7 @@ with sync_playwright() as p:
     return aligned && label.bottom<=segment.top && (!index||label.left>=positions[index-1].right)
    })
   })""")
-  assert tab.locator('header .brand .region-map + svg').count()==1
+  assert tab.locator('header .brand svg.mark').count()==0
   assert tab.locator('.region-shapes path').count()==14
   assert tab.locator('.region-dot').count()==14
   assert tab.locator('.region-dot[data-region="UZ-TO"],.region-dot[data-region="UZ-TK"]').count()==2
