@@ -80,11 +80,11 @@ with sync_playwright() as p:
     assert 'Share of inflows' in tab.locator('#geoMode option:checked').inner_text()
     assert not tab.locator('#growthLegend').is_visible()
     tab.select_option('#geoMode','half')
-   tab.locator('#guide summary').click()
-   assert tab.locator('#guide li').count()==7
-   assert tab.evaluate('''[...document.querySelectorAll("#guide a")].every(a=>a.innerText.length>3 && document.querySelector(a.hash))''')
+   tab.locator('.welcome details summary').click()
+   assert tab.locator('.welcome .features li').count()==7
+   assert tab.evaluate('''[...document.querySelectorAll(".welcome .features a")].every(a=>a.innerText.length>3 && document.querySelector(a.hash))''')
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
-   tab.locator('#guide summary').click()
+   tab.locator('.welcome details summary').click()
    assert 'Sobir Shukurov' in tab.text_content('.welcome') and 'IMRS' in tab.text_content('.welcome')
    assert tab.locator('#rankings .aggregate').count()==1
    assert tab.locator('#world .traveller').count()==1
