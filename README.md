@@ -111,4 +111,4 @@ The analysis also reports inflows converted to rubles at month-end cross rates.
 
 ## Design
 
-The site uses lapis, turquoise, saffron and pomegranate colours, with an *adras* ikat border (`static/ikat.svg`, generated). Type is Piazzolla for headings and figures and Golos Text for body text. Both are self-hosted under the SIL Open Font License (`static/fonts/`).
+"Registan Modern" design: Registan lapis (#192E53) for the brand and structure, Samarkand turquoise (#087F83) for inflows, pomegranate (#A32D48) for outflows and saffron (#D6A23B) for highlights and projections. The page background is ivory (#F8F9F7) and secondary text is slate (#526174). The only decoration is a thin turquoise-and-saffron accent line, plus a faint girih star lattice in the footer (`static/girih.svg`). The logo is an eight-pointed star with a rising line (`static/mark.svg`). Type is Inter for the interface and figures, with Piazzolla for the brand name only. Both are self-hosted under the SIL Open Font License (`static/fonts/`).

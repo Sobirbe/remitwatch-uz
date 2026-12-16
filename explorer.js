@@ -55,7 +55,7 @@ function explorer(date,unit){
  if(!Object.hasOwn(names,s.key))s.key='monthly'
  const countries=d.countries_csv.trim().split(/\r?\n/).slice(1).map(x=>x.split(','))
  let rows=[],share=false,description='',measure='',delta=''
- const palette=['#138A86','#2655ad','#b04716','#912256','#6742ab']
+ const palette=['#087F83','#2655ad','#b04716','#912256','#6742ab']
  const compareLabel=t('Mamlakatlarni taqqoslash|Мамлакатларни таққослаш|Сравнить страны|Compare countries')
  root.querySelector('h2').insertAdjacentHTML('afterend','<button id="compareBtn"></button>')
  get('seriesNote').insertAdjacentHTML('beforebegin','<div id="compareTools"></div>')
@@ -265,16 +265,16 @@ function explorer(date,unit){
    const n=data.length,last=vals[n-1],X=i=>x(n+i)
    const band=(lo,hi)=>'M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p[hi])).join('')+proj.map((p,i)=>'L'+X(proj.length-1-i)+' '+y(proj[proj.length-1-i][lo])).join('')+'Z'
    const head=svg.indexOf('>')+1
-   svg=svg.slice(0,head)+'<rect class=projShade x="'+x(n-1)+'" y="14" width="'+(right-x(n-1))+'" height="168" fill="#fbf3e6"/>'+svg.slice(head)
-   svg+='<g class=projection><path d="'+band('lo80','hi80')+'" fill="#e9a23b" opacity=".22"/><path d="'+band('lo50','hi50')+'" fill="#e9a23b" opacity=".38"/>'
-   svg+='<path fill="none" stroke="#b5651d" stroke-width="2.4" stroke-dasharray="6 4" d="M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p.median)).join('')+'"/>'
-   proj.forEach((p,i)=>svg+='<circle cx="'+X(i)+'" cy="'+y(p.median)+'" r="2.4" fill="#b5651d"/>')
-   svg+='<text class=projLabel x="'+(x(n-1)+6)+'" y="28" fill="#8a4b12">'+t('Prognoz →|Прогноз →|Прогноз →|Projection →')+'</text></g>'
+   svg=svg.slice(0,head)+'<rect class=projShade x="'+x(n-1)+'" y="14" width="'+(right-x(n-1))+'" height="168" fill="#FBF5E7"/>'+svg.slice(head)
+   svg+='<g class=projection><path d="'+band('lo80','hi80')+'" fill="#D6A23B" opacity=".22"/><path d="'+band('lo50','hi50')+'" fill="#D6A23B" opacity=".38"/>'
+   svg+='<path fill="none" stroke="#A87A1F" stroke-width="2.4" stroke-dasharray="6 4" d="M'+x(n-1)+' '+y(last)+proj.map((p,i)=>'L'+X(i)+' '+y(p.median)).join('')+'"/>'
+   proj.forEach((p,i)=>svg+='<circle cx="'+X(i)+'" cy="'+y(p.median)+'" r="2.4" fill="#A87A1F"/>')
+   svg+='<text class=projLabel x="'+(x(n-1)+6)+'" y="28" fill="#7A5714">'+t('Prognoz →|Прогноз →|Прогноз →|Projection →')+'</text></g>'
   }
   const axisRows=data.concat(proj),N=axisRows.length
   for(const j of new Set([0,...(N>2&&Math.min(x(Math.floor(N/2))-left,right-x(Math.floor(N/2)))>65?[Math.floor(N/2)]:[]),N-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+axisRows[j].id+'</text>'
   if(!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
-  if(!sortOnly)graph.innerHTML=svg+'<line stroke="#1B2E5A" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#1B2E5A" stroke="white" stroke-width="2"/></svg>'
+  if(!sortOnly)graph.innerHTML=svg+'<line stroke="#192E53" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#192E53" stroke="white" stroke-width="2"/></svg>'
   const line=graph.querySelector('line'),dot=get('marker')
   function show(j){
    if(j>=data.length){

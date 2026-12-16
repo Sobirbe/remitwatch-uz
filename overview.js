@@ -9,7 +9,7 @@ function headline(a,b,yr,months,date){
  const balance=t('Sof kirim|Соф кирим|Сальдо|Net inflows')
  const monthUnit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
  const monthlyComparison=i>=12
-  ? '<span><b>'+percent(growth(i))+'</b> '+t('o‘tgan yilning shu oyiga nisbatan|ўтган йилнинг шу ойига нисбатан|к тому же месяцу прошлого года|vs the same month last year')+'</span>'
+  ? '<span><b class="'+(growth(i)<0?'down':'up')+'">'+(growth(i)<0?'↓ ':'↑ ')+percent(growth(i)).replace(/^[+−-]/,'')+'</b> '+t('yillik o‘zgarish|йиллик ўзгариш|год к году|year on year')+'</span>'
   : '<span>'+t('Yillik taqqoslash uchun ma’lumot yo‘q|Йиллик таққослаш учун маълумот йўқ|Нет данных для сравнения год к году|Year-on-year comparison unavailable')+'</span>'
  const latestBrief='?report='+monthID(m.length-1)+'&amp;lang='+lang.value+'#archive'
  const released=d.series[i].release_date

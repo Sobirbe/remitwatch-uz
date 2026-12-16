@@ -141,8 +141,8 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #world path{fill:#d5dfe5;stroke:white;stroke-width:.7}
 #world .home{fill:#932445}
 #world .missing{fill:#e4bc88}
-#world .mapped{fill:#3E9E99}
-#world .chosen,#world .mapped:hover,#world path:focus{fill:#1B2E5A}
+#world .mapped{fill:#3C9A9C}
+#world .chosen,#world .mapped:hover,#world path:focus{fill:#192E53}
 #world [role]{cursor:pointer}
 #mapTip{color:#105548}
 #geoNote{font-weight:650}
@@ -327,11 +327,11 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 .analysisBlock{background:#f8fafb;border:1px solid #dde7ea;border-radius:10px;padding:14px 18px;margin:0}
 .analysisBlock h3{margin:0 0 8px;font-size:17px;color:#063c6c}.analysisBlock ul{margin:0;padding-left:18px}.analysisBlock li{margin:5px 0;line-height:1.5}
 .analysisBlock p{margin:6px 0;line-height:1.5}.analysisBlock svg{width:100%;height:70px;margin-top:6px}
-.projToggle{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:#8a4b12;margin-right:auto;cursor:pointer}.projToggle[hidden]{display:none}.projToggle input{width:18px;height:18px;accent-color:#b5651d}
-#projInfo{margin:10px 0 4px;padding:12px 16px;border-radius:10px;background:#fbf3e6;border-left:4px solid #e9a23b;font-size:15px;color:#4a3420}#projInfo[hidden]{display:none}
-#projInfo p{margin:4px 0}#projInfo b{font:inherit;font-weight:700;color:#5c3510;display:inline;margin:0}.projTotals{display:flex;flex-wrap:wrap;gap:6px 22px}.projTotals small{color:#7a6248}
-#projInfo summary{color:#8a4b12}.projTable{font-size:14px}.projTable tr.best td{font-weight:700;background:#f6e4c6}
-.projProbe{color:#8a4b12}#curve text.projLabel{font-weight:650;font-size:12px}tr.proj td{color:#8a4b12;font-style:italic}
+.projToggle{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:#7A5714;margin-right:auto;cursor:pointer}.projToggle[hidden]{display:none}.projToggle input{width:18px;height:18px;accent-color:#A87A1F}
+#projInfo{margin:10px 0 4px;padding:12px 16px;border-radius:10px;background:#FBF5E7;border-left:4px solid #D6A23B;font-size:15px;color:#4a3420}#projInfo[hidden]{display:none}
+#projInfo p{margin:4px 0}#projInfo b{font:inherit;font-weight:700;color:#5A3F0E;display:inline;margin:0}.projTotals{display:flex;flex-wrap:wrap;gap:6px 22px}.projTotals small{color:#7a6248}
+#projInfo summary{color:#7A5714}.projTable{font-size:14px}.projTable tr.best td{font-weight:700;background:#F4E6C4}
+.projProbe{color:#7A5714}#curve text.projLabel{font-weight:650;font-size:12px}tr.proj td{color:#7A5714;font-style:italic}
 #explorer>h2{text-align:center}#compareBtn{display:block;margin:0 auto 14px}
 .welcome details[open]{max-height:none;overflow:visible}
 .featuresLead{font-weight:700;margin:14px 0 4px}.features{margin:0;padding-left:20px;line-height:1.55}.features li{margin:3px 0}.features a{display:inline;padding:0;margin:0;border:0;background:none;box-shadow:none;min-height:0;font:inherit;font-weight:650;color:#8b233d;text-decoration:underline;text-underline-offset:3px}
@@ -359,123 +359,130 @@ main,nav{max-width:1440px}
 /* full month names on trend bars */
 #trend .group small{white-space:nowrap}
 @media(max-width:760px){#trend .group small{transform:rotate(-55deg);transform-origin:right top;right:50%;top:104%;font-size:10px}#trend #plot{margin-bottom:72px}}
-/* ---- RemitWatch identity: Registan lapis, Samarkand turquoise, saffron, pomegranate; adras ikat edge ---- */
+@font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;src:url(fonts/inter-cyrillic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;src:url(fonts/inter-cyrillic-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
 @font-face{font-family:Piazzolla;src:url(fonts/piazzolla-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Piazzolla;src:url(fonts/piazzolla-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Piazzolla;src:url(fonts/piazzolla-cyrillic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Piazzolla;src:url(fonts/piazzolla-cyrillic-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-@font-face{font-family:Golos;src:url(fonts/golos-text-latin-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Golos;src:url(fonts/golos-text-latin-ext-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Golos;src:url(fonts/golos-text-cyrillic-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Golos;src:url(fonts/golos-text-cyrillic-ext-wght-normal.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-:root{--lapis:#1B2E5A;--lapis2:#253F78;--turq:#138A86;--turq-d:#0D6B68;--saffron:#E2A22B;--saffron-d:#9A6512;--pom:#A3243B;--ground:#EEF1F6;--surface:#fff;--ink:#17223B;--muted:#55607A;--line:#D9DFEA;
- --display:Piazzolla,Georgia,'Times New Roman',serif;--text:Golos,system-ui,sans-serif;--red:var(--pom);--paper:var(--ground);--serif:var(--display)}
-body{background:var(--ground);color:var(--ink);font:16.5px/1.55 var(--text);font-variant-numeric:tabular-nums}
-h1,h2,h3{font-family:var(--display);color:var(--lapis);letter-spacing:-.012em;font-weight:620}
-h2{font-size:clamp(24px,2.4vw,31px)}
-a,button,select{border-radius:8px;border-color:var(--line);background:var(--surface);color:var(--ink);font-family:var(--text)}
-a:hover,button:hover{background:#F4F6FA}
-summary{color:var(--lapis2)}
+
+/* ---- Registan Modern: lapis for brand and structure, turquoise inflows, pomegranate outflows, saffron highlights ---- */
+:root{--lapis:#192E53;--lapis-d:#12223F;--turq:#087F83;--turq-d:#06676A;--pom:#A32D48;--saffron:#D6A23B;--saffron-d:#8C6518;--ivory:#F8F9F7;--slate:#526174;--ink:#16202F;--line:#E1E5EB;--surface:#fff;
+ --ui:Inter,system-ui,sans-serif;--red:var(--pom);--paper:var(--ivory);--serif:var(--ui);--type:var(--ui);--muted:var(--slate);
+ --accent:linear-gradient(90deg,var(--turq) 0 78%,var(--saffron) 78% 100%)}
+body{background:var(--ivory);color:var(--ink);font:16px/1.55 var(--ui);font-feature-settings:'tnum' 1,'cv11' 1;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--ui);color:var(--lapis);letter-spacing:-.018em;font-weight:650}
+h2{font-size:clamp(22px,2vw,26px)}h3{font-weight:620}
+a,button,select{border-radius:7px;border-color:var(--line);background:var(--surface);color:var(--ink);font-family:var(--ui)}
+a:hover,button:hover{background:#F2F4F7}
+summary{color:var(--lapis)}
 :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 /* header */
-header{background:var(--surface);border-bottom:1px solid var(--line)}
-.brand{font:640 24px var(--display);color:var(--lapis);gap:10px}.brand em{color:var(--pom)}
+header{background:var(--surface);border-bottom:0;box-shadow:none}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--accent)}
+.brand{font:600 24px Piazzolla,Georgia,serif;color:var(--lapis);gap:10px;letter-spacing:-.01em}.brand em{color:var(--turq)}
 .brand svg.mark{width:36px;height:36px}
-.tabs a{font:500 15.5px/1.4 var(--text);color:var(--muted)}
-.tabs a[aria-current],.tabs a:hover{color:var(--lapis);border-bottom-color:var(--saffron)}
+.brand .region-shapes{fill:#CBD5E3}.brand .region-dot{fill:var(--pom)}
+.tabs a{font:500 15px/1.4 var(--ui);color:var(--slate)}
+.tabs a[aria-current],.tabs a:hover{color:var(--lapis);border-bottom-color:var(--lapis)}
 #progress{background:var(--saffron)}
-/* hero */
-main{padding-top:24px}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--lapis);color:#E4E8F2;border-radius:18px;padding:clamp(26px,4vw,52px) clamp(22px,4vw,52px) calc(clamp(26px,4vw,48px) + 40px);margin:0 0 22px;overflow:hidden}
-.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40px;background:url(ikat.svg) repeat-x center/auto 40px;opacity:.97}
-.hero h1{color:#F6F2E8;font-size:clamp(34px,4.4vw,60px);line-height:1.04;font-weight:600;margin:0 0 18px;letter-spacing:-.02em}
-.hero .welcome{background:none;border:0;border-radius:0;padding:0;margin:0;color:#D3DAE9;font-size:clamp(16px,1.35vw,18px)}
-.hero .welcome strong{color:var(--saffron);font:600 1.02em var(--text);margin-bottom:6px}
-.hero .welcome p{max-width:62ch}
-.hero .welcome details{border:0;margin-top:12px}
-.hero .welcome summary{color:#F6F2E8;text-decoration:underline;text-decoration-color:rgba(226,162,43,.7);text-underline-offset:4px}
-.hero .welcome details[open]{background:rgba(255,255,255,.06);border-radius:12px;padding:4px 14px 12px}
-.hero .welcome a{color:#F3C978;background:none}.hero .welcome b{color:#fff}
-.hero .welcome .features a{color:#F3C978}
-.heroFigure{display:flex;flex-direction:column;gap:14px}
-.hero .controls{justify-content:flex-start;margin:0}
-.hero .step>*{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff}
-.hero .step select option{color:var(--ink);background:#fff}
+/* hero: compact, data first */
+main{padding-top:22px}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,64px);align-items:center;background:var(--lapis);color:#D5DCE8;border-radius:12px;padding:30px clamp(22px,3vw,40px) 33px;margin:0 0 14px;overflow:hidden}
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent)}
+.hero h1{color:#fff;font:650 clamp(27px,2.7vw,38px)/1.12 var(--ui);letter-spacing:-.025em;margin:0 0 10px}
+.hero .welcome{background:none;border:0;border-radius:0;padding:0;margin:0;color:#C7D0DF;font-size:17px}
+.hero .welcome p{margin:0;max-width:60ch}
+.hero .welcome details{border:0;margin-top:14px}
+.hero .welcome summary{display:inline-block;list-style:none;color:#fff;font-weight:600;font-size:15px;border-bottom:1px solid var(--saffron);padding:0 0 1px;min-height:0}
+.hero .welcome summary::-webkit-details-marker{display:none}
+.hero .welcome summary::after{content:' →';color:var(--saffron)}
+.hero .welcome details[open] summary::after{content:' ↑'}
+.hero .welcome details[open]{background:rgba(255,255,255,.06);border-radius:10px;padding:12px 16px}
+.hero .welcome details[open] p{margin:10px 0;font-size:15px;color:#C7D0DF}
+.hero .welcome a{color:#F0C774;background:none}.hero .welcome b{color:#fff}
+.heroFigure{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 22px}
+.hero .controls{grid-column:1/-1;justify-content:flex-start;margin:0}
+.hero .step>*{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.24);color:#fff;min-height:36px}
+.hero .step select{font-weight:600}.hero .step select option{color:var(--ink);background:#fff}
 .hero .step button:disabled{color:rgba(255,255,255,.3)}
-.hero .monthlyLead{background:none;border:0;border-radius:0;padding:0;margin:0;text-align:left}
-.hero .monthlyLead h2{color:#C9D2E6;font:500 clamp(16px,1.4vw,19px)/1.3 var(--text);letter-spacing:0}
-.hero .monthlyAmount{color:#C9D2E6;font-size:17px}
-.hero .monthlyAmount strong{display:inline-block;color:#fff;font:520 clamp(64px,8vw,116px)/1 var(--display);letter-spacing:-.03em;margin:6px 0 4px}
-.hero .monthlyChanges{justify-content:flex-start;color:#C9D2E6}
-.hero .monthlyChanges b{color:#1B2E5A;background:var(--saffron);border-radius:999px;padding:1px 10px;margin-right:4px}
-.hero .fine{color:#AFB9D0}
-/* year-to-date figures */
-.range{color:var(--lapis);font:600 17px var(--text);margin:26px 0 10px}
-.grid.stats{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stats article{background:none;padding:20px 24px;border-top:4px solid var(--c,var(--turq))}
-.stats article:nth-child(1){--c:var(--turq)}.stats article:nth-child(2){--c:var(--pom)}.stats article:nth-child(3){--c:var(--lapis2)}.stats article:nth-child(4){--c:var(--saffron)}
-.stats article+article{box-shadow:inset 1px 0 var(--line)}
-.stats b{font:540 clamp(34px,3.4vw,48px)/1.1 var(--display);color:var(--c,var(--ink))}
-.stats article:first-child b{color:var(--turq-d)}.stats article:nth-child(4) b{color:var(--saffron-d)}
-.stats small{color:var(--ink);font-weight:600}
-.context{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--turq);border-radius:14px}
-.context .contextAmount{color:var(--turq-d)}.context .contextAmount strong{font-family:var(--display);font-weight:540}
+.hero .monthlyLead{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:0 18px;background:none;border:0;border-radius:0;padding:0;margin:0;text-align:left}
+.hero .monthlyLead h2{grid-column:1/-1;color:#AEB9CC;font:500 15px/1.3 var(--ui);letter-spacing:0;margin:4px 0 0}
+.hero .monthlyAmount{color:#AEB9CC;font-size:16px}
+.hero .monthlyAmount strong{display:block;word-spacing:.16em;color:#fff;font:650 clamp(48px,5vw,68px)/1 var(--ui);letter-spacing:-.035em;margin:4px 0 2px}
+.hero .monthlyChanges{justify-content:flex-start;align-self:end;margin-bottom:4px;color:#AEB9CC;font-size:15px}
+.hero .monthlyChanges span{display:flex;flex-direction:column;gap:3px}
+.hero .monthlyChanges b{align-self:flex-start;font:650 20px var(--ui);border-radius:6px;padding:2px 9px;background:rgba(8,127,131,.28);color:#7FE0DC}
+.hero .monthlyChanges b.down{background:rgba(163,45,72,.3);color:#FFB3C2}
+.hero .fine{grid-column:1/-1;color:#8E9AB0;font-size:13px}
+/* year to date */
+.range{color:var(--slate);font:600 15px var(--ui);margin:4px 0 8px}
+.grid.stats{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid.stats article{background:var(--surface);padding:14px 20px 16px;border:0;border-top:3px solid var(--kpi)}
+.grid.stats article+article{box-shadow:inset 1px 0 var(--line)}
+.grid.stats article:nth-child(1){--kpi:var(--turq)}.grid.stats article:nth-child(2){--kpi:var(--pom)}.grid.stats article:nth-child(3){--kpi:var(--lapis)}.grid.stats article:nth-child(4){--kpi:var(--saffron)}
+.grid.stats article b{font:650 clamp(28px,2.6vw,36px)/1.15 var(--ui);letter-spacing:-.03em;color:var(--ink);margin:2px 0}
+.grid.stats article:nth-child(4) b{color:var(--ink)}
+.stats small{color:var(--slate);font-weight:550;font-size:14px}
+.context{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--turq);border-radius:10px;text-align:left}
+.context{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:4px 22px;padding:14px 22px}
+.context .contextPeriod{font:600 15px var(--ui);color:var(--slate)}
+.context .contextAmount strong{font-size:clamp(24px,2.2vw,30px)!important}
+.context .contextComparison{margin:0;font-size:15px;color:var(--ink)}
+@media(max-width:760px){.context{grid-template-columns:1fr}}
+.context .contextAmount{color:var(--ink)}.context .contextAmount strong{font-family:var(--ui);font-weight:650;letter-spacing:-.03em}
 /* sections */
-section,footer{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+section,footer{background:var(--surface);border:1px solid var(--line);border-radius:12px}
 article{border-color:var(--line)}
-main>small{text-transform:none;letter-spacing:0;font-size:14px;color:var(--muted)}
-.analysisBlock{background:#F7F9FC;border:1px solid var(--line);border-radius:12px}
-.analysisBlock h3{color:var(--lapis);font-size:19px}
-.analysisBadge{background:#E4F3F2;color:var(--turq-d)}.analysisBadge.slow{background:#FCF1DC;color:var(--saffron-d)}.analysisBadge.down{background:#F8E4E8;color:var(--pom)}
-#plot{background:repeating-linear-gradient(to top,#E3E8F0 0 1px,transparent 1px 20%)}
-.bar{background:var(--turq);border-radius:4px 4px 0 0}.bar.old{background:#9DB9C9}
-.bar:hover,.bar:focus-visible,.bar[aria-pressed=true]{background:var(--lapis);outline-color:var(--lapis)}
-output,#tip{color:var(--lapis2)}
-#compareBtn{background:var(--lapis);color:#fff;border-radius:10px}#compareBtn:hover{background:var(--lapis2)}
-#compareBtn[aria-pressed=true]{background:#E7ECF6;color:var(--lapis)}
-#probe{background:#F1F4FA;color:var(--lapis)}
+main>small,.kicker{text-transform:none;letter-spacing:0;font:600 13.5px/1.45 var(--ui);color:var(--slate)}
+.analysisBlock{background:var(--ivory);border:1px solid var(--line);border-radius:10px}
+.analysisBlock h3{color:var(--lapis);font-size:17px}
+.analysisBadge{background:#E1F1F1;color:var(--turq-d)}.analysisBadge.slow{background:#FAF0DA;color:var(--saffron-d)}.analysisBadge.down{background:#F7E2E7;color:var(--pom)}
+#plot{background:repeating-linear-gradient(to top,#E6EAF0 0 1px,transparent 1px 20%)}
+.bar{background:var(--turq);border-radius:3px 3px 0 0}.bar.old{background:#A9C2C9}
+.bar:hover,.bar:focus-visible,.bar[aria-pressed=true]{background:var(--saffron);outline:2px solid var(--saffron-d);outline-offset:1px}
+output,#tip{color:var(--lapis)}
+#compareBtn{background:var(--lapis);color:#fff;border-radius:8px}#compareBtn:hover{background:var(--lapis-d)}
+#compareBtn[aria-pressed=true]{background:#E8ECF3;color:var(--lapis)}
+#probe{background:#F1F3F7;color:var(--lapis)}
 details{border-top-color:var(--line)}details[open] summary{background:var(--surface)}
-tr:hover{background:#F4F7FB}
-aside{background:#FCF4E2;border-left-color:var(--saffron);color:#6D4A10}
-footer#sources{position:relative;padding-top:56px;overflow:hidden}
-footer#sources::before{content:'';position:absolute;left:0;right:0;top:0;height:24px;background:url(ikat.svg) repeat-x center/auto 24px}
+tr:hover{background:#F5F7FA}
+aside{background:#FBF4E4;border-left-color:var(--saffron);color:#6A4B12}
+#profile{background:var(--ivory);border:1px solid var(--line);border-radius:10px}
+#profile h3,#profile b{font-family:var(--ui);color:var(--lapis);letter-spacing:-.02em}
+.rank[aria-pressed=true]{border-color:var(--lapis);background:#EEF1F7}.rank[aria-pressed=true] i{background:var(--lapis)}
+.issue:hover,.issue[aria-current]{border-color:var(--lapis)}.issue[aria-current]{background:#EEF1F7}
+#history .bar{background:var(--lapis)}#history .bar:hover,#history .bar:focus{background:var(--turq)}
 #up{background:var(--lapis)}
-.grid.stats article:nth-child(1){--kpi:var(--turq-d)}.grid.stats article:nth-child(2){--kpi:var(--pom)}.grid.stats article:nth-child(3){--kpi:var(--lapis2)}.grid.stats article:nth-child(4){--kpi:var(--saffron-d)}
-.grid.stats article{background:var(--surface)}
-.grid.stats article b{font:540 clamp(34px,3.3vw,48px)/1.15 var(--display);letter-spacing:-.02em}
-.hero .monthlyAmount strong{word-spacing:.14em}
-.brand .region-shapes{fill:#C9D3E6}.brand .region-dot{fill:var(--pom)}
-body #macroBar{background:#142347;border-bottom:1px solid #0E1A36;color:#C9D2E6;font-family:var(--text)}
-body #macroBar b,body #macroBar em{font-family:var(--text);font-weight:600}
-body #macroBar b{color:#fff}body #macroBar em{color:#F3C978}
-body #macroBar .macroSet>span:after{background:rgba(255,255,255,.18)}
-body #macroBar .macroSet time{color:#9AA7C4;font-family:var(--text)}
-body #macroBar button{color:#F3C978}body #macroBar button:hover{background:rgba(255,255,255,.08)}
-body #macroBar #vintage{color:#F3C978;border-left-color:rgba(255,255,255,.15)}
-body #macroBar #motionToggle{border-right-color:rgba(255,255,255,.15)}
-body #macroBar .syncIcon{border-color:#9AA7C4;color:#9AA7C4}
-body #syncBox{font-family:var(--text)}body #syncBox h3{color:var(--lapis);font-family:var(--display)}body #syncBox a{color:var(--lapis2);font-family:var(--text)}
-@media(max-width:900px){body #macroBar #vintage{border-bottom-color:rgba(255,255,255,.12)}}
-#profile{background:#F4F6FA;border:1px solid var(--line);border-radius:12px}
-#profile h3{font-family:var(--display);color:var(--lapis)}#profile b{font-family:var(--display);color:var(--lapis)}
-.kicker{text-transform:none;letter-spacing:0;font:600 13.5px/1.45 var(--text);color:var(--muted)}
-.rank[aria-pressed=true]{border-color:var(--lapis2);background:#EEF2FA}.rank[aria-pressed=true] i{background:var(--lapis)}
-.issue:hover,.issue[aria-current]{border-color:var(--lapis2)}.issue[aria-current]{background:#EEF2FA}
-#history .bar{background:var(--lapis2)}#history .bar:hover,#history .bar:focus{background:var(--turq)}
+/* footer: the only place for ornament, kept faint */
+footer#sources{position:relative;overflow:hidden;background:var(--surface) url(girih.svg) repeat;background-blend-mode:normal}
+footer#sources::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.955);pointer-events:none}
+footer#sources::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent)}
+footer#sources>*{position:relative}
+/* projection keeps saffron = highlight */
+#projInfo{background:#FBF4E4;border-left-color:var(--saffron);color:#4F3A12}
+/* exchange-rate ticker: dark lapis, larger figures */
+body #macroBar{background:var(--lapis-d);border-bottom:1px solid #0B1730;color:#B9C3D4;font-family:var(--ui)}
+body #macroBar b,body #macroBar em{font-family:var(--ui);font-weight:650}
+body #macroBar b{color:#fff;font-size:17px}body #macroBar em{color:#F0C774;font-size:15px}
+body #macroBar .macroSet>span:after{background:rgba(255,255,255,.16)}
+body #macroBar .macroSet time{color:#8D9AB2;font-family:var(--ui)}
+body #macroBar button{color:#F0C774}body #macroBar button:hover{background:rgba(255,255,255,.07)}
+body #macroBar #vintage{color:#F0C774;border-left-color:rgba(255,255,255,.14)}
+body #macroBar #motionToggle{border-right-color:rgba(255,255,255,.14)}
+body #macroBar .syncIcon{border-color:#8D9AB2;color:#8D9AB2}
+body #syncBox,body #syncBox article{font-family:var(--ui)}body #syncBox h3{color:var(--lapis);font-family:var(--ui)}body #syncBox a{color:var(--lapis);font-family:var(--ui)}
+@media(max-width:900px){body #macroBar #vintage{border-bottom-color:rgba(255,255,255,.1)}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding:22px 20px 24px}.hero h1{font-size:clamp(24px,6.6vw,30px)}.hero .welcome{font-size:16px}}
+@media(max-width:680px){.brand{font-size:19px;gap:6px}.brand svg.mark{width:27px;height:27px}main{padding-top:12px}.hero{border-radius:10px}.hero .monthlyAmount strong{font-size:clamp(44px,13vw,56px)}.grid.stats article{padding:12px}.grid.stats article b{font-size:26px}}
 @media(max-width:380px){.brand{font-size:17px}.brand svg.mark{width:23px;height:23px}}
-@media(max-width:860px){
- .hero{grid-template-columns:1fr;border-radius:14px}
- .hero h1{font-size:clamp(30px,8vw,40px)}
- .hero .monthlyAmount strong{font-size:clamp(56px,17vw,80px)}
-}
-@media(max-width:680px){.brand{font-size:19px;gap:6px}.brand svg.mark{width:27px;height:27px}main{padding-top:14px}.hero{margin-inline:-6px;padding:22px 18px 62px}.hero::after{height:32px;background-size:auto 32px}.stats article{padding:14px 12px}.stats b{font-size:30px}}
-@media print{.hero{background:none;color:var(--ink);padding:0}.hero::after,footer#sources::before{display:none}.hero h1,.hero .monthlyAmount strong{color:var(--ink)}.hero .welcome{display:none}}
+@media print{.hero{background:none;color:var(--ink);padding:0}.hero::after,header::after,footer#sources::after{display:none}.hero h1,.hero .monthlyAmount strong{color:var(--ink)}.hero .welcome{display:none}footer#sources{background:none}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
 <span id=regionMapLabel hidden></span>
 __REGIONAL_MAP__
-<svg class=mark aria-hidden="true" viewBox="0 0 36 36" shape-rendering="crispEdges"><rect width="36" height="36" rx="7" fill="#1B2E5A"/><rect x="16.9" y="3.0" width="1.2" height="1.8" fill="#E2A22B"/><rect x="16.4" y="4.5" width="2.8" height="1.8" fill="#E2A22B"/><rect x="15.0" y="6.0" width="4.9" height="1.8" fill="#E2A22B"/><rect x="14.6" y="7.5" width="7.0" height="1.8" fill="#E2A22B"/><rect x="13.3" y="9.0" width="10.5" height="1.8" fill="#E2A22B"/><rect x="11.8" y="10.5" width="12.5" height="1.8" fill="#E2A22B"/><rect x="11.6" y="12.0" width="13.7" height="1.8" fill="#E2A22B"/><rect x="10.1" y="13.5" width="15.3" height="1.8" fill="#E2A22B"/><rect x="8.0" y="15.0" width="19.3" height="1.8" fill="#E2A22B"/><rect x="8.9" y="16.5" width="19.5" height="1.8" fill="#E2A22B"/><rect x="9.7" y="18.0" width="18.0" height="1.8" fill="#E2A22B"/><rect x="9.6" y="19.5" width="18.5" height="1.8" fill="#E2A22B"/><rect x="9.8" y="21.0" width="15.7" height="1.8" fill="#E2A22B"/><rect x="11.7" y="22.5" width="12.7" height="1.8" fill="#E2A22B"/><rect x="11.7" y="24.0" width="12.5" height="1.8" fill="#E2A22B"/><rect x="12.4" y="25.5" width="10.7" height="1.8" fill="#E2A22B"/><rect x="14.9" y="27.0" width="7.7" height="1.8" fill="#E2A22B"/><rect x="16.3" y="28.5" width="6.5" height="1.8" fill="#E2A22B"/><rect x="15.5" y="30.0" width="5.5" height="1.8" fill="#E2A22B"/><rect x="18.8" y="31.5" width="0.8" height="1.8" fill="#E2A22B"/><rect x="17.1" y="8.0" width="2.4" height="1.8" fill="#A3243B"/><rect x="16.0" y="9.5" width="3.0" height="1.8" fill="#A3243B"/><rect x="16.7" y="11.0" width="3.6" height="1.8" fill="#A3243B"/><rect x="14.7" y="12.5" width="6.5" height="1.8" fill="#A3243B"/><rect x="13.9" y="14.0" width="8.8" height="1.8" fill="#A3243B"/><rect x="12.6" y="15.5" width="9.2" height="1.8" fill="#A3243B"/><rect x="12.1" y="17.0" width="12.7" height="1.8" fill="#A3243B"/><rect x="13.2" y="18.5" width="11.6" height="1.8" fill="#A3243B"/><rect x="12.4" y="20.0" width="10.1" height="1.8" fill="#A3243B"/><rect x="13.1" y="21.5" width="7.9" height="1.8" fill="#A3243B"/><rect x="14.6" y="23.0" width="5.6" height="1.8" fill="#A3243B"/><rect x="16.1" y="24.5" width="5.2" height="1.8" fill="#A3243B"/><rect x="17.2" y="26.0" width="2.2" height="1.8" fill="#A3243B"/><rect x="16.8" y="14.5" width="2.6" height="1.8" fill="#F3EEE2"/><rect x="16.1" y="16.0" width="4.4" height="1.8" fill="#F3EEE2"/><rect x="15.4" y="17.5" width="5.3" height="1.8" fill="#F3EEE2"/><rect x="15.8" y="19.0" width="4.3" height="1.8" fill="#F3EEE2"/><rect x="17.0" y="20.5" width="1.6" height="1.8" fill="#F3EEE2"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
+<svg class=mark aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#192E53"/><polygon points="24.00,6.50 18.88,11.63 11.63,11.63 11.63,18.88 6.50,24.00 11.63,29.12 11.63,36.37 18.88,36.37 24.00,41.50 29.12,36.37 36.37,36.37 36.37,29.12 41.50,24.00 36.37,18.88 36.37,11.63 29.12,11.63" fill="none" stroke="#57C5C2" stroke-width="2.2" stroke-linejoin="round"/><polygon points="24.00,15.80 21.60,18.20 18.20,18.20 18.20,21.60 15.80,24.00 18.20,26.40 18.20,29.80 21.60,29.80 24.00,32.20 26.40,29.80 29.80,29.80 29.80,26.40 32.20,24.00 29.80,21.60 29.80,18.20 26.40,18.20" fill="none" stroke="#57C5C2" stroke-width="1.4" stroke-linejoin="round" opacity=".65"/><path d="M9.5 33.5 L18 27 L24.5 30 L37.5 15.5" fill="none" stroke="#D6A23B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 15 L37.8 15.2 L37.4 22" fill="none" stroke="#D6A23B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
 const d=__DATA__,m=d.months,fmt=n=>n==null?'—':n.toLocaleString(['ru-RU','ru-RU','ru-RU','en-US'][lang.selectedIndex],{maximumFractionDigits:1}),pct=(a,b)=>b?(a>b?'+':'')+fmt((a/b-1)*100)+'%':'—',sum=a=>a.reduce((x,y)=>x+y,0),t=s=>s.split('|')[lang.selectedIndex],card=(l,v,n)=>'<article><small>'+l+'</small><b>'+v+'</b>'+n+'</article>',table=rows=>'<table>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>'
 let i=m.length-1
@@ -594,8 +601,8 @@ function panels(date,unit){
  const inflow=t('Kirim|Кирим|Приток|Inflow'),outflow=t('Chiqim|Чиқим|Отток|Outflow')
  const net=t('Sof kirim|Соф кирим|Сальдо|Net inflow')
  const names=[inflow,outflow,net]
- const c=['#138A86','#253F78','#E2A22B']
- const channelInk=['#0D6B68','#253F78','#9A6512']
+ const c=['#087F83','#526174','#D6A23B']
+ const channelInk=['#06676A','#3E4B5E','#8C6518']
  const labels=['P2P',t('Pul o‘tkazma tizimlari|Пул ўтказма тизимлари|Системы переводов|Transfer systems'),'SWIFT']
  const partLabel={Q1:'01–03/',H1:'01–06/','9M':'01–09/'}
  const channels=Object.entries(R.annual_channels_million).map(([y,v])=>[y,v.map(n=>100*n/sum(v))]).concat(
@@ -753,9 +760,9 @@ const axisStep=Math.max(100,100*Math.ceil(Math.max(...m)/500))
 const axisMax=5*axisStep
 app.innerHTML=`<div id=overview></div>
 <div class=hero><div class=heroText><h1>${t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')}</h1>
-<div class=welcome><strong>${t('RemitWatch UZ platformasiga xush kelibsiz!|RemitWatch UZ платформасига хуш келибсиз!|Добро пожаловать на RemitWatch UZ!|Welcome to RemitWatch UZ!')}</strong>
+<div class=welcome><p class=lede>${t('Pul o‘tkazmalari dinamikasi, geografiyasi va iqtisodiy ahamiyatini rasmiy ma’lumotlar asosida kuzating.|Пул ўтказмалари динамикаси, географияси ва иқтисодий аҳамиятини расмий маълумотлар асосида кузатинг.|Динамика, география и экономическое значение денежных переводов — по официальным данным.|Track the dynamics, geography and economic weight of remittances, based on official data.')}</p>
+<details><summary>${t('Platforma haqida|Платформа ҳақида|О платформе|About the platform')}</summary>
 <p>${t('O‘zbekistonga xorijdan qancha pul keladi va mamlakatimizdan chet elga qancha pul yuboriladi? RemitWatch UZ shu savollarga rasmiy ma’lumotlar asosida javob topishga yordam beradi. Quyida oyni tanlab, tushumlarni o‘tgan yilning shu oyi bilan taqqoslang. Interaktiv xaritada pul o‘tkazmalari yo‘nalishlarini ko‘rishingiz, jadvallardagi ma’lumotlarni esa o‘z tahlilingiz uchun yuklab olishingiz mumkin.|Ўзбекистонга хориждан қанча пул келади ва мамлакатимиздан чет элга қанча пул юборилади? RemitWatch UZ шу саволларга расмий маълумотлар асосида жавоб топишга ёрдам беради. Қуйида ойни танлаб, тушумларни ўтган йилнинг шу ойи билан таққосланг. Интерактив харитада пул ўтказмалари йўналишларини кўришингиз, жадваллардаги маълумотларни эса ўз таҳлилингиз учун юклаб олишингиз мумкин.|Сколько денег переводят в Узбекистан из-за рубежа и сколько отправляют за границу? На RemitWatch UZ мы собрали официальную статистику, чтобы помочь вам ответить на эти вопросы. Выберите месяц ниже и сравните поступления с тем же месяцем прошлого года. На интерактивной карте можно изучить направления переводов, а данные из таблиц — скачать для собственного анализа.|How much money do people send to and from Uzbekistan? RemitWatch UZ brings together official statistics to help you explore both flows. Choose a month below to compare inflows with the same month a year earlier. Explore transfer routes on the interactive map or download the data for your own analysis.')}</p>
-<details><summary>${t('Portal va ma’lumotlar haqida|Портал ва маълумотлар ҳақида|О портале и данных|About the portal and its data')}</summary>
 <p class="author-credit"><b>Sobir Shukurov</b> · <a href="https://imrs.uz/" target="_blank" rel="noopener">${t('Makroiqtisodiy va hududiy tadqiqotlar instituti|Макроиқтисодий ва ҳудудий тадқиқотлар институти|Институт макроэкономических и региональных исследований|Institute for Macroeconomic and Regional Studies')} (IMRS)</a></p>
 <p>${t('RemitWatch UZ mustaqil loyiha. Tahlillar muallifning shaxsiy fikrini aks ettiradi va IMRSning rasmiy pozitsiyasi emas.|RemitWatch UZ мустақил лойиҳа. Таҳлиллар муаллифнинг шахсий фикрини акс эттиради ва IMRSнинг расмий позицияси эмас.|RemitWatch UZ — независимый проект. Выводы отражают личное мнение автора и не являются официальной позицией IMRS.|RemitWatch UZ is an independent project. The analysis reflects the author’s own views, not IMRS’s official position.')}</p>
 <p>${t('O‘zbekiston Respublikasi Markaziy banki pul o‘tkazmalari haqidagi ma’lumotlarni turli sharh va byulletenlarda e’lon qiladi. Turli davrlarni taqqoslash uchun tadqiqotchilar va tahlilchilar ko‘pincha bir nechta PDF hujjatdagi jadvallarni qo‘lda birlashtirishiga to‘g‘ri keladi.|Ўзбекистон Республикаси Марказий банки пул ўтказмалари ҳақидаги маълумотларни турли шарҳ ва бюллетенларда эълон қилади. Турли даврларни таққослаш учун тадқиқотчилар ва таҳлилчилар кўпинча бир нечта PDF ҳужжатдаги жадвалларни қўлда бирлаштиришига тўғри келади.|Центральный банк Республики Узбекистан публикует статистику переводов в разных обзорах и бюллетенях. Чтобы сопоставить данные за несколько лет, исследователям и аналитикам часто приходится вручную сводить таблицы из нескольких PDF-документов.|The Central Bank of Uzbekistan publishes transfer statistics across periodic reviews and bulletins. To compare flows over time, researchers and policy analysts often have to extract and reconcile tables from several PDFs.')}</p>
