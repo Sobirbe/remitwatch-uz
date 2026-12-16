@@ -39,10 +39,12 @@ jobs:
           python scripts/history_sync.py
           python scripts/ticker.py
           python scripts/update_data.py check
+          python scripts/test_rub_sync.py
+          python scripts/rub_sync.py
           python build.py
       - id: save
         run: |
-          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/metadata.json site/data.json site/index.html
+          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/metadata.json site/data.json site/index.html
           date -u >> "$GITHUB_STEP_SUMMARY"
           if git diff --cached --quiet; then
             echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"

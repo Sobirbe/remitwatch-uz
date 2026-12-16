@@ -108,7 +108,7 @@ const motion=(()=>{
   const [[x,y],[u,v]]=out?[anchors.UZ,point]:[point,anchors.UZ]
   const h=Math.max(6,Math.min(y,v)-Math.min(90,Math.hypot(x-u,y-v)*.27))
   const path='M'+x+' '+y+' Q'+(x+u)/2+' '+h+' '+u+' '+v
-  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 5 5" markerWidth="8" markerHeight="8" refX="5" refY="2.5"><polygon points="0,0 5,2.5 0,5" fill="#a31a47"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#a31a47" stroke="white"/><circle class="traveller" r="6" fill="#ffcc50" stroke="#52233a" stroke-width="2" opacity="0"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
+  svg.insertAdjacentHTML('beforeend','<g class="journeyGroup" pointer-events="none" aria-hidden="true"><defs><marker id="arrowEnd" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="15" refY="6" overflow="visible"><path d="M0 0L16 6L0 12L4 6Z" fill="#a31a47" stroke="white" stroke-width="1.3" stroke-linejoin="round"/></marker></defs><path class="journey" d="'+path+'" marker-end="url(#arrowEnd)"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#a31a47" stroke="white"/><circle class="traveller" r="6" fill="#ffcc50" stroke="#52233a" stroke-width="2" opacity="0"/><circle class="arrival" cx="'+u+'" cy="'+v+'" r="3" fill="#a31a47" opacity="0"/></g>')
   if(seen.has(svg))ink(svg,true)
  }
  return {positions,rows,route,seen,ink}

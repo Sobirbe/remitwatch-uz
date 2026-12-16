@@ -95,3 +95,12 @@ The daily "RemitWatch data refresh" workflow runs scripts/cbu_watch.py after the
 ## Automatic quarterly indicators
 
 Every Monday the "RemitWatch data refresh" workflow runs scripts/cbu_quarterly.py. It reads the same CBU feed and releases as the monthly watcher. It extracts period totals for Q1, January–June, January–September and the full year: outflows, channel shares (P2P, transfer systems, SWIFT), inflow totals, country amounts (January–June, full year, Q1 shares) and corrections to past months. Outflows must be plausible against the same period a year earlier and rise through the year. Channel shares must sum to 100. Inflow totals are stored at the CBU's USD 100m precision and the build requires them to equal the monthly series. Country amounts need at least three countries, each plausible against the prior year, with a total not above the national figure. A past-month correction must be confirmed by a stated year-to-date total. Verified figures go to data/coverage.json, research.json and the monthly series, then through the full browser tests and the deploy. Stored values are never overwritten: differences and anything unverifiable open a GitHub issue. Outflow cards, channel charts and CSV exports read these files directly. Run dataset "quarterly-test" to check the extractor against the CBU documents behind the stored H1 2025, H1 2026 and 9M 2026 figures without publishing. Offline tests: python scripts/test_cbu_quarterly.py.
+
+## Historical exchange rates (USD and RUB)
+
+`exchange-rates/` shows official CBU rates for the US dollar and, under a separate tab (`?cur=RUB`), the Russian ruble.
+The ruble archive (`data/rub_uzs_daily.csv`, every calendar day from 1 July 1994) was collected by Sobir Shukurov from the CBU rate archive.
+Rates before 1998 are converted at 1,000 old rubles = 1 new ruble. The daily data job runs `scripts/rub_sync.py`, which adds each new day.
+It stops on a missing day or on a move larger than 30%. `build.py` recomputes calendar-day monthly averages and month-end rates.
+It checks them against `data/rub_uzs_monthly_reference.csv` and publishes both CSVs for download.
+The analysis also reports inflows converted to rubles at month-end cross rates.

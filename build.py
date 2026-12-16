@@ -30,6 +30,8 @@ data['meta']=json.load(open('data/metadata.json'))
 data['rates']=json.load(open('data/fx_rates_latest.json'))
 data['commit']=os.getenv('BUILD_SHA','')[:10]
 data['uzs']={r['month']:float(r['uzs_per_usd']) for r in csv.DictReader(open('data/usd_uzs_monthly.csv')) if r['month']>='2018-01'}
+from scripts.fx_archive import rub_daily, rub_monthly
+data['rub']={r['month']:round(r['month_end'],4) for r in rub_monthly(rub_daily()) if r['month']>='2018-01'}
 m=data['months']=[r['usd_million'] for r in series]
 assert len(m)>=93 and all(type(v)==int and v>0 for v in m)
 assert sum(data['channels'])==100

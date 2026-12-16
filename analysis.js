@@ -102,6 +102,19 @@ function analysis(date,months){
    `По официальному курсу на конец месяца это ${fmt(Math.round(trn*10)/10)} трлн сумов (${p1(uzsG)} год к году). Курс доллара за год изменился на ${p1(dep)}.`,
    `At the official month-end rate that is UZS ${fmt(Math.round(trn*10)/10)} trillion (${p1(uzsG)} year on year). The dollar rate moved ${p1(dep)} over the year.`)+'</p>'
  }
+ // In rubles: most transfers start in Russia, so the dollar series also reflects ruble/dollar swings.
+ const rb=d.rub||{},rNow=rb[monthID(k)],rBefore=k>=12?rb[monthID(k-12)]:null
+ if(now&&before&&rNow&&rBefore){
+  const bn=m[k]*now/rNow/1e3,rubG=100*((m[k]*now/rNow)/(m[k-12]*before/rBefore)-1),usdG=100*(m[k]/m[k-12]-1)
+  const gap=rubG-usdG,why=Math.abs(gap)<1?T('Rubl va dollar bo‘yicha o‘sish deyarli bir xil.','Рубль ва доллар бўйича ўсиш деярли бир хил.','Рост в рублях и долларах почти одинаков.','Growth in rubles and dollars is almost the same.')
+   :gap<0?T('Demak, dollardagi o‘sishning bir qismi rublning dollarga nisbatan mustahkamlanishi hisobiga.','Демак, доллардаги ўсишнинг бир қисми рублнинг долларга нисбатан мустаҳкамланиши ҳисобига.','Значит, часть роста в долларах объясняется укреплением рубля к доллару.','So part of the growth in dollars reflects a stronger ruble against the dollar.')
+   :T('Demak, rubl dollarga nisbatan zaiflashgani dollardagi o‘sishni kamaytirib ko‘rsatmoqda.','Демак, рубль долларга нисбатан заифлашгани доллардаги ўсишни камайтириб кўрсатмоқда.','Значит, ослабление рубля к доллару занижает рост в долларах.','So a weaker ruble against the dollar makes the dollar growth look smaller.')
+  som+='<p>'+T(`Rublda hisoblaganda tushum ≈${fmt(Math.round(bn*10)/10)} mlrd rubl, yillik o‘zgarish ${p1(rubG)} (dollarda ${p1(usdG)}). `,
+   `Рублда ҳисоблаганда тушум ≈${fmt(Math.round(bn*10)/10)} млрд рубль, йиллик ўзгариш ${p1(rubG)} (долларда ${p1(usdG)}). `,
+   `В рублях поступления составляют ≈${fmt(Math.round(bn*10)/10)} млрд руб., ${p1(rubG)} год к году (в долларах ${p1(usdG)}). `,
+   `In rubles, inflows come to ≈RUB ${fmt(Math.round(bn*10)/10)} billion, ${p1(rubG)} year on year (${p1(usdG)} in dollars). `)+why+'</p><p class=fine>'+
+   T('Kross-kurs: Markaziy bankning oy oxiridagi dollar va rubl kurslari.','Кросс-курс: Марказий банкнинг ой охиридаги доллар ва рубль курслари.','Кросс-курс по официальным курсам ЦБ доллара и рубля на конец месяца.','Cross rate from the CBU’s official month-end dollar and ruble rates.')+'</p>'
+ }
 
  // 5. outflows and balance
  const out=outYTD(k)

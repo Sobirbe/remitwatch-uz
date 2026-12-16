@@ -227,7 +227,7 @@ with sync_playwright() as p:
    assert tab.locator('#world .journey').count()==1
   assert tab.locator('#world .journey').get_attribute('d').endswith('610 110')
   assert tab.locator('#arrowEnd').get_attribute('markerUnits')=='userSpaceOnUse'
-  assert tab.locator('#arrowEnd').get_attribute('markerWidth')=='8'
+  assert tab.locator('#arrowEnd').get_attribute('markerWidth')=='16'
   assert tab.evaluate("getComputedStyle(document.querySelector('#macroTape b')).fontSize")=="16px"
   if width>=1020:
    assert tab.evaluate("world.getBoundingClientRect().bottom<=rankings.getBoundingClientRect().top && rankings.getBoundingClientRect().right<=profile.getBoundingClientRect().left && Math.abs(rankings.getBoundingClientRect().height-profile.getBoundingClientRect().height)<2")
@@ -312,7 +312,8 @@ with sync_playwright() as p:
   fresh.close()
   fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
   fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')
-  assert fx_tab.locator('h1').inner_text()=='USD/UZS exchange rate history'
+  assert fx_tab.locator('h1').inner_text()=='Historical exchange rates'
+  assert fx_tab.locator('#subtitle').inner_text()=='US dollar · USD/UZS' and fx_tab.locator('#rubFiles').is_hidden()
   assert fx_tab.input_value('#fromDate')=='1994-07'
   assert fx_tab.input_value('#interval')=='monthly'
   assert fx_tab.locator('#published').get_attribute('datetime')>= '2026-12-15'
@@ -328,8 +329,23 @@ with sync_playwright() as p:
   fx_tab.select_option('#interval','daily')
   assert fx_tab.locator('#fromDate').get_attribute('type')=='date'
   assert fx_tab.locator('#probe').get_attribute('max')=='24'
+  fx_tab.locator('#tabRUB').click()
+  assert 'cur=RUB' in fx_tab.url and fx_tab.locator('#subtitle').inner_text()=='Russian ruble · RUB/UZS'
+  assert fx_tab.locator('#rubFiles').is_visible() and fx_tab.locator('#plot path').count()==1
+  fx_tab.select_option('#interval','monthly')
+  assert fx_tab.input_value('#fromDate')=='1994-07'
+  fx_tab.locator('#fromDate').fill('1997-12')
+  fx_tab.locator('#toDate').fill('1998-01')
+  with fx_tab.expect_download() as download:
+   fx_tab.locator('#download').click()
+  rows=Path(download.value.path()).read_text().splitlines()
+  assert rows[0]=='period,effective_date,uzs_per_rub_month_end,uzs_per_rub_average' and download.value.suggested_filename.startswith('remitwatch-rub-uzs-monthly')
+  dec,jan=[float(r.split(',')[2]) for r in rows[1:]]
+  assert 10<dec<20 and abs(jan/dec-1)<0.05  # the 1998 redenomination leaves no jump
+  assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
   fx_tab.select_option('#language','UZ')
-  assert fx_tab.locator('h1').inner_text()=='AQSH dollari kursi tarixi'
+  assert fx_tab.locator('h1').inner_text()=='Tarixiy valyuta kurslari'
+  assert fx_tab.locator('#subtitle').inner_text()=='Rossiya rubli · RUB/UZS'
   assert fx_tab.get_attribute('#home','href')=='../index.html?lang=UZ'
   fx_tab.close()
  b.close()

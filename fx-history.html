@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RemitWatch UZ · Exchange rate history</title>
+<title>RemitWatch UZ · Historical exchange rates</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="theme-color" content="#a52d44">
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#202d32;background:#fff;--wine:#92233f;--green:#076859;--line:#d7e1de;--muted:#4f6167}
@@ -31,6 +31,9 @@ button:disabled{cursor:default;color:#748185}
 #reading{display:block;color:var(--green);font-weight:650;min-height:1.5em}
 #probe{min-height:28px;width:100%;margin:0;padding:0;accent-color:var(--green)}
 .notes{font-size:14px}
+.cur{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}.cur button{font-weight:650;padding:9px 16px;border-radius:999px}.cur button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+h2{font-size:clamp(20px,3vw,26px);margin:10px 0 0;color:#063c6c}
+.downloads{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 0;font-size:15px}.downloads[hidden]{display:none}
 .notes a{display:inline-block;margin-top:6px}
 :focus-visible{outline:3px solid #b06c22;outline-offset:2px}
 @media(max-width:600px){
@@ -43,6 +46,9 @@ button:disabled{cursor:default;color:#748185}
 <header><nav><a id="home" href="../index.html">RemitWatch UZ</a><select id="language" aria-label="Language"><option value="UZ">O‘zbekcha</option><option value="CY">Ўзбекча</option><option value="RU">Русский</option><option value="EN">English</option></select></nav></header>
 <main>
 <h1 id="title"></h1><p id="purpose"></p>
+<div class="cur" role="tablist"><button type="button" role="tab" id="tabUSD" data-cur="USD"></button><button type="button" role="tab" id="tabRUB" data-cur="RUB"></button></div>
+<h2 id="subtitle"></h2>
+<p class="downloads" id="rubFiles" hidden><span id="rubCredit"></span><a id="rubDaily" href="rub_uzs_daily.csv" download></a><a id="rubMonthly" href="rub_uzs_monthly.csv" download></a></p>
 <div class="latest"><strong id="latest"></strong><span id="units"></span><time id="published"></time></div>
 <div class="filters">
 <label><span id="periodLabel"></span><select id="interval"><option value="monthly"></option><option value="daily"></option></select></label>
@@ -66,7 +72,9 @@ const language=$('language'),interval=$('interval'),from=$('fromDate'),to=$('toD
 const chart=$('plot'),probe=$('probe')
 const t=words=>words.split('|')[language.selectedIndex]
 const text=(id,words)=>{$(id).textContent=t(words)}
-let selection=[],plotWidth=0
+let selection=[],plotWidth=0,cur=new URLSearchParams(location.search).get('cur')==='RUB'?'RUB':'USD'
+const data=()=>cur==='RUB'?archive.RUB:archive
+const rub=()=>cur==='RUB'
 const dateLabel=date=>date.length===7
  ? new Intl.DateTimeFormat(locales[language.value],{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(date+'-01T00:00:00Z'))
  : new Intl.DateTimeFormat(locales[language.value],{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))
@@ -76,10 +84,18 @@ const time=value=>Date.parse((value.length===7?value+'-01':value)+'T00:00:00Z')
 function labels(){
  document.documentElement.lang=locales[language.value]
  $('home').href='../index.html?lang='+language.value
- text('title','AQSH dollari kursi tarixi|АҚШ доллари курси тарихи|История курса доллара США|USD/UZS exchange rate history')
- document.title=$('title').textContent+' · RemitWatch UZ'
+ text('title','Tarixiy valyuta kurslari|Тарихий валюта курслари|Исторические курсы валют|Historical exchange rates')
+ text('tabUSD','AQSH dollari|АҚШ доллари|Доллар США|US dollar')
+ text('tabRUB','Rossiya rubli|Россия рубли|Российский рубль|Russian ruble')
+ for(const b of document.querySelectorAll('.cur button'))b.setAttribute('aria-selected',b.dataset.cur===cur)
+ text('subtitle',rub()?'Rossiya rubli · RUB/UZS|Россия рубли · RUB/UZS|Российский рубль · RUB/UZS|Russian ruble · RUB/UZS':'AQSH dollari · USD/UZS|АҚШ доллари · USD/UZS|Доллар США · USD/UZS|US dollar · USD/UZS')
+ document.title=$('subtitle').textContent+' · '+$('title').textContent+' · RemitWatch UZ'
+ $('rubFiles').hidden=!rub()
+ text('rubCredit','To‘liq arxiv (1994-yil iyuldan), har kuni yangilanadi:|Тўлиқ архив (1994 йил июлдан), ҳар куни янгиланади:|Полный архив (с июля 1994 г.), обновляется ежедневно:|Full archive (from July 1994), updated daily:')
+ text('rubDaily','↓ Kunlik CSV|↓ Кунлик CSV|↓ Дневные, CSV|↓ Daily CSV')
+ text('rubMonthly','↓ Oylik CSV (o‘rtacha va oy oxiri)|↓ Ойлик CSV (ўртача ва ой охири)|↓ Месячные, CSV (среднее и на конец месяца)|↓ Monthly CSV (average and month-end)')
  text('purpose','Markaziy bankning rasmiy kurslari. Ma’lumot uchun.|Марказий банкнинг расмий курслари. Маълумот учун.|Официальный курс ЦБ Узбекистана. Для справки.|Official Central Bank of Uzbekistan reference rates. For information.')
- text('units','1 AQSH dollari uchun so‘m|1 АҚШ доллари учун сўм|сумов за 1 доллар США|UZS per 1 USD')
+ text('units',rub()?'1 rubl uchun so‘m|1 рубль учун сўм|сумов за 1 рубль|UZS per 1 RUB':'1 AQSH dollari uchun so‘m|1 АҚШ доллари учун сўм|сумов за 1 доллар США|UZS per 1 USD')
  text('periodLabel','Davriylik|Даврийлик|Периодичность|Frequency')
  text('fromLabel','Boshlanishi|Бошланиши|С|From')
  text('toLabel','Oxiri|Охири|По|To')
@@ -88,12 +104,12 @@ function labels(){
  text('source','Markaziy bankning kurslar arxivi ↗|Марказий банкнинг курслар архиви ↗|Архив курсов ЦБ ↗|Central Bank exchange rate archive ↗')
  interval.options[0].textContent=t('Oy oxiri|Ой охири|Конец месяца|Month-end')
  interval.options[1].textContent=t('Kunlik kurslar|Кунлик курслар|Дневные курсы|Daily fixings')
- $('latest').textContent=fmt(archive.latest[1])
- $('published').dateTime=archive.latest[0]
- $('published').textContent=dateLabel(archive.latest[0])
+ $('latest').textContent=fmt(data().latest[1])
+ $('published').dateTime=data().latest[0]
+ $('published').textContent=dateLabel(data().latest[0])
 }
 function setRange(full=true){
- const rows=archive[interval.value]
+ const rows=data()[interval.value]
  from.type=to.type=interval.value==='monthly'?'month':'date'
  from.min=to.min=rows[0][0]
  from.max=to.max=rows.at(-1)[0]
@@ -109,10 +125,13 @@ function svg(tag,attrs,value){
 }
 function draw(){
  const monthly=interval.value==='monthly'
- text('method',monthly?
+ if(rub())text('method',monthly?
+ 'Har oy uchun oy oxiridagi rasmiy kurs. Oylik CSV faylda kalendar kunlari bo‘yicha o‘rtacha kurs ham bor. 1998-yilgacha kurslar 1000 eski rubl = 1 yangi rubl nisbatida qayta hisoblangan.|Ҳар ой учун ой охиридаги расмий курс. Ойлик CSV файлда календарь кунлари бўйича ўртача курс ҳам бор. 1998 йилгача курслар 1000 эски рубль = 1 янги рубль нисбатида қайта ҳисобланган.|Официальный курс на конец каждого месяца. В месячном CSV есть и среднее по календарным дням. До 1998 г. курсы пересчитаны из расчёта 1000 старых рублей = 1 новый рубль.|Official rate at the end of each month. The monthly CSV also has calendar-day averages. Rates before 1998 are converted at 1,000 old rubles = 1 new ruble.':
+ 'Kunlik ko‘rinishda Markaziy bank kurs belgilagan kunlar ko‘rsatiladi.|Кунлик кўринишда Марказий банк курс белгилаган кунлар кўрсатилади.|На дневном графике показаны дни, когда ЦБ устанавливал курс.|The daily view shows the days on which the CBU set a rate.')
+ else text('method',monthly?
  'Har oy uchun Markaziy bankning oy oxirigacha qayd etilgan so‘nggi kursi beriladi. Joriy oy uchun so‘nggi e’lon qilingan kurs ko‘rsatiladi.|Ҳар ой учун Марказий банкнинг ой охиригача қайд этилган сўнгги курси берилади. Жорий ой учун сўнгги эълон қилинган курс кўрсатилади.|За каждый месяц приводится последний курс ЦБ, зафиксированный к концу месяца. За текущий месяц показан последний опубликованный курс.|Each month uses the last recorded Central Bank fixing by month-end. The current month shows the latest published fixing.':
  'Kunlik ko‘rinishda mavjud sanalar bo‘yicha e’lon qilingan kurslar beriladi.|Кунлик кўринишда мавжуд саналар бўйича эълон қилинган курслар берилади.|Дневной график показывает доступные опубликованные котировки.|The daily view shows available published fixings.')
- selection=archive[interval.value].filter(([period])=>(!from.value||period>=from.value)&&(!to.value||period<=to.value))
+ selection=data()[interval.value].filter(([period])=>(!from.value||period>=from.value)&&(!to.value||period<=to.value))
  chart.replaceChildren()
  $('download').disabled=probe.disabled=!selection.length
  if(!selection.length){
@@ -150,7 +169,7 @@ function draw(){
  probe.max=selection.length-1
  function show(j){
   const [period,effective,rate]=selection[j]
-  const info=dateLabel(period)+' · '+fmt(rate)+' UZS'+(monthly?' · '+dateLabel(effective):'')
+  const info=dateLabel(period)+' · '+fmt(rate)+' UZS'+(monthly?' · '+dateLabel(effective):'')+(monthly&&rub()&&selection[j][3]!=null?' · '+t('o‘rtacha|ўртача|среднее|average')+' '+fmt(selection[j][3]):'')
   probe.value=j
   probe.setAttribute('aria-valuetext',info)
   $('reading').textContent=info
@@ -175,11 +194,12 @@ from.onchange=to.onchange=changeRange
 interval.onchange=()=>{setRange(interval.value==='monthly');draw()}
 $('reset').onclick=()=>{setRange();draw()}
 $('download').onclick=()=>{
- const csv=['period,effective_date,uzs_per_usd',...selection.map(row=>row.join(','))].join('\r\n')+'\r\n'
+ const head=rub()?(interval.value==='monthly'?'period,effective_date,uzs_per_rub_month_end,uzs_per_rub_average':'period,effective_date,uzs_per_rub'):'period,effective_date,uzs_per_usd'
+ const csv=[head,...selection.map(row=>row.join(','))].join('\r\n')+'\r\n'
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
  const link=document.createElement('a')
  link.href=url
- link.download='remitwatch-usd-uzs-'+interval.value+'-'+selection[0][0]+'-'+selection.at(-1)[0]+'.csv'
+ link.download='remitwatch-'+(rub()?'rub':'usd')+'-uzs-'+interval.value+'-'+selection[0][0]+'-'+selection.at(-1)[0]+'.csv'
  link.click()
  setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
@@ -194,6 +214,13 @@ language.onchange=()=>{
  url.searchParams.set('lang',language.value)
  try{history.replaceState(null,'',url)}catch{}
  labels();draw()
+}
+for(const b of document.querySelectorAll('.cur button'))b.onclick=()=>{
+ cur=b.dataset.cur
+ const url=new URL(location.href)
+ if(cur==='RUB')url.searchParams.set('cur','RUB');else url.searchParams.delete('cur')
+ try{history.replaceState(null,'',url)}catch{}
+ labels();setRange();draw()
 }
 labels()
 setRange()
