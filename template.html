@@ -668,6 +668,17 @@ details summary{font-size:17px!important}
 footer#sources{font-size:18px}
 html{scroll-padding-top:172px!important}
 @media(max-width:720px){html{scroll-padding-top:128px!important}body{font-size:17.5px}.tabs a{font-size:16px!important}nav .brand{font-size:22px}.hero .monthlyAmount strong{font-size:52px!important}.frontMid .grid.stats article b{font-size:30px!important}.analysisBlock p,.analysisBlock li{font-size:18px!important}}
+.geoControls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.geoDirTabs{display:inline-flex;align-items:stretch;gap:0;border:1px solid var(--line);background:#fff;border-radius:4px;overflow:hidden}
+.geoDirTabs button{flex:1 1 auto;min-width:110px;min-height:44px;padding:9px 22px;border:0;border-radius:0;font-weight:700;white-space:nowrap;color:var(--lapis);background:#fff}
+.geoDirTabs button+button{border-left:1px solid var(--line)}
+.geoDirTabs button:hover{background:#EEF1F7}
+.geoDirTabs button[aria-pressed=true]{background:var(--lapis);color:#fff}
+.geoDirTabs button[data-geo-dir=out][aria-pressed=true]{background:var(--pom);color:#fff}
+.geoDirTabs button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.geoControls .subrow select{min-height:44px;max-width:100%}
+@media(max-width:600px){.geoControls{align-items:stretch;gap:9px}.geoDirTabs{width:100%}.geoDirTabs button{min-width:0;flex:1;padding:8px}.geoControls .subrow{width:100%}.geoControls .subrow #geoMode{flex:1;min-width:0}.geoControls .subrow #geoYear{flex:0 0 auto;min-width:0}}
+@media print{.geoControls{display:none!important}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
@@ -723,6 +734,13 @@ up.onclick=()=>{history.replaceState(null,'','#overview');window.scrollTo(0,0)}
 
 const R=d.research
 let mode='half',countryYear=2026,selected='KZ',archiveYear=+d.meta.latest_period.slice(0,4)
+const geoModes={in:['half','annual','q1_pct'],out:['annual_out','half_out']}
+const geoModeLabels={half:'Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun',annual:'Yillik|Йиллик|Год|Annual',q1_pct:'Yanvar–mart · kirim ulushi|Январь–март · кирим улуши|Январь–март · доля поступлений|Jan–Mar · Share of inflows',annual_out:'Yillik|Йиллик|Год|Annual',half_out:'Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun'}
+const geoDirLabels={in:'Kirim|Кирим|Приток|Inflows',out:'Chiqim|Чиқим|Отток|Outflows'}
+const geoDirection=k=>k.endsWith('_out')?'out':'in'
+const geoSaved={in:{mode:'half',year:2026},out:{mode:'annual_out',year:0}}
+const geoOptions=()=>geoModes[geoDirection(mode)].map(k=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+t(geoModeLabels[k])+'</option>').join('')
+const geoPeriodLabel=()=>t(geoDirLabels[geoDirection(mode)])+' · '+t(geoModeLabels[mode])
 const monthID=k=>String(2019+Math.floor(k/12))+'-'+String(k%12+1).padStart(2,'0')
 // Year-to-date outflows (USD million, CBU rounded) for the month ending at k, from data/coverage.json; December falls back to annual totals.
 const spanEnd={Q1:3,H1:6,'9M':9,FY:12}
@@ -819,7 +837,13 @@ function panels(date,unit){
  <div class=printonly id=tablePrint></div>
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
- <div class=subrow><select id=geoMode aria-label="Period type">${['half','annual','q1_pct','annual_out','half_out'].map((k,j)=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+t(['Kirim · yanvar–iyun|Кирим · январь–июнь|Приток · январь–июнь|Inflows · Jan–Jun','Kirim · yillik|Кирим · йиллик|Приток · год|Inflows · annual','Kirim ulushi · yanvar–mart|Кирим улуши · январь–март|Доля поступлений · январь–март|Jan–Mar · Share of inflows','Chiqim · yillik|Чиқим · йиллик|Отток · год|Outflows · annual','Chiqim · yanvar–iyun|Чиқим · январь–июнь|Отток · январь–июнь|Outflows · Jan–Jun'][j])+'</option>').join('')}</select><select id=geoYear aria-label="Year"></select></div></div>
+ </div>
+ <div class=geoControls>
+  <div class=geoDirTabs role=group aria-label="${t('O‘tkazma yo‘nalishi|Ўтказма йўналиши|Направление переводов|Transfer direction')}">
+   ${['in','out'].map(dir=>'<button type="button" id="geoDir'+(dir==='in'?'In':'Out')+'" data-geo-dir="'+dir+'" aria-pressed="'+(geoDirection(mode)===dir)+'">'+t(geoDirLabels[dir])+'</button>').join('')}
+  </div>
+  <div class=subrow><select id=geoMode aria-label="${t('Davr|Давр|Период|Period type')}">${geoOptions()}</select><select id=geoYear aria-label="${t('Yil|Йил|Год|Year')}"></select></div>
+ </div>
  <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>__WORLD__</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
  <div class=subrow id=geoLinks></div>
  </section>
@@ -846,11 +870,12 @@ function wire(date,unit){
   const dataset=R[mode],years=Object.keys(dataset).reverse(),share=mode==='q1_pct'
   if(!dataset[countryYear])countryYear=+years[0]
   geoYear.innerHTML=options(years,countryYear)
+  geoSaved[geoDirection(mode)]={mode,year:countryYear}
   let now=dataset[countryYear],before=dataset[countryYear-1]||{},entries=Object.entries(now).sort((a,b)=>b[1]-a[1])
   if(now[selected]==null)selected=entries[0][0]
   const pp=t(' foiz band| фоиз банд| п.п.| pp')
   const diff=(x,prev)=>prev==null?'—':share?signed(x-prev)+pp:pct(x,prev)
-  printPeriod.textContent=geoMode.selectedOptions[0].textContent+' · '+countryYear+' · '+t('Birinchi 8 ta|Биринчи 8 та|Первые 8|First 8')
+  printPeriod.textContent=geoPeriodLabel()+' · '+countryYear+' · '+t('Birinchi 8 ta|Биринчи 8 та|Первые 8|First 8')
   const growthOnly=mode==='half'&&countryYear===2026&&now.RU==null
   growthLegend.hidden=!growthOnly
   reportedGrowth.textContent=growthOnly?country('RU')+' · '+t('Tushum hajmi o‘tgan yilning mos davriga nisbatan 8,8% oshgan. Markaziy bank summani e’lon qilmagan.|Тушум ҳажми ўтган йилнинг мос даврига нисбатан 8,8% ошган. Марказий банк суммани эълон қилмаган.|Объём поступлений вырос на 8,8% год к году. ЦБ не указал сумму.|Inflow value rose 8.8% year on year. The CBU did not publish the amount in this release.'):''
@@ -878,10 +903,19 @@ function wire(date,unit){
   const firstYear=Number(timeline[0]?.[0])
   const lastYear=Number(timeline.at(-1)?.[0])
   const chart=timeline.length<2?'':spark(Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null),'#1B3867')
-  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoMode.selectedOptions[0].textContent+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
   geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
+ document.querySelectorAll('.geoDirTabs button').forEach(btn=>btn.onclick=()=>{
+  const dir=btn.dataset.geoDir
+  if(dir===geoDirection(mode))return
+  const saved=geoSaved[dir]
+  mode=saved.mode;countryYear=saved.year
+  geoMode.innerHTML=geoOptions()
+  document.querySelectorAll('.geoDirTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.geoDir===dir)))
+  geo()
+ })
  geoMode.onchange=()=>{mode=geoMode.value;countryYear=0;geo()}
  geoYear.onchange=()=>{countryYear=+geoYear.value;geo()}
  geo()

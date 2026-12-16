@@ -224,9 +224,24 @@ with sync_playwright() as p:
    if width==1280 and tab.locator('#period option').count()==93:
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
   tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
+  assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'
+  assert tab.locator('#geoMode option').count()==3
+  tab.locator('#geoDirOut').click()
+  assert tab.locator('#geoDirOut').get_attribute('aria-pressed')=='true'
+  assert tab.locator('#geoMode option').count()==2
   tab.select_option('#geoMode','annual_out')
   assert tab.locator('#world .journey').get_attribute('d').startswith('M610 110')
+  available_out_year=tab.locator('#geoYear option').last.inner_text()
+  tab.select_option('#geoYear',available_out_year)
+  tab.locator('#geoDirIn').click()
+  assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'
+  assert tab.locator('#geoMode option').count()==3
   tab.select_option('#geoMode','annual')
+  tab.locator('#geoDirOut').click()
+  assert tab.input_value('#geoYear')==available_out_year
+  assert tab.input_value('#geoMode')=='annual_out'
+  tab.locator('#geoDirIn').click()
+  assert tab.input_value('#geoMode')=='annual'
   for code in ('KZ','KR','US'):
    tab.locator(f'#world [data-iso={code}]').evaluate('e=>e.onclick()')
    assert tab.locator('#world .journey').count()==1
