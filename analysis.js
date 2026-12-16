@@ -154,7 +154,6 @@ function analysis(date,months){
 
  return '<section id=analysis class=interactive aria-labelledby=analysisTitle><div class=row><h2 id=analysisTitle>'+t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')+' · '+date(k)+'</h2>'+
   (badge?'<span class="analysisBadge '+tone+'">'+badge+'</span>':'')+'</div>'+
-  '<p class=fine>'+t('Avtomatik hisoblanadi va faqat e’lon qilingan rasmiy ma’lumotlarga asoslanadi. Sabab-oqibat haqida xulosa chiqarmaydi va prognoz bermaydi.|Автоматик ҳисобланади ва фақат эълон қилинган расмий маълумотларга асосланади. Сабаб-оқибат ҳақида хулоса чиқармайди ва прогноз бермайди.|Рассчитывается автоматически только по опубликованным официальным данным. Не делает выводов о причинах и не даёт прогнозов.|Computed automatically from published official data only. It does not infer causes or make forecasts.')+'</p>'+
   '<div class=analysisGrid>'+
   block(t('Asosiy xulosalar|Асосий хулосалар|Ключевые выводы|Key findings'),list(key))+
   block(t('Dinamika va impuls|Динамика ва импульс|Динамика и импульс|Trend and momentum'),trend)+
