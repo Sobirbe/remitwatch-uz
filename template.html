@@ -72,7 +72,8 @@ td{font-size:13px;overflow-wrap:anywhere}#countries{margin-top:26px}#history p,f
 .rank .rail{grid-column:1/-1;height:5px}.rank strong{font-variant-numeric:tabular-nums}.rank[aria-pressed=true]{border:1px solid #b34e60;background:#fff7f4}.rank[aria-pressed=true] i{background:var(--claret)}
 .rank span:nth-child(3){width:70px;text-align:right;color:#536571;font-size:13px}
 #profile{padding:20px;background:#EAEFF4;border-radius:5px}#profile h3,.brief h3{font:600 25px var(--type);margin:6px 0}
-#profile b{font:600 34px var(--type)}#profile table{font-size:14px}#profile td{padding:5px 2px}.subrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#profile b{font:600 34px var(--type)}
+.profile-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:6px 0 12px}.profile-head h3{overflow-wrap:anywhere;min-width:0}.profile-value{text-align:center;white-space:nowrap;line-height:1.2}.profile-value small{display:block;margin-top:3px}.gap-note{display:block;margin:0 0 10px;color:#506169;font-size:12px}@media(max-width:660px){.profile-head{grid-template-columns:minmax(0,1fr) auto;gap:10px}}#profile table{font-size:14px}#profile td{padding:5px 2px}.subrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .channel-values,.channels{display:grid;grid-template-columns:var(--channel-widths)}
 .channel-values{font-size:13px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
 .channel-values span{justify-self:center;white-space:nowrap;color:var(--channel-ink)}
@@ -759,8 +760,11 @@ const spark=(v,color='#a52d44')=>{
  const points=v.map((n,k)=>n==null?null:[4+292*k/(v.length-1),39-33*(n-lo)/(hi-lo||1)])
  const path=points.map((p,k)=>p?(points[k-1]?'L':'M')+p.join(','):'').join(' ')
  const fill=points.includes(null)?'':'<polygon points="4,43 '+points.join(' ')+' 296,43" fill="'+color+'" opacity=".09"/>'
+ const bridges=[];let previous=null,previousIndex=-1
+ points.forEach((point,index)=>{if(!point)return;if(previous&&index-previousIndex>1)bridges.push('M'+previous.join(',')+' L'+point.join(','));previous=point;previousIndex=index})
+ const bridge=bridges.length?'<path class=gap-link d="'+bridges.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" opacity=".65"/>':''
  const dots=points.includes(null)?points.filter(Boolean).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2" fill="'+color+'"/>').join(''):''
- return '<svg aria-hidden="true" class="spark" viewBox="0 0 300 44" preserveAspectRatio="none">'+fill+'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'+dots+'</svg>'
+ return '<svg aria-hidden="true" class="spark" viewBox="0 0 300 44" preserveAspectRatio="none">'+fill+bridge+'<path class=solid-line d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'+dots+'</svg>'
 }
 function declineStatus(value){
  return value< -10?t('Keskin pasayish|Кескин пасайиш|Резкое снижение|Sharp decline'):
@@ -901,9 +905,9 @@ function wire(date,unit){
   if(!growthOnly&&now.RU==null&&!share)reportedGrowth.textContent=country('RU')+' · '+t('Tanlangan davr uchun summa yo‘q|Танланган давр учун сумма йўқ|Сумма за выбранный период недоступна|Amount unavailable for the selected period')
   if(ruLead)reportedGrowth.textContent=ruLead+reportedGrowth.textContent.replace(country('RU')+' · ','')
   const coverage=share?t('E’lon qilingan ulushlar|Эълон қилинган улушлар|Опубликованные доли|Published shares'):t('Summasi e’lon qilingan mamlakatlar|Суммаси эълон қилинган мамлакатлар|Страны с опубликованными суммами|Countries with published amounts')
-  const partialOut=mode==='annual_out'&&R.annual_out_partial?.[countryYear]
+  const partialOut=mode.endsWith('_out')&&R[mode+'_partial']?.[countryYear]
   geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')+
-   (partialOut?' · '+t('Faqat 5 ta e’lon qilingan mamlakat; qolganlari bo‘yicha ma’lumot yo‘q.|Фақат 5 та эълон қилинган мамлакат; қолганлари бўйича маълумот йўқ.|Опубликованы данные только по 5 странам; остальные недоступны.|Only 5 published destinations; other countries were not reported.'):'')
+   (partialOut?' · '+t('Faqat summasi e’lon qilingan mamlakatlar; qolganlari bo‘yicha ma’lumot yo‘q.|Фақат суммаси эълон қилинган мамлакатлар; қолганлари бўйича маълумот йўқ.|Только страны с опубликованными суммами; по остальным данных нет.|Only published destinations are shown; other countries were not reported.'):'')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
   if(!world.querySelector('.journey'))mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
@@ -922,8 +926,10 @@ function wire(date,unit){
   const timeline=years.slice().reverse().map(yr=>[yr,dataset[yr][selected]]).filter(v=>v[1]!=null)
   const firstYear=Number(timeline[0]?.[0])
   const lastYear=Number(timeline.at(-1)?.[0])
-  const chart=timeline.length<2?'':spark(Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null),'#1B3867')
-  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  const values=timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null):[]
+  const chart=timeline.length<2?'':spark(values,'#1B3867')
+  const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
+  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
   geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'+(partialOut?source(partialOut):'')
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }

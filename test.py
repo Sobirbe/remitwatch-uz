@@ -85,7 +85,10 @@ with sync_playwright() as p:
    source_link.wait_for(state='hidden')
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
-    assert tab.locator('#profile .spark path').get_attribute('d').count('M')==2
+    assert tab.locator('#profile .spark .solid-line').get_attribute('d').count('M')==2
+    assert tab.locator('#profile .spark .gap-link').count()==1
+    assert tab.locator('#profile .gap-note').is_visible()
+    assert tab.evaluate("Math.abs(document.querySelector('.profile-head h3').getBoundingClientRect().y+document.querySelector('.profile-head h3').getBoundingClientRect().height/2-(document.querySelector('.profile-value').getBoundingClientRect().y+document.querySelector('.profile-value').getBoundingClientRect().height/2))<2")
     assert tab.locator('#geoMode option').count()==2
     assert tab.locator('#geoMode option[value=q1_pct]').count()==0
     tab.select_option('#geoMode','annual')
@@ -197,7 +200,7 @@ with sync_playwright() as p:
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
    tab.locator('#scrub').fill('2025')
    tab.select_option('#flowDir','annual_out')
-   assert tab.input_value('#scrub')=='2024'
+   assert tab.input_value('#scrub')==str(min(2025,int(max(_D['research']['annual_out']))))
    tab.select_option('#measure','UZS')
    tab.select_option('#flowDir','annual')
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
@@ -242,7 +245,8 @@ with sync_playwright() as p:
   assert tab.locator('#geoDirOut').get_attribute('aria-pressed')=='true'
   assert tab.locator('#geoMode option').count()==2
   tab.select_option('#geoMode','annual_out')
-  assert tab.input_value('#geoYear')=='2024'
+  assert tab.input_value('#geoYear')==max(_D['research']['annual_out'])
+  tab.select_option('#geoYear','2024')
   assert tab.locator('#rankings .rank').count()==5
   assert tab.locator('#geoNote').inner_text()
   assert tab.locator('#geoLinks a[href*="Markaziy-bank-yillik-hisoboti-2024.pdf"]').count()==1

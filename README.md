@@ -111,3 +111,21 @@ The daily GitHub Actions data refresh runs `scripts/fx_history_sync.py`, which r
 
 The page follows an editorial layout in the manner of The Economist. Content sits in a single 1280px column with side margins on a white page. Headlines are set in serif and sections are separated by hairline rules. Each section opens with a short lapis bar, and there are no boxed cards. The colours keep the Samarkand identity: lapis (#192E53) for the brand and structure, tile cobalt (#2F5DA8) for inflows, pomegranate (#A32D48) for outflows and sky-tile blue (#5B9BD5) for highlights and projections. Piazzolla is used for headlines and the brand name, and Inter for body text, interface and figures. Both fonts are self-hosted under the SIL Open Font License (`static/fonts/`). The logo is an eight-pointed girih star with a rising line (`static/mark.svg`).
 
+
+### Automatic destination-country outflows
+
+The weekly quarterly workflow (Monday 09:47 Tashkent time) checks the official
+CBU annual-report index for the latest two reports and scans recent CBU
+releases for dated annual and January–June outgoing personal transfers by
+destination. The conservative parser in scripts/cbu_outflow_countries.py
+accepts only clearly outgoing country breakdowns with at least three named
+destinations, explicit USD amounts, a stated country count, a stated share and
+a consistent national total. It checks the national total against the stored
+figure when available. Existing rows are preserved; conflicts, incomplete
+extractions and download errors are recorded for review. Unsupported chart or
+table formats are not guessed. Verified new observations carry the source
+URL/page and are marked partial, because the CBU may only report selected
+destinations. The standard build, browser tests, commit and Fly.io deployment
+publish them in the country tabs and CSV exports. No missing amounts are filled
+with estimates or zeros. The quarterly-test mode remains read-only.
+Offline tests: python scripts/test_cbu_outflow_countries.py.

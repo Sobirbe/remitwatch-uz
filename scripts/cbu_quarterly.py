@@ -17,12 +17,13 @@ Rules
   (0.3–3% off), confirmed by a year-to-date total in the same document.
 * Existing values are never overwritten. A different value for a stored period is reported.
 """
-import argparse, io, json, re, sys
+import argparse, hashlib, io, json, re, sys
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims
+import cbu_outflow_countries as destination_watch
 
 ROOT = Path(__file__).resolve().parent.parent
 REVIEW = ROOT / 'review'
@@ -131,7 +132,7 @@ def extract(text):
             if len(shares) == 3:
                 out.append(('channels', span, year, shares, snippet))
         # countries (inflow context only)
-        if not re.search(OUT_KW, n):
+        if not re.search(OUT_KW, n) and not destination_watch.OUT.search(destination_watch.norm(n)) and not (i and destination_watch.OUT.search(destination_watch.norm(sents[i-1])) and not re.search(IN_KW,n)):
             for cc, rx in COUNTRIES.items():
                 for c in re.finditer(rx, n):
                     tail = n[c.end():c.end() + 60]
@@ -322,7 +323,7 @@ def apply(changes, coverage, research, series):
     sources = research['sources']
     today = date.today().strftime('%Y%m%d')
     for n, ch in enumerate(changes):
-        sid = f'Q{today}{n:02d}'[:16]
+        sid = ('O'+hashlib.sha256(f"{ch['url']}#{ch['page']}".encode()).hexdigest()[:12]) if ch['type']=='country_out' else f'Q{today}{n:02d}'[:16]
         sources[sid] = ch['url'].split('#')[0] + (f"#page={ch['page']}" if ch['url'].lower().split('#')[0].endswith('.pdf') else '')
         if ch['type'] == 'coverage':
             rec = next((r for r in coverage if r['period'] == ch['period'] and r['direction'] == ch['direction']), None)
@@ -335,8 +336,10 @@ def apply(changes, coverage, research, series):
                 rec['channel_value_pct'] = ch['value']
             else:
                 ch['pending'] = 'needs the inflow total for the same period'
-        elif ch['type'] == 'countries':
+        elif ch['type'] in ('countries', 'country_out'):
             research.setdefault(ch['key'], {})[ch['year']] = ch['value']
+            if ch['type'] == 'country_out':
+                research.setdefault(ch['key'] + '_partial', {})[ch['year']] = sid
         elif ch['type'] == 'revision':
             row = next(r for r in series if r['period'] == ch['period'])
             row.update(usd_million=ch['value'], status='revised', source=sid, release_date=ch['day'])
@@ -352,9 +355,14 @@ def main():
     coverage, research, series = (json.loads(p.read_text()) for p in (cov_path, res_path, ser_path))
     docs = gather(a.url)
     changes, review = plan(docs, coverage, research, series)
+    # Annual reports are scanned only by the explicit destination parser.
+    annual_docs, errors = destination_watch.annual_documents(pages_of) if not a.url else ([], [])
+    destinations, destination_review = destination_watch.plan(docs + annual_docs, coverage, research)
+    changes += destinations
+    review += destination_review + errors
     REVIEW.mkdir(exist_ok=True)
     ignored = getattr(plan, 'ignored', [])
-    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs}), accepted=changes, review=review, ignored=ignored), ensure_ascii=False, indent=2))
+    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs + annual_docs}), accepted=changes, review=review, ignored=ignored), ensure_ascii=False, indent=2))
     print('documents read:', len({d[0] for d in docs}))
     for c in changes:
         print('VERIFIED', json.dumps({k: v for k, v in c.items() if k != 'text'}, ensure_ascii=False))

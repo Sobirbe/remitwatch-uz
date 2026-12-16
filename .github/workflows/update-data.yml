@@ -194,13 +194,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pypdf
-      - run: python scripts/test_cbu_quarterly.py && python scripts/test_cbu_watch.py
+      - run: python scripts/test_cbu_quarterly.py && python scripts/test_cbu_watch.py && python scripts/test_cbu_outflow_countries.py
       - id: watch
         run: |
           set +e
           python scripts/cbu_quarterly.py
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          python -c "import json; print('review_pending='+str(bool(json.load(open('review/quarterly.json'))['review'])).lower())" >> "$GITHUB_OUTPUT"
           test $code -eq 0 -o $code -eq 10 -o $code -eq 20
       - if: steps.watch.outputs.code == '10'
         name: Rebuild with the verified figures (the build re-checks totals against the monthly series)
@@ -222,7 +223,7 @@ jobs:
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
           { echo '### Published'; echo '```json'; cat review/quarterly_applied.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - if: failure() || steps.watch.outputs.code == '20'
+      - if: failure() || steps.watch.outputs.code == '20' || steps.watch.outputs.review_pending == 'true'
         name: Ask for a manual check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -257,7 +258,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pypdf
-      - run: python scripts/test_cbu_quarterly.py
+      - run: python scripts/test_cbu_quarterly.py && python scripts/test_cbu_outflow_countries.py
       - name: Known CBU documents
         run: |
           src() { python -c "import json;r=json.load(open('research.json'))['sources'];c=json.load(open('cbu.json'))['sources'];print((r|c)['$1'])"; }
