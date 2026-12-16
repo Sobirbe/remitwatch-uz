@@ -2,3 +2,4 @@
 !site/
 !site/**
 !Dockerfile
+!nginx.conf
