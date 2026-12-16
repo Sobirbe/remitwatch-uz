@@ -1,6 +1,6 @@
 function headline(a,b,yr,months,date){
  const mm=i%12, rate=i>=12&&b?100*(a/b-1):null
- const out=({ '2025-06':1200,'2026-06':1300,'2026-09':2000 })[monthID(i)]??(mm===11?R.historic_out[yr]:null)
+ const out=outYTD(i)
  const range=(mm?months[0]+'–'+(lang.value==='EN'?months[mm]:months[mm].toLowerCase()):months[0])+' '+yr
  const bn=t('mlrd AQSH dollari|млрд АҚШ доллари|млрд долл. США|USD billion')
  const value=n=>(n/1000).toLocaleString(lang.value==='EN'?'en-US':'ru-RU',{maximumFractionDigits:2,minimumFractionDigits:1})

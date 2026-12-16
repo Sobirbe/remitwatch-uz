@@ -2,6 +2,7 @@ name: RemitWatch data refresh
 on:
   schedule:
     - cron: '17 4 * * *'
+    - cron: '47 4 * * 1'
   workflow_dispatch:
     inputs:
       observation:
@@ -10,7 +11,7 @@ on:
         required: false
       dataset:
         type: choice
-        options: [all, fx, remittances, watch-test]
+        options: [all, fx, remittances, quarterly, watch-test, quarterly-test]
         default: all
 permissions:
   contents: read
@@ -21,7 +22,7 @@ env:
   SITE_URL: ${{ vars.SITE_URL }}
 jobs:
   fx:
-    if: github.ref == 'refs/heads/main' && inputs.dataset != 'remittances' && inputs.dataset != 'watch-test' && inputs.observation == ''
+    if: github.ref == 'refs/heads/main' && github.event.schedule != '47 4 * * 1' && inputs.dataset != 'remittances' && inputs.dataset != 'watch-test' && inputs.dataset != 'quarterly' && inputs.dataset != 'quarterly-test' && inputs.observation == ''
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -53,7 +54,7 @@ jobs:
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
   releases:
-    if: github.ref == 'refs/heads/main' && inputs.dataset != 'fx' && inputs.dataset != 'watch-test' && inputs.observation == ''
+    if: github.ref == 'refs/heads/main' && github.event.schedule != '47 4 * * 1' && inputs.dataset != 'fx' && inputs.dataset != 'watch-test' && inputs.dataset != 'quarterly' && inputs.dataset != 'quarterly-test' && inputs.observation == ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,7 +75,7 @@ jobs:
     # Looks for the next month's CBU inflow figure. Publishes only verified values that pass all tests;
     # anything uncertain becomes a GitHub issue for a manual check.
     needs: fx
-    if: always() && github.ref == 'refs/heads/main' && inputs.observation == '' && (inputs.dataset == '' || inputs.dataset == 'all' || inputs.dataset == 'remittances')
+    if: always() && github.ref == 'refs/heads/main' && github.event.schedule != '47 4 * * 1' && inputs.observation == '' && (inputs.dataset == '' || inputs.dataset == 'all' || inputs.dataset == 'remittances')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -167,6 +168,96 @@ jobs:
         with:
           name: cbu-watch-test
           path: review/
+  quarterly:
+    # Outflows, channel shares, period totals, country amounts and revisions. Checked weekly because the
+    # CBU publishes them quarterly on no fixed date. Verified values are published after the full tests;
+    # anything uncertain becomes a GitHub issue.
+    if: always() && github.ref == 'refs/heads/main' && (github.event.schedule == '47 4 * * 1' || inputs.dataset == 'quarterly' || inputs.dataset == 'all')
+    needs: monthly
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf
+      - run: python scripts/test_cbu_quarterly.py && python scripts/test_cbu_watch.py
+      - id: watch
+        run: |
+          set +e
+          python scripts/cbu_quarterly.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          test $code -eq 0 -o $code -eq 10 -o $code -eq 20
+      - if: steps.watch.outputs.code == '10'
+        name: Rebuild with the verified figures (the build re-checks totals against the monthly series)
+        run: |
+          python scripts/update_data.py macro
+          python scripts/update_data.py check
+          python build.py
+      - if: steps.watch.outputs.code == '10'
+        name: Full browser test suite
+        run: pip install playwright && python -m playwright install --with-deps chromium && python test.py
+      - if: steps.watch.outputs.code == '10'
+        id: save
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/ research.json cbu.json site/
+          git commit -m "data: CBU quarterly indicators (auto-verified)"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          { echo '### Published'; echo '```json'; cat review/quarterly_applied.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - if: failure() || steps.watch.outputs.code == '20'
+        name: Ask for a manual check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="CBU quarterly indicators need a manual check"
+          if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[].number')" ]; then
+            { echo "The weekly quarterly watcher found CBU figures it could not verify, or a later step failed."
+              echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo; echo '```json'; head -c 6000 review/quarterly.json 2>/dev/null; echo; echo '```'; } > /tmp/body.md
+            gh issue create --title "$title" --body-file /tmp/body.md
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbu-quarterly
+          path: review/
+          retention-days: 30
+  publish-quarterly:
+    needs: quarterly
+    if: always() && needs.quarterly.outputs.changed == 'true'
+    uses: ./.github/workflows/site.yml
+    secrets: inherit
+  quarterly-test:
+    # Reads the CBU documents behind the stored H1 2025, H1 2026 and 9M 2026 figures and reports what it
+    # extracts (stored values should be recognised, not re-added), then runs live discovery. Publishes nothing.
+    if: inputs.dataset == 'quarterly-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf
+      - run: python scripts/test_cbu_quarterly.py
+      - name: Known CBU documents
+        run: |
+          src() { python -c "import json;r=json.load(open('research.json'))['sources'];c=json.load(open('cbu.json'))['sources'];print((r|c)['$1'])"; }
+          python scripts/cbu_quarterly.py --dry-run --url "$(src K)" --url "$(src M)" --url "$(src C)" --url "https://cbu.uz/uz/press_center/releases/4359622/"
+      - name: Live discovery (no publishing)
+        run: python scripts/cbu_quarterly.py --dry-run
   propose:
     if: github.ref == 'refs/heads/main' && inputs.observation != ''
     runs-on: ubuntu-latest

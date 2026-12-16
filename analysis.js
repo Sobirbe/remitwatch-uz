@@ -104,7 +104,7 @@ function analysis(date,months){
  }
 
  // 5. outflows and balance
- const out=({'2025-06':1200,'2026-06':1300,'2026-09':2000})[monthID(k)]??(mm===11?R.historic_out[y]:null)
+ const out=outYTD(k)
  const balance='<p>'+(out!=null
   ?T(`Yil boshidan chiqim ≈${fmt(Math.round(out/100)/10)} mlrd dollar (Markaziy bank, yaxlitlangan): har 100 dollar kirimga ≈${fmt(Math.round(100*out/ytdNow))} dollar chiqim to‘g‘ri keladi.`,
      `Йил бошидан чиқим ≈${fmt(Math.round(out/100)/10)} млрд доллар (Марказий банк, яхлитланган): ҳар 100 доллар киримга ≈${fmt(Math.round(100*out/ytdNow))} доллар чиқим тўғри келади.`,

@@ -66,6 +66,7 @@ with sync_playwright() as p:
   for lang in ('EN','RU','CY','UZ'):
    tab.select_option('#lang',lang)
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
+   assert tab.title().endswith({'EN':'Uzbekistan’s international money transfers','RU':'Международные переводы Узбекистана','CY':'Ўзбекистоннинг халқаро пул ўтказмалари','UZ':'O‘zbekistonning xalqaro pul o‘tkazmalari'}[lang])
    assert tab.locator('.welcome').count()==1
    assert tab.locator('.overviewActions a').count()==3
    assert tab.locator('.monthlyLead a[href*="cbu.uz"]').count()==0

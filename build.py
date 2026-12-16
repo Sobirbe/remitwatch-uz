@@ -46,8 +46,10 @@ for r in archive['months']:
  for key in ('in','out'):
   rows.append((r['period'],'CBU',key,r[key+'flow'],archive['source_url']))
 rows.append(('2024','CBU','out',2800,'D (rounded)'))
-rows.append(('2025-H1','CBU','out',1200,'C (rounded)'))
-rows.append(('2026-H1','CBU','out',1300,'H (rounded)'))
+coverage_records=json.load(open('data/coverage.json'))
+for r in coverage_records:
+ if r['direction']=='out' and r['period'][5:]!='FY':
+  rows.append((r['period'],'CBU','out',r['rounded_usd_million'],r['source']+' (rounded)'))
 w={}
 for name,code in [('received','BX'),('paid','BM')]:
  if not Path(name+'.json').exists():continue
@@ -84,7 +86,7 @@ with open(p/'annual-coverage.csv','w') as f:
   annual=w.get(str(year),{})
   k=12*(year-2019)
   months=m[k:k+12] if k>=0 else archive['months'] if year==2018 else []
-  c.writerow([year,annual.get('received'),annual.get('paid'),sum(months) if len(months)==12 else None,sum(months[:9]) if len(months)>=9 else None,len(months),research['historic_in'].get(str(year)),research['historic_out'].get(str(year)),15200 if year==2026 else None,2000 if year==2026 else None])
+  c.writerow([year,annual.get('received'),annual.get('paid'),sum(months) if len(months)==12 else None,sum(months[:9]) if len(months)>=9 else None,len(months),research['historic_in'].get(str(year)),research['historic_out'].get(str(year)),next((r['rounded_usd_million'] for r in coverage_records if r['period']==f'{year}-9M' and r['direction']=='in'),None),next((r['rounded_usd_million'] for r in coverage_records if r['period']==f'{year}-9M' and r['direction']=='out'),None)])
 
 data['history_csv']=(p/'annual-coverage.csv').read_text()
 (p/'data.json').write_text(json.dumps(data))

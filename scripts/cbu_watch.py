@@ -94,8 +94,8 @@ def ytd_claims(text, month):
     return claims
 
 
-def candidates(pretend_last=None):
-    """(url, published date, text) for recent CBU documents that look relevant."""
+def discover_pages():
+    """{url: published date} for recent CBU feed items and press releases."""
     pages = {}
     for feed in FEEDS:
         try:
@@ -123,6 +123,12 @@ def candidates(pretend_last=None):
             pages.setdefault('https://cbu.uz' + path, date.today().isoformat())
             if len(pages) > 60:
                 break
+    return pages
+
+
+def candidates(pretend_last=None):
+    """(url, published date, text) for recent CBU documents that look relevant."""
+    pages = discover_pages()
     docs = []
     for url, day in pages.items():
         try:

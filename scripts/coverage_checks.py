@@ -15,7 +15,7 @@ def validate(records, series, sources):
     for r in records:
         require(set(r)==ALLOWED,'Unexpected aggregate fields')
         year,span = r['period'].split('-')
-        require(len(year)==4 and year.isdigit() and span in ('H1','9M','FY'),'Period')
+        require(len(year)==4 and year.isdigit() and span in ('Q1','H1','9M','FY'),'Period')
         key = (r['period'],r['direction'])
         require(key not in seen and key[1] in ('in','out'),'Direction or duplicate')
         seen.add(key)
@@ -24,7 +24,7 @@ def validate(records, series, sources):
         require(type(amount) is int and amount>0 and amount%100==0,'Expected USD 100m precision')
         total = None
         if key[1]=='in':
-            end = {'H1':6,'9M':9,'FY':12}[span]
+            end = {'Q1':3,'H1':6,'9M':9,'FY':12}[span]
             months = [f'{year}-{j:02d}' for j in range(1,end+1)]
             require(all(m in values for m in months),'Missing months')
             total = sum(values[m] for m in months)

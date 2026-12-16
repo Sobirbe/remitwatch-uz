@@ -408,6 +408,9 @@ up.onclick=()=>{history.replaceState(null,'','#overview');window.scrollTo(0,0)}
 const R=d.research
 let mode='half',countryYear=2026,selected='KZ',archiveYear=+d.meta.latest_period.slice(0,4)
 const monthID=k=>String(2019+Math.floor(k/12))+'-'+String(k%12+1).padStart(2,'0')
+// Year-to-date outflows (USD million, CBU rounded) for the month ending at k, from data/coverage.json; December falls back to annual totals.
+const spanEnd={Q1:3,H1:6,'9M':9,FY:12}
+const outYTD=k=>{const id=monthID(k),y=id.slice(0,4),mm=+id.slice(5),rec=(d.coverage||[]).find(r=>r.direction==='out'&&r.period.slice(0,4)===y&&spanEnd[r.period.slice(5)]===mm);return rec?rec.rounded_usd_million:mm===12?R.historic_out[y]??null:null}
 const growth=k=>k<12?null:(m[k]/m[k-12]-1)*100
 const rolling=k=>k<14?null:(sum(m.slice(k-2,k+1))/sum(m.slice(k-14,k-11))-1)*100
 const signed=x=>x==null?'—':(x>0?'+':'')+fmt(x)
@@ -479,7 +482,11 @@ function panels(date,unit){
  const c=['#a52d44','#526f80','#c1944a']
  const channelInk=[c[0],c[1],'#8a6324']
  const labels=['P2P',t('Pul o‘tkazma tizimlari|Пул ўтказма тизимлари|Системы переводов|Transfer systems'),'SWIFT']
- const channels=Object.entries(R.annual_channels_million).map(([y,v])=>[y,v.map(n=>100*n/sum(v))]).concat([['01–06/2025',d.coverage.find(r=>r.period==='2025-H1'&&r.direction==='in').channel_value_pct],['01–06/2026',d.coverage.find(r=>r.period==='2026-H1'&&r.direction==='in').channel_value_pct]])
+ const partLabel={Q1:'01–03/',H1:'01–06/','9M':'01–09/'}
+ const channels=Object.entries(R.annual_channels_million).map(([y,v])=>[y,v.map(n=>100*n/sum(v))]).concat(
+  (d.coverage||[]).filter(r=>r.direction==='in'&&r.channel_value_pct&&(r.period.endsWith('FY')?!R.annual_channels_million[r.period.slice(0,4)]:true))
+   .sort((a,b)=>a.period.slice(0,4)-b.period.slice(0,4)||spanEnd[a.period.slice(5)]-spanEnd[b.period.slice(5)])
+   .map(r=>[r.period.endsWith('FY')?r.period.slice(0,4):partLabel[r.period.slice(5)]+r.period.slice(0,4),r.channel_value_pct]))
  return `
  <div id="warnings">
  ${alerts.length?`<section id="inflowAlerts" class="interactive">
@@ -622,6 +629,7 @@ tabs.innerHTML=links.map(([id,title])=>'<a href="#'+id+'">'+t(title)+'</a>').joi
 up.title=t('Yuqoriga|Юқорига|Наверх|Back to top')
 
 document.documentElement.lang=['uz-Latn','uz-Cyrl','ru','en'][lang.selectedIndex]
+document.title='RemitWatch UZ · '+t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')
 document.getElementById('regionMapLabel').textContent=t('O‘zbekistonning 14 hududi|Ўзбекистоннинг 14 ҳудуди|14 регионов Узбекистана|Uzbekistan’s 14 regions')
 const months=t('Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|January February March April May June July August September October November December').split(' ')
 let date=k=>months[k%12]+' '+(2019+Math.floor(k/12)),y=Math.floor(i/12),a=sum(m.slice(y*12,i+1)),b=sum(m.slice((y-1)*12,i-11)),unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million'),h=t('2025-yil yanvar–iyun|2025 йил январь–июнь|Январь–июнь 2025|January–June 2025'),yr=2019+y
