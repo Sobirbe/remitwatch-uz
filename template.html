@@ -112,18 +112,6 @@ body:not(:has(dialog[open])) #inflowAlerts,body:not(:has(dialog[open])) #countri
 }
 @media screen{.printonly{display:none}}
 @media print{body:has(dialog[open]) .printonly{display:none}#countries{break-before:page}#history{break-before:page}#channels{break-inside:avoid}}
-#lab{background:#11233F;color:white;padding:clamp(14px,3vw,32px);border-radius:16px}
-#lab h2,#lab small,#lab label{color:#E1E8F4}
-#lab button,#lab select{color:#122543;background:white;min-height:44px}
-#lab input{accent-color:#799FDC;width:100%;margin:14px 0}
-#lab .paths{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-#lab svg{width:100%;display:block}
-#lab svg:has(g:is(:hover,:focus)) g:not(:hover,:focus){opacity:.25}
-#lab g{transition:opacity .12s}
-#lab path{transition:stroke-width .4s,d .4s}
-#lab output{font-size:1.15rem;color:#97B4E3;font-weight:700}
-@media(max-width:680px){#lab .paths{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){#lab *{transition:none}}
 @media screen{
 body,main,article,section,.stats,header{background:#fff}
 body{font-size:17px;color:#202c39}
@@ -150,11 +138,9 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #mapTip{color:#152C50}
 #geoNote{font-weight:650}
 .extra{margin:16px 0;padding:14px;border-radius:12px;background:#f5f7fa}
-.analysis-reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:16px 0}
+.analysis-reports{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin:16px 0}
 .analysis-reports>.extra{margin:0;min-width:0;max-height:none;overflow:visible}
 .analysis-reports>.extra>summary{position:static;margin:0;padding:8px 0;background:none}
-.analysis-reports #lab{margin:6px 0 0}
-.analysis-reports #lab .paths{grid-template-columns:1fr;gap:12px}
 #archiveMonths{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));margin-top:6px}
 @media(max-width:720px){.analysis-reports{grid-template-columns:1fr;gap:8px}}
 #trend .group .bar{width:72%;max-width:54px;background:#2F5DA8}
@@ -334,13 +320,12 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 #explorer>h2{text-align:center}#compareBtn{display:block;margin:0 auto 14px}
 .welcome details[open]{max-height:none;overflow:visible}
 .featuresLead{font-weight:700;margin:14px 0 4px}.features{margin:0;padding-left:20px;line-height:1.55}.features li{margin:3px 0}.features a{display:inline;padding:0;margin:0;border:0;background:none;box-shadow:none;min-height:0;font:inherit;font-weight:650;color:#8b233d;text-decoration:underline;text-underline-offset:3px}
-.labHead{align-items:flex-start}.labTotal{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}#labSum{font-size:15px;font-weight:700;color:#fff}#lab .labUz g{opacity:1!important}#lab .labUz path{fill:#A3C6E9;stroke:#11233F;stroke-width:1.2;opacity:1;transition:none}
 /* larger, easier-to-read type */
 .tabs a,nav .tabs a{font-size:16px;font-weight:550}
 .brand{font-size:26px}
 .brand svg:not(.region-map){width:38px;height:38px}
 #lang{font-size:15px}
-.fine,.geoMap small,.feature small,.stats article small,#unitNote,#lab small{font-size:15px}
+.fine,.geoMap small,.feature small,.stats article small{font-size:15px}
 #trend .group small{font-size:13px}
 .analysisBlock li,.analysisBlock p{font-size:16px}
 @media(max-width:760px){
@@ -634,10 +619,14 @@ nav .brand svg.mark{width:46px;height:46px;flex-shrink:0}
 .analysisBlock h3{font-size:21px}
 section p,section li{font-size:17px}
 .fine{font-size:15px}
-/* Keep the country profile in normal document flow; bound only the country ranking list. */
+/* Keep the profile chart and heading visible; scroll only the ranking list and historical rows. */
 #profile{height:auto!important;max-height:none!important;overflow:visible!important}
 #rankings{height:auto!important;max-height:var(--rank-window,480px)!important;overflow-y:auto!important;overflow-x:hidden!important;grid-auto-rows:max-content;align-content:start;scrollbar-width:thin;scrollbar-color:#9CA8B9 transparent;scrollbar-gutter:stable;overscroll-behavior-y:contain}
 #rankings:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+#profileHistory{max-height:var(--history-window,none);overflow-y:auto;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9CA8B9 transparent}
+#profileHistory[tabindex]{scrollbar-gutter:stable;overscroll-behavior-y:contain}
+#profileHistory:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+@media print{#profileHistory{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto!important}}
 @media print{#rankings{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto}}
 .scrollData{max-height:none!important;overflow-y:visible!important}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-areas:"lead mid" "rail links"}.heroText,.hero .overviewActions{border-left:0;border-top:1px solid var(--ink);padding:16px 0 0;margin-top:20px}.hero .overviewActions{padding-left:24px;border-left:1px solid var(--rule)}}
@@ -938,8 +927,6 @@ function panels(date,unit){
  <div class=signals>${alerts.map(([value,period,label])=>'<div class=signal><span class="tag '+(value< -10?'high':'warn')+'">'+declineStatus(value)+'</span><strong>'+label+'</strong><b>'+percent(value)+'</b><p>'+period+' · '+comparison+'</p></div>').join('')}</div>
  </section>` : ''}
  <div class=analysis-reports>
- <details class="interactive extra" id=annualAnalysis><summary>${t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows')}</summary>
- <section class=interactive id=lab></section></details>
  <details class="interactive extra" id=archive><summary>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
  <p class=fine>${t('Hisobotlar eng so‘nggi e’lon qilingan ma’lumotlar asosida tuzilgan.|Ҳисоботлар энг сўнгги эълон қилинган маълумотлар асосида тузилган.|Отчёты используют последние опубликованные данные.|Reports use the latest published data.')}</p>
  <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></details>
@@ -979,9 +966,20 @@ function fitCountryRanks(list=document.getElementById('rankings')){
  const height=Math.ceil(last.getBoundingClientRect().bottom-rect.top+list.scrollTop-list.clientTop)
  if(height>0)list.style.setProperty('--rank-window',height+'px')
 }
+// Bound just the country history table to eight complete rows, even if a label wraps.
+function fitProfileHistory(box=document.getElementById('profileHistory')){
+ if(!box)return
+ const rows=box.querySelectorAll('tr'),count=8
+ if(rows.length<=count){box.style.removeProperty('--history-window');box.removeAttribute('tabindex');return}
+ box.tabIndex=0
+ const rect=box.getBoundingClientRect()
+ const height=Math.ceil(rows[count-1].getBoundingClientRect().bottom-rect.top+box.scrollTop-box.clientTop)
+ if(height>0)box.style.setProperty('--history-window',height+'px')
+}
+function fitCountryWindows(){fitCountryRanks();fitProfileHistory()}
 let rankResizeFrame=0
-addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(()=>fitCountryRanks())})
-if(document.fonts)document.fonts.ready.then(()=>fitCountryRanks())
+addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(fitCountryWindows)})
+if(document.fonts)document.fonts.ready.then(fitCountryWindows)
 // Executive brief: period-specific actuals only, with a separate coverage page.
 function reportFormatLabel(format){
  const labels={executive:'Qisqa tahliliy hisobot|Қисқа таҳлилий ҳисобот|Краткий аналитический отчёт|Executive Brief',analytical:'Batafsil tahliliy hisobot|Батафсил таҳлилий ҳисобот|Расширенный аналитический отчёт|Analytical Report',forecast:'Prognoz va xatarlar|Прогноз ва хатарлар|Прогноз и риски|Forecast & Risk Outlook'}
@@ -1223,7 +1221,8 @@ function wire(date,unit){
   const values=timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null):[]
   const chart=timeline.length<2?'':spark(values,'#1B3867')
   const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
-  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  fitProfileHistory()
   const forecastMode=mode.endsWith('_out')?'annual_out':'annual'
   const forecastModel=d.country_forecasts?.[forecastMode]?.[selected]
   if(forecastModel?.path?.length)profile.insertAdjacentHTML('beforeend','<p><a class=profile-forecast href="?series='+forecastMode+'&country='+selected+'&lang='+lang.value+'#history">'+t('Mamlakat prognozini ko‘rish|Мамлакат прогнозини кўриш|Посмотреть прогноз по стране|View country forecast')+' ↗</a></p>')
@@ -1329,7 +1328,7 @@ app.innerHTML=`<div id=overview></div>
 <p class="author-credit"><b>Sobir Shukurov</b> · <a href="https://imrs.uz/" target="_blank" rel="noopener">${t('Makroiqtisodiy va hududiy tadqiqotlar instituti|Макроиқтисодий ва ҳудудий тадқиқотлар институти|Институт макроэкономических и региональных исследований|Institute for Macroeconomic and Regional Studies')} (IMRS)</a></p>
 <p>${t('RemitWatch UZ mustaqil loyiha. Tahlillar muallifning shaxsiy fikrini aks ettiradi va IMRSning rasmiy pozitsiyasi emas.|RemitWatch UZ мустақил лойиҳа. Таҳлиллар муаллифнинг шахсий фикрини акс эттиради ва IMRSнинг расмий позицияси эмас.|RemitWatch UZ — независимый проект. Выводы отражают личное мнение автора и не являются официальной позицией IMRS.|RemitWatch UZ is an independent project. The analysis reflects the author’s own views, not IMRS’s official position.')}</p>
 <p>${t('O‘zbekiston Respublikasi Markaziy banki pul o‘tkazmalari haqidagi ma’lumotlarni turli sharh va byulletenlarda e’lon qiladi. Turli davrlarni taqqoslash uchun tadqiqotchilar va tahlilchilar ko‘pincha bir nechta PDF hujjatdagi jadvallarni qo‘lda birlashtirishiga to‘g‘ri keladi.|Ўзбекистон Республикаси Марказий банки пул ўтказмалари ҳақидаги маълумотларни турли шарҳ ва бюллетенларда эълон қилади. Турли даврларни таққослаш учун тадқиқотчилар ва таҳлилчилар кўпинча бир нечта PDF ҳужжатдаги жадвалларни қўлда бирлаштиришига тўғри келади.|Центральный банк Республики Узбекистан публикует статистику переводов в разных обзорах и бюллетенях. Чтобы сопоставить данные за несколько лет, исследователям и аналитикам часто приходится вручную сводить таблицы из нескольких PDF-документов.|The Central Bank of Uzbekistan publishes transfer statistics across periodic reviews and bulletins. To compare flows over time, researchers and policy analysts often have to extract and reconcile tables from several PDFs.')}</p>
-<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p><p class=featuresLead>${t('Portal imkoniyatlari:|Портал имкониятлари:|Возможности портала:|What you can do here:')}</p><ul class=features><li><a href="#analysis">${t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')}</a> — ${t('tanlangan oy bo‘yicha o‘sish, impuls, mavsumiylik va tuzilma|танланган ой бўйича ўсиш, импульс, мавсумийлик ва тузилма|рост, импульс, сезонность и структура за выбранный месяц|growth, momentum, seasonality and structure for the chosen month')}</li><li><a href="#trend">${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</a> — ${t('2019-yildan oylik va choraklik jadvallar, 2014–2025 yillik kirim va chiqim|2019 йилдан ойлик ва чораклик жадваллар, 2014–2025 йиллик кирим ва чиқим|месячные и квартальные таблицы с 2019 г., годовые потоки 2014–2025|monthly and quarterly tables from 2019, annual flows 2014–2025')}</li><li><a href="#countries">${t('Mamlakatlar va kanallar|Мамлакатлар ва каналлар|Страны и каналы|Countries and channels')}</a> — ${t('interaktiv xarita, mamlakatlar reytingi, P2P, pul o‘tkazma tizimlari va SWIFT ulushlari|интерактив харита, мамлакатлар рейтинги, P2P, пул ўтказма тизимлари ва SWIFT улушлари|интерактивная карта, рейтинг стран, доли P2P, систем переводов и SWIFT|interactive map, country rankings, P2P, transfer-system and SWIFT shares')}</li><li><a href="#annualAnalysis">${t('Kengaytirilgan tahlil|Кенгайтирилган таҳлил|Расширенный анализ|Advanced analysis')}</a> — ${t('yillik oqimlar USD, so‘m yoki yillik o‘zgarishda|йиллик оқимлар USD, сўм ёки йиллик ўзгаришда|годовые потоки в USD, сумах или изменении за год|annual flows in USD, soʻm or year-on-year change')}</li><li><a href="#archive">${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</a> — ${t('2019-yildan har oy uchun chop etiladigan qisqa hisobot|2019 йилдан ҳар ой учун чоп этиладиган қисқа ҳисобот|короткий отчёт за каждый месяц с 2019 г., готовый к печати|a printable brief for every month since 2019')}</li><li><a href="#history">${t('Interaktiv statistika|Интерактив статистика|Интерактивная статистика|Interactive statistics')}</a> — ${t('istalgan davr, ko‘rsatkich va 5 tagacha mamlakatni taqqoslash; CSV va JSON|исталган давр, кўрсаткич ва 5 тагача мамлакатни таққослаш; CSV ва JSON|любой период и показатель, сравнение до 5 стран; CSV и JSON|any period or indicator, compare up to five countries; CSV and JSON')}</li><li><a href="#sources">${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Downloads')}</a> — ${t('tarixiy qatorlar CSV formatida (1995–2026), manbalar, tarixiy dollar va rubl kurslari (1994-yildan)|тарихий қаторлар CSV форматида (1995–2026), манбалар, тарихий доллар ва рубль курслари (1994 йилдан)|исторические ряды в CSV (1995–2026), источники, исторические курсы доллара и рубля (с 1994 г.)|historical series as CSV (1995–2026), sources, and historical dollar and ruble rates (since 1994)')}</li></ul></details></div>
+<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p><p class=featuresLead>${t('Portal imkoniyatlari:|Портал имкониятлари:|Возможности портала:|What you can do here:')}</p><ul class=features><li><a href="#analysis">${t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')}</a> — ${t('tanlangan oy bo‘yicha o‘sish, impuls, mavsumiylik va tuzilma|танланган ой бўйича ўсиш, импульс, мавсумийлик ва тузилма|рост, импульс, сезонность и структура за выбранный месяц|growth, momentum, seasonality and structure for the chosen month')}</li><li><a href="#trend">${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</a> — ${t('2019-yildan oylik va choraklik jadvallar, yillar bo‘yicha taqqoslash|2019 йилдан ойлик ва чораклик жадваллар, йиллар бўйича таққослаш|месячные и квартальные таблицы с 2019 г., сравнение по годам|monthly and quarterly tables from 2019, year comparisons')}</li><li><a href="#countries">${t('Mamlakatlar va kanallar|Мамлакатлар ва каналлар|Страны и каналы|Countries and channels')}</a> — ${t('interaktiv xarita, mamlakatlar reytingi, P2P, pul o‘tkazma tizimlari va SWIFT ulushlari|интерактив харита, мамлакатлар рейтинги, P2P, пул ўтказма тизимлари ва SWIFT улушлари|интерактивная карта, рейтинг стран, доли P2P, систем переводов и SWIFT|interactive map, country rankings, P2P, transfer-system and SWIFT shares')}</li><li><a href="#archive">${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</a> — ${t('2019-yildan har oy uchun chop etiladigan qisqa hisobot|2019 йилдан ҳар ой учун чоп этиладиган қисқа ҳисобот|короткий отчёт за каждый месяц с 2019 г., готовый к печати|a printable brief for every month since 2019')}</li><li><a href="#history">${t('Interaktiv statistika|Интерактив статистика|Интерактивная статистика|Interactive statistics')}</a> — ${t('istalgan davr, ko‘rsatkich va 5 tagacha mamlakatni taqqoslash; CSV va JSON|исталган давр, кўрсаткич ва 5 тагача мамлакатни таққослаш; CSV ва JSON|любой период и показатель, сравнение до 5 стран; CSV и JSON|any period or indicator, compare up to five countries; CSV and JSON')}</li><li><a href="#sources">${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Downloads')}</a> — ${t('tarixiy qatorlar CSV formatida (1995–2026), manbalar, tarixiy dollar va rubl kurslari (1994-yildan)|тарихий қаторлар CSV форматида (1995–2026), манбалар, тарихий доллар ва рубль курслари (1994 йилдан)|исторические ряды в CSV (1995–2026), источники, исторические курсы доллара и рубля (с 1994 г.)|historical series as CSV (1995–2026), sources, and historical dollar and ruble rates (since 1994)')}</li></ul></details></div>
 </div><div class=heroFigure><div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div></div>
 ${headline(a,b,yr,months,date)}
 ${analysis(date,months)}
@@ -1371,7 +1370,6 @@ ${panels(date,unit)}
 <p>${t('Qayta ko‘rib chiqilgan|Қайта кўриб чиқилган|Пересмотрено|Revised')} · 03/2026 · 1 335 (${source('A')}) → 1 337 (${source('G')}) · ${unit}</p>
 <p>${stamp(i)}</p></details>
 <div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a><a id=annualCoverage download="annual-coverage.csv" href="annual-coverage.csv">↓ ${t('Yillik qamrov|Йиллик қамров|Годовой охват|Annual coverage')} · CSV</a></div></footer>`
-labView()
 wire(date,unit)
 arrange(date,unit)
 explorer(date,unit)

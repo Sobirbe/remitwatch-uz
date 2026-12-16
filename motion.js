@@ -16,7 +16,7 @@ const motion=(()=>{
  }
  const lift=[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}]
  const reveal=[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}]
- const selector='.stats,.signal,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,#lab svg,.brief'
+ const selector='.stats,.signal,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,.brief'
  const seen=new WeakSet()
  function ink(el,routeOnly=false){
   if(!el.isConnected||!enabled())return
@@ -41,8 +41,6 @@ const motion=(()=>{
   }else if(el.matches('#curve svg')){
    each('path[stroke-dasharray]',(p,j)=>play(p,reveal,520,28*j))
    each('circle:not(#marker)',c=>play(c,[{opacity:0},{opacity:1}],170,Math.min(490,+c.getAttribute('cx')/el.viewBox.baseVal.width*490)))
-  }else if(el.matches('#lab svg')){
-   each('g path',(path,j)=>{const n=path.getTotalLength();play(path,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],340,j*18)})
   }else if(el.matches('.spark,.channels'))play(el,reveal,440)
   else if(el.matches('table'))rows(el)
   else if(el.matches('#rankings'))each('.rail i',(b,j)=>play(b,[{transform:'scaleX(.04)'},{transform:'scaleX(1)'}],390,Math.min(10,j)*18))

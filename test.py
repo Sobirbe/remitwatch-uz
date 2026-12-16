@@ -112,9 +112,24 @@ with sync_playwright() as p:
     assert tab.locator('#geoMode option[value=q1_pct]').count()==0
     tab.select_option('#geoMode','annual')
     assert not tab.locator('#growthLegend').is_visible()
+    tab.select_option('#geoYear','2025')
+    tab.locator('#rankings [data-cc=KZ]').click()
+    history_window=tab.locator('#profileHistory').evaluate("""e=>{
+     const rows=[...e.querySelectorAll('tr')],edge=e.getBoundingClientRect().top+e.clientHeight
+     const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length
+     e.scrollTop=e.scrollHeight;const scrolled=e.scrollTop>0
+     const lastVisible=rows.at(-1).getBoundingClientRect().bottom<=e.getBoundingClientRect().bottom+1
+     e.scrollTop=0
+     return {visible,total:rows.length,scrolled,lastVisible,overflow:getComputedStyle(e).overflowY}
+    }""")
+    assert history_window['total']==12 and history_window['visible']==8
+    assert history_window['scrolled'] and history_window['lastVisible'] and history_window['overflow']=='auto'
+    assert tab.locator('#profileHistory').get_attribute('tabindex')=='0'
+    assert tab.locator('#profile .spark').is_visible()
     tab.select_option('#geoMode','half')
+    tab.select_option('#geoYear',str(max(map(int,_D['research']['half']))))
    tab.locator('.welcome details summary').click()
-   assert tab.locator('.welcome .features li').count()==7
+   assert tab.locator('.welcome .features li').count()==6
    assert tab.evaluate('''[...document.querySelectorAll(".welcome .features a")].every(a=>a.innerText.length>3 && document.querySelector(a.hash))''')
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    tab.locator('.welcome details summary').click()
@@ -222,20 +237,8 @@ with sync_playwright() as p:
    tab.click('#compareBtn')
    choose_series(tab,'quarter')
    choose_series(tab,'monthly')
-   tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
-   tab.locator('#scrub').fill('2025')
-   tab.select_option('#flowDir','annual_out')
-   assert tab.input_value('#scrub')==str(min(2025,int(max(_D['research']['annual_out']))))
-   tab.select_option('#measure','UZS')
-   tab.select_option('#flowDir','annual')
-   tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
-   tab.locator('#scrub').fill('2025')
-   tab.select_option('#measure','YoY %')
-   assert tab.locator('#rails g').count()==3
-   tab.click('#run')
-   assert tab.input_value('#scrub')=='2014'
-   tab.click('#run')
-   tab.select_option('#measure','USD')
+   assert tab.locator('#annualAnalysis,#lab').count()==0
+   assert tab.locator('#archive > summary').is_visible()
    assert tab.locator('#tabs a').count()==6
    tab.select_option('#period','91')
    assert tab.locator('.stats b').all_inner_texts()[1:3]==['—','—']
@@ -379,7 +382,7 @@ with sync_playwright() as p:
   assert tab.locator("#replayRoute").count()==0
   tab.emulate_media(reduced_motion='reduce')
   still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue')) &&
+    !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,.issue')) &&
     getComputedStyle(document.querySelector('#world .chosen')).transitionDuration==='0s'"""
   tab.wait_for_function(still,timeout=5000)
   assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
