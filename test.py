@@ -134,10 +134,13 @@ with sync_playwright() as p:
    assert tab.locator('#world .traveller').count()==1
    assert tab.locator('#sources .keyline').is_visible()
    assert not tab.locator('#references .reports').is_visible()
-   tab.locator('#references summary').click()
+   tab.locator('#references > summary').click()
    assert tab.locator('#references .reports a').count()>=24
+   tab.locator('#russiaMto > summary').click()
+   assert tab.locator('#russiaMto table').is_visible()
+   tab.locator('#russiaMto > summary').click()
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
-   tab.locator('#references summary').click()
+   tab.locator('#references > summary').click()
    assert tab.locator('#sources a[href="undefined"]').count()==0
    assert round(sum(row['uzs_in'] for row in _D['early']['months']),2)==28.47
    assert round(sum(row['uzs_out'] for row in _D['early']['months']),2)==28.84
