@@ -18,7 +18,7 @@ function headline(a,b,yr,months,date){
  t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i)+'</h2>'+
  '<div class="monthlyAmount"><strong>'+fmt(m[i])+'</strong> <span>'+monthUnit+'</span></div>'+
  '<div class="monthlyChanges">'+monthlyComparison+'</div>'+
- (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section>'+
+ (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section></div></div>'+
  '<div class=range>'+t('Yil boshidan|Йил бошидан|С начала года|Year to date')+' · '+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn+' · '+t('Markaziy bank yaxlitlagan|Марказий банк яхлитлаган|округлено ЦБ|rounded by the CBU'))+

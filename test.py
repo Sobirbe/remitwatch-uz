@@ -25,9 +25,10 @@ with sync_playwright() as p:
   assert tab.locator('#seriesPick option').count()==13
   assert tab.input_value('#seriesPick')=='monthly'
   assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
+  # The period picker sits in the hero, left-aligned with the month's figure it controls.
   assert tab.locator('#totals').evaluate("""el=>{
-   const box=el.getBoundingClientRect(), step=el.firstElementChild.getBoundingClientRect()
-   return Math.abs(box.left+box.right-step.left-step.right)<1
+   const step=el.firstElementChild.getBoundingClientRect(), lead=document.querySelector('.hero .monthlyLead').getBoundingClientRect()
+   return el.closest('.hero')!==null && Math.abs(step.left-lead.left)<1
   }""")
   assert tab.locator('#channels .channel-row').count()==4
   assert [x.replace(',','.') for x in tab.locator('#channels .channel-row').last.locator('.channel-values span').all_inner_texts()]==['51.7%','46.7%','1.6%']

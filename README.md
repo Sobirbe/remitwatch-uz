@@ -104,3 +104,11 @@ Rates before 1998 are converted at 1,000 old rubles = 1 new ruble. The daily dat
 It stops on a missing day or on a move larger than 30%. `build.py` recomputes calendar-day monthly averages and month-end rates.
 It checks them against `data/rub_uzs_monthly_reference.csv` and publishes both CSVs for download.
 The analysis also reports inflows converted to rubles at month-end cross rates.
+
+## Model projection (Interactive statistics)
+
+`scripts/forecast.py` projects monthly inflows up to the end of next year and shows the result as a projection in the Interactive statistics chart. It combines four models: a seasonal benchmark; a Bayesian VAR(2) of inflows and the ruble/dollar cross rate with Minnesota and sum-of-coefficients priors; a damped-trend state-space model; and a MIDAS nowcast from daily CBU ruble rates. The models are estimated from January 2023 on seasonally adjusted data. Each is re-estimated at every month since September 2024. Combination weights are inverse to each model's out-of-sample error at each horizon, and the 50% and 80% bands come from the combination's own errors. `build.py` recomputes the projection when numpy and scipy are installed; otherwise it uses `data/forecast.json`. The projection is for illustration only. It is not an official forecast.
+
+## Design
+
+The site uses lapis, turquoise, saffron and pomegranate colours, with an *adras* ikat border (`static/ikat.svg`, generated). Type is Piazzolla for headings and figures and Golos Text for body text. Both are self-hosted under the SIL Open Font License (`static/fonts/`).

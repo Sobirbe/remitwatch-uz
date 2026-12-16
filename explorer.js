@@ -55,7 +55,7 @@ function explorer(date,unit){
  if(!Object.hasOwn(names,s.key))s.key='monthly'
  const countries=d.countries_csv.trim().split(/\r?\n/).slice(1).map(x=>x.split(','))
  let rows=[],share=false,description='',measure='',delta=''
- const palette=['#087668','#2655ad','#b04716','#912256','#6742ab']
+ const palette=['#138A86','#2655ad','#b04716','#912256','#6742ab']
  const compareLabel=t('Mamlakatlarni taqqoslash|Мамлакатларни таққослаш|Сравнить страны|Compare countries')
  root.querySelector('h2').insertAdjacentHTML('afterend','<button id="compareBtn"></button>')
  get('seriesNote').insertAdjacentHTML('beforebegin','<div id="compareTools"></div>')
@@ -274,7 +274,7 @@ function explorer(date,unit){
   const axisRows=data.concat(proj),N=axisRows.length
   for(const j of new Set([0,...(N>2&&Math.min(x(Math.floor(N/2))-left,right-x(Math.floor(N/2)))>65?[Math.floor(N/2)]:[]),N-1]))svg+='<text x="'+x(j)+'" y="208" text-anchor="middle">'+axisRows[j].id+'</text>'
   if(!valid.length)svg+='<text x="50%" y="90" text-anchor="middle">'+t('Taqqoslash uchun ma’lumot yo‘q|Таққослаш учун маълумот йўқ|Нет данных для сравнения|No comparable values')+'</text>'
-  if(!sortOnly)graph.innerHTML=svg+'<line stroke="#992443" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#992443" stroke="white" stroke-width="2"/></svg>'
+  if(!sortOnly)graph.innerHTML=svg+'<line stroke="#1B2E5A" stroke-dasharray="4 4" y1="10" y2="185"/><circle id="marker" r="6" fill="#1B2E5A" stroke="white" stroke-width="2"/></svg>'
   const line=graph.querySelector('line'),dot=get('marker')
   function show(j){
    if(j>=data.length){
