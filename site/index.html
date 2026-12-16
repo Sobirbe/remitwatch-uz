@@ -556,13 +556,14 @@ footer#sources{background:none;border-top:1px solid var(--rule);padding:22px 0 3
 footer#sources::after{left:0;right:auto;top:-1px;width:48px;height:4px;background:var(--lapis)}
 footer#sources aside,footer#sources .note{background:#F5F7FA;border-radius:0}
 
-.geoMap{position:relative}
-#mapTip{position:absolute;top:12px;left:12px;z-index:2;min-height:0;max-width:calc(100% - 24px);padding:6px 12px;background:rgba(255,255,255,.94);border:1px solid var(--rule);border-left:4px solid var(--lapis);font:600 15px/1.4 var(--ui);color:var(--ink);pointer-events:none}
+.geoMap{position:relative;display:grid;grid-template-areas:'legend' 'map';grid-template-columns:minmax(0,1fr)}
+#geoLegend{grid-area:legend}#world{grid-area:map;width:100%;justify-self:stretch;margin:0}
+#mapTip{position:relative;grid-area:map;align-self:start;justify-self:start;margin:12px;z-index:2;min-height:0;max-width:calc(100% - 24px);padding:6px 12px;background:rgba(255,255,255,.94);border:1px solid var(--rule);border-left:4px solid var(--lapis);font:600 15px/1.4 var(--ui);color:var(--ink);pointer-events:none}
 #mapTip:empty{display:none}
-@media(max-width:680px){#mapTip{top:8px;left:8px;font-size:13px;padding:4px 9px}}
+@media(max-width:680px){#mapTip{margin:8px;font-size:13px;padding:4px 9px}}
 
-#geoLegend{position:absolute;right:12px;bottom:12px;z-index:2;margin:0;max-width:calc(100% - 24px);padding:5px 10px;background:rgba(255,255,255,.94);border:1px solid var(--rule);font:500 13px/1.4 var(--ui);color:var(--slate);text-align:right;pointer-events:none}
-@media(max-width:680px){#geoLegend{position:static;margin:6px 0 0;text-align:left;border:0;background:none;padding:0}}
+#geoLegend{margin:0 0 8px;text-align:right;font:500 13.5px/1.4 var(--ui);color:var(--slate)}
+@media(max-width:680px){#geoLegend{text-align:left}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:18px 0}.heroFigure{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:16px}}
 @media(max-width:680px){.grid.stats article,.grid.stats article+article{padding:12px 10px}}
 </style>
@@ -896,7 +897,7 @@ function panels(date,unit){
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
  <div class=subrow><select id=geoMode aria-label="Period type">${['half','annual','q1_pct','annual_out','half_out'].map((k,j)=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+t(['Kirim · yanvar–iyun|Кирим · январь–июнь|Приток · январь–июнь|Inflows · Jan–Jun','Kirim · yillik|Кирим · йиллик|Приток · год|Inflows · annual','Kirim ulushi · yanvar–mart|Кирим улуши · январь–март|Доля поступлений · январь–март|Jan–Mar · Share of inflows','Chiqim · yillik|Чиқим · йиллик|Отток · год|Outflows · annual','Chiqim · yanvar–iyun|Чиқим · январь–июнь|Отток · январь–июнь|Outflows · Jan–Jun'][j])+'</option>').join('')}</select><select id=geoYear aria-label="Year"></select></div></div>
- <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div id=world><svg viewBox="0 0 900 355" xmlns="http://www.w3.org/2000/svg">
+ <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world><svg viewBox="0 0 900 355" xmlns="http://www.w3.org/2000/svg">
 <path data-iso="FJ" d="M892,255 892,255 893,256 893,257 891,257 890,257 890,256 891,255 892,255ZM896,252 896,252 896,253 896,253 895,254 893,254 893,253 894,253 895,253 896,252 896,252Z"/>
 <path data-iso="TZ" d="M534,214 534,215 543,220 544,221 547,224 546,227 546,228 548,229 548,230 547,231 547,232 547,233 548,235 549,237 550,238 548,239 545,240 544,240 543,241 541,241 541,241 538,240 536,241 535,237 534,236 534,235 531,235 530,234 528,234 527,233 526,233 525,230 523,228 523,227 523,225 523,223 524,223 525,222 526,221 526,220 526,220 526,219 526,218 526,218 526,216 525,215 526,215 529,215 534,214Z"/>
 <path data-iso="EH" d="M429,143 429,144 428,144 428,148 420,148 420,154 418,154 417,156 418,159 408,159 408,160 408,159 408,159 413,159 414,158 415,157 416,153 419,151 420,147 421,147 422,145 424,145 425,145 426,145 427,145 428,145 428,143 429,143Z"/>
@@ -1074,7 +1075,7 @@ function panels(date,unit){
 <path data-iso="TT" d="M297,185 298,185 299,185 299,187 297,187 296,187 297,186 297,185Z"/>
 <path data-iso="SS" d="M526,203 524,202 524,201 522,201 521,201 521,201 519,201 518,199 517,198 516,197 515,196 514,195 512,193 512,193 511,192 509,191 510,190 511,190 511,188 512,187 514,186 514,187 516,188 516,189 517,188 519,188 519,189 522,189 522,188 523,188 523,187 524,186 526,188 528,188 529,186 530,185 530,183 530,182 531,182 531,182 532,182 532,184 532,185 534,186 534,187 534,188 534,189 534,190 534,191 533,191 532,193 533,193 535,194 535,195 536,196 538,198 536,200 534,201 533,203 531,203 529,203 527,203 526,203Z"/>
 </svg>
-</div><strong id=mapTip></strong><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div></div><div id=profile aria-live=polite></div></div>
+</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
  <div class=subrow id=geoLinks></div>
  </section>
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>

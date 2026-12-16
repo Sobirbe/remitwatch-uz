@@ -556,13 +556,14 @@ footer#sources{background:none;border-top:1px solid var(--rule);padding:22px 0 3
 footer#sources::after{left:0;right:auto;top:-1px;width:48px;height:4px;background:var(--lapis)}
 footer#sources aside,footer#sources .note{background:#F5F7FA;border-radius:0}
 
-.geoMap{position:relative}
-#mapTip{position:absolute;top:12px;left:12px;z-index:2;min-height:0;max-width:calc(100% - 24px);padding:6px 12px;background:rgba(255,255,255,.94);border:1px solid var(--rule);border-left:4px solid var(--lapis);font:600 15px/1.4 var(--ui);color:var(--ink);pointer-events:none}
+.geoMap{position:relative;display:grid;grid-template-areas:'legend' 'map';grid-template-columns:minmax(0,1fr)}
+#geoLegend{grid-area:legend}#world{grid-area:map;width:100%;justify-self:stretch;margin:0}
+#mapTip{position:relative;grid-area:map;align-self:start;justify-self:start;margin:12px;z-index:2;min-height:0;max-width:calc(100% - 24px);padding:6px 12px;background:rgba(255,255,255,.94);border:1px solid var(--rule);border-left:4px solid var(--lapis);font:600 15px/1.4 var(--ui);color:var(--ink);pointer-events:none}
 #mapTip:empty{display:none}
-@media(max-width:680px){#mapTip{top:8px;left:8px;font-size:13px;padding:4px 9px}}
+@media(max-width:680px){#mapTip{margin:8px;font-size:13px;padding:4px 9px}}
 
-#geoLegend{position:absolute;right:12px;bottom:12px;z-index:2;margin:0;max-width:calc(100% - 24px);padding:5px 10px;background:rgba(255,255,255,.94);border:1px solid var(--rule);font:500 13px/1.4 var(--ui);color:var(--slate);text-align:right;pointer-events:none}
-@media(max-width:680px){#geoLegend{position:static;margin:6px 0 0;text-align:left;border:0;background:none;padding:0}}
+#geoLegend{margin:0 0 8px;text-align:right;font:500 13.5px/1.4 var(--ui);color:var(--slate)}
+@media(max-width:680px){#geoLegend{text-align:left}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:18px 0}.heroFigure{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:16px}}
 @media(max-width:680px){.grid.stats article,.grid.stats article+article{padding:12px 10px}}
 </style>
@@ -717,7 +718,7 @@ function panels(date,unit){
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
  <div class=subrow><select id=geoMode aria-label="Period type">${['half','annual','q1_pct','annual_out','half_out'].map((k,j)=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+t(['Kirim · yanvar–iyun|Кирим · январь–июнь|Приток · январь–июнь|Inflows · Jan–Jun','Kirim · yillik|Кирим · йиллик|Приток · год|Inflows · annual','Kirim ulushi · yanvar–mart|Кирим улуши · январь–март|Доля поступлений · январь–март|Jan–Mar · Share of inflows','Chiqim · yillik|Чиқим · йиллик|Отток · год|Outflows · annual','Chiqim · yanvar–iyun|Чиқим · январь–июнь|Отток · январь–июнь|Outflows · Jan–Jun'][j])+'</option>').join('')}</select><select id=geoYear aria-label="Year"></select></div></div>
- <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div id=world>__WORLD__</div><strong id=mapTip></strong><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div></div><div id=profile aria-live=polite></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>__WORLD__</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
  <div class=subrow id=geoLinks></div>
  </section>
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
