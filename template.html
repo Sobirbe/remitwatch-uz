@@ -80,7 +80,7 @@ td{font-size:13px;overflow-wrap:anywhere}#countries{margin-top:26px}#history p,f
 .channels{height:20px;overflow:hidden;border-radius:3px;margin:3px 0 14px}
 .channels span{background:var(--channel-fill)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-#archiveMonths{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#archiveMonths{display:grid;gap:9px}
 .issue{background:#fcfaf5;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:15px;min-width:0}
 .issue b{font-size:21px}.issue span{color:var(--pine);font-size:13px}.issue span.minus{color:var(--claret)}
 .issue:hover{border-color:var(--claret)}.issue[aria-current]{border-color:var(--claret);background:#fff4f5}
@@ -94,7 +94,7 @@ nav{max-width:1280px;gap:15px}.tabs{gap:15px}.tabs a{font-size:13px}
 #trend p{margin:10px 0}.stats article{position:relative}.stats .spark{height:32px;margin:9px 0 0}
 #history .bar{background:var(--blue)}#history .bar:hover,#history .bar:focus{background:var(--claret)}
 @media(max-width:1090px){nav{grid-template-columns:1fr auto;gap:0;padding-top:6px}#lang{grid-column:2;grid-row:1}.tabs{grid-column:1/-1;grid-row:2;justify-content:start;gap:18px}.tabs a{padding:12px 0}:root{scroll-padding-top:105px}}
-@media(max-width:750px){.split,.signals{grid-template-columns:1fr;gap:12px}.signal{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:13px}.signal strong{margin:0;grid-column:1;grid-row:1}.signal b{font-size:25px;grid-row:2;grid-column:2}.signal p{grid-column:1/-1}.signal .tag{justify-self:end}.feature>div{padding:14px 9px}.feature b{font-size:clamp(18px,5vw,27px)}.feature small{font-size:12px}.feature>div{display:flex;flex-direction:column;justify-content:space-between;gap:5px}#archiveMonths{grid-template-columns:repeat(2,1fr)}.issue{padding:11px}.brief{padding:15px}.brief h1{font-size:26px}#profile{padding:14px}#plot{margin-left:31px}.axis{font-size:9px;right:calc(100% + 4px)}.rank{padding:9px 6px}.stats .spark{display:none}.subrow select{max-width:100%}.dialogtools{padding:9px}.dialogtools button{font-size:13px}.stats article{padding-inline:11px}}
+@media(max-width:750px){.split,.signals{grid-template-columns:1fr;gap:12px}.signal{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:13px}.signal strong{margin:0;grid-column:1;grid-row:1}.signal b{font-size:25px;grid-row:2;grid-column:2}.signal p{grid-column:1/-1}.signal .tag{justify-self:end}.feature>div{padding:14px 9px}.feature b{font-size:clamp(18px,5vw,27px)}.feature small{font-size:12px}.feature>div{display:flex;flex-direction:column;justify-content:space-between;gap:5px}.issue{padding:11px}.brief{padding:15px}.brief h1{font-size:26px}#profile{padding:14px}#plot{margin-left:31px}.axis{font-size:9px;right:calc(100% + 4px)}.rank{padding:9px 6px}.stats .spark{display:none}.subrow select{max-width:100%}.dialogtools{padding:9px}.dialogtools button{font-size:13px}.stats article{padding-inline:11px}}
 }
 @media print{.interactive,.axis,.spark:not(.brief .spark){display:none!important}body:has(dialog[open])>:not(dialog){display:none!important}body:has(dialog[open]),html:has(dialog[open]),dialog[open]{position:static!important;overflow:visible!important;max-height:none!important;height:auto!important;width:100%!important;border:none;margin:0}dialog::backdrop,.dialogtools{display:none}.brief{padding:0}.brief .spark{height:75px}.brief td{padding:4px}.brief a{border:none}}
 @media screen{
@@ -147,6 +147,13 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #mapTip{color:#105548}
 #geoNote{font-weight:650}
 .extra{margin:16px 0;padding:14px;border-radius:12px;background:#f5f7fa}
+.analysis-reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:16px 0}
+.analysis-reports>.extra{margin:0;min-width:0;max-height:none;overflow:visible}
+.analysis-reports>.extra>summary{position:static;margin:0;padding:8px 0;background:none}
+.analysis-reports #lab{margin:6px 0 0}
+.analysis-reports #lab .paths{grid-template-columns:1fr;gap:12px}
+#archiveMonths{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));margin-top:6px}
+@media(max-width:720px){.analysis-reports{grid-template-columns:1fr;gap:8px}}
 #trend .bar:not(.old){background:#147763}
 #trend .old{background:#527b99}
 #trend .group small{font-size:12px}
@@ -351,7 +358,8 @@ function track(){
  progress.style.width=(max>0?100*scrollY/max:0)+'%'
  up.hidden=scrollY<480
  const cutoff=document.querySelector('header').offsetHeight+45
- const section=scrollY>=max-2?'history':links.filter(([id])=>document.getElementById(id).getBoundingClientRect().top<=cutoff).at(-1)?.[0]||'overview'
+ let section=scrollY>=max-2?'history':links.filter(([id])=>document.getElementById(id).getBoundingClientRect().top<=cutoff).at(-1)?.[0]||'overview'
+ if(section==='archive'&&location.hash!=='#archive'&&archive.offsetTop===annualAnalysis.offsetTop)section='warnings'
  if(active===section)return
  active=section
  for(const el of tabs.children){
@@ -449,7 +457,13 @@ function panels(date,unit){
  <h2>${t('Tushum bo‘yicha ogohlantirishlar|Тушум бўйича огоҳлантиришлар|Сигналы снижения поступлений|Inflow alerts')}</h2>
  <div class=signals>${alerts.map(([value,period,label])=>'<div class=signal><span class="tag '+(value< -10?'high':'warn')+'">'+declineStatus(value)+'</span><strong>'+label+'</strong><b>'+percent(value)+'</b><p>'+period+' · '+comparison+'</p></div>').join('')}</div>
  </section>` : ''}
- <section class=interactive id=lab></section></div>
+ <div class=analysis-reports>
+ <details class="interactive extra" id=annualAnalysis><summary>${t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows')}</summary>
+ <section class=interactive id=lab></section></details>
+ <details class="interactive extra" id=archive><summary>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
+ <p class=fine>${t('Hisobotlar eng so‘nggi e’lon qilingan ma’lumotlar asosida tuzilgan.|Ҳисоботлар энг сўнгги эълон қилинган маълумотлар асосида тузилган.|Отчёты используют последние опубликованные данные.|Reports use the latest published data.')}</p>
+ <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></details>
+ </div></div>
  <div class=printonly id=tablePrint></div>
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
@@ -466,9 +480,6 @@ function panels(date,unit){
   return '<div class="channel-row" style="--channel-widths:'+widths+'"><strong>'+label+'</strong><div class=channel-values>'+values+'</div><div class=channels>'+segments+'</div></div>'
  }).join('')}
  </section>
- <section class=interactive id=archive><div class=sectionhead><h2>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Архив отчётов|Monthly reports')}</h2><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
- <p class=fine>${t('Hisobotlar eng so‘nggi e’lon qilingan ma’lumotlar asosida tuzilgan.|Ҳисоботлар энг сўнгги эълон қилинган маълумотлар асосида тузилган.|Отчёты используют последние опубликованные данные.|Reports use the latest published data.')}</p>
- <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></section>
  <section id=historicalTotals class=interactive><h2>${t('Yillik pul oqimlari|Йиллик пул оқимлари|Годовые потоки|Annual transfer flows')}</h2>
  <small>2014–2025 · ${unit} · CBU</small>
  ${table([['',...names],...Array.from({length:12},(_,j)=>{let y=2025-j,k=(y-2019)*12,v=y<2022?R.historic_in[y]:sum(m.slice(k,k+12)),o=R.historic_out[y];return [y,fmt(v),fmt(o),o==null?'—':'≈ '+fmt(v-o)]})])}
@@ -691,7 +702,7 @@ try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.get
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}
 draw()
 function openResearchPanel(){
- if(['#wdiPanel','#references'].includes(location.hash)){
+ if(['#archive','#wdiPanel','#references'].includes(location.hash)){
   const panel=document.getElementById(location.hash.slice(1))
   panel.open=true
   panel.scrollIntoView({behavior:'instant'})
@@ -699,7 +710,7 @@ function openResearchPanel(){
 }
 addEventListener('hashchange',openResearchPanel)
 document.addEventListener('click',event=>{
- const link=event.target.closest('a[href="#wdiPanel"],a[href="#references"]')
+ const link=event.target.closest('a[href="#archive"],a[href="#wdiPanel"],a[href="#references"]')
  if(link)document.getElementById(link.hash.slice(1)).open=true
 })
 if(['received','paid'].includes(viewParams.get('series'))&&['','#history'].includes(location.hash)){
