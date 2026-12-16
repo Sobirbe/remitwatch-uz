@@ -1,0 +1,104 @@
+"""Extend the 11 CBU daily archives. One official dated all-currency request per calendar day."""
+import csv
+import json
+import math
+import os
+import time
+import urllib.request
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+CURRENCIES = ('USD','RUB','EUR','GBP','JPY','KRW','KZT','CNY','TRY','AED','SAR')
+FIELDS = ('date','effective_date','nominal','quoted_rate','adjusted_rate')
+URL = 'https://cbu.uz/uz/arkhiv-kursov-valyut/json/all/{}/'
+UA = {'User-Agent': 'RemitWatchUZ/1.0 (+https://github.com/Sobirbe/remitwatch-uz)'}
+
+def path(code, data=Path('data')):
+    return data / ('rub_uzs_daily.csv' if code == 'RUB' else f'fx_history/{code}.csv')
+
+def read(code, data=Path('data')):
+    with path(code,data).open(newline='') as f:
+        rows = list(csv.DictReader(f))
+    last = ''
+    for row in rows:
+        day = date.fromisoformat(row['date'])
+        effective = date.fromisoformat(row['effective_date'])
+        nominal, quoted, adjusted = (float(row[k]) for k in FIELDS[2:])
+        expected = quoted if code == 'RUB' and effective.year < 1998 and nominal == 1000 else quoted / nominal
+        if row['date'] <= last or effective > day or not all(math.isfinite(v) and v > 0 for v in (nominal,quoted,adjusted)) or not math.isclose(adjusted,expected,rel_tol=1e-10):
+            raise ValueError(f'invalid {code} archive row {row}')
+        last = row['date']
+    if not rows:
+        raise ValueError(f'empty archive: {code}')
+    return rows
+
+def parse(payload, day):
+    if not isinstance(payload,list):
+        raise ValueError('CBU payload is not an array')
+    result = {}
+    for r in payload:
+        code = r.get('Ccy')
+        if code not in CURRENCIES:
+            continue
+        effective = datetime.strptime(r['Date'],'%d.%m.%Y').date()
+        nominal, rate = float(r['Nominal']), float(r['Rate'])
+        if code in result or effective > day or not all(math.isfinite(v) and v > 0 for v in (nominal,rate)):
+            raise ValueError(f'invalid CBU observation: {code} {day}')
+        adjusted = rate if code == 'RUB' and effective.year < 1998 and nominal == 1000 else rate / nominal
+        result[code] = dict(zip(FIELDS,(day.isoformat(),effective.isoformat(),nominal,rate,adjusted)))
+    if set(result) != set(CURRENCIES):
+        raise ValueError(f'missing CBU rates for {day}: {set(CURRENCIES)-set(result)}')
+    return result
+
+def fetch(day):
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(URL.format(day.isoformat()),headers=UA), timeout=25) as f:
+                return json.load(f)
+        except Exception:
+            if attempt == 2: raise
+            time.sleep(1+attempt)
+
+def extend(archives, today, get=fetch, limit=60, pause=.3):
+    last = {c:date.fromisoformat(rows[-1]['date']) for c,rows in archives.items()}
+    day = min(last.values()) + timedelta(days=1)
+    added = {c:[] for c in archives}
+    while day <= today and day <= min(last.values())+timedelta(days=limit):
+        try:
+            result = parse(get(day),day)
+            for code in archives:
+                if day <= last[code]: continue
+                prev = (added[code] or archives[code])[-1]
+                if result[code]['effective_date'] < prev['effective_date']:
+                    raise ValueError(f'out-of-order fixing {code} {day}')
+                if not .5 < result[code]['adjusted_rate']/float(prev['adjusted_rate']) < 1.5:
+                    raise ValueError(f'unusually large rate change {code} {day}')
+        except Exception as exc:
+            # Never skip an unavailable day; successful earlier days are retained and the next run retries.
+            print(f'::warning::CBU history sync stopped at {day}: {exc}')
+            break
+        for code in archives:
+            if day > last[code]: added[code].append(result[code])
+        day += timedelta(days=1)
+        time.sleep(pause)
+    return added
+
+def main():
+    archives = {c:read(c) for c in CURRENCIES}
+    today = datetime.now(ZoneInfo('Asia/Tashkent')).date()
+    added = extend(archives,today)
+    for code, rows in added.items():
+        if not rows: continue
+        p = path(code)
+        tmp = p.with_suffix('.tmp')
+        with tmp.open('w',newline='') as f:
+            w = csv.DictWriter(f,fieldnames=FIELDS,lineterminator='\n');w.writeheader();w.writerows(archives[code]+rows)
+        os.replace(tmp,p)
+    print('CBU histories:', ', '.join(f'{c} +{len(added[c])}, through {(added[c] or archives[c])[-1]["date"]}' for c in CURRENCIES))
+    # No silent success on a stale archive (but retain successful observations locally).
+    if any((added[c] or archives[c])[-1]['date'] < (today-timedelta(days=1)).isoformat() for c in CURRENCIES):
+        raise SystemExit('CBU exchange-rate archive is stale; retry the refresh.')
+
+if __name__ == '__main__':
+    main()

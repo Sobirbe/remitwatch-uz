@@ -331,7 +331,7 @@ with sync_playwright() as p:
   fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
   fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')
   assert fx_tab.locator('h1').inner_text()=='Historical exchange rates'
-  assert fx_tab.locator('#subtitle').inner_text()=='US dollar · USD/UZS' and fx_tab.locator('#rubFiles').is_hidden()
+  assert fx_tab.locator('#subtitle').inner_text()=='US dollar · USD/UZS' and fx_tab.locator('#rubFiles').is_visible()
   assert fx_tab.input_value('#fromDate')=='1994-07'
   assert fx_tab.input_value('#interval')=='monthly'
   assert fx_tab.locator('#published').get_attribute('datetime')>= '2026-12-15'
@@ -342,7 +342,7 @@ with sync_playwright() as p:
   with fx_tab.expect_download() as download:
    fx_tab.locator('#download').click()
   rows=Path(download.value.path()).read_text().splitlines()
-  assert rows[0]=='period,effective_date,uzs_per_usd'
+  assert rows[0]=='period,effective_date,uzs_per_usd_month_end,uzs_per_usd_average'
   assert [row.split(',')[0] for row in rows[1:]]==['1994-08','1994-09']
   fx_tab.select_option('#interval','daily')
   assert fx_tab.locator('#fromDate').get_attribute('type')=='date'
@@ -365,5 +365,18 @@ with sync_playwright() as p:
   assert fx_tab.locator('h1').inner_text()=='Tarixiy valyuta kurslari'
   assert fx_tab.locator('#subtitle').inner_text()=='Rossiya rubli · RUB/UZS'
   assert fx_tab.get_attribute('#home','href')=='../index.html?lang=UZ'
+  for code in ['EUR','GBP','JPY','KRW','KZT','CNY','TRY','AED','SAR']:
+   fx_tab.locator('#tab'+code).click()
+   assert 'cur='+code in fx_tab.url
+   assert code+'/UZS' in fx_tab.locator('#subtitle').inner_text()
+   assert fx_tab.locator('#plot path').count()==1
+   assert fx_tab.get_attribute('#rubDaily','href')==code.lower()+'_uzs_daily.csv'
+   fx_tab.select_option('#interval','average')
+   assert fx_tab.locator('#plot path').count()==1
+   fx_tab.select_option('#interval','daily')
+   assert fx_tab.locator('#plot path').count()==1
+   fx_tab.select_option('#interval','monthly')
+   assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
   fx_tab.close()
  b.close()
+

@@ -99,11 +99,9 @@ Every Monday the "RemitWatch data refresh" workflow runs scripts/cbu_quarterly.p
 ## Historical exchange rates (USD and RUB)
 
 `exchange-rates/` shows official CBU rates for the US dollar and, under a separate tab (`?cur=RUB`), the Russian ruble.
-The ruble archive (`data/rub_uzs_daily.csv`, every calendar day from 1 July 1994) was collected by Sobir Shukurov from the CBU rate archive.
-Rates before 1998 are converted at 1,000 old rubles = 1 new ruble. The daily data job runs `scripts/rub_sync.py`, which adds each new day.
-It stops on a missing day or on a move larger than 30%. `build.py` recomputes calendar-day monthly averages and month-end rates.
-It checks them against `data/rub_uzs_monthly_reference.csv` and publishes both CSVs for download.
-The analysis also reports inflows converted to rubles at month-end cross rates.
+The historical exchange-rate page covers USD, RUB, EUR, GBP, JPY, KRW, KZT, CNY, TRY, AED and SAR. Source: Central Bank of Uzbekistan's dated exchange-rate JSON archive. The supplied calendar-day series (through 2026-11-30) are stored in `data/fx_history/<CCY>.csv`; the existing complete RUB archive remains `data/rub_uzs_daily.csv`. USD's reviewed month-end observations are retained for incomplete historical months. Each currency offers month-end, complete-month average, published daily fixings and full calendar-day CSV downloads. Historical missing days remain missing rather than being interpolated; incomplete-month averages are blank. The current month-end series is provisional. Rates are normalized per one currency unit; pre-1998 RUB is expressed in new rubles (1,000 old = 1 new).
+The daily GitHub Actions data refresh runs `scripts/fx_history_sync.py`, which requests all currencies for each missing calendar date, validates the effective date and nominal, and retries from the first unavailable day. `scripts/fx_archive.py` rebuilds the page and downloadable CSVs. The existing daily workflow publishes the rebuilt site to Fly.io. A stale CBU history is reported as a failed refresh, not silently substituted with estimates.
+
 
 ## Model projection (Interactive statistics)
 
@@ -112,3 +110,4 @@ The analysis also reports inflows converted to rubles at month-end cross rates.
 ## Design
 
 The page follows an editorial layout in the manner of The Economist. Content sits in a single 1280px column with side margins on a white page. Headlines are set in serif and sections are separated by hairline rules. Each section opens with a short lapis bar, and there are no boxed cards. The colours keep the Samarkand identity: lapis (#192E53) for the brand and structure, tile cobalt (#2F5DA8) for inflows, pomegranate (#A32D48) for outflows and sky-tile blue (#5B9BD5) for highlights and projections. Piazzolla is used for headlines and the brand name, and Inter for body text, interface and figures. Both fonts are self-hosted under the SIL Open Font License (`static/fonts/`). The logo is an eight-pointed girih star with a rising line (`static/mark.svg`).
+

@@ -147,11 +147,64 @@ def rub_archive(output):
     }
 
 
+# Multi-currency archive: supplied calendar-day series, with the previously reviewed
+# USD month-end observations and the existing complete RUB calendar-day archive.
 def build_fx(directory):
+    from scripts.fx_history_sync import CURRENCIES, read
     output = directory / 'exchange-rates'
     output.mkdir(parents=True, exist_ok=True)
-    archive = load_archive()
-    archive['RUB'] = rub_archive(output)
-    data = json.dumps(archive, separators=(',', ':'))
+    archive = {}
+    usd_reviewed = {r['month']:r for r in read_csv(Path('data/usd_uzs_monthly.csv'))}
+    for code in CURRENCIES:
+        raw = read(code)
+        days = [[r['date'], r['effective_date'], float(r['adjusted_rate'])] for r in raw]
+        months = rub_monthly(days)
+        if code == 'RUB':
+            check_rub_reference(months)
+        daily_file = output / f'{code.lower()}_uzs_daily.csv'
+        monthly_file = output / f'{code.lower()}_uzs_monthly.csv'
+        with daily_file.open('w', newline='') as f:
+            w = csv.writer(f,lineterminator='\n')
+            w.writerow(['date','effective_date',f'uzs_per_{code.lower()}'])
+            w.writerows(days)
+        monthly, averages = [], []
+        fields = ['month','average','month_end','month_end_effective','observations','expected_days','complete']
+        with monthly_file.open('w',newline='') as f:
+            w = csv.DictWriter(f,fieldnames=fields,lineterminator='\n');w.writeheader()
+            for record in months:
+                r = {k:record[k] for k in fields}
+                month = r['month']
+                partial = month == days[-1][0][:7] and days[-1][0][-2:] != str(r['expected_days'])
+                if not r['complete']:
+                    # Historical incomplete monthly averages are omitted. A reviewed USD
+                    # month-end fixing can still be shown; the newest month is provisional.
+                    r['average'] = None
+                    if code == 'USD' and month in usd_reviewed:
+                        ref = usd_reviewed[month]
+                        r['month_end'] = float(ref['uzs_per_usd'])
+                        r['month_end_effective'] = ref['effective_date']
+                    elif not partial:
+                        r['month_end'] = r['month_end_effective'] = None
+                if r['average'] is not None:
+                    averages.append([month,r['month_end_effective'],round(r['average'],8),round(r['month_end'],8)])
+                if r['month_end'] is not None:
+                    monthly.append([month,r['month_end_effective'],round(r['month_end'],8),None if r['average'] is None else round(r['average'],8)])
+                w.writerow(r)
+        # Each published fixing is plotted once; the downloadable daily CSV retains every
+        # available calendar-day observation, including weekends and source gaps.
+        fixings = {}
+        for d,e,r in days:
+            if d == e: fixings[e] = [e,e,round(r,8)]
+        latest = [days[-1][1],days[-1][2]]
+        # Preserve already-reviewed recent USD observations until dated sync catches up.
+        if code == 'USD':
+            for r in read_csv(Path('data/usd_uzs_daily.csv')):
+                e, v = checked_rate(r['effective_date'],r['uzs_per_usd'])
+                if e > days[-1][0]: fixings[e] = [e,e,float(v)]
+                if e > latest[0]: latest = [e,float(v)]
+            if latest[0][:7] > monthly[-1][0]:
+                monthly.append([latest[0][:7],latest[0],latest[1],None])
+        archive[code] = {'monthly':monthly,'average':averages,'daily':[fixings[k] for k in sorted(fixings)],
+                         'latest':latest,'coverage':[days[0][0],days[-1][0]]}
     template = Path('fx-history.html').read_text()
-    (output / 'index.html').write_text(template.replace('__FX_ARCHIVE__', data), encoding='utf-8')
+    (output/'index.html').write_text(template.replace('__FX_ARCHIVE__',json.dumps(archive,separators=(',',':'))),encoding='utf-8')

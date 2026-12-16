@@ -40,12 +40,13 @@ jobs:
           python scripts/ticker.py
           python scripts/update_data.py check
           python scripts/test_rub_sync.py
-          python scripts/rub_sync.py
+          python scripts/test_fx_history_sync.py
+          python scripts/fx_history_sync.py
           pip install -q numpy scipy
           python build.py
       - id: save
         run: |
-          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/metadata.json site/data.json site/index.html
+          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates
           date -u >> "$GITHUB_STEP_SUMMARY"
           if git diff --cached --quiet; then
             echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"
@@ -291,3 +292,4 @@ jobs:
           git commit -m 'Review CBU monthly observation'
           git push -u origin HEAD
           gh pr create --base main --head "review/cbu-$GITHUB_RUN_ID" --title 'Review CBU monthly observation' --body 'Check release date, source, period and value in the data diff before merging.'
+
