@@ -19,7 +19,7 @@ const motion=(()=>{
  const selector='.stats,.signal,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,.brief'
  const seen=new WeakSet()
  function ink(el,routeOnly=false){
-  if(!el.isConnected||!enabled())return
+  if(!el.isConnected||!enabled()||el.closest('#profileHistory'))return
   const each=(sel,fn)=>el.querySelectorAll(sel).forEach(fn)
   if(el.matches('#plot,[data-year]')){
    const bars=el.matches('#plot')?[...el.querySelectorAll('.bar')]:[el]
