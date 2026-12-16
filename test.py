@@ -266,7 +266,7 @@ with sync_playwright() as p:
   assert tab.locator('#arrowEnd').get_attribute('markerWidth')=='16'
   assert tab.evaluate("getComputedStyle(document.querySelector('#macroTape b')).fontSize")=="17px"
   if width>=1020:
-   assert tab.evaluate("world.getBoundingClientRect().bottom<=rankings.getBoundingClientRect().top && rankings.getBoundingClientRect().right<=profile.getBoundingClientRect().left && Math.abs(rankings.getBoundingClientRect().height-profile.getBoundingClientRect().height)<2")
+   assert tab.evaluate("world.getBoundingClientRect().bottom<=rankings.getBoundingClientRect().top && rankings.getBoundingClientRect().right<=profile.getBoundingClientRect().left && Math.abs(rankings.getBoundingClientRect().top-profile.getBoundingClientRect().top)<2")
   assert tab.locator("#replayRoute").count()==0
   tab.emulate_media(reduced_motion='reduce')
   still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
