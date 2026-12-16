@@ -263,6 +263,12 @@ with sync_playwright() as p:
      assert report_tab.locator('#reportbox .report-chart').count()>0
      assert report_tab.locator('#reportbox .report-headline').inner_text()
      assert report_tab.locator('#reportbox .report-method').count()==count
+     if report_format!='forecast':
+      first_sheet=report_tab.locator('#reportbox .brief-sheet').first
+      assert first_sheet.locator('.report-callout,.report-takeaway').count()==0
+      removed={'EN':'Rank for this calendar month','RU':'Место среди значений этого месяца','CY':'Шу календарь ойи бўйича ўрин','UZ':'Shu kalendar oyi bo‘yicha o‘rin'}
+      assert removed[lang] not in first_sheet.inner_text()
+      assert first_sheet.locator('.report-method').count()==1
      assert not any(x in report_tab.locator('#reportbox').inner_text() for x in ['NaN','undefined','Infinity'])
      suffix='' if report_format=='executive' else '-'+report_format
      Path('site/reports').mkdir(exist_ok=True)

@@ -1013,8 +1013,7 @@ function executiveReport(k,date,unit,format="executive"){
  chart+='</svg>'
  const legend='<div class=report-legend><span><i style="background:'+color+'"></i>'+yr+'</span>'+(previous.length?'<span><i style="background:'+muted+'"></i>'+(yr-1)+'</span>':'')+'<span>'+unit+'</span></div>'
  const rbar=(name,v,max,col)=>'<div class=report-rbar><div><span>'+name+'</span><strong>'+money(v)+'</strong></div><div class=report-track><i style="width:'+Math.max(0,100*v/(max||1))+'%;background:'+col+'"></i></div></div>'
- const flows=out!=null?rbar(T('Kirim','Кирим','Приток','Inflows'),ytd,Math.max(ytd,out),color)+rbar(T('Chiqim','Чиқим','Отток','Outflows'),out,Math.max(ytd,out),'#7194b3')+
-  '<p class=report-callout>'+T('Sof saldo','Соф сальдо','Чистое сальдо','Net balance')+': <b>≈ '+money(ytd-out)+'</b> · '+T('Chiqim yaxlitlangan.','Чиқим яхлитланган.','Отток округлён.','Outflows are rounded.')+'</p>':
+ const flows=out!=null?rbar(T('Kirim','Кирим','Приток','Inflows'),ytd,Math.max(ytd,out),color)+rbar(T('Chiqim','Чиқим','Отток','Outflows'),out,Math.max(ytd,out),'#7194b3'):
   (prior!=null?rbar(String(yr),ytd,Math.max(ytd,prior),color)+rbar(String(yr-1),prior,Math.max(ytd,prior),muted):rbar(String(yr),ytd,ytd,color))+
   '<p class=report-note>'+T('Tanlangan davr uchun chiqim e’lon qilinmagan.','Танланган давр учун чиқим эълон қилинмаган.','Отток за выбранный период не опубликован.','Outflows were not published for this exact period.')+'</p>'
  // Show the latest available country breakdown whose period ends by the selected month.
@@ -1059,9 +1058,6 @@ function executiveReport(k,date,unit,format="executive"){
  const flowHead=out!=null?T('Sof kirim','Соф кирим','Чистый приток','Net inflows')+' ≈ '+money(ytd-out):T('Yil boshidan kirim','Йил бошидан кирим','Приток с начала года','Year-to-date inflows')+' '+money(ytd)
  const deltaHead=ytdChange==null?flowHead:T('Yil boshidan kirim','Йил бошидан кирим','Приток с начала года','Year-to-date inflows')+' '+rate(ytdChange)
  const absChange=chg!=null?m[k]-m[k-12]:null
- const from2019=T('2019-yildan beri','2019 йилдан бери','С 2019 года','Since 2019')
- const sameMonths=m.filter((v,j)=>j<=k&&j%12===k%12),rank=1+sameMonths.filter(v=>v>m[k]).length
- const rankText=T('Shu kalendar oyi bo‘yicha o‘rin','Шу календарь ойи бўйича ўрин','Место среди значений этого месяца','Rank for this calendar month')+': '+rank+' / '+sameMonths.length+' · '+from2019
  const definition=T('CBU transchegaraviy o‘tkazmalari BPM6 shaxsiy pul o‘tkazmalariga teng emas. USD qiymati kurs ta’sirini ham aks ettiradi. Ma’lumotlar qayta ko‘rib chiqilishi mumkin.','CBU трансчегаравий ўтказмалари BPM6 шахсий пул ўтказмаларига тенг эмас. USD қиймати курс таъсирини ҳам акс эттиради. Маълумотлар қайта кўриб чиқилиши мумкин.','Трансграничные переводы ЦБ не равны личным переводам по BPM6. На долларовые суммы влияют курсы валют. Данные могут пересматриваться.','CBU cross-border transfers differ from BPM6 personal remittances. USD changes include exchange-rate effects. Figures may be revised.')
  const cite=T('Iqtibos','Иқтибос','Цитирование','Suggested citation')+': RemitWatch UZ · '+label+' · '+month+' · https://remitwatch-uz.fly.dev/?report='+monthID(k)+'&amp;format='+format+'&amp;lang='+lang.value
  const warnings=missingRussia?T('Rossiya summasi bu davr uchun e’lon qilinmagan; reyting to‘liq emas.','Россия суммаси бу давр учун эълон қилинмаган; рейтинг тўлиқ эмас.','Сумма по России за этот период не опубликована; рейтинг неполный.','Russia’s amount was not reported for this period; the ranking is incomplete.'):''
@@ -1114,10 +1110,11 @@ function executiveReport(k,date,unit,format="executive"){
  // The default brief contains two decision-oriented pages, not a dashboard screenshot.
  const p1=sheet(1,'<div class=report-date>'+month+'</div><h1 class=report-headline>'+headline+'</h1><p class=report-deck>'+ytdText+'</p>'+
   '<div class=report-kpis>'+card(T('Oylik kirim','Ойлик кирим','Приток за месяц','Monthly inflows'),value(m[k]),unit)+card(T('Yillik o‘zgarish','Йиллик ўзгариш','Год к году','Year on year'),rate(chg),absChange!=null?fmtSigned(absChange)+' '+unit:'—')+card(T('Yil boshidan','Йил бошидан','С начала года','Year to date'),value(ytd),unit+' · '+rate(ytdChange))+'</div>'+
-  sec(deltaHead,legend+chart+note(rankText))+
+  sec(deltaHead,legend+chart)+
   sec(flowHead,note(period)+flows)+
-  (shockNotes(documentedShocks('monthly',null,[{id:monthID(k),change:chg}]))||('<div class=report-takeaway><strong>'+T('Kuzatish uchun','Кузатиш учун','На что обратить внимание','Watch point')+'</strong> '+(shareText||T('Kirim va chiqimning bir xil davrlarini taqqoslang.','Кирим ва чиқимнинг бир хил даврларини таққосланг.','Сопоставляйте приток и отток за одинаковые периоды.','Evaluate inflows and outflows over matching periods.'))+'</div>')),
-  smallMethod(T('Oylik kirim va bir xil davrdagi yillik taqqoslash.','Ойлик кирим ва бир хил даврдаги йиллик таққослаш.','Месячный приток и сопоставление одинаковых периодов.','Monthly inflows; year-on-year comparisons use matching periods.')))
+  shockNotes(documentedShocks('monthly',null,[{id:monthID(k),change:chg}])),
+  smallMethod(T('Oylik kirim va bir xil davrdagi yillik taqqoslash.','Ойлик кирим ва бир хил даврдаги йиллик таққослаш.','Месячный приток и сопоставление одинаковых периодов.','Monthly inflows; year-on-year comparisons use matching periods.')+(out!=null?' '+T('Chiqim yaxlitlangan.','Чиқим яхлитланган.','Отток округлён.','Outflows are rounded.') :'')))
+
  const p2=sheet(2,title(ranked.length?T('E’lon qilingan summalar orasida '+country(ranked[0][0])+' yetakchi','Эълон қилинган суммалар орасида '+country(ranked[0][0])+' етакчи','Среди опубликованных сумм лидирует '+country(ranked[0][0]),country(ranked[0][0])+' leads among published amounts'):T('Pul o‘tkazmalari geografiyasi','Пул ўтказмалари географияси','География переводов','The geography of transfers'),geoPeriod+' · '+T('Eng so‘nggi mavjud davr, tanlangan oygacha','Энг сўнгги мавжуд давр, танланган ойгача','Последний доступный период до выбранного месяца','Latest available period ending by the selected month'))+
   sec(T('E’lon qilingan eng katta summalar','Эълон қилинган энг катта суммалар','Наибольшие опубликованные суммы','Largest reported country amounts'),'<div class=report-country-bars>'+geoBars+'</div>'+note(warnings||T('Faqat summasi e’lon qilingan mamlakatlar.','Фақат суммаси эълон қилинган мамлакатлар.','Только страны с опубликованными суммами.','Only countries with published amounts are shown.')))+
   (shareText?sec(T('Rossiya ulushi: I chorakdagi taqqoslash','Россия улуши: I чоракдаги таққослаш','Доля России: сравнение I квартала','Russia’s share: like-for-like Q1 comparison'),
