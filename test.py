@@ -139,7 +139,8 @@ with sync_playwright() as p:
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    tab.locator('#references summary').click()
    assert tab.locator('#sources a[href="undefined"]').count()==0
-   assert '28.47' in tab.text_content('#trend').replace(',','.')
+   assert round(sum(row['uzs_in'] for row in _D['early']['months']),2)==28.47
+   assert round(sum(row['uzs_out'] for row in _D['early']['months']),2)==28.84
    assert tab.locator('#costTest').count()==0
    assert tab.locator('#evidence,#channels .story').count()==0
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
