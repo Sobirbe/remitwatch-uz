@@ -29,6 +29,7 @@ data['coverage']=validate(json.load(open('data/coverage.json')),series,data['sou
 data['meta']=json.load(open('data/metadata.json'))
 data['rates']=json.load(open('data/fx_rates_latest.json'))
 data['commit']=os.getenv('BUILD_SHA','')[:10]
+data['uzs']={r['month']:float(r['uzs_per_usd']) for r in csv.DictReader(open('data/usd_uzs_monthly.csv')) if r['month']>='2018-01'}
 m=data['months']=[r['usd_million'] for r in series]
 assert len(m)>=93 and all(type(v)==int and v>0 for v in m)
 assert sum(data['channels'])==100
@@ -89,7 +90,7 @@ data['history_csv']=(p/'annual-coverage.csv').read_text()
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
-(p/'index.html').write_text(Path('template.html').read_text().replace('__TICKER__',ticker).replace('__MOTION__',Path('motion.js').read_text()).replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__REGIONAL_MAP__',Path('uzbekistan-regions.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
+(p/'index.html').write_text(Path('template.html').read_text().replace('__TICKER__',ticker).replace('__MOTION__',Path('motion.js').read_text()).replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__REGIONAL_MAP__',Path('uzbekistan-regions.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__ANALYSIS__',Path('analysis.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
 
 from scripts.fx_archive import build_fx
 

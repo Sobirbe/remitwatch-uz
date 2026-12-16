@@ -330,6 +330,13 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 .conceptNote{font-size:14px;line-height:1.5;background:#fff8e8;border-left:3px solid #c48c30;padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
 
 .conceptNote b{font:inherit;font-weight:700;display:inline;margin:0;color:inherit}
+#analysis .row{align-items:center}#analysis h2{margin:0}
+.analysisBadge{font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;background:#e5f3ef;color:#0d5c4e}
+.analysisBadge.slow{background:#fff4df;color:#7a4a12}.analysisBadge.down{background:#fbe9ec;color:#8c2238}
+.analysisGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin-top:12px}
+.analysisBlock{background:#f8fafb;border:1px solid #dde7ea;border-radius:10px;padding:14px 18px;margin:0}
+.analysisBlock h3{margin:0 0 8px;font-size:17px;color:#063c6c}.analysisBlock ul{margin:0;padding-left:18px}.analysisBlock li{margin:5px 0;line-height:1.5}
+.analysisBlock p{margin:6px 0;line-height:1.5}.analysisBlock svg{width:100%;height:70px;margin-top:6px}
 /* use wide screens: one content width for all sections */
 main,nav{max-width:1440px}
 .welcome p,.story,#sources p{max-width:110ch}
@@ -348,9 +355,9 @@ let i=m.length-1
 function country(c){if(R.names[c])return R.names[c][lang.selectedIndex];if(lang.value==='UZ')return ({RU:'Rossiya',US:'AQSH',KR:'Janubiy Koreya',EU:'Yevropa Ittifoqi',GB:'Buyuk Britaniya',TR:'Turkiya',KZ:'Qozog‘iston'})[c];return lang.value=='CY'?({RU:'Россия',US:'АҚШ',KR:'Жанубий Корея',EU:'Европа Иттифоқи',GB:'Буюк Британия',TR:'Туркия',KZ:'Қозоғистон'})[c]:new Intl.DisplayNames([document.documentElement.lang],{type:'region'}).of(c)}
 const links=[
  ['overview','Bosh sahifa|Бош саҳифа|Главная|Home'],
+ ['analysis','Tahlil|Таҳлил|Анализ|Analysis'],
  ['trend','Pul oqimlari|Пул оқимлари|Переводы|Money flows'],
  ['countries','Mamlakatlar|Мамлакатлар|Страны|Countries'],
- ['warnings','Tahlil|Таҳлил|Анализ|Analysis'],
  ['archive','Hisobotlar|Ҳисоботлар|Отчёты|Reports'],
  ['history','Ma’lumotlar|Маълумотлар|Данные|Data']
 
@@ -369,7 +376,6 @@ function track(){
  up.hidden=scrollY<480
  const cutoff=document.querySelector('header').offsetHeight+45
  let section=scrollY>=max-2?'history':links.filter(([id])=>document.getElementById(id).getBoundingClientRect().top<=cutoff).at(-1)?.[0]||'overview'
- if(section==='archive'&&location.hash!=='#archive'&&archive.offsetTop===annualAnalysis.offsetTop)section='warnings'
  if(active===section)return
  active=section
  for(const el of tabs.children){
@@ -590,6 +596,7 @@ function wire(date,unit){
 
 __LAB__
 __OVERVIEW__
+__ANALYSIS__
 __MOTION__
 __EXPLORER__
 function visitorGuide(){
@@ -643,6 +650,7 @@ app.innerHTML=`<div id=overview></div>
 <div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div></div>
 ${headline(a,b,yr,months,date)}
 ${visitorGuide()}
+${analysis(date,months)}
 <section id=trend><div class=row><h2>${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</h2>
 <label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label></div><output id=tip>${unit}</output>
 <div id=plot>${m.slice(trendStart,trendEnd).map((value,j)=>{

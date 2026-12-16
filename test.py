@@ -235,7 +235,7 @@ with sync_playwright() as p:
   tab.locator('#viewTable summary').click()
   tab.locator('#explorer th button').first.click()
   assert tab.evaluate(still)
-  for link in ['trend','countries','warnings','archive','history','overview']:
+  for link in ['analysis','trend','countries','archive','history','overview']:
    tab.locator(f'.tabs a[href="#{link}"]').click(timeout=3000)
    tab.locator(f'.tabs a[aria-current][href="#{link}"]').wait_for(timeout=2000)
   tab.locator('#prev').click()
