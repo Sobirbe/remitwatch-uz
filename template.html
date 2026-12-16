@@ -566,6 +566,62 @@ footer#sources aside,footer#sources .note{background:#F5F7FA;border-radius:0}
 @media(max-width:680px){#geoLegend{text-align:left}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:18px 0}.heroFigure{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:16px}}
 @media(max-width:680px){.grid.stats article,.grid.stats article+article{padding:12px 10px}}
+
+/* ---- Front page after The Economist: masthead row, section bar, story grid that fits one screen; larger type; no inner scroll boxes ---- */
+body{font-size:17.5px}
+/* masthead: brand left, language right; sections on their own ruled row */
+nav{grid-template-columns:minmax(0,1fr) auto!important;column-gap:20px;padding-top:12px;min-height:0}
+nav .brand{font-size:30px}
+nav .brand svg.mark{width:46px;height:46px;flex-shrink:0}
+.tabs{grid-row:2!important;grid-column:1/-1!important;justify-content:flex-start!important;gap:clamp(18px,2.4vw,34px)!important;margin-top:12px;border-top:1px solid var(--rule)}
+.tabs a{font:500 17px/1.3 var(--ui);color:var(--ink);padding:11px 0 10px}
+.tabs a[aria-current]{color:var(--lapis);box-shadow:inset 0 -3px var(--lapis);border-bottom:0}
+/* front grid: lead | middle | rail, split by hairlines */
+.hero{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(250px,.8fr)!important;grid-template-areas:"lead mid rail" "lead mid links";grid-template-rows:auto 1fr;gap:0!important;align-items:start!important;padding:20px 0 22px!important;border-bottom:1px solid var(--ink)!important}
+.hero::before{display:none}
+.heroFigure{grid-area:lead;border:0!important;padding:0 28px 0 0!important;display:block!important}
+.frontMid{grid-area:mid;border-left:1px solid var(--rule);padding:0 28px;align-self:stretch}
+.heroText{grid-area:rail;border-left:1px solid var(--ink);padding:0 0 0 24px;align-self:stretch}
+.hero .overviewActions{grid-area:links;border-left:1px solid var(--ink);padding:14px 0 0 24px;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:0;align-self:stretch}
+.hero .overviewActions a{border:0;border-top:1px solid var(--rule);border-radius:0;background:none;padding:10px 0;font:600 16px/1.35 var(--ui);color:var(--ink);text-align:left;justify-content:flex-start;min-height:0}
+.hero .overviewActions a::before{content:'→\00a0';color:var(--turq);font-weight:700}
+.hero .overviewActions a:hover{color:var(--lapis);text-decoration:underline}
+/* lead story */
+.hero .controls{margin:0 0 12px}
+.leadChart{margin:0 0 10px;padding:12px 12px 6px;background:#F3F5F8}
+.leadChart svg{display:block;width:100%;height:auto}
+.leadChart text{font:600 11px var(--ui);fill:var(--slate)}
+.leadChart figcaption{font:500 13px var(--ui);color:var(--slate);margin-top:4px}
+.hero .monthlyLead{display:block}
+.hero .monthlyLead h2{font:600 15px/1.3 var(--ui)!important;color:var(--turq)!important;margin:6px 0 2px!important}
+.hero .monthlyAmount{font-size:17px}
+.hero .monthlyAmount strong{display:inline!important;font:600 clamp(44px,4.2vw,60px)/1.05 var(--serif-head)!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-right:8px!important;word-spacing:.12em!important}
+.hero .monthlyChanges{margin:8px 0 0}
+.hero .monthlyChanges span{flex-direction:row!important;align-items:baseline;gap:8px!important;font-size:17px}
+/* middle column: stories split by hairlines */
+.frontMid .range{margin:0 0 10px;color:var(--turq);font:600 15px var(--ui)}
+.frontMid .grid.stats{display:grid;grid-template-columns:1fr 1fr;border-top:0;border-bottom:1px solid var(--rule)}
+.frontMid .grid.stats article{padding:8px 12px 12px 0!important;box-shadow:none!important;border-top:1px solid var(--rule)!important}
+.frontMid .grid.stats article:nth-child(even){padding-left:14px!important;box-shadow:inset 1px 0 var(--rule)!important}
+.frontMid .grid.stats article b{font:600 clamp(28px,2.4vw,36px)/1.1 var(--serif-head)!important;letter-spacing:-.01em!important}
+.frontMid .context{display:block!important;border:0!important;padding:14px 0 0!important;margin:0!important}
+.frontMid .context .contextPeriod{display:block;color:var(--turq);font:600 15px var(--ui)}
+.frontMid .context .contextAmount strong{font:600 30px/1.15 var(--serif-head)!important;word-spacing:.1em}
+.frontMid .grid.stats article b{word-spacing:.1em}
+.frontMid .context .contextComparison{font:400 17px/1.45 var(--serif-head);margin-top:4px}
+/* rail: the site's own title as the brief */
+.hero h1{font:700 24px/1.2 var(--ui)!important;letter-spacing:-.015em!important;margin:0 0 10px!important;color:var(--ink)!important}
+.hero .welcome{font:400 17px/1.5 var(--serif-head)!important;color:var(--ink)!important}
+/* larger reading type; analysis set like articles */
+.analysisBlock p,.analysisBlock li{font:400 18px/1.55 var(--serif-head)}
+.analysisBlock h3{font-size:21px}
+section p,section li{font-size:17px}
+.fine{font-size:15px}
+/* nothing scrolls inside a box */
+#rankings,#profile{height:auto!important;max-height:none!important;overflow:visible!important}
+.scrollData{max-height:none!important;overflow-y:visible!important}
+@media(max-width:1100px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-areas:"lead mid" "rail links"}.heroText,.hero .overviewActions{border-left:0;border-top:1px solid var(--ink);padding:16px 0 0;margin-top:20px}.hero .overviewActions{padding-left:24px;border-left:1px solid var(--rule)}}
+@media(max-width:720px){.hero{grid-template-columns:1fr!important;grid-template-areas:"rail" "lead" "mid" "links"}.heroText{border-top:0!important;margin:0 0 16px!important;padding:0!important}.hero h1{font-size:23px!important}.heroFigure{padding:0!important}.frontMid{border-left:0;border-top:1px solid var(--rule);padding:14px 0 0;margin-top:16px}.hero .overviewActions{padding-left:0;border-left:0}nav .brand{font-size:21px}nav .brand svg.mark{width:30px;height:30px}.tabs a{font-size:15.5px}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">

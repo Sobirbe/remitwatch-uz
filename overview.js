@@ -14,20 +14,27 @@ function headline(a,b,yr,months,date){
  const latestBrief='?report='+monthID(m.length-1)+'&amp;lang='+lang.value+'#archive'
  const released=d.series[i].release_date
  const releaseDate=released?'<span>'+t('Nashr sanasi|Нашр санаси|Дата публикации|Release date')+' · '+released+'</span>':''
- return '<section class="monthlyLead" aria-labelledby="monthlyTitle"><h2 id="monthlyTitle">'+
+ // Last 12 months as the lead story's picture: the selected month in lapis, the rest in cobalt.
+ const short=months.map((x,j)=>months.some((y,q)=>q!==j&&y.slice(0,3)===x.slice(0,3))?x.slice(0,4):x.slice(0,3))
+ const k0=Math.max(0,i-11),vals=m.slice(k0,i+1),top=Math.max(...vals)*1.08,W=480,H=150,bw=W/12
+ const bars=vals.map((v,j)=>{const h=Math.round(v/top*(H-22)),x=Math.round(j*bw+3),k=k0+j
+  return '<rect x="'+x+'" y="'+(H-18-h)+'" width="'+Math.round(bw-6)+'" height="'+h+'" fill="'+(k===i?'#192E53':'#2F5DA8')+'" opacity="'+(k===i?1:.8)+'"><title>'+date(k)+' · '+fmt(v)+'</title></rect>'+
+   '<text x="'+Math.round(j*bw+bw/2)+'" y="'+(H-3)+'" text-anchor="middle">'+short[k%12]+'</text>'}).join('')
+ const leadChart='<figure class=leadChart><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t('So‘nggi 12 oy tushumi|Сўнгги 12 ой тушуми|Поступления за 12 месяцев|Inflows over the last 12 months')+'">'+bars+'</svg><figcaption>'+date(k0)+' – '+date(i)+' · '+monthUnit+'</figcaption></figure>'
+ return leadChart+'<section class="monthlyLead" aria-labelledby="monthlyTitle"><h2 id="monthlyTitle">'+
  t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i)+'</h2>'+
  '<div class="monthlyAmount"><strong>'+fmt(m[i])+'</strong> <span>'+monthUnit+'</span></div>'+
  '<div class="monthlyChanges">'+monthlyComparison+'</div>'+
- (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section></div></div>'+
+ (releaseDate?'<div class=fine>'+releaseDate+'</div>':'')+'</section></div><div class=frontMid>'+
  '<div class=range>'+t('Yil boshidan|Йил бошидан|С начала года|Year to date')+' · '+range+'</div><div class="grid stats">'+
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn+' · '+t('Markaziy bank yaxlitlagan|Марказий банк яхлитлаган|округлено ЦБ|rounded by the CBU'))+
  card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn+' · '+t('kirim − chiqim|кирим − чиқим|приток − отток|inflows − outflows'))+
  card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
  insight(date)+
- '<div class="overviewActions"><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
+ '</div><div class="overviewActions"><a href="#analysis">'+t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')+'</a><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
  '<a href="#countries">'+t('Mamlakatlarni ko‘rish|Мамлакатларни кўриш|Переводы по странам|Explore countries')+'</a>'+
- '<a href="'+latestBrief+'">'+t('So‘nggi oylik hisobot|Сўнгги ойлик ҳисобот|Последний месячный отчёт|Read the latest brief')+'</a></div>'
+ '<a href="'+latestBrief+'">'+t('So‘nggi oylik hisobot|Сўнгги ойлик ҳисобот|Последний месячный отчёт|Read the latest brief')+'</a><a href="#history">'+t('Interaktiv statistika va prognoz|Интерактив статистика ва прогноз|Интерактивная статистика и прогноз|Interactive statistics and projection')+'</a></div></div>'
 
 }
 function worldView(now,share,unit,geo){

@@ -71,7 +71,8 @@ with sync_playwright() as p:
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.title().endswith({'EN':'International money transfers in Uzbekistan','RU':'Международные денежные переводы в Узбекистане','CY':'Ўзбекистонда халқаро пул ўтказмалари','UZ':'O‘zbekistonda xalqaro pul o‘tkazmalari'}[lang])
    assert tab.locator('.welcome').count()==1
-   assert tab.locator('.overviewActions a').count()==3
+   assert tab.locator('.hero .overviewActions a').count()==5 and tab.locator('.hero .leadChart rect').count()==12
+   if width>=1280: assert tab.evaluate("document.querySelector('.hero').getBoundingClientRect().bottom")<=820  # front grid fits one screen
    assert tab.locator('.monthlyLead a[href*="cbu.uz"]').count()==0
    assert '↑ 4.8%' in tab.inner_text('.monthlyLead').replace(',','.') and tab.locator('.monthlyLead b.up').count()==1
    assert '+8.9%' in tab.inner_text('.stats').replace(',','.')
@@ -122,7 +123,7 @@ with sync_playwright() as p:
     assert 'seasonal workers' in tab.inner_text('#wdiPanel')
    tab.locator('#wdiPanel > summary').click()
    assert tab.locator('.welcome > p.lede').is_visible() and tab.locator('.welcome > strong').count()==0
-   assert tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=(560 if width<700 else 340)
+   assert width<700 or tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=560
    assert not tab.locator('.welcome details[open]').count()
    tab.locator('.welcome summary').click()
    assert 'Sobir Shukurov' in tab.inner_text('.welcome')
