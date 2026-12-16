@@ -622,6 +622,52 @@ section p,section li{font-size:17px}
 .scrollData{max-height:none!important;overflow-y:visible!important}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-areas:"lead mid" "rail links"}.heroText,.hero .overviewActions{border-left:0;border-top:1px solid var(--ink);padding:16px 0 0;margin-top:20px}.hero .overviewActions{padding-left:24px;border-left:1px solid var(--rule)}}
 @media(max-width:720px){.hero{grid-template-columns:1fr!important;grid-template-areas:"rail" "lead" "mid" "links"}.heroText{border-top:0!important;margin:0 0 16px!important;padding:0!important}.hero h1{font-size:23px!important}.heroFigure{padding:0!important}.frontMid{border-left:0;border-top:1px solid var(--rule);padding:14px 0 0;margin-top:16px}.hero .overviewActions{padding-left:0;border-left:0}nav .brand{font-size:21px}nav .brand svg.mark{width:30px;height:30px}.tabs a{font-size:15.5px}}
+
+/* ---- Type scale matched to The Economist: nothing under 15px; serif headlines and standfirsts at reading size ---- */
+body{font-size:19px;line-height:1.5}
+.tabs a{font-size:18px!important}
+nav .brand{font-size:32px}
+h2{font-size:clamp(28px,2.6vw,36px)!important}
+h3,.analysisBlock h3{font-size:clamp(22px,1.8vw,25px)!important}
+/* front grid */
+.hero h1{font-size:clamp(26px,2.2vw,31px)!important}
+.hero .welcome,.hero .welcome p{font-size:19px!important;line-height:1.45!important}
+.hero .welcome summary{font-size:17px!important}
+.hero .overviewActions a{font-size:18px!important;padding:12px 0!important}
+.hero .monthlyLead h2,.frontMid .range,.frontMid .context .contextPeriod{font-size:16px!important}
+.hero .monthlyAmount,.hero .monthlyAmount span,.hero .monthlyChanges span{font-size:19px!important}
+.hero .monthlyAmount strong{font-size:clamp(52px,4.6vw,68px)!important}
+.hero .monthlyChanges b{font-size:21px!important}
+.frontMid .grid.stats article{font-size:16px}
+.frontMid .grid.stats article b{font-size:clamp(32px,2.7vw,40px)!important}
+.grid.stats small{font-size:15px!important}
+.frontMid .context .contextAmount strong{font-size:34px!important}
+.frontMid .context .contextAmount{font-size:19px}
+.frontMid .context .contextComparison{font-size:19px!important}
+.leadChart text{font-size:13px!important}.leadChart figcaption{font-size:15px!important}
+.hero .controls select,.hero .controls button{font-size:17px}
+/* reading text */
+.analysisBlock p,.analysisBlock li{font-size:19px!important;line-height:1.55!important}
+section p,section li{font-size:18px}
+.fine,.analysisBlock .fine{font-size:16px!important}
+small{font-size:15px}
+/* lists, tables, controls */
+.rank{font-size:17px!important}.rank b,.rank strong{font-size:19px}
+#profile td,#profile th,#explorer td,#explorer th,table td,table th{font-size:16px!important}
+#profile h3{font-size:26px!important}
+label,#explorer label{font-size:15px!important}
+select,button,input{font-size:16px}
+#explorer select{font-size:16px!important}
+details summary{font-size:17px!important}
+.analysis-reports details.extra>summary{font-size:22px!important}
+#trend .axis,.axis{font-size:13px!important}
+#curve text{font-size:13px}
+#probe,output{font-size:17px!important}
+#projInfo{font-size:17px!important}
+#geoLegend,#mapTip{font-size:16px!important}
+footer#sources{font-size:18px}
+html{scroll-padding-top:172px!important}
+@media(max-width:720px){html{scroll-padding-top:128px!important}body{font-size:17.5px}.tabs a{font-size:16px!important}nav .brand{font-size:22px}.hero .monthlyAmount strong{font-size:52px!important}.frontMid .grid.stats article b{font-size:30px!important}.analysisBlock p,.analysisBlock li{font-size:18px!important}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">

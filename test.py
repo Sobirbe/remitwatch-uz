@@ -123,7 +123,7 @@ with sync_playwright() as p:
     assert 'seasonal workers' in tab.inner_text('#wdiPanel')
    tab.locator('#wdiPanel > summary').click()
    assert tab.locator('.welcome > p.lede').is_visible() and tab.locator('.welcome > strong').count()==0
-   assert width<700 or tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=560
+   assert width<700 or tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=660
    assert not tab.locator('.welcome details[open]').count()
    tab.locator('.welcome summary').click()
    assert 'Sobir Shukurov' in tab.inner_text('.welcome')
