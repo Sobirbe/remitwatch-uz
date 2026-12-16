@@ -11,6 +11,8 @@ with sync_playwright() as p:
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
   assert tab.locator('.macroSet:first-child>span').count()==7
+  assert not tab.locator('#viewTable table').is_visible()
+  assert tab.locator('#saveRows').is_visible()
   assert tab.locator('#seriesPick option').count()==5
   tab.locator('#seriesMore').click()
   assert tab.locator('#seriesPick optgroup').count()==4
@@ -220,6 +222,7 @@ with sync_playwright() as p:
     getComputedStyle(document.querySelector('#world .chosen')).transitionDuration==='0s'"""
   tab.wait_for_function(still,timeout=5000)
   assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
+  tab.locator('#viewTable summary').click()
   tab.locator('#explorer th button').first.click()
   assert tab.evaluate(still)
   for link in ['trend','countries','warnings','archive','history','overview']:
@@ -251,6 +254,7 @@ with sync_playwright() as p:
   tab.select_option('#graphMode','pp')
   tab.locator('#rangeFrom').select_option(label='2020')
   tab.locator('#rangeTo').select_option(label='2026')
+  tab.locator('#viewTable summary').click()
   tab.locator('#explorer th button').nth(3).click()
   tab.evaluate("""Object.defineProperty(navigator, 'clipboard', {configurable:true,
    value:{writeText: async value=>{window.copiedView=value}}})""")

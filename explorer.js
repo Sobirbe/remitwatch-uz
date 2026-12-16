@@ -50,7 +50,8 @@ function explorer(date,unit){
  '<div class=row><small id=matches></small><div class=explorerActions><button id=copyView type=button aria-describedby=viewStatus>'+t('Ko‘rinish havolasini nusxalash|Кўриниш ҳаволасини нусхалаш|Скопировать ссылку на выборку|Copy view link')+'</button><a id=saveRows>↓ CSV</a><a id=saveJson>↓ JSON</a></div></div>'+
  '<small id=viewStatus role=status></small><input id=viewUrl readonly hidden aria-label="'+t('Ko‘rinish havolasi|Кўриниш ҳаволаси|Ссылка на выборку|View link')+'">'+
  '<details id=viewSources><summary>'+t('Tanlangan ma’lumotlar manbalari|Танланган маълумотлар манбалари|Источники выбранных данных|Sources for this view')+'</summary><ul></ul></details>'+
- '<div class=scrollData tabindex=0><table><thead></thead><tbody></tbody></table></div>'
+ '<details id=viewTable><summary>'+t('Jadvalni ko‘rish|Жадвални кўриш|Показать таблицу|View data table')+'</summary>'+
+ '<div class=scrollData tabindex=0><table><thead></thead><tbody></tbody></table></div></details>'
  const pick=get('seriesPick'),place=get('placePick'),from=get('rangeFrom'),to=get('rangeTo'),metric=get('graphMode')
  if(!Object.hasOwn(names,s.key))s.key='monthly'
  const countries=d.countries_csv.trim().split(/\r?\n/).slice(1).map(x=>x.split(','))
