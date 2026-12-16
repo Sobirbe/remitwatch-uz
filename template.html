@@ -1346,7 +1346,6 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
  }).join('')
  return '<div class="group'+(shown.length>1?' multi':'')+'" data-j='+j+'>'+bars+'<small>'+months[j]+'</small></div>'
 }).join('')}</div>
-${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги жами тушум|Поступления за последние три месяца|Trailing three-month inflows')+' · '+fmt(sum(m.slice(i-2,i+1)))+' '+unit+' · '+t('Oylik o‘rtacha|Ойлик ўртача|В среднем за месяц|Monthly average')+' '+fmt(sum(m.slice(i-2,i+1))/3)+'</p>':''}
 <div id=trendTables></div></section>
 ${panels(date,unit)}
 
