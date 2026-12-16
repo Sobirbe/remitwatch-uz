@@ -61,7 +61,7 @@ function labView(){
    })
    const shapes=document.querySelector('.brand .region-shapes')
    const mid=values.length*24
-   svg.insertAdjacentHTML('beforeend','<svg class=labUz x="288" y="'+(mid-17)+'" width="50" height="34" viewBox="0 0 320 216.9" aria-label="'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+'" role="img">'+(shapes?shapes.outerHTML:'')+'</svg>')
+   svg.insertAdjacentHTML('beforeend','<svg class=labUz x="288" y="'+(mid-17)+'" width="50" height="34" viewBox="0 0 320 216.9" aria-label="'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+'" role="img">'+(shapes?shapes.innerHTML:'')+'</svg>')
   }
   graph('orig',series[y],series[y-1])
   const c=R.annual_channels_million
