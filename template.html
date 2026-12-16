@@ -183,16 +183,12 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #explorer select{width:100%;min-width:0;margin-top:5px;font-size:14px;text-overflow:ellipsis}
 #explorer #graphMode{width:auto;max-width:100%}
 #trendTables{display:grid;gap:6px;margin-top:16px}
-#trendTables>details,.wdiDetails{border:1px solid #e0e7e5;border-radius:8px;padding:0 12px;margin:0}
-#trendTables>details[open],.wdiDetails[open]{max-height:none;overflow:visible}
-#trendTables summary,.wdiDetails summary{margin:0;padding:10px 0;color:#173058;font-weight:650;position:static;background:none}
+#trendTables>details{border:1px solid #e0e7e5;border-radius:8px;padding:0 12px;margin:0}
+#trendTables>details[open]{max-height:none;overflow:visible}
+#trendTables summary{margin:0;padding:10px 0;color:#173058;font-weight:650;position:static;background:none}
 #trendTables summary small{display:inline-block;margin-left:6px;font-weight:400}
 #trendTables .scrollData{margin:0 0 12px;padding-inline:6px}
 #trendTables .scrollData td{padding-inline:5px}
-#wdiPanel{margin-top:10px}
-#wdiPanel .wdi-chart{display:flex;height:116px;align-items:end;gap:1%}
-#wdiPanel .bar{flex:1;max-width:none}
-@media print{#wdiPanel .wdi-chart{display:none}}
 .explorerActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .explorerActions a,.explorerActions button{display:inline-flex;align-items:center;margin:0}
 #viewStatus:not(:empty){display:block;margin-top:6px}
@@ -705,7 +701,7 @@ const links=[
 
 
 ]
-let scrollTick=false,active='',annualYear=Object.keys(d.w).at(-1)
+let scrollTick=false,active=''
 let trendCompare=(new URLSearchParams(location.search).get('cmp')||'').split(',').map(Number).filter(x=>x>=2019&&2019+Math.floor((m.length-1)/12)>=x).slice(0,3)
 const trendColors=['#5B9BD5','#526174','#9AA9BE'],trendMain='#2F5DA8'
 const saveCompare=()=>{const u=new URL(location.href);trendCompare.length?u.searchParams.set('cmp',trendCompare.join(',')):u.searchParams.delete('cmp');history.replaceState(null,'',u)}
@@ -1060,10 +1056,9 @@ ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги ж
 ${panels(date,unit)}
 
 <section id=history><div id=explorer class=interactive></div>
-<div class="row data-links"><a href="#wdiPanel">${t('Jahon bankining yillik qatori|Жаҳон банкининг йиллик қатори|Годовые данные Всемирного банка|World Bank annual figures')} ↓</a>
-<a href="exchange-rates/index.html?lang=${lang.value}">${t('Tarixiy valyuta kurslari|Тарихий валюта курслари|Исторические курсы валют|Historical exchange rates')} ↗</a><a href="exchange-rates/index.html?lang=${lang.value}&cur=RUB">${t('Rubl kursi tarixi (1994-yildan)|Рубль курси тарихи (1994 йилдан)|История курса рубля (с 1994 г.)|Ruble rate history (since 1994)')} ↗</a></div></section><footer id=sources>
+<div class="row data-links"><a href="exchange-rates/index.html?lang=${lang.value}">${t('Tarixiy valyuta kurslari|Тарихий валюта курслари|Исторические курсы валют|Historical exchange rates')} ↗</a></div></section><footer id=sources>
 <h2>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h2>
-<p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Shu sababli uning yillik ko‘rsatkichlarini alohida beramiz.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Шу сабабли унинг йиллик кўрсаткичларини алоҳида берамиз.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому мы показываем его годовые данные отдельно.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so we show its annual figures separately.')}</p>
+<p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Uning yillik ko‘rsatkichlari yuklab olinadigan ma’lumotlarda alohida saqlanadi.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Унинг йиллик кўрсаткичлари юклаб олинадиган маълумотларда алоҳида сақланади.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому его годовые показатели хранятся отдельно в скачиваемых данных.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so its annual figures remain separate in the downloadable data.')}</p>
 <h3>${t('Nega sanalar farq qiladi?|Нега саналар фарқ қилади?|Почему даты различаются?|Why do the dates differ?')}</h3>
 <p>${t('Jami tushumlar haqidagi ma’lumotlar mamlakatlar bo‘yicha taqsimotdan oldin e’lon qilinishi mumkin. Taqqoslashdan oldin har bir grafikdagi davrga qarang.|Жами тушумлар ҳақидаги маълумотлар мамлакатлар бўйича тақсимотдан олдин эълон қилиниши мумкин. Таққослашдан олдин ҳар бир графикдаги даврга қаранг.|Общую сумму переводов могут опубликовать раньше, чем данные по странам. Перед сравнением проверьте период на каждом графике.|The total may be published before the breakdown by country. Check the dates on each chart before comparing figures.')}</p>
 <h3>${t('Raqamlarni qanday tushunish kerak?|Рақамларни қандай тушуниш керак?|Как читать цифры?|How do I read the figures?')}</h3>
@@ -1079,15 +1074,6 @@ ${panels(date,unit)}
 </div>
 <p>${t('Qayta ko‘rib chiqilgan|Қайта кўриб чиқилган|Пересмотрено|Revised')} · 03/2026 · 1 335 (${source('A')}) → 1 337 (${source('G')}) · ${unit}</p>
 <p>${stamp(i)}</p></details>
-<details id=wdiPanel class=wdiDetails><summary>${t('Jahon banki · yillik shaxsiy pul o‘tkazmalari|Жаҳон банки · йиллик шахсий пул ўтказмалари|Всемирный банк · годовые личные переводы|World Bank · annual personal remittances')}</summary>
-<p>${t('Uzoq muddatli o‘zgarishni ko‘rish yoki O‘zbekistonni boshqa mamlakatlar bilan bir xil ko‘rsatkich asosida solishtirish uchun ushbu yillik qatordan foydalaning. Oyma-oy kuzatish uchun Markaziy bankning oylik qatoriga qarang.|Узоқ муддатли ўзгаришни кўриш ёки Ўзбекистонни бошқа мамлакатлар билан бир хил кўрсаткич асосида солиштириш учун ушбу йиллик қатордан фойдаланинг. Ойма-ой кузатиш учун Марказий банкнинг ойлик қаторига қаранг.|Этот годовой ряд помогает оценить долгосрочную динамику и сравнить Узбекистан с другими странами по единому показателю. Для помесячного мониторинга используйте ряд Центрального банка.|Use this annual series to see long-term trends and compare Uzbekistan with other countries using the same indicator. For month-to-month monitoring, use the Central Bank’s monthly series.')}</p>
-<p>${t('Jahon banki uy xo‘jaliklari o‘rtasidagi transchegaraviy o‘tkazmalarga ayrim ish haqlarini, masalan, xorijda mavsumiy ishlaganlarning daromadini ham qo‘shadi. Shu sababli ikki manbaning summalari farq qilishi mumkin. Har birini o‘z ta’rifi bo‘yicha tahlil qiling.|Жаҳон банки уй хўжаликлари ўртасидаги трансчегаравий ўтказмаларга айрим иш ҳақларини, масалан, хорижда мавсумий ишлаганларнинг даромадини ҳам қўшади. Шу сабабли икки манбанинг суммалари фарқ қилиши мумкин. Ҳар бирини ўз таърифи бўйича таҳлил қилинг.|Всемирный банк учитывает трансграничные переводы между домохозяйствами и некоторые трудовые доходы, например заработок сезонных работников за рубежом. Поэтому суммы двух источников могут различаться. Анализируйте каждый ряд по его определению.|The World Bank counts cross-border transfers between households and some earnings, such as the pay of seasonal workers abroad. This broader measure can differ from the Central Bank’s transfer totals. Keep the two series separate in your analysis.')}</p>
-<p><a href="https://databank.worldbank.org/metadataglossary/world-development-indicators/series/BX.TRF.PWKR.CD.DT">${t('Jahon banki ta’rifi|Жаҳон банки таърифи|Определение Всемирного банка|World Bank definition')} ↗</a></p>
-<p class=fine>${t('Yil ustiga bosing. Summalar joriy AQSH dollarida. 1995–2004-yillar uchun qiymatlar yo‘q.|Йил устига босинг. Суммалар жорий АҚШ долларида. 1995–2004-йиллар учун қийматлар йўқ.|Выберите год. Суммы приведены в текущих долларах США. За 1995–2004 годы данные отсутствуют.|Select a year. Values are in current US dollars. Figures for 1995–2004 are unavailable.')}</p>
-<div class=wdi-chart>${Object.entries(d.w).map(([k,v])=>'<button class=bar data-year='+k+' aria-label="'+k+'" style="height:'+100*v.received/Math.max(...Object.values(d.w).map(row=>row.received))+'%"></button>').join('')}</div>
-<div class=row><small>${Object.keys(d.w)[0]}</small><small>${Object.keys(d.w).at(-1)}</small></div><output id=annual></output>
-<a id=wdiCsv download="world-bank-remittances.csv">↓ CSV</a>
-<details id=wdiTable><summary>${t('Yillik jadval|Йиллик жадвал|Таблица по годам|Annual table')} · ${unit}</summary><div class=scrollData>${table([['WDI',t('Kirim|Кирим|Получено|Received'),t('Chiqim|Чиқим|Отправлено|Paid')],...Object.entries(d.w).reverse().map(([k,v])=>[k,fmt(v.received),fmt(v.paid)])])}</div></details></details>
 <div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
 labView()
 wire(date,unit)
@@ -1118,32 +1104,26 @@ document.querySelectorAll('[data-drop]').forEach(e=>e.onclick=()=>{trendCompare=
 const trendClearEl=document.getElementById('trendClear')
 if(trendClearEl)trendClearEl.onclick=()=>{trendCompare=[];redrawTrend('#trendAdd')}
 if(cmpYears.length){const sel=i>=trendStart&&i<trendEnd?i-trendStart:0;tip.textContent=trendTip(sel)}
-document.querySelectorAll('[data-year]').forEach(e=>{let k=e.dataset.year;e.onclick=()=>{annualYear=k;e.onfocus()};e.onmouseenter=e.onfocus=()=>annual.textContent=k+' · '+t('Kirim|Кирим|Поступления|Inflow')+' '+fmt(d.w[k].received)+' · '+t('Chiqim|Чиқим|Отток|Outflow')+' '+fmt(d.w[k].paid)+' '+unit})
-document.querySelector('[data-year="'+annualYear+'"]').onclick()
 let unnamedIndex=0
 for(const el of disclosures()){
  const state=el.id?named.get(el.id):unnamed[unnamedIndex++]
  if(state){el.open=state[0];el.scrollTop=state[1]}
 }
 refresh()
-const worldBankRows=Object.entries(d.w).map(([year,{received,paid}])=>[year,received,paid].join(','))
-wdiCsv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(['year,received_usd_million,paid_usd_million',...worldBankRows].join('\n')+'\n')
 csv.href='flows.csv'
 jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }
-let printOpen=[]
-onbeforeprint=()=>{
- tablePrint.innerHTML=historicalTotals.innerHTML
- if(reportbox.open)return
- printOpen=[wdiPanel,wdiTable].filter(el=>!el.open)
- printOpen.forEach(el=>{el.open=true})
-}
-onafterprint=()=>{printOpen.forEach(el=>{el.open=false});printOpen=[]}
+onbeforeprint=()=>{tablePrint.innerHTML=historicalTotals.innerHTML}
 try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.getItem('rw.lang');if(['EN','UZ','RU','CY'].includes(saved))lang.value=saved}catch{}
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}
 draw()
 function openResearchPanel(){
- if(['#archive','#wdiPanel','#references'].includes(location.hash)){
+ if(location.hash==='#wdiPanel'){
+  history.replaceState(null,'','#sources')
+  document.getElementById('sources').scrollIntoView({behavior:'instant'})
+  return
+ }
+ if(['#archive','#references'].includes(location.hash)){
   const panel=document.getElementById(location.hash.slice(1))
   panel.open=true
   panel.scrollIntoView({behavior:'instant'})
@@ -1151,12 +1131,12 @@ function openResearchPanel(){
 }
 addEventListener('hashchange',openResearchPanel)
 document.addEventListener('click',event=>{
- const link=event.target.closest('a[href="#archive"],a[href="#wdiPanel"],a[href="#references"]')
+ const link=event.target.closest('a[href="#archive"],a[href="#references"]')
  if(link)document.getElementById(link.hash.slice(1)).open=true
 })
 if(['received','paid'].includes(viewParams.get('series'))&&['','#history'].includes(location.hash)){
- history.replaceState(null,'','#wdiPanel')
- if(viewParams.get('series')==='paid')wdiTable.open=true
+ history.replaceState(null,'','#sources')
+ document.getElementById('sources').scrollIntoView({behavior:'instant'})
 }
 openResearchPanel()
 </script></html>

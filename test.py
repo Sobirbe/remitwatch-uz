@@ -124,7 +124,9 @@ with sync_playwright() as p:
    assert tab.locator('#costTest').count()==0
    assert tab.locator('#evidence,#channels .story').count()==0
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
-   assert tab.locator('#dataChecks + #wdiPanel').count()==1
+   assert tab.locator('#wdiPanel').count()==0
+   assert tab.locator('#history .data-links a').count()==1
+   assert tab.locator('#history .data-links a').get_attribute('href')==f'exchange-rates/index.html?lang={lang}'
    assert tab.locator('#trendTables > details').count()==4
    for section in ('monthlyTable','quarterlyTable','earlyTransfers'):
     details=tab.locator('#'+section)
@@ -132,11 +134,6 @@ with sync_playwright() as p:
     details.locator('summary').click()
     assert details.locator('table').is_visible()
     details.locator('summary').click()
-   tab.locator('a[href="#wdiPanel"]').click()
-   assert tab.locator('#wdiPanel #annual').is_visible()
-   if lang=='EN':
-    assert 'seasonal workers' in tab.inner_text('#wdiPanel')
-   tab.locator('#wdiPanel > summary').click()
    assert tab.locator('.welcome > p.lede').is_visible() and tab.locator('.welcome > strong').count()==0
    assert width<700 or tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=660
    assert not tab.locator('.welcome details[open]').count()
