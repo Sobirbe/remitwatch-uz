@@ -10,6 +10,7 @@
     "O": "https://www.cbr.ru/Collection/Collection/File/19670/Cross-border_08_e.pdf",
     "P": "https://cbr.ru/collection/collection/file/19669/cross-border_09_e.pdf",
     "Q": "https://cbu.uz/upload/medialibrary/ed6/1535r5kvq4spx2n1giih7jvdia0t9o0g/Annual-Report-2023.pdf#page=101",
+    "Z": "https://cbu.uz/upload/medialibrary/f09/97s10c90awxkge6q19qc1r5b6ok10lxi/Markaziy-bank-yillik-hisoboti-2024.pdf#page=110",
     "R": "https://www.uzdaily.uz/en/the-volume-of-foreign-remittances-reaches-us120-billion-in-2020/",
     "T": "https://cbu.uz/upload/medialibrary/89e/BALANCE-OF-PAYMENTS_-INTERNATIONAL-INVESTMENT-POSITION.pdf#page=67",
     "U": "https://cbu.uz/upload/medialibrary/a7a/en_BOP_-IIP_-EXD_4Q2020.pdf#page=64",
@@ -868,8 +869,12 @@
       "SA": 0,
       "SG": 2,
       "QA": 0
-    }
+    },
+    "2022": {"TR": 585, "CN": 244, "RU": 351, "US": 27, "AE": 150},
+    "2023": {"TR": 442.6, "CN": 434.1, "RU": 305.5, "US": 197, "AE": 133.3},
+    "2024": {"AE": 590, "CN": 564, "RU": 361, "TR": 336, "US": 179}
   },
+  "annual_out_partial": {"2022":"Q","2023":"Q","2024":"Z"},
   "half_out": {
     "2020": {
       "RU": 143,

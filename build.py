@@ -12,6 +12,7 @@ for key in ['annual','half','q1_pct','annual_out','half_out']:
    if key=='annual' and cc=='GB' and year=='2023':source='S'
    if key.startswith('annual') and year<='2021' and cc!='EU':source='T' if year<='2019' else 'U' if year=='2020' else 'V'
    if key.startswith('half') and year<='2022':source='W'
+   if key=='annual_out' and year in research.get('annual_out_partial',{}):source=research['annual_out_partial'][year]
    assert v>=0 and (key!='q1_pct' or v<=100)
    country_rows.append((year,key,cc,v,'percent' if key=='q1_pct' else 'USD million',source))
 assert len(country_rows)==len({r[:3] for r in country_rows})

@@ -737,8 +737,8 @@ up.onclick=()=>{history.replaceState(null,'','#overview');window.scrollTo(0,0)}
 
 const R=d.research
 let mode='half',countryYear=2026,selected='KZ',archiveYear=+d.meta.latest_period.slice(0,4)
-const geoModes={in:['half','annual','q1_pct'],out:['annual_out','half_out']}
-const geoModeLabels={half:'Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun',annual:'Yillik|Йиллик|Год|Annual',q1_pct:'Yanvar–mart · kirim ulushi|Январь–март · кирим улуши|Январь–март · доля поступлений|Jan–Mar · Share of inflows',annual_out:'Yillik|Йиллик|Год|Annual',half_out:'Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun'}
+const geoModes={in:['half','annual'],out:['annual_out','half_out']}
+const geoModeLabels={half:'Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun',annual:'Yillik|Йиллик|Год|Annual',annual_out:'Yillik|Йиллик|Год|Annual',half_out:'Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun'}
 const geoDirLabels={in:'Kirim|Кирим|Приток|Inflows',out:'Chiqim|Чиқим|Отток|Outflows'}
 const geoDirection=k=>k.endsWith('_out')?'out':'in'
 const geoSaved={in:{mode:'half',year:2026},out:{mode:'annual_out',year:0}}
@@ -769,10 +769,10 @@ function declineStatus(value){
 const origin=cc=>cc==='Europe'?t('Yevropa|Европа|Европа|Europe'):cc==='Other'?t('Boshqalar|Бошқалар|Другие|Other'):country(cc)
 function source(k,url=R.sources[k]||d.sources[k]){
  if(!url)return ''
- const periods={A:'2025 / 2026 Q1',B:'2026 Q2',C:'2024 / 2025 H1',D:'2023–24',E:'2019–20',F:'2021–22',G:'2026 I–IX',H:'2026 H1',J:'2020–25',K:'2026 H1',L:'2025–26 Q1',M:'2026 I–IX',N:'2017–18',O:'2008',P:'2009',Q:'2023',R:'2020',S:'2025',T:'2014–19',U:'2020',V:'2021',W:'2020–22 H1',X:'2022',Y:'2026 Q2'}
+ const periods={A:'2025 / 2026 Q1',B:'2026 Q2',C:'2024 / 2025 H1',D:'2023–24',E:'2019–20',F:'2021–22',G:'2026 I–IX',H:'2026 H1',J:'2020–25',K:'2026 H1',L:'2025–26 Q1',M:'2026 I–IX',N:'2017–18',O:'2008',P:'2009',Q:'2023',R:'2020',S:'2025',T:'2014–19',U:'2020',V:'2021',W:'2020–22 H1',X:'2022',Y:'2026 Q2',Z:'2024'}
  const subject='AB'.includes(k)?t('Pul-kredit siyosati|Пул-кредитная политика|Денежно-кредитная политика|Monetary policy'):
  'TUVW'.includes(k)?t('To‘lov balansi|Тўлов баланси|Платёжный баланс|Balance of payments'):
- 'QSX'.includes(k)?t('Yillik hisobot|Йиллик ҳисобот|Годовой отчёт|Annual report'):
+ 'QSXZ'.includes(k)?t('Yillik hisobot|Йиллик ҳисобот|Годовой отчёт|Annual report'):
  'LY'.includes(k)?t('Mehnat bozori|Меҳнат бозори|Рынок труда|Labour market'):
  k==='M'?t('Valyuta bozori|Валюта бозори|Валютный рынок|FX market'):
  t('Pul o‘tkazmalari|Пул ўтказмалари|Денежные переводы|Transfers')
@@ -868,11 +868,11 @@ function panels(date,unit){
  ${table([['','RU → UZ','UZ → RU'],...Object.entries(R.russia_mto).map(([year,v])=>[year,...v.map(fmt)])])}<p>Bank of Russia · ${unit} · ${source('O')} ${source('P')}</p></details></section>
 `
 }
-// Fit precisely six ranking rows (five on narrow screens), including variable-height labels.
+// Fit precisely five ranking rows on every screen, including variable-height labels.
 function fitCountryRanks(list=document.getElementById('rankings')){
  if(!list)return
  const rows=list.querySelectorAll('.rank')
- const count=matchMedia('(max-width:750px)').matches?5:6
+ const count=5
  if(!rows.length)return
  if(rows.length<=count){list.style.setProperty('--rank-window','none');return}
  const last=rows[count-1],rect=list.getBoundingClientRect()
@@ -901,7 +901,9 @@ function wire(date,unit){
   if(!growthOnly&&now.RU==null&&!share)reportedGrowth.textContent=country('RU')+' · '+t('Tanlangan davr uchun summa yo‘q|Танланган давр учун сумма йўқ|Сумма за выбранный период недоступна|Amount unavailable for the selected period')
   if(ruLead)reportedGrowth.textContent=ruLead+reportedGrowth.textContent.replace(country('RU')+' · ','')
   const coverage=share?t('E’lon qilingan ulushlar|Эълон қилинган улушлар|Опубликованные доли|Published shares'):t('Summasi e’lon qilingan mamlakatlar|Суммаси эълон қилинган мамлакатлар|Страны с опубликованными суммами|Countries with published amounts')
-  geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
+  const partialOut=mode==='annual_out'&&R.annual_out_partial?.[countryYear]
+  geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')+
+   (partialOut?' · '+t('Faqat 5 ta e’lon qilingan mamlakat; qolganlari bo‘yicha ma’lumot yo‘q.|Фақат 5 та эълон қилинган мамлакат; қолганлари бўйича маълумот йўқ.|Опубликованы данные только по 5 странам; остальные недоступны.|Only 5 published destinations; other countries were not reported.'):'')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
   if(!world.querySelector('.journey'))mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
@@ -922,7 +924,7 @@ function wire(date,unit){
   const lastYear=Number(timeline.at(-1)?.[0])
   const chart=timeline.length<2?'':spark(Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null),'#1B3867')
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><h3>'+origin(selected)+'</h3><b>'+fmt(now[selected])+(share?'%':'')+'</b> <small>'+(share?'':unit)+'</small>'+chart+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
-  geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'
+  geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'+(partialOut?source(partialOut):'')
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
  document.querySelectorAll('.geoDirTabs button').forEach(btn=>btn.onclick=()=>{

@@ -86,8 +86,9 @@ with sync_playwright() as p:
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
     assert tab.locator('#profile .spark path').get_attribute('d').count('M')==2
-    tab.select_option('#geoMode','q1_pct')
-    assert 'Share of inflows' in tab.locator('#geoMode option:checked').inner_text()
+    assert tab.locator('#geoMode option').count()==2
+    assert tab.locator('#geoMode option[value=q1_pct]').count()==0
+    tab.select_option('#geoMode','annual')
     assert not tab.locator('#growthLegend').is_visible()
     tab.select_option('#geoMode','half')
    tab.locator('.welcome details summary').click()
@@ -101,7 +102,7 @@ with sync_playwright() as p:
     const old=e.scrollTop;e.scrollTop=0;
     const rows=[...e.querySelectorAll('.rank')],edge=e.getBoundingClientRect().top+e.clientHeight;
     const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length;
-    const limit=matchMedia('(max-width:750px)').matches?5:6;
+    const limit=5;
     e.scrollTop=e.scrollHeight;const scrolled=e.scrollTop>0;e.scrollTop=old;
     return {visible,total:rows.length,limit,scrolled,overflow:getComputedStyle(e).overflowY};
    }""")
@@ -196,7 +197,7 @@ with sync_playwright() as p:
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
    tab.locator('#scrub').fill('2025')
    tab.select_option('#flowDir','annual_out')
-   assert tab.input_value('#scrub')=='2021'
+   assert tab.input_value('#scrub')=='2024'
    tab.select_option('#measure','UZS')
    tab.select_option('#flowDir','annual')
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
@@ -236,17 +237,21 @@ with sync_playwright() as p:
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
   tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
   assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'
-  assert tab.locator('#geoMode option').count()==3
+  assert tab.locator('#geoMode option').count()==2
   tab.locator('#geoDirOut').click()
   assert tab.locator('#geoDirOut').get_attribute('aria-pressed')=='true'
   assert tab.locator('#geoMode option').count()==2
   tab.select_option('#geoMode','annual_out')
+  assert tab.input_value('#geoYear')=='2024'
+  assert tab.locator('#rankings .rank').count()==5
+  assert tab.locator('#geoNote').inner_text()
+  assert tab.locator('#geoLinks a[href*="Markaziy-bank-yillik-hisoboti-2024.pdf"]').count()==1
   assert tab.locator('#world .journey').get_attribute('d').startswith('M610 110')
   available_out_year=tab.locator('#geoYear option').last.inner_text()
   tab.select_option('#geoYear',available_out_year)
   tab.locator('#geoDirIn').click()
   assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'
-  assert tab.locator('#geoMode option').count()==3
+  assert tab.locator('#geoMode option').count()==2
   tab.select_option('#geoMode','annual')
   tab.locator('#geoDirOut').click()
   assert tab.input_value('#geoYear')==available_out_year
