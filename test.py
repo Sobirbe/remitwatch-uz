@@ -289,20 +289,21 @@ with sync_playwright() as p:
      for reason in ['COVID-19 restrictions','Russia–Ukraine war','Normalization after the 2022 surge']:
       assert reason in report_tab.locator('.selection-report').inner_text()
      assert 'Currency valuation' in report_tab.locator('.selection-report').inner_text()
-     report_tab.pdf(path='/tmp/remitwatch-custom-analytical.pdf',format='A4',print_background=True,prefer_css_page_size=True)
-     assert len(PdfReader('/tmp/remitwatch-custom-analytical.pdf').pages)==2
+     Path('review').mkdir(exist_ok=True)
+     report_tab.pdf(path='review/remitwatch-custom-analytical.pdf',format='A4',print_background=True,prefer_css_page_size=True)
+     assert len(PdfReader('review/remitwatch-custom-analytical.pdf').pages)==2
      report_tab.goto(base+'?lang=EN&series=annual&compare=1&countries=KZ,KR,US&metric=share&from=2020&to=2025&report=custom#history')
      assert report_tab.locator('.selection-report .brief-sheet').count()==1
      assert 'Countries' in report_tab.locator('.selection-report').inner_text()
      assert report_tab.locator('.selection-report .shock-notes').count()==0
      assert report_tab.locator('#reportFormat option[value="forecast"]').is_disabled()
-     report_tab.pdf(path='/tmp/remitwatch-custom-compare.pdf',format='A4',print_background=True,prefer_css_page_size=True)
-     assert len(PdfReader('/tmp/remitwatch-custom-compare.pdf').pages)==1
+     report_tab.pdf(path='review/remitwatch-custom-compare.pdf',format='A4',print_background=True,prefer_css_page_size=True)
+     assert len(PdfReader('review/remitwatch-custom-compare.pdf').pages)==1
      report_tab.goto(base+'?lang=EN&series=monthly&from=2025-01&report=custom&format=forecast#history')
      assert report_tab.locator('.selection-report .brief-sheet').count()==2
      assert 'Scenario sensitivity' in report_tab.locator('.selection-report').inner_text()
-     report_tab.pdf(path='/tmp/remitwatch-custom-forecast.pdf',format='A4',print_background=True,prefer_css_page_size=True)
-     assert len(PdfReader('/tmp/remitwatch-custom-forecast.pdf').pages)==2
+     report_tab.pdf(path='review/remitwatch-custom-forecast.pdf',format='A4',print_background=True,prefer_css_page_size=True)
+     assert len(PdfReader('review/remitwatch-custom-forecast.pdf').pages)==2, len(PdfReader('review/remitwatch-custom-forecast.pdf').pages)
      report_tab.goto(base+'?lang=EN&report=2022-06#archive')
      assert 'Russia–Ukraine war' in report_tab.locator('#reportbox').inner_text()
      report_tab.goto(base+'?lang=EN&report=2026-09#archive')
