@@ -77,3 +77,9 @@ GitHub Actions → RemitWatch data refresh runs daily at 04:17 UTC (09:17 Tashke
 CBU table 2 (https://cbu.uz/ru/press_center/reviews/38771/) reports January–April 2018 transfers disbursed and sent in USD millions. The explorer offers separate inflow, outflow and calculated net series. No interpolation across May–December 2018 is used. The uninterrupted monthly inflow series starts January 2019.
 
 The daily fx job also runs scripts/history_sync.py. It checks both table totals, month order and the two World Bank annual remittance series before publishing changes. Missing years or bad responses retain the last saved values. PDF tables still require review for scope, units and period before publication. Monitor artifacts are evidence for review, not proof of new observations. Use the remittances workflow for monthly updates. Country and channel data require changes to research.json or cbu.json.
+
+## USD/UZS exchange rate history
+
+The reference page is built at `site/exchange-rates/index.html`. The historical month-end observations and the recent daily backfill are in `data/usd_uzs_monthly.csv` and `data/usd_uzs_daily.csv`. Values are the official CBU rates per one US dollar. The month-end backfill was sampled on each calendar month's final day using the [CBU archive API](https://cbu.uz/uz/arkhiv-kursov-valyut/veb-masteram/). Each row retains the CBU effective date.
+
+The existing FX refresh appends validated observations to `data/fx_rates_history.csv`. The build merges those USD fixings into the daily series and derives subsequent monthly points from the last recorded fixing in each month. The current month shows the latest available fixing. The exchange-rate page deploys through the same workflow as the dashboard.

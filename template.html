@@ -31,7 +31,7 @@ output{color:#763147;font-size:15px}#annual{display:block;margin-top:12px}#histo
 details{border-top:1px solid var(--line);margin-top:18px}summary{color:var(--red);font-weight:600;min-height:32px}
 details[open]{max-height:54dvh;overflow:auto}details[open] summary{position:sticky;top:0;background:#fffefa;margin:0;padding:12px 0;z-index:1}
 td{border-color:#e5e3da}tr:hover{background:#faf4e9}aside{border-radius:2px;border-left:3px solid #a77929;background:#faf1dc;color:#675126}
-#countries{margin:42px 0 18px;border-top:1px solid var(--ink);padding-top:18px}#history h2{margin:0 0 15px}
+#countries{margin:42px 0 18px;border-top:1px solid var(--ink);padding-top:18px}#history h2{margin:0 0 15px}#history .data-links{justify-content:flex-start}
 #history p,footer p,#trend p{font-size:14px;color:var(--muted)}input{accent-color:var(--red)}footer .row{justify-content:start;gap:8px}
 #up{position:fixed;right:16px;bottom:18px;background:var(--ink);color:white;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;z-index:7}
 :focus-visible{outline:3px solid #ba6b00;outline-offset:2px}
@@ -163,7 +163,7 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .welcome p{margin:0}
 @media(max-width:650px){.welcome{padding:12px;margin-bottom:14px}}
 @media print{.welcome{display:none}}
-#explorer{scroll-margin-top:115px;margin-bottom:42px;min-width:0}
+#explorer{scroll-margin-top:115px;margin-bottom:4px;min-width:0}
 #explorer .filters{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
 #explorer label{flex:1 1 140px;min-width:0;font-size:13px;color:#5c6875}
 #explorer .indicator-filter{flex:2 1 220px;min-width:0}
@@ -260,14 +260,19 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 @media(prefers-reduced-motion:reduce),print{#replayRoute{display:none}}
 main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14px}
 .welcome details[open] p{margin:12px 0}
-#app .context,.aggregate,#reportedGrowth:not(:empty){font-size:14px;line-height:1.55;background:#eff6f5;padding:10px 14px;border-radius:7px;color:#194b46}
+.aggregate,#reportedGrowth:not(:empty){font-size:14px;line-height:1.55;background:#eff6f5;padding:10px 14px;border-radius:7px;color:#194b46}
 #reportedGrowth:not(:empty){background:#fff4df;color:#734616;border-left:4px solid #c48c30;font-weight:600}
 #reportedGrowth:empty{display:none}
 #world path.journey{stroke-width:5;filter:drop-shadow(0 0 2px white)}
 #geoLinks a,#sources a{overflow-wrap:anywhere}
 #geoLinks{gap:8px}
 @media(max-width:750px){.geoBoard{grid-template-areas:"map" "profile" "list"}#plot .group small{font-size:9px}}
-.monthlyLead{text-align:center;background:#f0f7f5;border:1px solid #cfe4df;border-left:4px solid #076859;border-radius:0 12px 12px 0;margin:14px 0 20px;padding:clamp(12px,2vw,22px)}
+.monthlyLead,.context{text-align:center;background:#f0f7f5;border:1px solid #cfe4df;border-left:4px solid #076859;border-radius:0 12px 12px 0;margin:14px 0 20px;padding:clamp(12px,2vw,22px)}
+.context{padding:clamp(16px,2.5vw,28px)}
+.context .contextPeriod{font-weight:700;font-size:clamp(17px,2vw,22px)}
+.context .contextAmount{color:#076859}
+.context .contextAmount strong{font-size:clamp(31px,4vw,46px);line-height:1.2}
+.context .contextComparison{margin-top:4px;font-size:clamp(14px,1.4vw,16px)}
 .monthlyLead h2{font-size:clamp(19px,2vw,25px);margin:0}
 .monthlyAmount{color:#076859;font-size:15px}
 .monthlyAmount strong{font-size:clamp(32px,5vw,49px);line-height:1.25}
@@ -406,7 +411,11 @@ function insight(date){
  const comparison=Math.abs(diff-ytd)<0.1?'':diff<ytd?
  t('Oylik o‘sish sur’ati yil boshidan beri qayd etilgan ko‘rsatkichdan past.|Ойлик ўсиш суръати йил бошидан бери қайд этилган кўрсаткичдан паст.|Годовой темп роста за месяц ниже темпа с начала года.|Year-on-year growth for this month was below the year-to-date growth rate.'):
  t('Oylik o‘sish sur’ati yil boshidan beri qayd etilgan ko‘rsatkichdan yuqori.|Ойлик ўсиш суръати йил бошидан бери қайд этилган кўрсаткичдан юқори.|Годовой темп роста за месяц выше темпа с начала года.|Year-on-year growth for this month exceeded the year-to-date growth rate.')
- return '<p class="context">'+(comparison?comparison+'<br>':'')+t('So‘nggi 12 oy|Сўнгги 12 ой|За 12 месяцев|Trailing 12 months')+' ('+date(i-11)+' – '+date(i)+') <b>'+fmt(baseline)+' '+t('mln dollar|млн доллар|млн долл.|million USD')+'</b></p>'
+ const period=t('So‘nggi 12 oy|Сўнгги 12 ой|За 12 месяцев|Trailing 12 months')+' ('+date(i-11)+' – '+date(i)+')'
+ const unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
+ return '<section class="context" aria-labelledby="trailingPeriod"><div class="contextPeriod" id="trailingPeriod">'+period+'</div>'+
+ '<div class="contextAmount"><strong>'+fmt(baseline)+'</strong> '+unit+'</div>'+
+ (comparison?'<div class="contextComparison">'+comparison+'</div>':'')+'</section>'
 }
 function archiveTable(){
  const label=t('So‘mda amalga oshirilgan o‘tkazmalar|Сўмда амалга оширилган ўтказмалар|Переводы в сумах|Transfers settled in Uzbek soʻm')
@@ -608,7 +617,8 @@ ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги ж
 ${panels(date,unit)}
 
 <section id=history><div id=explorer class=interactive></div>
-<a href="#wdiPanel">${t('Jahon bankining yillik qatori|Жаҳон банкининг йиллик қатори|Годовые данные Всемирного банка|World Bank annual figures')} ↓</a></section><footer id=sources>
+<div class="row data-links"><a href="#wdiPanel">${t('Jahon bankining yillik qatori|Жаҳон банкининг йиллик қатори|Годовые данные Всемирного банка|World Bank annual figures')} ↓</a>
+<a href="exchange-rates/index.html?lang=${lang.value}">${t('Valyuta kurslari tarixi|Валюта курслари тарихи|История валютного курса|Exchange rate history')} ↗</a></div></section><footer id=sources>
 <h2>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h2>
 <p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Shu sababli uning yillik ko‘rsatkichlarini alohida beramiz.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Шу сабабли унинг йиллик кўрсаткичларини алоҳида берамиз.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому мы показываем его годовые данные отдельно.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so we show its annual figures separately.')}</p>
 <h3>${t('Nega sanalar farq qiladi?|Нега саналар фарқ қилади?|Почему даты различаются?|Why do the dates differ?')}</h3>

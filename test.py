@@ -293,4 +293,26 @@ with sync_playwright() as p:
   assert fresh.input_value('#seriesPick')=='annual'
   assert fresh.locator('#explorer tbody tr').count()>0
   fresh.close()
+  fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
+  fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')
+  assert fx_tab.locator('h1').inner_text()=='USD/UZS exchange rate history'
+  assert fx_tab.input_value('#fromDate')=='1994-07'
+  assert fx_tab.input_value('#interval')=='monthly'
+  assert fx_tab.locator('#published').get_attribute('datetime')>= '2026-12-15'
+  assert fx_tab.locator('#plot path').count()==1
+  assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
+  fx_tab.locator('#fromDate').fill('1994-08')
+  fx_tab.locator('#toDate').fill('1994-09')
+  with fx_tab.expect_download() as download:
+   fx_tab.locator('#download').click()
+  rows=Path(download.value.path()).read_text().splitlines()
+  assert rows[0]=='period,effective_date,uzs_per_usd'
+  assert [row.split(',')[0] for row in rows[1:]]==['1994-08','1994-09']
+  fx_tab.select_option('#interval','daily')
+  assert fx_tab.locator('#fromDate').get_attribute('type')=='date'
+  assert fx_tab.locator('#probe').get_attribute('max')=='24'
+  fx_tab.select_option('#language','UZ')
+  assert fx_tab.locator('h1').inner_text()=='AQSH dollari kursi tarixi'
+  assert fx_tab.get_attribute('#home','href')=='../index.html?lang=UZ'
+  fx_tab.close()
  b.close()

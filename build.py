@@ -84,3 +84,7 @@ data['history_csv']=(p/'annual-coverage.csv').read_text()
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
 (p/'index.html').write_text(Path('template.html').read_text().replace('__TICKER__',ticker).replace('__MOTION__',Path('motion.js').read_text()).replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__REGIONAL_MAP__',Path('uzbekistan-regions.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
+
+from scripts.fx_archive import build_fx
+
+build_fx(p)
