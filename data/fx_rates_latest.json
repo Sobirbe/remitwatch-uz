@@ -1,37 +1,37 @@
 [
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "EUR",
-    "rate_uzs": 13141.13
+    "rate_uzs": 13107.08
   },
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "GBP",
-    "rate_uzs": 15747.67
+    "rate_uzs": 15655.95
   },
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "KRW",
-    "rate_uzs": 9.19
+    "rate_uzs": 9.1
   },
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "KZT",
-    "rate_uzs": 25.9
+    "rate_uzs": 26.14
   },
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "RUB",
-    "rate_uzs": 147.22
+    "rate_uzs": 147.66
   },
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "TRY",
-    "rate_uzs": 238.08
+    "rate_uzs": 238.27
   },
   {
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "currency": "USD",
-    "rate_uzs": 12185.77
+    "rate_uzs": 12213.08
   }
 ]
