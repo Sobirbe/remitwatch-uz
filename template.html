@@ -23,7 +23,7 @@ section,article,footer{background:#fffefa;border:1px solid var(--line);border-ra
 .grid{gap:16px}.grid:first-of-type{gap:0}.stats{grid-template-columns:repeat(3,1fr);gap:0;background:#fffefa;border-block:1px solid var(--ink)}
 .stats article{border:0;border-radius:0;background:none;font-size:14px;color:var(--muted);padding:20px 24px}.stats article+article{border-left:1px solid var(--line)}
 .stats b{font:600 clamp(32px,3.4vw,46px)/1.15 var(--serif);color:var(--ink);margin:5px 0}.stats article:first-child b{color:var(--red)}.stats small{font-size:15px;color:var(--ink);font-weight:550}
-#trend{margin-top:20px}#trend .row{margin-bottom:9px}#trend h2{margin:0}#trend .row span{font-size:14px;color:var(--red)!important}#trend .row span span{color:#547680!important}
+#trend{margin-top:20px}#trend .row{margin-bottom:9px}#trend h2{margin:0}#trend .trend-year{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 #plot{height:238px;background:repeating-linear-gradient(to top,#e4e2da 0 1px,transparent 1px 20%);margin:15px 0 32px}
 .group small{font-size:13px;top:103%}.bar{min-height:0;background:#b8495b;max-width:25px;border-radius:2px 2px 0 0}.bar.old{background:#99b3b9}
 .bar:hover,.bar:focus-visible,.bar[aria-pressed=true]{background:#702038;outline:2px solid #702038;outline-offset:2px}
@@ -49,7 +49,7 @@ main,nav{padding-inline:14px}main{padding-top:21px}body{font-size:15px}.grid:not
 main>small{font-size:10px;letter-spacing:.04em}.stats{grid-template-columns:1fr 1fr}.stats article{padding:12px 10px;font-size:12px}.stats small{font-size:13px}.stats b{font-size:28px}
 .stats article:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center}.stats article:first-child b{grid-row:1/3;grid-column:2;font-size:37px;margin:0}.stats article:nth-child(2){border-left:0}
 section,article,footer{padding:15px;margin-block:12px}article{margin:0}.step select{font-size:14px;max-width:46vw}.tabs{gap:19px}
-#plot{height:185px;gap:1.5%}.group small{font-size:10px}.group .bar{width:46%}#trend .row{gap:6px}#trend .row span{font-size:12px}#trend h2{font-size:21px}#tip{font-size:13px}
+#plot{height:185px;gap:1.5%}.group small{font-size:10px}.group .bar{width:46%}#trend .row{gap:6px}#trend h2{font-size:21px}#tip{font-size:13px}
 td{font-size:13px;overflow-wrap:anywhere}#countries{margin-top:26px}#history p,footer p,#trend p{font-size:13px}footer{padding-bottom:58px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -154,8 +154,8 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .analysis-reports #lab .paths{grid-template-columns:1fr;gap:12px}
 #archiveMonths{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));margin-top:6px}
 @media(max-width:720px){.analysis-reports{grid-template-columns:1fr;gap:8px}}
-#trend .bar:not(.old){background:#147763}
-#trend .old{background:#527b99}
+#trend .group .bar{width:72%;max-width:54px;background:#147763}
+#trend .group .bar[aria-pressed=true]{outline-color:#702038}
 #trend .group small{font-size:12px}
 @media(max-width:760px){
 .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -611,6 +611,11 @@ document.documentElement.lang=['uz-Latn','uz-Cyrl','ru','en'][lang.selectedIndex
 document.getElementById('regionMapLabel').textContent=t('O‘zbekistonning 14 hududi|Ўзбекистоннинг 14 ҳудуди|14 регионов Узбекистана|Uzbekistan’s 14 regions')
 const months=t('Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь|January February March April May June July August September October November December').split(' ')
 let date=k=>months[k%12]+' '+(2019+Math.floor(k/12)),y=Math.floor(i/12),a=sum(m.slice(y*12,i+1)),b=sum(m.slice((y-1)*12,i-11)),unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million'),h=t('2025-yil yanvar–iyun|2025 йил январь–июнь|Январь–июнь 2025|January–June 2025'),yr=2019+y
+const trendStart=y*12
+const trendEnd=Math.min(trendStart+12,m.length)
+const trendYears=Array.from({length:Math.ceil(m.length/12)},(_,j)=>2019+j).reverse()
+const axisStep=Math.max(100,100*Math.ceil(Math.max(...m)/500))
+const axisMax=5*axisStep
 app.innerHTML=`<div id=overview></div>
 <h1>${t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')}</h1>
 <div class=welcome><strong>${t('RemitWatch UZ platformasiga xush kelibsiz!|RemitWatch UZ платформасига хуш келибсиз!|Добро пожаловать на RemitWatch UZ!|Welcome to RemitWatch UZ!')}</strong>
@@ -623,8 +628,13 @@ app.innerHTML=`<div id=overview></div>
 <div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div></div>
 ${headline(a,b,yr,months,date)}
 ${visitorGuide()}
-<section id=trend><div class=row><h2>${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</h2><span style="color:#087967">${y?'<span style="color:#527b99">■ '+(yr-1)+'</span> &nbsp;':''}■ ${yr}</span></div><output id=tip>${unit}</output>
-<div id=plot>${Array.from({length:12},(_,j)=>'<div class=group>'+[y-1,y].map(z=>{let k=z*12+j;return m[k]&&k<=i?'<button data-k='+k+' aria-label="'+date(k)+' '+m[k]+'" class="bar '+(z==y?'':'old')+'" style="height:'+m[k]/25+'%"></button>':''}).join('')+'<small>'+months[j].slice(0,lang.value==='UZ'&&[5,6].includes(j)?4:3)+'</small></div>').join('')}</div>
+<section id=trend><div class=row><h2>${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</h2>
+<label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label></div><output id=tip>${unit}</output>
+<div id=plot>${m.slice(trendStart,trendEnd).map((value,j)=>{
+ const k=trendStart+j
+ const label=months[j].slice(0,lang.value==='UZ'&&[5,6].includes(j)?4:3)
+ return '<div class=group><button type=button data-k='+k+' aria-label="'+date(k)+' · '+fmt(value)+' '+unit+'" aria-pressed="'+(k===i)+'" class=bar style="height:'+100*value/axisMax+'%"></button><small>'+label+'</small></div>'
+}).join('')}</div>
 ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги жами тушум|Поступления за последние три месяца|Trailing three-month inflows')+' · '+fmt(sum(m.slice(i-2,i+1)))+' '+unit+' · '+t('Oylik o‘rtacha|Ойлик ўртача|В среднем за месяц|Monthly average')+' '+fmt(sum(m.slice(i-2,i+1))/3)+'</p>':''}
 <div id=trendTables></div></section>
 ${panels(date,unit)}
@@ -666,7 +676,7 @@ explorer(date,unit)
 
 
 
-plot.insertAdjacentHTML('beforeend',[0,500,1000,1500,2000,2500].map(v=>'<span class=axis style="bottom:'+v/25+'%">'+fmt(v)+'</span>').join(''))
+plot.insertAdjacentHTML('beforeend',Array.from({length:6},(_,j)=>'<span class=axis style="bottom:'+20*j+'%">'+fmt(j*axisStep)+'</span>').join(''))
 function change(k,focus){
  i=k;archiveYear=2019+Math.floor(i/12);draw()
  if(focus)document.querySelector(focus)?.focus({preventScroll:true})
@@ -674,7 +684,10 @@ function change(k,focus){
 prev.onclick=()=>change(i-1,'#prev')
 nextMonth.onclick=()=>change(i+1,'#nextMonth')
 period.onchange=()=>change(+period.value,'#period')
-document.querySelector('[data-k="'+i+'"]').setAttribute('aria-pressed','true')
+trendYear.onchange=()=>{
+ const endOfYear=(Number(trendYear.value)-2019+1)*12
+ change(Math.min(endOfYear,m.length)-1,'#trendYear')
+}
 
 document.querySelectorAll('[data-k]').forEach(e=>{let k=+e.dataset.k;e.onfocus=e.onmouseenter=()=>tip.textContent=date(k)+' · '+fmt(m[k])+' '+unit;e.onclick=()=>change(k,'[data-k="'+k+'"]')})
 document.querySelectorAll('[data-year]').forEach(e=>{let k=e.dataset.year;e.onclick=()=>{annualYear=k;e.onfocus()};e.onmouseenter=e.onfocus=()=>annual.textContent=k+' · '+t('Kirim|Кирим|Поступления|Inflow')+' '+fmt(d.w[k].received)+' · '+t('Chiqim|Чиқим|Отток|Outflow')+' '+fmt(d.w[k].paid)+' '+unit})

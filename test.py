@@ -198,7 +198,17 @@ with sync_playwright() as p:
    tab.locator('#world [data-iso=US]').evaluate('e=>e.onclick()')
    assert tab.locator('#rankings [data-cc=US]').get_attribute('aria-pressed')=='true'
    tab.select_option('#period','12')
-   assert tab.locator('[data-k]').count()==13
+   assert tab.input_value('#trendYear')=='2020'
+   assert tab.locator('#plot [data-k]').count()==12
+   assert tab.locator('#plot [data-k]').first.get_attribute('data-k')=='12'
+   assert tab.locator('#plot [data-k][aria-pressed=true]').get_attribute('data-k')=='12'
+   tab.select_option('#trendYear','2025')
+   assert tab.input_value('#period')=='83'
+   assert tab.locator('#plot [data-k]').count()==12
+   tab.select_option('#trendYear','2026')
+   latest_2026=min(95,tab.locator('#period option').count()-1)
+   assert tab.input_value('#period')==str(latest_2026)
+   assert tab.locator('#plot [data-k]').count()==latest_2026-83
    tab.select_option('#period','92')
    if width==1280 and tab.locator('#period option').count()==93:
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
