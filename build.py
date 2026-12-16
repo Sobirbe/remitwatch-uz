@@ -90,8 +90,15 @@ data['history_csv']=(p/'annual-coverage.csv').read_text()
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
-(p/'index.html').write_text(Path('template.html').read_text().replace('__TICKER__',ticker).replace('__MOTION__',Path('motion.js').read_text()).replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__REGIONAL_MAP__',Path('uzbekistan-regions.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__ANALYSIS__',Path('analysis.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
+SITE_URL=(os.getenv('SITE_URL') or 'https://remitwatch-uz.fly.dev').rstrip('/')
+(p/'index.html').write_text(Path('template.html').read_text().replace('__SITE_URL__',SITE_URL).replace('__TICKER__',ticker).replace('__MOTION__',Path('motion.js').read_text()).replace('__EXPLORER__',Path('explorer.js').read_text()).replace('__WORLD__',Path('world.svg').read_text()).replace('__REGIONAL_MAP__',Path('uzbekistan-regions.svg').read_text()).replace('__OVERVIEW__',Path('overview.js').read_text()).replace('__ANALYSIS__',Path('analysis.js').read_text()).replace('__LAB__',Path('lab.js').read_text()).replace('__DATA__',json.dumps(data)).replace('__CSV__',json.dumps((p/'flows.csv').read_text())))
 
 from scripts.fx_archive import build_fx
 
 build_fx(p)
+
+import shutil
+shutil.copytree('static',p,dirs_exist_ok=True)
+(p/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+SITE_URL+'/sitemap.xml\n')
+urls=[SITE_URL+'/',SITE_URL+'/?lang=RU',SITE_URL+'/?lang=EN',SITE_URL+'/?lang=CY',SITE_URL+'/exchange-rates/index.html']
+(p/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+u.replace('&','&amp;')+'</loc></url>\n' for u in urls)+'</urlset>\n')

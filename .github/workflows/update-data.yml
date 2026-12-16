@@ -17,6 +17,8 @@ permissions:
 concurrency:
   group: remitwatch-sync
   cancel-in-progress: false
+env:
+  SITE_URL: ${{ vars.SITE_URL }}
 jobs:
   fx:
     if: github.ref == 'refs/heads/main' && inputs.dataset != 'remittances' && inputs.observation == ''
