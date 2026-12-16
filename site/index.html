@@ -331,6 +331,7 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 #explorer>h2{text-align:center}#compareBtn{display:block;margin:0 auto 14px}
 .welcome details[open]{max-height:none;overflow:visible}
 .featuresLead{font-weight:700;margin:14px 0 4px}.features{margin:0;padding-left:20px;line-height:1.55}.features li{margin:3px 0}.features a{display:inline;padding:0;margin:0;border:0;background:none;box-shadow:none;min-height:0;font:inherit;font-weight:650;color:#8b233d;text-decoration:underline;text-underline-offset:3px}
+.labHead{align-items:flex-start}.labTotal{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}#labSum{font-size:15px;font-weight:700;color:#fff}#lab .labUz g{opacity:1!important}#lab .labUz path{fill:#f2c79a;stroke:#103640;stroke-width:1.2;opacity:1;transition:none}
 /* use wide screens: one content width for all sections */
 main,nav{max-width:1440px}
 .welcome p,.story,#sources p{max-width:110ch}
@@ -960,7 +961,7 @@ function labView(){
  const el=document.querySelector('#lab'),q=id=>el.querySelector('#'+id)
  const title=t('Yillik pul oqimlari|Йиллик пул оқимлари|Годовые потоки|Annual flows')
  const play=t('Boshlash|Бошлаш|Начать|Play'),stop=t('To‘xtatish|Тўхтатиш|Пауза|Pause')
- el.innerHTML='<div class=row><h2>'+title+'</h2><output id=yr></output></div>'+
+ el.innerHTML='<div class="row labHead"><h2>'+title+'</h2><div class=labTotal><output id=yr></output><span id=labSum></span></div></div>'+
  '<div class=row><select id=flowDir aria-label="'+title+'"><option value=annual>'+t('Kirim|Кирим|Приток|Inflows')+'</option><option value=annual_out>'+t('Chiqim|Чиқим|Отток|Outflows')+'</option></select>'+
  '<select id=measure aria-label="%"><option>USD</option><option>UZS</option><option>YoY %</option></select>'+
  '<button id=back>◀</button><button id=run>'+play+'</button><button id=fwd>▶</button><select id=speed aria-label="×"><option>1</option><option>0.5</option><option>2</option></select></div>'+
@@ -975,7 +976,14 @@ function labView(){
   slider.max=years.at(-1)
   slider.value=y
   labYear=y=+slider.value
-  q('yr').textContent=y+(out?' · UZ →':' · → UZ')
+  q('yr').textContent=y
+  const mode0=q('measure').value,fx0=d.rates.find(r=>r.currency==='USD').rate_uzs
+  const totalOf=yy=>out?R.historic_out[yy]??null:R.historic_in[yy]??(yy>=2019&&(yy-2019)*12+12<=m.length?sum(m.slice((yy-2019)*12,(yy-2019)*12+12)):null)
+  const tot=totalOf(y),prevTot=totalOf(y-1)
+  const shown=Object.entries(series[y]||{}).filter(([k])=>R.names[k]).reduce((a,[,v])=>a+v,0)
+  q('labSum').textContent=tot==null?'':(out?t('Jami chiqim|Жами чиқим|Всего отток|Total outflows'):t('Jami kirim|Жами кирим|Всего приток|Total inflows'))+': '+
+   (mode0==='YoY %'?(prevTot?percent(Math.round(1000*(tot/prevTot-1))/10):'—'):fmt(Math.round(tot*(mode0==='USD'?1:fx0)))+' '+(mode0==='USD'?t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million'):t('mln so‘m|млн сўм|млн сумов|million UZS')))+
+   (shown&&tot?' · '+t('ro‘yxatdagi mamlakatlar|рўйхатдаги мамлакатлар|страны в списке|listed countries')+' '+fmt(Math.round(100*shown/tot))+'%':'')
   q('back').disabled=y===2014
   q('fwd').disabled=y===+slider.max
   if(q('fwd').disabled)pause()
@@ -990,7 +998,7 @@ function labView(){
    box.innerHTML='<svg viewBox="0 0 340 '+values.length*48+'"></svg>'
    const max=Math.max(...values.map(r=>r[2])),svg=box.firstChild
    values.forEach(([name,n,v],j)=>{
-    const pos=j*48+25,mid=values.length*24,from=out?314:210,to=out?210:314
+    const pos=j*48+25,mid=values.length*24,from=out?282:210,to=out?210:282
     const g=document.createElementNS(svg.namespaceURI,'g')
     g.setAttribute('tabindex','0')
     g.innerHTML='<path fill="none" stroke="'+(out?'#ffbd80':'#72ddbf')+'" opacity=".8" stroke-width="'+(1+20*v/max)+'" d="M'+from+' '+(out?mid:pos)+' C260 '+(out?mid:pos)+' 260 '+(out?pos:mid)+' '+to+' '+(out?pos:mid)+'"/><text fill="white" font-size="13" y="'+(pos-3)+'"></text><text fill="#96e1cf" font-size="13" y="'+(pos+14)+'"></text>'
@@ -999,7 +1007,9 @@ function labView(){
     g.onfocus=g.onmouseenter=g.onclick=()=>q('detail').textContent=name+' · '+fmt(n)+' '+units+' · '+fmt(v)+' mln USD'
     svg.append(g)
    })
-   svg.insertAdjacentHTML('beforeend','<text x="302" y="'+(values.length*24+4)+'" fill="white" font-weight="bold">UZ</text>')
+   const shapes=document.querySelector('.brand .region-shapes')
+   const mid=values.length*24
+   svg.insertAdjacentHTML('beforeend','<svg class=labUz x="288" y="'+(mid-17)+'" width="50" height="34" viewBox="0 0 320 216.9" aria-label="'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+'" role="img">'+(shapes?shapes.outerHTML:'')+'</svg>')
   }
   graph('orig',series[y],series[y-1])
   const c=R.annual_channels_million
