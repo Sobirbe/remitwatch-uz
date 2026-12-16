@@ -353,8 +353,8 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 #trend .group small{font-size:11px}
 }
 @media(max-width:380px){.brand{font-size:18px}.tabs a,nav .tabs a{font-size:14px}}
-/* use wide screens: one content width for all sections */
-main,nav{max-width:1440px}
+/* full-width page: sections span the whole viewport, anchored to the left edge */
+main,nav{max-width:none;margin-inline:0;padding-inline:clamp(16px,3vw,56px)}
 .welcome p,.story,#sources p{max-width:110ch}
 /* full month names on trend bars */
 #trend .group small{white-space:nowrap}

@@ -353,8 +353,8 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 #trend .group small{font-size:11px}
 }
 @media(max-width:380px){.brand{font-size:18px}.tabs a,nav .tabs a{font-size:14px}}
-/* use wide screens: one content width for all sections */
-main,nav{max-width:1440px}
+/* full-width page: sections span the whole viewport, anchored to the left edge */
+main,nav{max-width:none;margin-inline:0;padding-inline:clamp(16px,3vw,56px)}
 .welcome p,.story,#sources p{max-width:110ch}
 /* full month names on trend bars */
 #trend .group small{white-space:nowrap}
@@ -1737,7 +1737,7 @@ function explorer(date,unit){
    show(time.reduce((best,_,j)=>Math.abs(x(j)-px)<Math.abs(x(best)-px)?j:best,0))
   }
   graph.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(clamp(+graph.getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?-1:1)))}}
-  get('viewTable').querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>show(data.findIndex(r=>r.id===ordered[j].id)))
+  get('viewTable').querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>{const id=b.closest('tr').dataset.id,k=data.findIndex(r=>r.id===id);show(k>=0?k:data.length+proj.findIndex(p=>p.id===id))})
   get('projInfo').hidden=!proj.length
   get('projInfo').innerHTML=proj.length?projNote(F):''
   show(sortOnly?+graph.getAttribute('aria-valuenow'):data.length-1)
