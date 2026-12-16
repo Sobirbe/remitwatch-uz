@@ -182,24 +182,18 @@ with sync_playwright() as p:
    tab.select_option('#period','91')
    assert tab.locator('.stats b').all_inner_texts()[1:3]==['—','—']
    assert '-4.7%' in tab.inner_text('.monthlyLead').replace(',','.')
-   assert tab.locator('#warnings .signal').count()==0
-   if lang=='EN':
-    assert 'No year-on-year decline of 5% or more' in tab.inner_text('#warnings')
+   assert tab.locator('#inflowAlerts,#fxContext,#shock').count()==0
+   assert tab.locator('#warnings').count()==1
    tab.select_option('#period','14')
-   assert tab.locator('#warnings.has-alerts .signal').count()>=1
-   assert '-23.1%' in tab.locator('#warnings .signal').first.inner_text().replace(',','.')
+   assert tab.locator('#inflowAlerts .signal').count()>=1
+   assert '-23.1%' in tab.locator('#inflowAlerts .signal').first.inner_text().replace(',','.')
    assert tab.locator('#world .missing[data-iso=RU]').count()==1
    tab.locator('#world [data-iso=US]').evaluate('e=>e.onclick()')
    assert tab.locator('#rankings [data-cc=US]').get_attribute('aria-pressed')=='true'
    tab.select_option('#period','12')
    assert tab.locator('[data-k]').count()==13
    tab.select_option('#period','92')
-   tab.locator('#shock').evaluate('e=>e.closest("details").open=true')
-  # Scenario
-   tab.locator('#shock').fill('20')
-   assert '20%' in tab.inner_text('#effect')
    if width==1280 and tab.locator('#period option').count()==93:
-    tab.locator('#shock').fill('10')
     tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
   tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
   tab.select_option('#geoMode','annual_out')
@@ -217,7 +211,7 @@ with sync_playwright() as p:
   tab.locator("#replayRoute").evaluate("e=>e.click()")
   tab.emulate_media(reduced_motion='reduce')
   still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue,.fxgrid div')) &&
+    !document.getAnimations().some(a=>a.playState==='running' && a.effect?.target?.matches?.('#world *,#curve *,tr,.bar,.rank,.rail i,.signal,.channels,.spark,.brief,.stats article,#lab path,.issue')) &&
     getComputedStyle(document.querySelector('#world .chosen')).transitionDuration==='0s'"""
   tab.wait_for_function(still,timeout=5000)
   assert tab.locator('.region-dot').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
@@ -234,11 +228,7 @@ with sync_playwright() as p:
   tab.locator('#plot [data-k="92"]').focus()
   assert 'Sentabr' in tab.inner_text('#tip')
   tab.locator('.tabs a[href="#countries"]').click()
-  # Scenario
-  tab.locator("#shock").evaluate("e=>e.closest('details').open=true")
-  tab.locator('#shock').fill('20')
   tab.select_option('#lang','EN')
-  assert '20%' in tab.inner_text('#effect')
   assert tab.evaluate('scrollY')>300
   tab.locator('#up').click(timeout=3000)
   tab.wait_for_function('scrollY<50',timeout=2000)

@@ -79,8 +79,5 @@ function arrange(date,unit){
  tables.append(by('historicalTotals'))
  fold(by('historicalTotals'),t('Yillik kirim, chiqim va sof kirim|Йиллик кирим, чиқим ва соф кирим|Годовые поступления, выплаты и сальдо|Annual inflows, outflows and balance')+' · 2014–2025')
  by('channels').after(by('warnings'))
- by('warnings').after(by('lab'))
  fold(by('lab'),t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows'))
- const advanced=by('lab').closest('details')
- advanced.after(by('fxContext'),by('shock').closest('details'))
 }

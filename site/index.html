@@ -98,14 +98,12 @@ nav{max-width:1280px;gap:15px}.tabs{gap:15px}.tabs a{font-size:13px}
 @media screen{
 .ranking{max-height:480px;overflow-y:auto;scrollbar-width:thin}
 #profile{max-height:480px;overflow:auto}
-.fxbox{margin-top:22px}.fxgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.fxgrid>div{padding:10px;background:#f4f3ec}.fxgrid strong{display:block;font-size:20px;margin:3px 0}
-@media(max-width:950px){.fxgrid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.fxgrid{grid-template-columns:repeat(2,1fr)}.rank span:nth-child(3){width:76px}.ranking{max-height:310px}.rank{min-height:fit-content}.subrow select{max-width:100%}#profile{max-height:375px}.fxgrid .tag{font-size:11px}.tabs{max-width:100%}}
+@media(max-width:600px){.rank span:nth-child(3){width:76px}.ranking{max-height:310px}.rank{min-height:fit-content}.subrow select{max-width:100%}#profile{max-height:375px}.tabs{max-width:100%}}
 }
 @media print{.brief .row button{display:none}footer .row a{font-size:9px}footer .row{gap:3px}footer p{font-size:10px}.brief a{font-size:12px}}
 @media print{
-body:not(:has(dialog[open])) #warnings,body:not(:has(dialog[open])) #warnings+.interactive,body:not(:has(dialog[open])) #countries,body:not(:has(dialog[open])) #channels{display:block!important}
-#warnings{break-before:page}.fxbox,#geoLinks,.subrow:has(select){display:none}.signal{padding:10px}.signal b{font-size:22px}.signal p{font-size:11px}.feature>div{padding:10px}#countries{break-before:page}#countries .rank{display:grid!important;min-height:0;font-size:12px;padding:4px;gap:3px}.ranking .rank:nth-child(n+9){display:none!important}#profile{padding:10px}#profile td{padding:2px}#history{break-before:page}#history td{font-size:11px}#sources{padding:0;margin-top:4px}#channels .channels{height:10px;margin-bottom:5px}.printonly{display:block}#trend .group small{font-size:11px}
+body:not(:has(dialog[open])) #inflowAlerts,body:not(:has(dialog[open])) #countries,body:not(:has(dialog[open])) #channels{display:block!important}
+#inflowAlerts{break-before:page}#geoLinks,.subrow:has(select){display:none}.signal{padding:10px}.signal b{font-size:22px}.signal p{font-size:11px}.feature>div{padding:10px}#countries{break-before:page}#countries .rank{display:grid!important;min-height:0;font-size:12px;padding:4px;gap:3px}.ranking .rank:nth-child(n+9){display:none!important}#profile{padding:10px}#profile td{padding:2px}#history{break-before:page}#history td{font-size:11px}#sources{padding:0;margin-top:4px}#channels .channels{height:10px;margin-bottom:5px}.printonly{display:block}#trend .group small{font-size:11px}
 }
 @media screen{.printonly{display:none}}
 @media print{body:has(dialog[open]) .printonly{display:none}#tablePrint td{padding:3px;font-size:13px}#tablePrint a{display:none}#countries{break-before:page}#history{break-before:page}#channels{break-inside:avoid}}
@@ -182,7 +180,7 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #wdiPanel{margin-top:10px}
 #wdiPanel .wdi-chart{display:flex;height:116px;align-items:end;gap:1%}
 #wdiPanel .bar{flex:1;max-width:none}
-@media print{#warnings:not(.has-alerts){display:none}#wdiPanel .wdi-chart{display:none}}
+@media print{#wdiPanel .wdi-chart{display:none}}
 .explorerActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .explorerActions a,.explorerActions button{display:inline-flex;align-items:center;margin:0}
 #viewStatus:not(:empty){display:block;margin-top:6px}
@@ -506,7 +504,7 @@ const links=[
 
 
 ]
-let scrollTick=false,active='',shockValue=10,annualYear=Object.keys(d.w).at(-1)
+let scrollTick=false,active='',annualYear=Object.keys(d.w).at(-1)
 function hint(){tabs.classList.toggle('more',tabs.scrollLeft+tabs.clientWidth<tabs.scrollWidth-2)}
 tabs.onscroll=hint
 function track(){
@@ -605,16 +603,12 @@ function panels(date,unit){
  const labels=['P2P',t('Pul o‘tkazma tizimlari|Пул ўтказма тизимлари|Системы переводов|Transfer systems'),'SWIFT']
  const channels=Object.entries(R.annual_channels_million).map(([y,v])=>[y,v.map(n=>100*n/sum(v))]).concat([['01–06/2025',d.coverage.find(r=>r.period==='2025-H1'&&r.direction==='in').channel_value_pct],['01–06/2026',d.coverage.find(r=>r.period==='2026-H1'&&r.direction==='in').channel_value_pct]])
  return `
- <section id="warnings" class="interactive ${alerts.length?'has-alerts':''}">
- <div class=sectionhead><h2>${t('Tushum bo‘yicha ogohlantirishlar|Тушум бўйича огоҳлантиришлар|Сигналы снижения поступлений|Inflow alerts')}</h2><small>${date(i)}</small></div>
- ${alerts.length?'<div class=signals>'+alerts.map(([value,period,label])=>'<div class=signal><span class="tag '+(value< -10?'high':'warn')+'">'+declineStatus(value)+'</span><strong>'+label+'</strong><b>'+percent(value)+'</b><p>'+period+' · '+comparison+'</p></div>').join('')+'</div>':
- '<p class=fine>'+ (monthly==null?t('Yillik taqqoslash uchun ma’lumot yetarli emas.|Йиллик таққослаш учун маълумот етарли эмас.|Для сравнения год к году недостаточно данных.|There is insufficient data for a year-on-year comparison.'):
- t('Taqqoslash mumkin bo‘lgan davrlarda tushum o‘tgan yilga nisbatan 5% yoki undan ko‘proq kamaymagan.|Таққослаш мумкин бўлган даврларда тушум ўтган йилга нисбатан 5% ёки ундан кўпроқ камаймаган.|В доступных для сравнения периодах поступления не снижались на 5% и более год к году.|No year-on-year decline of 5% or more in the available periods.'))+'</p>'}
- </section>
- <details class="extra interactive" id=fxContext><summary>${t('Valyuta kurslari|Валюта курслари|Курсы валют|Exchange rates')} · 13.11–13.12.2026</summary>
- <p class=fine>${t('Valyuta qiymatining AQSH dollariga nisbatan o‘zgarishi|Валюта қийматининг АҚШ долларига нисбатан ўзгариши|Изменение стоимости валют к доллару США|Change in currency values against the US dollar')} · <a href="https://cbu.uz/uz/arkhiv-kursov-valyut/json/all/2026-12-13/">CBU ↗</a></p>
- <div class=fxgrid>${Object.keys(R.fx['13.12.2026']).filter(x=>x!='USD').map(x=>{const a=R.fx['13.11.2026'],b=R.fx['13.12.2026'],v=100*(b[x]/b.USD/(a[x]/a.USD)-1);return '<div><small>'+x+' / USD</small><strong>'+percent(v)+'</strong></div>'}).join('')}</div></details>
-
+ <div id="warnings">
+ ${alerts.length?`<section id="inflowAlerts" class="interactive">
+ <h2>${t('Tushum bo‘yicha ogohlantirishlar|Тушум бўйича огоҳлантиришлар|Сигналы снижения поступлений|Inflow alerts')}</h2>
+ <div class=signals>${alerts.map(([value,period,label])=>'<div class=signal><span class="tag '+(value< -10?'high':'warn')+'">'+declineStatus(value)+'</span><strong>'+label+'</strong><b>'+percent(value)+'</b><p>'+period+' · '+comparison+'</p></div>').join('')}</div>
+ </section>` : ''}
+ <section class=interactive id=lab></section></div>
  <div class=printonly id=tablePrint></div>
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
@@ -798,11 +792,9 @@ function panels(date,unit){
 <path data-iso="SS" d="M526,203 524,202 524,201 522,201 521,201 521,201 519,201 518,199 517,198 516,197 515,196 514,195 512,193 512,193 511,192 509,191 510,190 511,190 511,188 512,187 514,186 514,187 516,188 516,189 517,188 519,188 519,189 522,189 522,188 523,188 523,187 524,186 526,188 528,188 529,186 530,185 530,183 530,182 531,182 531,182 532,182 532,184 532,185 534,186 534,187 534,188 534,189 534,190 534,191 533,191 532,193 533,193 535,194 535,195 536,196 538,198 536,200 534,201 533,203 531,203 529,203 527,203 526,203Z"/>
 </svg>
 </div><strong id=mapTip></strong><div class=row><button type=button id=replayRoute>↻ ${t('Takrorlash|Такрорлаш|Повторить|Replay route')}</button><small>Natural Earth · <a href="https://github.com/topojson/world-atlas">World Atlas</a></small></div></div><div id=profile aria-live=polite></div></div>
- <p class=fine>${t('Faqat e’lon qilingan yo‘nalishlar ko‘rsatilgan. Yevropa va YI guruhlar bo‘lib, mamlakatlarga qo‘shib hisoblanmaydi.|Фақат эълон қилинган йўналишлар кўрсатилган. Европа ва ЕИ гуруҳлар бўлиб, мамлакатларга қўшиб ҳисобланмайди.|Показаны опубликованные направления. Европа и ЕС — группы, их нельзя суммировать с отдельными странами.|Coverage is partial. Europe and the EU are regional totals. Do not add them to individual countries.')}</p>
  <div class=subrow id=geoLinks></div>
- <details><summary>${t('Rossiyadan tushum kamayishi|Россиядан тушум камайиши|Снижение переводов из России|Decline in inflows from Russia')} · 01–06/2025</summary><label>${t('Ssenariy|Сценарий|Сценарий|Scenario')} · 6 400 ${unit} · C<input type=range min=0 max=50 value=10 id=shock></label><output id=effect></output></details>
  </section>
- <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2><small>2024 · 2025 · 01–06/2025 · 01–06/2026</small>
+ <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
  <div class=subrow>${labels.map((x,j)=>'<small><i class=dot style="background:'+c[j]+'"></i>'+x+'</small>').join('')}</div>
  ${channels.map(([label,shares])=>{
   const widths=shares.map(share=>'minmax(0,'+share+'fr)').join(' ')
@@ -812,7 +804,7 @@ function panels(date,unit){
  }).join('')}
  </section>
  <section class=interactive id=archive><div class=sectionhead><h2>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Архив отчётов|Monthly reports')}</h2><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
- <p class=fine>${t('Oy tanlang. Hisobotlar hozirgi ma’lumotlar asosida qayta hisoblangan.|Ой танланг. Ҳисоботлар ҳозирги маълумотлар асосида қайта ҳисобланган.|Выберите месяц. Отчёты пересчитаны по последним доступным данным.|Select a month. These retrospective briefs use the latest data in this release.')}</p>
+ <p class=fine>${t('Hisobotlar eng so‘nggi e’lon qilingan ma’lumotlar asosida tuzilgan.|Ҳисоботлар энг сўнгги эълон қилинган маълумотлар асосида тузилган.|Отчёты используют последние опубликованные данные.|Reports use the latest published data.')}</p>
  <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></section>
  <section id=historicalTotals class=interactive><h2>${t('Yillik pul oqimlari|Йиллик пул оқимлари|Годовые потоки|Annual transfer flows')}</h2>
  <small>2014–2025 · ${unit} · CBU</small>
@@ -838,7 +830,7 @@ function wire(date,unit){
   reportedGrowth.textContent=growthOnly?country('RU')+' · '+t('Tushum hajmi o‘tgan yilning mos davriga nisbatan 8,8% oshgan. Markaziy bank summani e’lon qilmagan.|Тушум ҳажми ўтган йилнинг мос даврига нисбатан 8,8% ошган. Марказий банк суммани эълон қилмаган.|Объём поступлений вырос на 8,8% год к году. ЦБ не указал сумму.|Inflow value rose 8.8% year on year. The CBU did not publish the amount in this release.'):''
   if(!growthOnly&&now.RU==null&&!share)reportedGrowth.textContent=country('RU')+' · '+t('Tanlangan davr uchun summa yo‘q|Танланган давр учун сумма йўқ|Сумма за выбранный период недоступна|Amount unavailable for the selected period')
   const coverage=share?t('E’lon qilingan ulushlar|Эълон қилинган улушлар|Опубликованные доли|Published shares'):t('Summasi e’lon qilingan mamlakatlar|Суммаси эълон қилинган мамлакатлар|Страны с опубликованными суммами|Countries with published amounts')
-  geoNote.textContent=coverage+' · '+geoMode.selectedOptions[0].textContent+' · '+countryYear+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
+  geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')
   mapTip.textContent=''
   worldView(now,share,unit,geo)
   replayRoute.hidden=!world.querySelector('.journey')
@@ -1059,10 +1051,7 @@ function arrange(date,unit){
  tables.append(by('historicalTotals'))
  fold(by('historicalTotals'),t('Yillik kirim, chiqim va sof kirim|Йиллик кирим, чиқим ва соф кирим|Годовые поступления, выплаты и сальдо|Annual inflows, outflows and balance')+' · 2014–2025')
  by('channels').after(by('warnings'))
- by('warnings').after(by('lab'))
  fold(by('lab'),t('Kengaytirilgan tahlil · yillik oqimlar|Кенгайтирилган таҳлил · йиллик оқимлар|Расширенный анализ · годовые потоки|Advanced analysis · annual flows'))
- const advanced=by('lab').closest('details')
- advanced.after(by('fxContext'),by('shock').closest('details'))
 }
 
 // Animation is a presentation layer. The DOM always holds final, exportable data.
@@ -1083,7 +1072,7 @@ const motion=(()=>{
  }
  const lift=[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}]
  const reveal=[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}]
- const selector='.stats,.signal,.fxgrid,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,#lab svg,.brief'
+ const selector='.stats,.signal,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,#lab svg,.brief'
  const seen=new WeakSet()
  function ink(el,routeOnly=false){
   if(!el.isConnected||!enabled())return
@@ -1113,7 +1102,7 @@ const motion=(()=>{
   }else if(el.matches('.spark,.channels'))play(el,reveal,440)
   else if(el.matches('table'))rows(el)
   else if(el.matches('#rankings'))each('.rail i',(b,j)=>play(b,[{transform:'scaleX(.04)'},{transform:'scaleX(1)'}],390,Math.min(10,j)*18))
-  else if(el.matches('.stats,.fxgrid,#archiveMonths'))[...el.children].forEach((c,j)=>play(c,lift,320,Math.min(j,8)*32))
+  else if(el.matches('.stats,#archiveMonths'))[...el.children].forEach((c,j)=>play(c,lift,320,Math.min(j,8)*32))
   else play(el,lift)
  }
  const io=new IntersectionObserver(entries=>{
@@ -1491,8 +1480,8 @@ function visitorGuide(){
  'Avval yo‘nalish va davrni, so‘ng xarita yoki ro‘yxatdan mamlakatni tanlang. Bu bo‘limda davr alohida belgilanadi.|Аввал йўналиш ва даврни, сўнг харита ёки рўйхатдан мамлакатни танланг. Бу бўлимда давр алоҳида белгиланади.|Здесь период задаётся отдельно. Выберите направление перевода и период, затем нажмите на страну на карте или в списке.|This section has its own dates. Choose a transfer direction and period, then select a country on the map or in the list.'],
  ['channels','Pul qanday yuborilganini ko‘ring|Пул қандай юборилганини кўринг|Изучите способы перевода|See how money was sent',
  'Tushumlarning qancha qismi P2P, pul o‘tkazma tizimlari va SWIFT orqali kelganini solishtiring.|Тушумларнинг қанча қисми P2P, пул ўтказма тизимлари ва SWIFT орқали келганини солиштиринг.|Сравните доли поступлений через P2P, системы денежных переводов и SWIFT.|Compare the shares of incoming funds sent through P2P, money transfer systems and SWIFT.'],
- ['warnings','Xavf ko‘rsatkichlarini tahlil qiling|Хавф кўрсаткичларини таҳлил қилинг|Оцените риски|Review risk indicators',
- 'Bir va uch oylik tushumlar qanday o‘zgarganini ko‘ring. Ogohlantirish mezonlarini ochib, har bir belgining ma’nosini bilib oling.|Бир ва уч ойлик тушумлар қандай ўзгарганини кўринг. Огоҳлантириш мезонларини очиб, ҳар бир белгининг маъносини билиб олинг.|Проверьте, как изменились поступления за месяц и за три месяца. Откройте правила расчёта, чтобы понять, когда появляется предупреждение.|Check changes in one-month and three-month inflows. Open the alert rules to see what triggers a warning.'],
+ ['warnings','Yillik oqimlarni tahlil qiling|Йиллик оқимларни таҳлил қилинг|Изучите годовую динамику|Explore annual flows',
+ 'Yillik oqimlarni solishtiring. Tushumlar o‘tgan yilga nisbatan kamida 5% kamayganda ogohlantirish chiqadi.|Йиллик оқимларни солиштиринг. Тушумлар ўтган йилга нисбатан камида 5% камайганда огоҳлантириш чиқади.|Сравните годовые потоки. При снижении поступлений на 5% и более год к году появится предупреждение.|Compare annual flows. An alert appears when inflows fall 5% or more year on year.'],
  ['archive','Oylik hisobotni oching|Ойлик ҳисоботни очинг|Откройте ежемесячный отчёт|Find a monthly report',
  'Hisobotlar bo‘limida yilni tanlang va kerakli oy ustiga bosing.|Ҳисоботлар бўлимида йилни танланг ва керакли ой устига босинг.|В разделе отчётов выберите год и нажмите на нужный месяц.|Choose a year in Monthly reports, then select a month to read its summary.'],
  ['explorer','Mamlakatlarni taqqoslang|Мамлакатларни таққосланг|Сравните страны|Compare countries',
@@ -1530,7 +1519,6 @@ ${visitorGuide()}
 <div id=plot>${Array.from({length:12},(_,j)=>'<div class=group>'+[y-1,y].map(z=>{let k=z*12+j;return m[k]&&k<=i?'<button data-k='+k+' aria-label="'+date(k)+' '+m[k]+'" class="bar '+(z==y?'':'old')+'" style="height:'+m[k]/25+'%"></button>':''}).join('')+'<small>'+months[j].slice(0,lang.value==='UZ'&&[5,6].includes(j)?4:3)+'</small></div>').join('')}</div>
 ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги жами тушум|Поступления за последние три месяца|Trailing three-month inflows')+' · '+fmt(sum(m.slice(i-2,i+1)))+' '+unit+' · '+t('Oylik o‘rtacha|Ойлик ўртача|В среднем за месяц|Monthly average')+' '+fmt(sum(m.slice(i-2,i+1))/3)+'</p>':''}
 <div id=trendTables></div></section>
-<section class=interactive id=lab></section>
 ${panels(date,unit)}
 
 <section id=history><div id=explorer class=interactive></div>
@@ -1581,15 +1569,12 @@ document.querySelector('[data-k="'+i+'"]').setAttribute('aria-pressed','true')
 document.querySelectorAll('[data-k]').forEach(e=>{let k=+e.dataset.k;e.onfocus=e.onmouseenter=()=>tip.textContent=date(k)+' · '+fmt(m[k])+' '+unit;e.onclick=()=>change(k,'[data-k="'+k+'"]')})
 document.querySelectorAll('[data-year]').forEach(e=>{let k=e.dataset.year;e.onclick=()=>{annualYear=k;e.onfocus()};e.onmouseenter=e.onfocus=()=>annual.textContent=k+' · '+t('Kirim|Кирим|Поступления|Inflow')+' '+fmt(d.w[k].received)+' · '+t('Chiqim|Чиқим|Отток|Outflow')+' '+fmt(d.w[k].paid)+' '+unit})
 document.querySelector('[data-year="'+annualYear+'"]').onclick()
-shock.value=shockValue
-shock.onchange=()=>shockValue=shock.value
 let unnamedIndex=0
 for(const el of disclosures()){
  const state=el.id?named.get(el.id):unnamed[unnamedIndex++]
  if(state){el.open=state[0];el.scrollTop=state[1]}
 }
 refresh()
-shock.oninput=()=>effect.textContent='−'+shock.value+'% → −'+fmt(shock.value*64)+' '+unit;shock.oninput()
 csv.href='data:text/csv;charset=utf-8,'+encodeURIComponent("period,series,direction,usd_million,source\n2019-01,CBU,in,312,E\n2019-02,CBU,in,367,E\n2019-03,CBU,in,385,E\n2019-04,CBU,in,429,E\n2019-05,CBU,in,542,E\n2019-06,CBU,in,558,E\n2019-07,CBU,in,658,E\n2019-08,CBU,in,614,E\n2019-09,CBU,in,591,E\n2019-10,CBU,in,575,E\n2019-11,CBU,in,492,E\n2019-12,CBU,in,487,E\n2020-01,CBU,in,400,E\n2020-02,CBU,in,385,E\n2020-03,CBU,in,296,E\n2020-04,CBU,in,250,E\n2020-05,CBU,in,485,E\n2020-06,CBU,in,621,E\n2020-07,CBU,in,597,E\n2020-08,CBU,in,608,E\n2020-09,CBU,in,638,E\n2020-10,CBU,in,603,E\n2020-11,CBU,in,555,E\n2020-12,CBU,in,587,E\n2021-01,CBU,in,427,F\n2021-02,CBU,in,464,F\n2021-03,CBU,in,525,F\n2021-04,CBU,in,577,F\n2021-05,CBU,in,616,F\n2021-06,CBU,in,720,F\n2021-07,CBU,in,736,F\n2021-08,CBU,in,852,F\n2021-09,CBU,in,827,F\n2021-10,CBU,in,829,F\n2021-11,CBU,in,756,F\n2021-12,CBU,in,742,F\n2022-01,CBU,in,506,F\n2022-02,CBU,in,574,F\n2022-03,CBU,in,386,F\n2022-04,CBU,in,1076,F\n2022-05,CBU,in,1648,F\n2022-06,CBU,in,2344,F\n2022-07,CBU,in,2108,F\n2022-08,CBU,in,2127,F\n2022-09,CBU,in,1845,F\n2022-10,CBU,in,1655,F\n2022-11,CBU,in,1605,F\n2022-12,CBU,in,1056,F\n2023-01,CBU,in,793,D\n2023-02,CBU,in,695,D\n2023-03,CBU,in,819,D\n2023-04,CBU,in,775,D\n2023-05,CBU,in,1038,D\n2023-06,CBU,in,1037,D\n2023-07,CBU,in,1071,D\n2023-08,CBU,in,1076,D\n2023-09,CBU,in,1055,D\n2023-10,CBU,in,1060,D\n2023-11,CBU,in,1045,D\n2023-12,CBU,in,963,D\n2024-01,CBU,in,805,C\n2024-02,CBU,in,738,C\n2024-03,CBU,in,963,C\n2024-04,CBU,in,1164,C\n2024-05,CBU,in,1395,C\n2024-06,CBU,in,1392,C\n2024-07,CBU,in,1785,C\n2024-08,CBU,in,1555,C\n2024-09,CBU,in,1466,C\n2024-10,CBU,in,1361,C\n2024-11,CBU,in,1155,C\n2024-12,CBU,in,1072,C\n2025-01,CBU,in,1060,A\n2025-02,CBU,in,1078,A\n2025-03,CBU,in,1218,A\n2025-04,CBU,in,1432,A\n2025-05,CBU,in,1642,A\n2025-06,CBU,in,1785,A\n2025-07,CBU,in,1973,A\n2025-08,CBU,in,1907,A\n2025-09,CBU,in,1836,A\n2025-10,CBU,in,1862,A\n2025-11,CBU,in,1498,A\n2025-12,CBU,in,1656,A\n2026-01,CBU,in,1228,G\n2026-02,CBU,in,1226,G\n2026-03,CBU,in,1337,G\n2026-04,CBU,in,1585,G\n2026-05,CBU,in,1718,G\n2026-06,CBU,in,2191,G\n2026-07,CBU,in,2144,G\n2026-08,CBU,in,1817,G\n2026-09,CBU,in,1924,G\n2018-01,CBU_UZS_subset,in,4.42,https://cbu.uz/ru/press_center/reviews/38771/\n2018-01,CBU_UZS_subset,out,7.56,https://cbu.uz/ru/press_center/reviews/38771/\n2018-01,CBU,in,322.2,https://cbu.uz/ru/press_center/reviews/38771/\n2018-01,CBU,out,58.4,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU_UZS_subset,in,7.04,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU_UZS_subset,out,6.59,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU,in,293.8,https://cbu.uz/ru/press_center/reviews/38771/\n2018-02,CBU,out,64.6,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU_UZS_subset,in,7.78,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU_UZS_subset,out,7.16,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU,in,333.4,https://cbu.uz/ru/press_center/reviews/38771/\n2018-03,CBU,out,78.0,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU_UZS_subset,in,9.23,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU_UZS_subset,out,7.53,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU,in,353.18,https://cbu.uz/ru/press_center/reviews/38771/\n2018-04,CBU,out,68.15,https://cbu.uz/ru/press_center/reviews/38771/\n2024,CBU,out,2800,D (rounded)\n2025-H1,CBU,out,1200,C (rounded)\n2026-H1,CBU,out,1300,H (rounded)\n2025,WDI,received,21100.9025106854,BX.TRF.PWKR.CD.DT\n2024,WDI,received,16579.258955340098,BX.TRF.PWKR.CD.DT\n2023,WDI,received,14168.8838032474,BX.TRF.PWKR.CD.DT\n2022,WDI,received,15512.1236437067,BX.TRF.PWKR.CD.DT\n2021,WDI,received,9276.84518110841,BX.TRF.PWKR.CD.DT\n2020,WDI,received,7083.72580644577,BX.TRF.PWKR.CD.DT\n2019,WDI,received,8546.15377320434,BX.TRF.PWKR.CD.DT\n2018,WDI,received,7609.613691871629,BX.TRF.PWKR.CD.DT\n2017,WDI,received,7130.15173946001,BX.TRF.PWKR.CD.DT\n2016,WDI,received,5795.06140125167,BX.TRF.PWKR.CD.DT\n2015,WDI,received,4843.17972212111,BX.TRF.PWKR.CD.DT\n2014,WDI,received,6814.316319567411,BX.TRF.PWKR.CD.DT\n2013,WDI,received,6441.5348707105195,BX.TRF.PWKR.CD.DT\n2012,WDI,received,6087.9714289721005,BX.TRF.PWKR.CD.DT\n2011,WDI,received,4907.42001868114,BX.TRF.PWKR.CD.DT\n2010,WDI,received,3435.37905547969,BX.TRF.PWKR.CD.DT\n2009,WDI,received,2178.09213628341,BX.TRF.PWKR.CD.DT\n2008,WDI,received,3629.95909545539,BX.TRF.PWKR.CD.DT\n2007,WDI,received,1706.57327845895,BX.TRF.PWKR.CD.DT\n2006,WDI,received,1417.69434182363,BX.TRF.PWKR.CD.DT\n2005,WDI,received,1026.12552412169,BX.TRF.PWKR.CD.DT\n2025,WDI,paid,1163.04967762809,BM.TRF.PWKR.CD.DT\n2024,WDI,paid,737.254767165282,BM.TRF.PWKR.CD.DT\n2023,WDI,paid,595.034916045974,BM.TRF.PWKR.CD.DT\n2022,WDI,paid,625.4587015499341,BM.TRF.PWKR.CD.DT\n2021,WDI,paid,447.730939372381,BM.TRF.PWKR.CD.DT\n2020,WDI,paid,341.07759527974804,BM.TRF.PWKR.CD.DT\n2019,WDI,paid,274.72197695949,BM.TRF.PWKR.CD.DT\n2018,WDI,paid,244.06439129,BM.TRF.PWKR.CD.DT\n2017,WDI,paid,174.31176,BM.TRF.PWKR.CD.DT\n2016,WDI,paid,159.2892,BM.TRF.PWKR.CD.DT\n2015,WDI,paid,335.51624,BM.TRF.PWKR.CD.DT\n2014,WDI,paid,607.0715,BM.TRF.PWKR.CD.DT\n2013,WDI,paid,676.7786,BM.TRF.PWKR.CD.DT\n2012,WDI,paid,402.3045,BM.TRF.PWKR.CD.DT\n2011,WDI,paid,341.06613,BM.TRF.PWKR.CD.DT\n2010,WDI,paid,260.82519,BM.TRF.PWKR.CD.DT\n2009,WDI,paid,385.68358725,BM.TRF.PWKR.CD.DT\n2008,WDI,paid,473.92905,BM.TRF.PWKR.CD.DT\n2007,WDI,paid,327.699,BM.TRF.PWKR.CD.DT\n2006,WDI,paid,189.5616,BM.TRF.PWKR.CD.DT\n2005,WDI,paid,148.2966,BM.TRF.PWKR.CD.DT\n")
 jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }

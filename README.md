@@ -1,6 +1,6 @@
 # RemitWatch UZ • September 2026 coverage
 
-Open site/index.html locally. All data and interactive controls are embedded. Site exports include four September briefs and archived March 2026 briefs, a flow CSV, JSON and SQLite. Printed reports reflect the selected period. Origin and stress panels are fixed to H1 2025. They describe that historical period only. The 78% share is published by CBU. The stress test holds all other flows constant and uses USD 6.4 billion as its rounded base. No unique sender estimates, HHI or forecasts are supported by the incomplete country data.
+Open site/index.html locally. All data and interactive controls are embedded. Site exports include four September briefs and archived March 2026 briefs, a flow CSV, JSON and SQLite. Printed reports reflect the selected period. No unique sender estimates, HHI or forecasts are supported by the incomplete country data.
 
 ## Evidence
 
@@ -26,11 +26,11 @@ The country explorer includes annual and first-half flows in both directions and
 
 research.json contains source links keyed by the letters used on the page and in the CSV. Annual bilateral transfers use T for 2014–19, U for 2020 and V for 2021. T reports full-year 2019 values that reconcile to quarterly amounts within rounding. U shows inconsistent 2019 amounts for several non-CIS countries and is used here for 2020 only. W supplies the first halves of 2020–22. Later country amounts use J diagram 7, K diagram 2, S figure 3.2.2.5, C and D. For Türkiye in 2024 the later comparison J gives 406 million versus 405 million in D. The historical CBU annual totals through 2021 supersede sums of rounded monthly values in the annual panel. Annual inflows in 2022–25 are monthly sums. The 2008–09 Bank of Russia series is limited to money transfer operators in one bilateral corridor. It is not added to Uzbekistan totals. The 1995–2004 WDI gap remains missing.
 
-Monthly warnings use annual changes and trailing three-month sums compared with the corresponding three months a year earlier. Russia's concentration alert is a separate dated Q1 observation. The FX panel compares dated snapshots of UZS per source currency divided by UZS per USD, 13 November and 13 December 2026. The 30-day changes are fixed snapshots and not synchronized with the selected historical month. Red indicates declines above 10% or concentration above 75%. A watch starts at a 5% decline or 65% concentration. These provisional rules have not been backtested. The FX and macro snapshots require rebuilding after data review. The optional PostgreSQL API uses site/countries.csv and excludes noncountry aggregates from rankings.
+Inflow alerts appear for a year-on-year decline of at least 5% in the selected month or its trailing three-month total. Declines above 10% are marked as sharp. The optional PostgreSQL API uses site/countries.csv and excludes noncountry aggregates from rankings.
 
 ## Research portal refresh
 
-Actions → RemitWatch data refresh runs daily at 04:17 UTC (09:17 Tashkent, best effort). Inspect the run summary and release-review artifact. Use Run workflow on main if delayed. The FX job commits validated changes only. Dates without a capture remain missing. The 30-day risk comparison is a separate dated research snapshot. The annual flow explorer ranks up to six reported countries and shows independently reported channels. Path widths encode USD volume relative to each panel maximum. UZS uses an explicitly fixed FX date. YoY uses adjacent years only.
+Actions → RemitWatch data refresh runs daily at 04:17 UTC (09:17 Tashkent, best effort). Inspect the run summary and release-review artifact. Use Run workflow on main if delayed. The FX job commits validated changes only. Dates without a capture remain missing. The annual flow explorer ranks up to six reported countries and shows independently reported channels. Path widths encode USD volume relative to each panel maximum. UZS uses an explicitly fixed FX date. YoY uses adjacent years only.
 
 The remittances job checks registered publications and WDI for revisions. New bulletins require editorial extraction. To propose one observation, choose remittances and supply JSON with period (YYYY-MM), usd_million (positive integer), status (preliminary, final or revised), source (unique uppercase identifier), release_date (ISO date) and url (CBU URL). Check evidence, any derived benchmarks and related static reports before merging. Git history preserves past snapshots. Enable Actions PR creation and allow the bot to push FX updates to main. No initial sync timestamp is inferred for the historical seed.
 
@@ -38,7 +38,7 @@ Use python scripts/update_data.py check, python build.py and python test.py with
 
 ## 4.0 overview
 
-The main selector controls year-to-date cards, inflow trend and monthly flow warnings. Missing outflows leave the balance unavailable. The country panel has its own frequency and year. The map shows categorical coverage, not transfer volume. Select a reported country or a row for details. Channels, concentration, historical exchange-rate comparisons and the annual explorer each carry their own periods. The September 2026 monthly sum rounds to the published 9M figure.
+The main selector controls year-to-date cards, inflow trend and monthly flow warnings. Missing outflows leave the balance unavailable. The country panel has its own frequency and year. The map shows categorical coverage, not transfer volume. Select a reported country or a row for details. The channel charts and annual explorer each carry their own periods. The September 2026 monthly sum rounds to the published 9M figure.
 
 Map geometry is a simplified equirectangular rendering of Natural Earth via world-atlas countries-110m, with antimeridian corrections. See world-LICENSE. Small territories may have no polygon at this resolution and remain accessible through the list.
 

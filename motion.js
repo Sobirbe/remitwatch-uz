@@ -16,7 +16,7 @@ const motion=(()=>{
  }
  const lift=[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}]
  const reveal=[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}]
- const selector='.stats,.signal,.fxgrid,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,#lab svg,.brief'
+ const selector='.stats,.signal,.channels,#plot,[data-year],.spark,#curve svg,table,#archiveMonths,#world svg,#rankings,#lab svg,.brief'
  const seen=new WeakSet()
  function ink(el,routeOnly=false){
   if(!el.isConnected||!enabled())return
@@ -46,7 +46,7 @@ const motion=(()=>{
   }else if(el.matches('.spark,.channels'))play(el,reveal,440)
   else if(el.matches('table'))rows(el)
   else if(el.matches('#rankings'))each('.rail i',(b,j)=>play(b,[{transform:'scaleX(.04)'},{transform:'scaleX(1)'}],390,Math.min(10,j)*18))
-  else if(el.matches('.stats,.fxgrid,#archiveMonths'))[...el.children].forEach((c,j)=>play(c,lift,320,Math.min(j,8)*32))
+  else if(el.matches('.stats,#archiveMonths'))[...el.children].forEach((c,j)=>play(c,lift,320,Math.min(j,8)*32))
   else play(el,lift)
  }
  const io=new IntersectionObserver(entries=>{
