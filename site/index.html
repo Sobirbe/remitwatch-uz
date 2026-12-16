@@ -555,6 +555,11 @@ footer#sources::before{display:none}
 footer#sources{background:none;border-top:1px solid var(--rule);padding:22px 0 30px;margin-top:28px;position:relative}
 footer#sources::after{left:0;right:auto;top:-1px;width:48px;height:4px;background:var(--lapis)}
 footer#sources aside,footer#sources .note{background:#F5F7FA;border-radius:0}
+
+.geoMap{position:relative}
+#mapTip{position:absolute;top:12px;left:12px;z-index:2;min-height:0;max-width:calc(100% - 24px);padding:6px 12px;background:rgba(255,255,255,.94);border:1px solid var(--rule);border-left:4px solid var(--lapis);font:600 15px/1.4 var(--ui);color:var(--ink);pointer-events:none}
+#mapTip:empty{display:none}
+@media(max-width:680px){#mapTip{top:8px;left:8px;font-size:13px;padding:4px 9px}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:18px 0}.heroFigure{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:16px}}
 @media(max-width:680px){.grid.stats article,.grid.stats article+article{padding:12px 10px}}
 </style>
