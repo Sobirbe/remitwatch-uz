@@ -111,7 +111,7 @@ body:not(:has(dialog[open])) #inflowAlerts,body:not(:has(dialog[open])) #countri
 #inflowAlerts{break-before:page}#geoLinks,.subrow:has(select){display:none}.signal{padding:10px}.signal b{font-size:22px}.signal p{font-size:11px}.feature>div{padding:10px}#countries{break-before:page}#countries .rank{display:grid!important;min-height:0;font-size:12px;padding:4px;gap:3px}.ranking .rank:nth-child(n+9){display:none!important}#profile{padding:10px}#profile td{padding:2px}#history{break-before:page}#history td{font-size:11px}#sources{padding:0;margin-top:4px}#channels .channels{height:10px;margin-bottom:5px}.printonly{display:block}#trend .group small{font-size:11px}
 }
 @media screen{.printonly{display:none}}
-@media print{body:has(dialog[open]) .printonly{display:none}#tablePrint td{padding:3px;font-size:13px}#tablePrint a{display:none}#countries{break-before:page}#history{break-before:page}#channels{break-inside:avoid}}
+@media print{body:has(dialog[open]) .printonly{display:none}#countries{break-before:page}#history{break-before:page}#channels{break-inside:avoid}}
 #lab{background:#11233F;color:white;padding:clamp(14px,3vw,32px);border-radius:16px}
 #lab h2,#lab small,#lab label{color:#E1E8F4}
 #lab button,#lab select{color:#122543;background:white;min-height:44px}
@@ -923,9 +923,6 @@ function panels(date,unit){
   [monthly,date(i),t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')],
   [quarter,i>=2?date(i-2)+' – '+date(i):'',t('So‘nggi uch oy|Сўнгги уч ой|Последние три месяца|Trailing three months')]
  ].filter(([value])=>value!=null&&value<=-5)
- const inflow=t('Kirim|Кирим|Приток|Inflow'),outflow=t('Chiqim|Чиқим|Отток|Outflow')
- const net=t('Sof kirim|Соф кирим|Сальдо|Net inflow')
- const names=[inflow,outflow,net]
  const c=['#2F5DA8','#526174','#5B9BD5']
  const channelInk=['#234A8A','#3E4B5E','#2C6CA8']
  const labels=['P2P',t('Pul o‘tkazma tizimlari|Пул ўтказма тизимлари|Системы переводов|Transfer systems'),'SWIFT']
@@ -947,7 +944,6 @@ function panels(date,unit){
  <p class=fine>${t('Hisobotlar eng so‘nggi e’lon qilingan ma’lumotlar asosida tuzilgan.|Ҳисоботлар энг сўнгги эълон қилинган маълумотлар асосида тузилган.|Отчёты используют последние опубликованные данные.|Reports use the latest published data.')}</p>
  <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></details>
  </div></div>
- <div class=printonly id=tablePrint></div>
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
  </div>
@@ -969,13 +965,7 @@ function panels(date,unit){
   return '<div class="channel-row" style="--channel-widths:'+widths+'"><strong>'+label+'</strong><div class=channel-values>'+values+'</div><div class=channels>'+segments+'</div></div>'
  }).join('')}
  </section>
- <section id=historicalTotals class=interactive><h2>${t('Yillik pul oqimlari|Йиллик пул оқимлари|Годовые потоки|Annual transfer flows')}</h2>
- <small>2014–2025 · ${unit} · CBU</small>
- ${table([['',...names],...Array.from({length:12},(_,j)=>{let y=2025-j,k=(y-2019)*12,v=y<2022?R.historic_in[y]:sum(m.slice(k,k+12)),o=R.historic_out[y];return [y,fmt(v),fmt(o),o==null?'—':'≈ '+fmt(v-o)]})])}
- <small>${t('2022-yildan kirim oylik summalardan hisoblangan. Chiqimlar yaxlitlangan.|2022 йилдан кирим ойлик суммалардан ҳисобланган. Чиқимлар яхлитланган.|С 2022 года приток рассчитан по месяцам. Отток округлён.|Inflows from 2022 sum monthly observations. Outflows are rounded.')}</small>
- <p><a download="annual-coverage.csv" href="annual-coverage.csv">↓ CSV · 1995–2026</a></p>
- <details><summary>2008–09 · ${t('Rossiya bilan pul o‘tkazmalari|Россия билан пул ўтказмалари|Переводы между Россией и Узбекистаном|Russia–Uzbekistan transfers')} · MTO</summary>
- ${table([['','RU → UZ','UZ → RU'],...Object.entries(R.russia_mto).map(([year,v])=>[year,...v.map(fmt)])])}<p>Bank of Russia · ${unit} · ${source('O')} ${source('P')}</p></details></section>
+
 `
 }
 // Fit precisely five ranking rows on every screen, including variable-height labels.
@@ -1370,7 +1360,9 @@ ${panels(date,unit)}
 <p>${t('Masalan, martni tanlasangiz, jami tushum yanvar, fevral va mart oylarida kelgan pulni qamrab oladi. Grafikdagi mart ustuni esa faqat shu oydagi tushumni ko‘rsatadi.|Масалан, мартни танласангиз, жами тушум январь, февраль ва март ойларида келган пулни қамраб олади. Графикдаги март устуни эса фақат шу ойдаги тушумни кўрсатади.|Например, если выбрать март, итоговая сумма покажет поступления за январь, февраль и март вместе. Столбец за март на графике покажет поступления только за этот месяц.|Choose March and the total includes January, February and March. The March bar on the chart shows March alone.')}</p>
 <p class="keyline">${t('«—» Ma’lumot yo‘q. Bu nol degani emas. «≈» Taxminiy summa.|«—» Маълумот йўқ. Бу нол дегани эмас. «≈» Тахминий сумма.|«—» Данных нет. Это не означает ноль. «≈» Приблизительная сумма.|A dash (—) means the figure is unavailable. It does not mean zero. The ≈ sign marks an approximate amount.')}</p>
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
-<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div><p>${t('O‘zbekiston hududlari xaritasi|Ўзбекистон ҳудудлари харитаси|Карта регионов Узбекистана|Uzbekistan regional map')} · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a></p></details>
+<p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div><p>${t('O‘zbekiston hududlari xaritasi|Ўзбекистон ҳудудлари харитаси|Карта регионов Узбекистана|Uzbekistan regional map')} · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a></p>
+<details id="russiaMto"><summary>2008–09 · ${t('Rossiya bilan pul o‘tkazmalari|Россия билан пул ўтказмалари|Переводы между Россией и Узбекистаном|Russia–Uzbekistan transfers')} · MTO</summary>
+ ${table([['','RU → UZ','UZ → RU'],...Object.entries(R.russia_mto).map(([year,v])=>[year,...v.map(fmt)])])}<p>Bank of Russia · ${unit} · ${source('O')} ${source('P')}</p></details></details>
 <details id=dataChecks><summary>${t('Ma’lumotlar qanday tekshiriladi?|Маълумотлар қандай текширилади?|Как мы проверяем данные|How we check the data')}</summary>
 <div id="uncdf" class="story" style="scroll-margin-top:130px">
 <strong>${t('Uslubiy manba|Услубий манба|Методическое руководство|Methodological reference')} · UNCDF</strong>
@@ -1379,7 +1371,7 @@ ${panels(date,unit)}
 </div>
 <p>${t('Qayta ko‘rib chiqilgan|Қайта кўриб чиқилган|Пересмотрено|Revised')} · 03/2026 · 1 335 (${source('A')}) → 1 337 (${source('G')}) · ${unit}</p>
 <p>${stamp(i)}</p></details>
-<div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a></div></footer>`
+<div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a><a id=annualCoverage download="annual-coverage.csv" href="annual-coverage.csv">↓ ${t('Yillik qamrov|Йиллик қамров|Годовой охват|Annual coverage')} · CSV</a></div></footer>`
 labView()
 wire(date,unit)
 arrange(date,unit)
@@ -1426,7 +1418,6 @@ refresh()
 csv.href='flows.csv'
 jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }
-onbeforeprint=()=>{tablePrint.innerHTML=historicalTotals.innerHTML}
 try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.getItem('rw.lang');if(['EN','UZ','RU','CY'].includes(saved))lang.value=saved}catch{}
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}
 draw()

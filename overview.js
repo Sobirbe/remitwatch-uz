@@ -62,11 +62,6 @@ function worldView(now,share,unit,geo){
 }
 function arrange(date,unit){
  const by=id=>document.getElementById(id)
- function fold(node,label){
-  const box=document.createElement('details')
-  box.className='interactive extra'
-  node.before(box);box.innerHTML='<summary>'+label+'</summary>';box.append(node)
- }
  const period=t('Davr|Давр|Период|Period')
  const growthLabel=t('Yillik o‘zgarish|Йиллик ўзгариш|Изменение за год|Year-on-year change')
  const columns=[period,unit,growthLabel]
@@ -82,7 +77,5 @@ function arrange(date,unit){
  const tables=by('trendTables')
  tables.innerHTML=disclosure('monthlyTable','Oylik jadval|Ойлик жадвал|Таблица по месяцам|Monthly table',date(0)+' – '+date(i),monthly)+
   disclosure('quarterlyTable','Choraklik tushumlar|Чораклик тушумлар|Поступления по кварталам|Quarterly inflows',unit,quarterly)
- tables.append(by('historicalTotals'))
- fold(by('historicalTotals'),t('Yillik kirim, chiqim va sof kirim|Йиллик кирим, чиқим ва соф кирим|Годовые поступления, выплаты и сальдо|Annual inflows, outflows and balance')+' · 2014–2025')
  by('channels').after(by('warnings'))
 }

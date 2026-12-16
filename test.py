@@ -147,7 +147,10 @@ with sync_playwright() as p:
    assert tab.locator('#wdiPanel').count()==0
    assert tab.locator('#history .data-links a').count()==1
    assert tab.locator('#history .data-links a').get_attribute('href')==f'exchange-rates/index.html?lang={lang}'
-   assert tab.locator('#trendTables > details').count()==3
+   assert tab.locator('#trendTables > details').count()==2
+   assert tab.locator('#historicalTotals').count()==0
+   assert tab.locator('#annualCoverage').get_attribute('href')=='annual-coverage.csv'
+   assert tab.locator('#references #russiaMto').count()==1
    assert tab.locator('#earlyTransfers').count()==0
    for section in ('monthlyTable','quarterlyTable'):
     details=tab.locator('#'+section)
