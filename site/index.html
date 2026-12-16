@@ -155,7 +155,7 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #archiveMonths{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));margin-top:6px}
 @media(max-width:720px){.analysis-reports{grid-template-columns:1fr;gap:8px}}
 #trend .group .bar{width:72%;max-width:54px;background:#2F5DA8}
-#trend .group .bar[aria-pressed=true]{outline-color:#702038}
+#trend .group .bar[aria-pressed=true]{outline-color:var(--lapis)}
 #trend .group small{font-size:12px}
 @media(max-width:760px){
 .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -353,8 +353,8 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 #trend .group small{font-size:11px}
 }
 @media(max-width:380px){.brand{font-size:18px}.tabs a,nav .tabs a{font-size:14px}}
-/* use wide screens: one content width for all sections */
-main,nav{max-width:1440px}
+/* full-width page: sections span the whole viewport, anchored to the left edge */
+main,nav{max-width:none;margin-inline:0;padding-inline:clamp(16px,3vw,56px)}
 .welcome p,.story,#sources p{max-width:110ch}
 /* full month names on trend bars */
 #trend .group small{white-space:nowrap}
@@ -477,6 +477,21 @@ body #syncBox,body #syncBox article{font-family:var(--ui)}body #syncBox h3{color
 @media(max-width:680px){.brand{font-size:19px;gap:6px}.brand svg.mark{width:27px;height:27px}main{padding-top:12px}.hero{border-radius:10px}.hero .monthlyAmount strong{font-size:clamp(44px,13vw,56px)}.grid.stats article{padding:12px}.grid.stats article b{font-size:26px}}
 @media(max-width:380px){.brand{font-size:17px}.brand svg.mark{width:23px;height:23px}}
 @media print{.hero{background:none;color:var(--ink);padding:0}.hero::after,header::after,footer#sources::after{display:none}.hero h1,.hero .monthlyAmount strong{color:var(--ink)}.hero .welcome{display:none}footer#sources{background:none}}
+/* period comparison on the monthly trend */
+.trend-compare{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 8px;font-size:14px}
+.trend-compare .lbl{font-weight:600;color:var(--muted,#57646a);margin-right:2px;font-size:14px}
+.trend-compare .key,.trend-compare .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line,#d7d4c9);border-radius:3px;background:white;font:inherit;color:inherit;line-height:1.4}
+.trend-compare .key{border-color:transparent;padding-left:0;font-weight:600}
+.trend-compare .chip{cursor:pointer}.trend-compare .chip:hover,.trend-compare .chip:focus-visible{border-color:var(--lapis)}
+.trend-compare .chip span{color:var(--muted,#57646a);font-size:15px;line-height:1}
+.trend-compare i{display:inline-block;width:11px;height:11px;border-radius:2px}
+.trend-compare select,.trend-compare button.clear{font:inherit;font-size:14px}
+.trend-compare button.clear{background:none;border:0;color:var(--lapis);text-decoration:underline;cursor:pointer;padding:3px 4px}
+#trend .group .bar.gap{visibility:hidden}
+#trend .group.multi{gap:2px}
+#trend .group .bar.cmp:hover,#trend .group .bar.cmp:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.trend-delta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:14px;color:var(--muted,#57646a)}.trend-delta .v{color:var(--ink,#202d32);font-weight:600}.trend-delta i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+@media print{#trendAdd,.trend-compare .chip span,.trend-compare .clear{display:none}}
 </style>
 <style>
 #macroBar{position:relative;z-index:10;display:flex;align-items:center;height:37px;background:#F5F8FA;border-bottom:1px solid #D8DEE5;color:#273442;font:15px/1.35 system-ui;isolation:isolate}
@@ -679,6 +694,9 @@ const links=[
 
 ]
 let scrollTick=false,active='',annualYear=Object.keys(d.w).at(-1)
+let trendCompare=(new URLSearchParams(location.search).get('cmp')||'').split(',').map(Number).filter(x=>x>=2019&&2019+Math.floor((m.length-1)/12)>=x).slice(0,3)
+const trendColors=['#5B9BD5','#526174','#9AA9BE'],trendMain='#2F5DA8'
+const saveCompare=()=>{const u=new URL(location.href);trendCompare.length?u.searchParams.set('cmp',trendCompare.join(',')):u.searchParams.delete('cmp');history.replaceState(null,'',u)}
 function hint(){tabs.classList.toggle('more',tabs.scrollLeft+tabs.clientWidth<tabs.scrollWidth-2)}
 tabs.onscroll=hint
 function track(){
@@ -1935,6 +1953,25 @@ const trendEnd=Math.min(trendStart+12,m.length)
 const trendYears=Array.from({length:Math.ceil(m.length/12)},(_,j)=>2019+j).reverse()
 const axisStep=Math.max(100,100*Math.ceil(Math.max(...m)/500))
 const axisMax=5*axisStep
+const cmpYears=trendCompare.filter(c=>c!==yr&&trendYears.includes(c))
+const lenOf=c=>Math.max(0,Math.min(12,m.length-(c-2019)*12))
+const shown=[...cmpYears,yr].sort((p,q)=>p-q)
+const colorOf=c=>c===yr?trendMain:trendColors[trendCompare.indexOf(c)%3]
+const groupCount=Math.max(...shown.map(lenOf))
+const barWidth=shown.length>1?Math.floor(88/shown.length)+'%':''
+const trendTip=j=>{
+ const k=trendStart+j,base=k<trendEnd?m[k]:null
+ const head=months[j]+' '+yr+' · '+(base==null?'—':fmt(base)+' '+unit)
+ return [head,...cmpYears.slice().sort((p,q)=>q-p).map(c=>{const ck=(c-2019)*12+j,v=ck<m.length?m[ck]:null;return c+' · '+fmt(v)+(base!=null&&v?' ('+yr+' '+pct(base,v)+')':'')})].join('   |   ')
+}
+const trendDelta=cmpYears.slice().sort((p,q)=>q-p).map(c=>{
+ const n=Math.min(trendEnd-trendStart,lenOf(c))
+ if(!n)return ''
+ const now=sum(m.slice(trendStart,trendStart+n)),then=sum(m.slice((c-2019)*12,(c-2019)*12+n))
+ const span=n===1?months[0]:months[0]+'–'+months[n-1]
+ return '<span><i style="background:'+colorOf(c)+'"></i>'+span+': '+yr+' '+t('vs|vs|против|vs')+' '+c+' · '+fmt(now)+' / '+fmt(then)+' '+unit+' · <span class=v>'+pct(now,then)+'</span></span>'
+}).filter(Boolean).join('')
+const trendAddable=trendYears.filter(c=>c!==yr&&!cmpYears.includes(c))
 app.innerHTML=`<div id=overview></div>
 <div class=hero><div class=heroText><h1>${t('O‘zbekistonning xalqaro pul o‘tkazmalari|Ўзбекистоннинг халқаро пул ўтказмалари|Международные переводы Узбекистана|Uzbekistan’s international money transfers')}</h1>
 <div class=welcome><p class=lede>${t('Pul o‘tkazmalari dinamikasi, geografiyasi va iqtisodiy ahamiyatini rasmiy ma’lumotlar asosida kuzating.|Пул ўтказмалари динамикаси, географияси ва иқтисодий аҳамиятини расмий маълумотлар асосида кузатинг.|Динамика, география и экономическое значение денежных переводов — по официальным данным.|Track the dynamics, geography and economic weight of remittances, based on official data.')}</p>
@@ -1948,11 +1985,16 @@ app.innerHTML=`<div id=overview></div>
 ${headline(a,b,yr,months,date)}
 ${analysis(date,months)}
 <section id=trend><div class=row><h2>${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</h2>
-<label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label></div><output id=tip>${unit}</output>
-<div id=plot>${m.slice(trendStart,trendEnd).map((value,j)=>{
- const k=trendStart+j
- const label=months[j]
- return '<div class=group><button type=button data-k='+k+' aria-label="'+date(k)+' · '+fmt(value)+' '+unit+'" aria-pressed="'+(k===i)+'" class=bar style="height:'+100*value/axisMax+'%"></button><small>'+label+'</small></div>'
+<label class=trend-year>${t('Yil|Йил|Год|Year')} <select id=trendYear>${options(trendYears,yr)}</select></label></div>
+<div class=trend-compare role=group aria-label="${t('Taqqoslash|Таққослаш|Сравнение|Comparison')}"><span class=lbl>${t('Taqqoslash|Таққослаш|Сравнить с|Compare with')}</span>${cmpYears.length?'<span class=key><i style="background:'+trendMain+'"></i>'+yr+'</span>':''}${cmpYears.map(c=>'<button type=button class=chip data-drop='+c+' title="'+t('Olib tashlash|Олиб ташлаш|Убрать|Remove')+' '+c+'"><i style="background:'+colorOf(c)+'"></i>'+c+' <span aria-hidden=true>×</span></button>').join('')}${cmpYears.length<3&&trendAddable.length?'<select id=trendAdd aria-label="'+t('Taqqoslash uchun yil qo‘shish|Таққослаш учун йил қўшиш|Добавить год для сравнения|Add a year to compare')+'"><option value="">+ '+t('Yil qo‘shish|Йил қўшиш|Добавить год|Add year')+'</option>'+trendAddable.map(c=>'<option value='+c+'>'+c+(c===yr-1?' · '+t('o‘tgan yil|ўтган йил|прошлый год|previous year'):'')+'</option>').join('')+'</select>':''}${cmpYears.length>1?'<button type=button class=clear id=trendClear>'+t('Tozalash|Тозалаш|Сбросить|Clear')+'</button>':''}</div>
+${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}<output id=tip>${unit}</output>
+<div id=plot>${Array.from({length:groupCount},(_,j)=>{
+ const bars=shown.map(c=>{
+  const k=(c-2019)*12+j,w=barWidth?'width:'+barWidth+';':''
+  if(c===yr)return k<trendEnd?'<button type=button data-k='+k+' aria-label="'+date(k)+' · '+fmt(m[k])+' '+unit+'" aria-pressed="'+(k===i)+'" class=bar style="'+w+'height:'+100*m[k]/axisMax+'%"></button>':'<span class="bar gap" style="'+w+'"></span>'
+  return k<m.length?'<button type=button data-ck='+k+' aria-label="'+date(k)+' · '+fmt(m[k])+' '+unit+'" class="bar cmp" style="'+w+'height:'+100*m[k]/axisMax+'%;background:'+colorOf(c)+';color:'+colorOf(c)+'"></button>':'<span class="bar gap" style="'+w+'"></span>'
+ }).join('')
+ return '<div class="group'+(shown.length>1?' multi':'')+'" data-j='+j+'>'+bars+'<small>'+months[j]+'</small></div>'
 }).join('')}</div>
 ${i>=12?'<p>'+t('Oxirgi uch oydagi jami tushum|Охирги уч ойдаги жами тушум|Поступления за последние три месяца|Trailing three-month inflows')+' · '+fmt(sum(m.slice(i-2,i+1)))+' '+unit+' · '+t('Oylik o‘rtacha|Ойлик ўртача|В среднем за месяц|Monthly average')+' '+fmt(sum(m.slice(i-2,i+1))/3)+'</p>':''}
 <div id=trendTables></div></section>
@@ -2008,7 +2050,15 @@ trendYear.onchange=()=>{
  change(Math.min(endOfYear,m.length)-1,'#trendYear')
 }
 
-document.querySelectorAll('[data-k]').forEach(e=>{let k=+e.dataset.k;e.onfocus=e.onmouseenter=()=>tip.textContent=date(k)+' · '+fmt(m[k])+' '+unit;e.onclick=()=>change(k,'[data-k="'+k+'"]')})
+document.querySelectorAll('#plot [data-k]').forEach(e=>{let k=+e.dataset.k;e.onfocus=e.onmouseenter=()=>tip.textContent=trendTip(k-trendStart);e.onclick=()=>change(k,'[data-k="'+k+'"]')})
+document.querySelectorAll('#plot [data-ck]').forEach(e=>{let j=+e.dataset.ck%12;e.onfocus=e.onmouseenter=e.onclick=()=>tip.textContent=trendTip(j)})
+const trendAddEl=document.getElementById('trendAdd')
+const redrawTrend=focus=>{saveCompare();draw();(document.querySelector(focus)||document.getElementById('trendAdd')||trendYear).focus({preventScroll:true})}
+if(trendAddEl)trendAddEl.onchange=()=>{const c=+trendAddEl.value;if(!c)return;trendCompare=[...trendCompare.filter(x=>x!==c&&cmpYears.includes(x)),c].slice(-3);redrawTrend('#trendAdd')}
+document.querySelectorAll('[data-drop]').forEach(e=>e.onclick=()=>{trendCompare=trendCompare.filter(x=>x!==+e.dataset.drop);redrawTrend('#trendAdd')})
+const trendClearEl=document.getElementById('trendClear')
+if(trendClearEl)trendClearEl.onclick=()=>{trendCompare=[];redrawTrend('#trendAdd')}
+if(cmpYears.length){const sel=i>=trendStart&&i<trendEnd?i-trendStart:0;tip.textContent=trendTip(sel)}
 document.querySelectorAll('[data-year]').forEach(e=>{let k=e.dataset.year;e.onclick=()=>{annualYear=k;e.onfocus()};e.onmouseenter=e.onfocus=()=>annual.textContent=k+' · '+t('Kirim|Кирим|Поступления|Inflow')+' '+fmt(d.w[k].received)+' · '+t('Chiqim|Чиқим|Отток|Outflow')+' '+fmt(d.w[k].paid)+' '+unit})
 document.querySelector('[data-year="'+annualYear+'"]').onclick()
 let unnamedIndex=0
