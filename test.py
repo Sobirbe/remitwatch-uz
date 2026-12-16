@@ -15,7 +15,8 @@ with sync_playwright() as p:
   errors=[]
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.goto((Path('site/index.html').resolve()).as_uri())
-  assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
+  assert tab.locator('#macroBar').bounding_box()['height']==37
+  assert tab.inner_text('#vintage').strip()=='i' and tab.get_attribute('#vintage','aria-label')
   assert tab.locator('.macroSet:first-child>span').count()==7
   assert not tab.locator('#viewTable table').is_visible()
   assert tab.locator('#saveRows').is_visible()
