@@ -4,6 +4,7 @@ const requestedMetric=viewParams.get('metric')
 const researchView={
  relative:!['amount','yoy'].includes(requestedMetric),
  groups:{},
+ moreIndicators:false,
  compare:viewParams.get('compare')==='1',
  places:[...new Set((viewParams.get('countries')||'KZ,KR,TR,US').split(',').filter(c=>/^[A-Z]{2}$/.test(c)))].slice(0,5),
  key:viewParams.get('series')||'monthly',
@@ -19,21 +20,30 @@ function explorer(date,unit){
  const incoming=t('Kirim|Кирим|Поступления|Inflows'),outgoing=t('Chiqim|Чиқим|Выплаты|Outflows'),net=t('Sof kirim|Соф кирим|Сальдо|Balance')
  const year=t('Yillik|Йиллик|Годовые|Annual'),periodLabel=t('Davr|Давр|Период|Period')
  const growthLabel=t('Yillik o‘zgarish|Йиллик ўзгариш|За год|YoY change')
+ const firstHalf=t('Yanvar–iyun|Январь–июнь|Январь–июнь|Jan–Jun')
+ const firstQuarter=t('Yanvar–mart|Январь–март|Январь–март|Jan–Mar')
  const names={
-  monthly:'CBU · '+incoming+' · '+t('Oylik|Ойлик|По месяцам|Monthly'),
-  earlyIn:'CBU · 2018 (I–IV) · '+incoming,
-  earlyOut:'CBU · 2018 (I–IV) · '+outgoing,
-  earlyNet:'CBU · 2018 (I–IV) · '+net,
-  quarter:'CBU · '+incoming+' · '+t('Choraklik|Чораклик|По кварталам|Quarterly'),
-  ai:'CBU · '+year+' · '+incoming,ao:'CBU · '+year+' · '+outgoing,net:'CBU · '+year+' · '+net,
-  received:'WDI · '+year+' · '+incoming,paid:'WDI · '+year+' · '+outgoing,
-  annual:year+' · '+incoming+' → UZ',annual_out:year+' · '+outgoing+' UZ →',
-  half:'H1 · '+incoming+' → UZ',half_out:'H1 · '+outgoing+' UZ →',q1_pct:'Q1 · '+incoming+' → UZ (%)'
+  monthly:incoming+' · '+t('Oylik|Ойлик|По месяцам|Monthly'),
+  quarter:incoming+' · '+t('Choraklik|Чораклик|По кварталам|Quarterly'),
+  ai:incoming+' · '+year,ao:outgoing+' · '+year,net:net+' · '+year,
+  annual:incoming+' · '+year,annual_out:outgoing+' · '+year,
+  half:incoming+' · '+firstHalf,half_out:outgoing+' · '+firstHalf,
+  q1_pct:t('Kirim ulushi|Кирим улуши|Доля поступлений|Share of inflows')+' · '+firstQuarter,
+  received:incoming+' · '+year,paid:outgoing+' · '+year,
+  earlyIn:incoming,earlyOut:outgoing,earlyNet:net
  }
+ const groups=[
+  [t('O‘zbekiston · Markaziy bank|Ўзбекистон · Марказий банк|Узбекистан · ЦБ|Uzbekistan · Central Bank'),['monthly','quarter','ai','ao','net']],
+  [t('Mamlakatlar bo‘yicha|Мамлакатлар бўйича|По странам|By country'),['annual','annual_out','half','half_out','q1_pct']],
+  [t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank'),['received','paid']],
+  [t('Tarixiy ma’lumotlar · 2018 I–IV|Тарихий маълумотлар · 2018 I–IV|Архив · январь–апрель 2018|Historical · Jan–Apr 2018'),['earlyIn','earlyOut','earlyNet']]
+ ]
+ const modes=groups[1][1]
  const option=(k,v,selected)=>'<option value="'+k+'" '+(String(k)===String(selected)?'selected':'')+'>'+v+'</option>'
  const select=(id,label)=>'<label>'+label+'<select id="'+id+'"></select></label>'
  root.innerHTML='<h2>'+t('Interaktiv statistika|Интерактив статистика|Интерактивная статистика|Interactive statistics')+'</h2>'+
- '<div class=filters>'+select('seriesPick',t('Ko‘rsatkich|Кўрсаткич|Показатель|Indicator'))+select('placePick',t('Mamlakat|Мамлакат|Страна|Country'))+
+ '<div class=filters><div class=indicator-filter>'+select('seriesPick',t('Ko‘rsatkich|Кўрсаткич|Показатель|Indicator'))+
+ '<button id=seriesMore type=button aria-controls=seriesPick></button></div>'+select('placePick',t('Mamlakat|Мамлакат|Страна|Country'))+
  select('rangeFrom',t('Boshlanishi|Бошланиши|С|From'))+select('rangeTo',t('Tugashi|Тугаши|По|Through'))+'</div>'+
  '<div class=row><select id=graphMode aria-label="'+growthLabel+'"></select><button id=clearRange>'+t('Barcha davrlar|Барча даврлар|Все периоды|All periods')+'</button></div>'+
  '<p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div>'+
@@ -49,7 +59,6 @@ function explorer(date,unit){
  const compareLabel=t('Mamlakatlarni taqqoslash|Мамлакатларни таққослаш|Сравнить страны|Compare countries')
  root.querySelector('h2').insertAdjacentHTML('afterend','<button id="compareBtn"></button>')
  get('seriesNote').insertAdjacentHTML('beforebegin','<div id="compareTools"></div>')
- const modes=['annual','annual_out','half','half_out','q1_pct']
  get('compareBtn').onclick=()=>{
   s.compare=!s.compare;s.relative=true;s.metric=1
   s.start=s.end=null
@@ -87,9 +96,22 @@ function explorer(date,unit){
   from.innerHTML=rows.map((r,j)=>option(j,label(r),s.start)).join('')
   to.innerHTML=rows.map((r,j)=>option(j,label(r),s.end)).join('')
  }
+ const moreButton=get('seriesMore')
+ function indicators(){
+  const available=s.compare?[groups[1]]:groups
+  pick.innerHTML=available.map(([label,keys],index)=>{
+   const shown=index===0||s.moreIndicators?keys:keys.filter(key=>key===s.key)
+   return shown.length?'<optgroup label="'+label+'">'+shown.map(key=>option(key,names[key],s.key)).join('')+'</optgroup>':''
+  }).join('')
+  moreButton.hidden=s.compare
+  moreButton.setAttribute('aria-expanded',s.moreIndicators)
+  moreButton.textContent=s.moreIndicators?t('Kamroq ko‘rsatkich|Камроқ кўрсаткич|Меньше показателей|Fewer indicators'):
+   t('Ko‘proq ko‘rsatkich|Кўпроқ кўрсаткич|Больше показателей|More indicators')
+ }
+ moreButton.onclick=()=>{s.moreIndicators=!s.moreIndicators;indicators()}
  function prepare(){
   if(s.compare&&!modes.includes(s.key))s.key='annual'
-  pick.innerHTML=Object.entries(names).filter(([k])=>!s.compare||modes.includes(k)).map(([k,v])=>option(k,v,s.key)).join('')
+  indicators()
   get('compareBtn').textContent=s.compare?t('← Barcha ko‘rsatkichlar|← Барча кўрсаткичлар|← Все показатели|← All indicators'):compareLabel
   get('compareBtn').setAttribute('aria-pressed',s.compare)
   get('compareTools').replaceChildren()
@@ -105,9 +127,10 @@ function explorer(date,unit){
   const codes=[...new Set(geo.map(r=>r[2]))].sort((a,b)=>country(a).localeCompare(country(b)))
   if(geo.length&&!codes.includes(s.country))s.country=codes[0]
   place.innerHTML=codes.map(c=>option(c,country(c),s.country)).join('')
-  description=names[key]+(geo.length?' · '+country(s.country):'')
+  const seriesTitle=pick.selectedOptions[0].parentElement.label+' · '+names[key]
+  description=seriesTitle+(geo.length?' · '+country(s.country):'')
   if(s.compare){
-   description=names[key]
+   description=seriesTitle
    s.places=(s.groups[key]||s.places).filter(c=>codes.includes(c))
    if(!s.places.length)s.places=codes.slice(0,4)
    s.groups[key]=s.places

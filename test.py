@@ -11,6 +11,11 @@ with sync_playwright() as p:
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#macroBar').bounding_box()['height']==(65 if width<=900 else 37)
   assert tab.locator('.macroSet:first-child>span').count()==7
+  assert tab.locator('#seriesPick option').count()==5
+  tab.locator('#seriesMore').click()
+  assert tab.locator('#seriesPick optgroup').count()==4
+  assert tab.locator('#seriesPick option').count()==15
+  assert tab.input_value('#seriesPick')=='monthly'
   assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
   assert tab.locator('#totals').evaluate("""el=>{
    const box=el.getBoundingClientRect(), step=el.firstElementChild.getBoundingClientRect()
@@ -256,6 +261,8 @@ with sync_playwright() as p:
   fresh=b.new_page(viewport={'width':width,'height':850})
   fresh.goto(link)
   assert fresh.input_value('#seriesPick')=='half'
+  assert fresh.locator('#seriesPick option').count()==5
+  assert not fresh.locator('#seriesMore').is_visible()
   assert fresh.input_value('#graphMode')=='pp'
   assert fresh.locator('#rangeFrom option:checked').inner_text()=='2020'
   assert fresh.locator('#rangeTo option:checked').inner_text()=='2026'
@@ -267,6 +274,11 @@ with sync_playwright() as p:
   # Check the manual-copy fallback with a single-country view and a sparse range.
   fresh.goto(link.split('?')[0]+'?series=half&country=KR&from=2023&to=2026&metric=yoy&sort=value&order=asc&lang=EN#history')
   assert fresh.input_value('#placePick')=='KR'
+  assert fresh.locator('#seriesPick option').count()==6
+  fresh.locator('#seriesMore').click()
+  assert fresh.locator('#seriesPick option').count()==15
+  fresh.locator('#seriesMore').click()
+  assert fresh.input_value('#seriesPick')=='half'
   assert fresh.input_value('#graphMode')=='3'
   assert fresh.locator('#rangeFrom option:checked').inner_text()=='2024'
   fresh.evaluate("""Object.defineProperty(navigator, 'clipboard', {configurable:true,
