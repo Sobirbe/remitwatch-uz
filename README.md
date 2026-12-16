@@ -129,3 +129,31 @@ destinations. The standard build, browser tests, commit and Fly.io deployment
 publish them in the country tabs and CSV exports. No missing amounts are filled
 with estimates or zeros. The quarterly-test mode remains read-only.
 Offline tests: python scripts/test_cbu_outflow_countries.py.
+
+### Interactive statistics and corridor forecasts
+
+Choose a direction (inflows, outflows or balance), coverage (Uzbekistan total,
+by country, or January–April 2018 archive), frequency and published date range.
+Country comparisons remain available. The forecast control offers five- and
+ten-year horizons from each eligible series' most recent reported observation.
+The annual national series and annual/January–June country series use a
+fixed equal-weight blend of persistence and a damped Theil–Sen log(1+x)
+trend. No missing years are filled. At least five published observations
+spanning four years and a last observation no more than two reporting years
+behind the current national series are required. Rolling historical errors
+are scaled by elapsed time; illustrative 50% and 80% ranges widen with the
+horizon. These are not guaranteed probability intervals or official forecasts.
+Corridor models are independent and are not reconciled to national totals.
+New data rebuilds the models automatically. Exports identify forecasts and
+include ranges, period and country. The original short-horizon national
+monthly model remains separate.
+
+### Executive report PDF
+
+The selected monthly report opens from the overview, independent analysis
+or monthly archive. It contains a period-specific headline, KPI cards,
+comparative monthly bars, year-to-date flows, the most recent reported
+country breakdown ending no later than the selected month, sources and
+limitations. It contains published data only. Browser Save PDF supports any
+selected historical month. The browser tests render the latest two-page
+A4 PDF in all four languages for direct download from the report preview.

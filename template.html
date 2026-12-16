@@ -679,6 +679,69 @@ html{scroll-padding-top:172px!important}
 .geoControls .subrow select{min-height:44px;max-width:100%}
 @media(max-width:600px){.geoControls{align-items:stretch;gap:9px}.geoDirTabs{width:100%}.geoDirTabs button{min-width:0;flex:1;padding:8px}.geoControls .subrow{width:100%}.geoControls .subrow #geoMode{flex:1;min-width:0}.geoControls .subrow #geoYear{flex:0 0 auto;min-width:0}}
 @media print{.geoControls{display:none!important}}
+
+/* Explorer: direction and scope before dates, with a distinct forecast control. */
+.explorer-nav{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin:18px 0 14px}
+.control-label{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}
+.explorer-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#eef2f5;padding:4px;border-radius:5px}
+#explorer .explorer-tabs button{min-width:0;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25;padding:10px 5px;min-height:44px}
+#explorer .explorer-tabs button[aria-pressed=true]{background:var(--lapis);color:white;border-color:var(--lapis)}
+#explorer .explorer-tabs button:disabled{opacity:.4;cursor:not-allowed}
+#explorer .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.explorer-chart-tools{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;margin:0 0 8px}
+#explorer .metric-choice{flex:0 1 auto;min-width:130px}
+#explorer .metric-choice select{display:block;width:auto}
+#explorer #compareBtn{margin:0 0 0 auto;min-height:42px}
+#explorer #compareBtn[hidden],#explorer [hidden]{display:none!important}
+.projection-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-block:12px;padding:10px 14px;background:#edf3f9;border:1px solid #d7e3ef;border-radius:4px}
+#explorer .projection-tools label{flex:0 1 auto;margin:0}
+#explorer .projection-tools #horizonPick{width:auto;margin:0 0 0 8px}
+#explorer .projection-tools #horizonLabel{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#forecastStatus{color:#526774;border-left:3px solid #9aaec0;padding-left:9px}
+.forecast-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+.forecast-summary>div{min-width:0;background:#edf3f9;border-left:3px solid var(--lapis);padding:12px}
+.forecast-summary small{display:block;line-height:1.4}.forecast-summary strong{display:block;color:var(--lapis);font-size:clamp(18px,2.2vw,25px);line-height:1.4;margin:5px 0}
+#profile .profile-forecast{display:inline-block;margin-top:9px}
+@media(max-width:760px){.explorer-nav{grid-template-columns:1fr;gap:12px}#explorer .filters{grid-template-columns:repeat(2,minmax(0,1fr))}#explorer .explorer-tabs button{font-size:13px;padding:9px 3px}#explorer #compareBtn{margin-left:0}.forecast-summary{grid-template-columns:1fr}}
+
+#reportbox{width:min(880px,96vw);background:#e8edf1}
+.dialogtools{flex-wrap:wrap}.executive-brief{padding:14px;display:grid;gap:14px;font-family:system-ui,sans-serif;color:#243347}
+.brief-sheet{background:#fff;padding:26px 28px;border:1px solid #dce4eb;display:flex;flex-direction:column;gap:12px}
+.report-top{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px solid #264c81;padding-bottom:12px;color:#536577;font-size:13px}
+.report-top>strong{font-size:20px;color:#17345b;white-space:nowrap}.report-top>strong span{color:#527bb2}
+.report-date{font-size:15px;font-weight:650;color:#476786}.executive-brief .report-headline{color:#122f53;font:700 clamp(26px,3.7vw,38px)/1.14 system-ui;margin:0;letter-spacing:-.025em}
+.executive-brief .report-deck{font-size:17px;line-height:1.45;color:#506476;margin:0}
+.report-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}
+.report-kpi{min-width:0;border-top:4px solid #244c83;background:#eef3f8;padding:12px;display:flex;flex-direction:column;gap:6px}
+.report-kpi small{font-size:13px;color:#43586d}.report-kpi strong{font-size:clamp(24px,3.4vw,34px);font-weight:750;color:#17345b;line-height:1.15;overflow-wrap:anywhere}.report-kpi span{font-size:12px;color:#4d6376}
+.executive-brief .report-section{border-top:1px solid #d7e1e9;padding-top:11px;margin:0;break-inside:avoid}
+.executive-brief h2{font:700 20px/1.25 system-ui;margin:0 0 8px;color:#16375b}
+.executive-brief .report-second-title{font-size:29px;margin:0}
+.report-chart{display:block;width:100%;max-height:220px;height:auto;overflow:visible}
+.report-chart text{font:13px system-ui;fill:#40566b}.report-chart .chart-value{font-weight:700;fill:#17345b;font-size:14px}
+.report-legend{display:flex;align-items:center;gap:14px;font-size:13px;color:#4c6175;flex-wrap:wrap}.report-legend span{display:flex;align-items:center;gap:6px}.report-legend span:last-child{margin-left:auto}.report-legend i{display:inline-block;width:12px;height:12px}
+.report-rbar{margin-top:9px;break-inside:avoid}.report-rbar>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:15px}.report-rbar strong{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;color:#19385d}
+.report-track{height:11px;background:#edf1f5;margin-top:5px}.report-track i{display:block;height:100%}
+.executive-brief .report-note{font-size:13px;color:#52677a;margin:6px 0}.executive-brief .report-callout{font-size:14px;padding:8px 10px;background:#edf3f9;border-left:3px solid #244c83;margin:9px 0 0}.report-callout b{display:inline;font:inherit;font-weight:700}
+.report-country-bars{display:grid;gap:6px}
+.report-caveats{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:#44596b}
+.report-refs{display:flex;flex-wrap:wrap;gap:5px}.report-refs a{font-size:12px;color:#244c83;padding:4px 7px}
+.report-foot{border-top:1px solid #d7e1e9;padding-top:8px;display:flex;justify-content:space-between;gap:8px;color:#52677a;font-size:12px;margin-top:8px}
+#analysisReport{background:var(--lapis);color:#fff;border-color:var(--lapis);font-weight:650}
+@media(max-width:600px){.executive-brief{padding:6px;gap:8px}.brief-sheet{padding:15px;gap:9px}.report-top{flex-wrap:wrap}.report-kpis{gap:5px}.report-kpi{padding:7px}.report-kpi strong{font-size:21px}.report-kpi small,.report-kpi span{font-size:11px}.report-rbar>div:first-child{font-size:13px}.executive-brief .report-deck{font-size:15px}}
+@page{size:A4;margin:12mm}
+@media print{
+ body:has(#reportbox[open]){background:#fff!important}
+ #reportbox[open]{background:#fff!important}
+ .executive-brief{display:block!important;padding:0!important;font-family:system-ui,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .brief-sheet{display:flex!important;gap:10px!important;box-shadow:none!important;border:0!important;padding:0!important;break-inside:avoid}
+ .brief-sheet+.brief-sheet{break-before:page}
+ .executive-brief .report-headline{font-size:30px!important}
+ .executive-brief .report-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .executive-brief .report-chart{max-height:230px}
+ .report-kpi strong{font-size:30px}
+ .report-refs a{font-size:11px}
+}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
@@ -882,6 +945,69 @@ function fitCountryRanks(list=document.getElementById('rankings')){
 let rankResizeFrame=0
 addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(()=>fitCountryRanks())})
 if(document.fonts)document.fonts.ready.then(()=>fitCountryRanks())
+// Executive brief: period-specific actuals only, with a separate coverage page.
+function executiveReport(k,date,unit){
+ const T=(...v)=>v[lang.selectedIndex],yr=2019+Math.floor(k/12),first=k-k%12,n=k%12+1
+ const current=m.slice(first,k+1),previous=k>=12?m.slice(first-12,first-12+n):[]
+ const ytd=sum(current),prior=previous.length===n?sum(previous):null,chg=growth(k),ytdChange=prior?100*(ytd/prior-1):null
+ const money=x=>fmt(x)+' '+unit,rate=x=>x==null?'—':percent(x),out=outYTD(k)
+ const month=date(k),period=date(first)+' – '+month
+ const headline=chg==null?T('Oylik kirim '+money(m[k]),'Ойлик кирим '+money(m[k]),'Месячный приток: '+money(m[k]),'Monthly inflows reached '+money(m[k])):
+  T('Pul o‘tkazmalari yillik '+rate(chg)+' o‘zgardi','Пул ўтказмалари йиллик '+rate(chg)+' ўзгарди','Денежные переводы: '+rate(chg)+' год к году','Remittance inflows '+(chg>0?'rose ':chg<0?'fell ':'were unchanged ')+(chg===0?'year on year':fmt(Math.abs(chg))+'% year on year'))
+ const label=T('Oylik tahliliy hisobot','Ойлик таҳлилий ҳисобот','Ежемесячный аналитический отчёт','Monthly analytical brief')
+ const card=(a,b,c)=>'<div class=report-kpi><small>'+a+'</small><strong>'+b+'</strong><span>'+c+'</span></div>'
+ const value=(a)=>fmt(a)
+ const color='#244c83',muted='#b7c8dc',W=700,base=205,top=25,left=61,right=686
+ const max=Math.max(...current,...previous),step=Math.max(100,Math.ceil(max/500)*100),ceiling=Math.max(step,Math.ceil(max/step)*step)
+ const group=(right-left)/n,bw=Math.min(24,group*.31),x=j=>left+group*(j+.5),y=v=>base-(base-top)*v/ceiling
+ let chart='<svg class=report-chart role="img" aria-label="'+T('Oylik kirim','Ойлик кирим','Месячный приток','Monthly inflows')+'" viewBox="0 0 700 245">'
+ for(let v=0;v<=ceiling;v+=step)chart+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="#dce4ea" fill="none"/><text x="54" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
+ current.forEach((v,j)=>{
+  const cx=x(j),has=previous[j]!=null
+  if(has)chart+='<rect x="'+(cx-bw-2)+'" y="'+y(previous[j])+'" width="'+bw+'" height="'+(base-y(previous[j]))+'" fill="'+muted+'" rx="1.5"/>'
+  const x1=has?cx+2:cx-bw/2
+  chart+='<rect x="'+x1+'" y="'+y(v)+'" width="'+bw+'" height="'+(base-y(v))+'" fill="'+(j===n-1?'#17345b':color)+'" rx="1.5"/>'
+  if(j===n-1)chart+='<text class="chart-value" x="'+Math.min(x1+bw/2,right-10)+'" y="'+Math.max(12,y(v)-7)+'" text-anchor="middle">'+fmt(v)+'</text>'
+  chart+='<text x="'+cx+'" y="225" text-anchor="middle">'+date(first+j).split(' ')[0].slice(0,3)+'</text>'
+ })
+ chart+='</svg>'
+ const legend='<div class=report-legend><span><i style="background:'+color+'"></i>'+yr+'</span>'+(previous.length?'<span><i style="background:'+muted+'"></i>'+(yr-1)+'</span>':'')+'<span>'+unit+'</span></div>'
+ const rbar=(name,v,max,col)=>'<div class=report-rbar><div><span>'+name+'</span><strong>'+money(v)+'</strong></div><div class=report-track><i style="width:'+Math.max(0,100*v/(max||1))+'%;background:'+col+'"></i></div></div>'
+ const flows=out!=null?rbar(T('Kirim','Кирим','Приток','Inflows'),ytd,Math.max(ytd,out),color)+rbar(T('Chiqim','Чиқим','Отток','Outflows'),out,Math.max(ytd,out),'#7194b3')+
+  '<p class=report-callout>'+T('Sof saldo','Соф сальдо','Чистое сальдо','Net balance')+': <b>≈ '+money(ytd-out)+'</b> · '+T('Chiqim yaxlitlangan.','Чиқим яхлитланган.','Отток округлён.','Outflows are rounded.')+'</p>':
+  (prior!=null?rbar(String(yr),ytd,Math.max(ytd,prior),color)+rbar(String(yr-1),prior,Math.max(ytd,prior),muted):rbar(String(yr),ytd,ytd,color))+
+  '<p class=report-note>'+T('Tanlangan davr uchun chiqim e’lon qilinmagan.','Танланган давр учун чиқим эълон қилинмаган.','Отток за выбранный период не опубликован.','Outflows were not published for this exact period.')+'</p>'
+ // Show the latest available country breakdown whose period ends by the selected month.
+ const candidates=[]
+ for(const key of ['annual','half'])for(const y of Object.keys(R[key])){
+  const end=(Number(y)-2019)*12+(key==='annual'?11:5)
+  if(end<=k)candidates.push({key,year:y,end})
+ }
+ const geo=candidates.sort((a,b)=>b.end-a.end)[0]
+ const ranked=geo?Object.entries(R[geo.key][geo.year]).filter(([cc,v])=>R.names[cc]&&!['EU','Europe','Other'].includes(cc)&&Number.isFinite(v)).sort((a,b)=>b[1]-a[1]).slice(0,5):[]
+ const geoPeriod=geo?(geo.key==='annual'?geo.year:T('Yanvar–iyun','Январь–июнь','Январь–июнь','January–June')+' '+geo.year):'—'
+ const geoBars=ranked.length?ranked.map(([cc,v])=>rbar(country(cc),v,ranked[0][1],color)).join(''):
+  '<p>'+T('Ma’lumot e’lon qilinmagan.','Маълумот эълон қилинмаган.','Данные не опубликованы.','No breakdown is available.')+'</p>'
+ const sourceIDs=new Set([d.series[k]?.source,d.series[k-12]?.source])
+ if(geo){for(const [y,key,cc,v,u,src] of d.countries_csv.trim().split(/\r?\n/).slice(1).map(v=>v.split(',')))if(y===geo.year&&key===geo.key&&ranked.some(r=>r[0]===cc))sourceIDs.add(src)}
+ const outRec=(d.coverage||[]).find(r=>r.direction==='out'&&r.period.slice(0,4)===String(yr)&&spanEnd[r.period.slice(5)]===n)
+ if(outRec)sourceIDs.add(outRec.source)
+ const urls=new Set(),refs=[...sourceIDs].filter(Boolean).map(code=>{const url=R.sources[code]||d.sources[code];if(!url||urls.has(url))return '';urls.add(url);return source(code)}).filter(Boolean)
+ const release=d.series[k]?.release_date
+ const header=page=>'<div class=report-top><strong>RemitWatch <span>UZ</span></strong><span>'+label+' · '+month+'</span></div>'
+ const foot=page=>'<div class=report-foot><span>RemitWatch UZ · '+T('Markaziy bank ma’lumotlari','Марказий банк маълумотлари','Данные Центрального банка','Central Bank data')+'</span><span>'+page+' / 2</span></div>'
+ const ytdText=ytdChange!=null?T('Yil boshidan '+rate(ytdChange)+' o‘zgarish.','Йил бошидан '+rate(ytdChange)+' ўзгариш.','С начала года '+rate(ytdChange)+'.','Year-to-date inflows were '+rate(ytdChange)+' versus the same period last year.'):T('O‘tgan yil bilan taqqoslash mavjud emas.','Ўтган йил билан таққослаш мавжуд эмас.','Сравнение с прошлым годом недоступно.','Prior-year comparison is unavailable.')
+ return '<div class="brief executive-brief">'+
+  '<div class=brief-sheet>'+header(1)+'<div class=report-date>'+month+'</div><h1 class=report-headline>'+headline+'</h1><p class=report-deck>'+ytdText+'</p>'+
+  '<div class=report-kpis>'+card(T('Oylik kirim','Ойлик кирим','Приток за месяц','Monthly inflows'),value(m[k]),unit)+card(T('Yillik o‘zgarish','Йиллик ўзгариш','Год к году','Year on year'),rate(chg),chg!=null?T('O‘tgan yilning shu oyiga nisbatan','Ўтган йилнинг шу ойига нисбатан','К тому же месяцу прошлого года','vs same month last year'):T('Taqqoslash yo‘q','Таққослаш йўқ','Нет сравнения','No comparison'))+card(T('Yil boshidan','Йил бошидан','С начала года','Year to date'),value(ytd),unit+' · '+rate(ytdChange))+'</div>'+
+  '<div class=report-section><h2>'+T('Oylik kirimlar: yil boshidan','Ойлик киримлар: йил бошидан','Поступления по месяцам с начала года','Monthly inflows from the start of the year')+'</h2>'+legend+chart+'</div>'+
+  '<div class=report-section><h2>'+T('Yil boshidan pul oqimlari','Йил бошидан пул оқимлари','Потоки с начала года','Year-to-date flows')+'</h2><p class=report-note>'+period+'</p>'+flows+'</div>'+foot(1)+'</div>'+
+  '<div class=brief-sheet>'+header(2)+'<div class=report-date>'+T('Mamlakatlar va metodika','Мамлакатлар ва методика','География и методика','Corridors and methodology')+'</div><h2 class=report-second-title>'+T('E’lon qilingan yo‘nalishlar','Эълон қилинган йўналишлар','Опубликованные направления','Largest reported source countries')+'</h2><p class=report-deck>'+geoPeriod+' · '+T('Tanlangan oydan keyingi davrlar hisobga olinmagan.','Танланган ойдан кейинги даврлар ҳисобга олинмаган.','Периоды после выбранного месяца не учитываются.','Latest breakdown ending no later than the selected month.')+'</p>'+
+  '<div class=report-country-bars>'+geoBars+'</div><p class=report-note>'+T('Faqat summalari e’lon qilingan mamlakatlar; ro‘yxat barcha yo‘nalishlarni qamramasligi mumkin.','Фақат суммалари эълон қилинган мамлакатлар; рўйхат барча йўналишларни қамрамаслиги мумкин.','Только страны с опубликованными суммами; перечень может быть неполным.','Only countries with reported amounts are shown; coverage may be partial.')+'</p>'+
+  '<div class=report-section><h2>'+T('Talqin va cheklovlar','Талқин ва чекловлар','Интерпретация и ограничения','Interpretation and limitations')+'</h2><ul class=report-caveats><li>'+T('Markaziy bankning transchegaraviy o‘tkazmalari to‘lov balansidagi shaxsiy pul o‘tkazmalaridan farq qiladi.','Марказий банкнинг трансчегаравий ўтказмалари тўлов балансидаги шахсий пул ўтказмаларидан фарқ қилади.','Трансграничные переводы ЦБ отличаются от личных переводов в платёжном балансе.','CBU cross-border transfers differ from balance-of-payments personal remittances.')+'</li><li>'+T('AQSH dollaridagi o‘zgarish valyuta kurslari ta’sirini ham aks ettiradi.','АҚШ долларидаги ўзгариш валюта курслари таъсирини ҳам акс эттиради.','Изменение в долларах отражает и валютные курсы.','USD changes also reflect exchange-rate effects.')+'</li><li>'+T('Ma’lumotlar qayta ko‘rib chiqilishi mumkin; hisobot rasmiy prognoz emas.','Маълумотлар қайта кўриб чиқилиши мумкин; ҳисобот расмий прогноз эмас.','Данные могут пересматриваться; отчёт не является официальным прогнозом.','Figures may be revised. This brief is independent analysis, not an official forecast.')+'</li></ul></div>'+
+  '<div class=report-section><h2>'+T('Manbalar','Манбалар','Источники','Sources')+'</h2><p class=report-note>'+T('O‘zbekiston Respublikasi Markaziy banki','Ўзбекистон Республикаси Марказий банки','Центральный банк Республики Узбекистан','Central Bank of the Republic of Uzbekistan')+(release?' · '+T('Nashr sanasi','Нашр санаси','Дата публикации','Release date')+': '+release:'')+'</p><div class=report-refs>'+refs.join('')+'</div></div>'+foot(2)+'</div></div>'
+}
+
 function wire(date,unit){
  function geo(){
   const dataset=R[mode],years=Object.keys(dataset).reverse(),share=mode==='q1_pct'
@@ -926,6 +1052,9 @@ function wire(date,unit){
   const chart=timeline.length<2?'':spark(values,'#1B3867')
   const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
   profile.innerHTML='<span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'<small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  const forecastMode=mode.endsWith('_out')?'annual_out':'annual'
+  const forecastModel=d.country_forecasts?.[forecastMode]?.[selected]
+  if(forecastModel?.path?.length)profile.insertAdjacentHTML('beforeend','<p><a class=profile-forecast href="?series='+forecastMode+'&country='+selected+'&lang='+lang.value+'#history">'+t('Mamlakat prognozini ko‘rish|Мамлакат прогнозини кўриш|Посмотреть прогноз по стране|View country forecast')+' ↗</a></p>')
   geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'+(partialOut?source(partialOut):'')
   rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  }
@@ -957,28 +1086,17 @@ function wire(date,unit){
   let url=new URL(location.href)
   url.searchParams.set('report',monthID(k));url.searchParams.set('lang',lang.value);url.hash='archive'
   window.history.replaceState(null,'',url)
-  reportbox.innerHTML=`<div class=dialogtools><button id=briefPrint>↓ PDF</button><button id=shareLink>${t('Havola|Ҳавола|Ссылка|Link')}</button><button id=dismiss>${t('Yopish|Ёпиш|Закрыть|Close')} ×</button></div><div class=brief>
- <span class=kicker>RemitWatch UZ · ${label} · ${unit}</span><h1>${date(k)}</h1>
- <p>${t('O‘zbekistonga kelib tushgan pul o‘tkazmalari|Ўзбекистонга келиб тушган пул ўтказмалари|Поступления в Узбекистан|Transfers to Uzbekistan')} · <strong>${fmt(m[k])} ${unit}</strong></p>
- ${table([[t('Oylik o‘zgarish|Ойлик ўзгариш|За месяц|Month on month'),pct(m[k],m[k-1])],[t('Yillik o‘zgarish|Йиллик ўзгариш|За год|Year on year'),percent(change)],[t('Yil boshidan|Йил бошидан|С начала года|Year to date'),fmt(total)],[t('Oylik o‘rtacha|Ойлик ўртача|Среднее с начала года|Monthly average this year'),fmt(total/(k%12+1))],[t('Uch oy · yillik o‘zgarish|Уч ой · йиллик ўзгариш|Три месяца · год к году|Three months · year on year'),percent(trail)]])}
- ${change!=null&&change<=-5?'<p>'+declineStatus(change)+' · '+t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Annual change')+'</p>':''}
- <p>${k>=12?t('O‘tgan yilning shu oyidan farq|Ўтган йилнинг шу ойидан фарқ|Разница к тому же месяцу прошлого года|Difference from the same month last year')+' · '+signed(m[k]-m[k-12])+' '+unit:''}</p>
- ${spark(range)}<div class=row><small>${date(k-range.length+1)}</small><small>${date(k)}</small></div>
- <h2>${t('So‘nggi oylar|Сўнгги ойлар|Последние месяцы|Recent months')}</h2>
- ${table(m.slice(Math.max(0,k-5),k+1).reverse().map((v,j)=>[date(k-j),fmt(v),percent(growth(k-j))]))}
- <p class=fine>${t('Manba|Манба|Источник|Source')} · ${Array.from(new Set([d.series[k].source,d.series[k-12]?.source].filter(Boolean))).map(code=>source(code)).join(' ')} · ${t('Qayta hisoblangan|Қайта ҳисобланган|Пересчитано|Retrospective')}</p>
- ${d.series[k].release_date?'<p class=fine>'+t('Nashr sanasi|Нашр санаси|Дата публикации|Release date')+' · '+d.series[k].release_date+'</p>':''}
- <div class=row>${k?'<button id=older>‹ '+date(k-1)+'</button>':''}${k<m.length-1?'<button id=newer>'+date(k+1)+' ›</button>':''}</div></div>`
+  reportbox.innerHTML='<div class=dialogtools>'+(k===m.length-1?'<a id=briefDownload download href="reports/remitwatch-'+monthID(k)+'-'+lang.value+'.pdf">'+t('PDF yuklab olish|PDF юклаб олиш|Скачать PDF|Download PDF')+' ↓</a>':'')+'<button id=briefPrint>'+t('PDF saqlash|PDF сақлаш|Сохранить PDF|Save PDF')+'</button><button id=shareLink>'+t('Havola|Ҳавола|Ссылка|Link')+'</button><button id=dismiss>'+t('Yopish|Ёпиш|Закрыть|Close')+' ×</button></div>'+executiveReport(k,date,unit)
   if(!reportbox.open)reportbox.showModal()
   reportbox.scrollTop=0
   document.title='RemitWatch UZ · '+monthID(k)
   briefPrint.onclick=()=>print()
   shareLink.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);shareLink.textContent=t('Nusxalandi|Нусхаланди|Скопировано|Copied')}catch{prompt('URL',url.href)}}
   dismiss.onclick=()=>reportbox.close()
-  if(k)document.getElementById('older').onclick=()=>brief(k-1)
-  if(k<m.length-1)document.getElementById('newer').onclick=()=>brief(k+1)
   reportbox.onclose=()=>{if(reportbox.open)return;document.title='RemitWatch UZ';url.searchParams.delete('report');window.history.replaceState(null,'',url)}
  }
+ const currentReport=document.getElementById('analysisReport')
+ if(currentReport)currentReport.onclick=()=>brief(i)
  const deep=new URLSearchParams(location.search).get('report')
  if(deep&&m.some((_,k)=>monthID(k)===deep)){archiveYear=Number(deep.slice(0,4));yearPick.value=String(archiveYear);issues();brief(m.findIndex((_,k)=>monthID(k)===deep))}
 }

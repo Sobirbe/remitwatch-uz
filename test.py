@@ -8,6 +8,12 @@ _LAST=_D['series'][-1]
 LATEST_EN=['January','February','March','April','May','June','July','August','September','October','November','December'][int(_LAST['period'][5:])-1]+' '+_LAST['period'][:4]
 LATEST_URL=(_D['sources']|_D['research']['sources']).get(_LAST['source'],'')
 subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
+def choose_series(tab,key):
+ scope='country' if key in ('annual','annual_out','half','half_out','q1_pct') else 'archive' if key.startswith('early') else 'national'
+ direction='out' if key in ('ao','annual_out','half_out','earlyOut') else 'net' if key in ('net','earlyNet') else 'in'
+ tab.locator(f'[data-exp-scope="{scope}"]').click()
+ tab.locator(f'[data-exp-dir="{direction}"]').click()
+ tab.select_option('#seriesPick',key)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('os').getenv('CHROME',None),args=['--no-sandbox'])
  for width in (360,1280):
@@ -20,10 +26,10 @@ with sync_playwright() as p:
   assert tab.locator('.macroSet:first-child>span').count()==7
   assert not tab.locator('#viewTable table').is_visible()
   assert tab.locator('#saveRows').is_visible()
-  assert tab.locator('#seriesPick option').count()==5
-  tab.locator('#seriesMore').click()
-  assert tab.locator('#seriesPick optgroup').count()==3
-  assert tab.locator('#seriesPick option').count()==13
+  assert tab.locator('#seriesPick option').count()==3
+  assert tab.locator('[data-exp-dir=in]').get_attribute('aria-pressed')=='true'
+  assert tab.locator('[data-exp-dir=out]').is_visible()
+  assert tab.locator('[data-exp-scope=country]').is_visible()
   assert tab.input_value('#seriesPick')=='monthly'
   assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
   # The period picker sits in the hero, left-aligned with the month's figure it controls.
@@ -145,14 +151,14 @@ with sync_playwright() as p:
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
    for key,value in [('earlyIn',353.18),('earlyOut',68.15),('earlyNet',285.03)]:
-    tab.select_option('#seriesPick',key)
+    choose_series(tab,key)
     assert tab.locator('#explorer tbody tr').count()==4
     assert str(value) in tab.locator('#saveJson').get_attribute('href')
-   tab.select_option('#seriesPick','q1_pct')
+   choose_series(tab,'q1_pct')
    tab.select_option('#placePick','RU')
    tab.select_option('#graphMode','3')
    assert tab.locator('#curve svg circle').count()==2
-   tab.select_option('#seriesPick','monthly')
+   choose_series(tab,'monthly')
    tab.select_option('#graphMode','1')
    tab.locator('#showProj').uncheck()  # export checks below cover published months only (projection has its own test)
    tab.select_option('#rangeFrom','90')
@@ -178,22 +184,22 @@ with sync_playwright() as p:
    tab.select_option('#addCountry','RU')
    assert tab.locator('#addCountry').is_disabled()
    assert abs(kazakhstan()['value']-90300/18947)<1e-9
-   tab.select_option('#seriesPick','half_out')
+   choose_series(tab,'half_out')
    assert json.loads(exported('#saveJson'))[0]['national_total_usd_million']==875
-   tab.select_option('#seriesPick','annual')
+   choose_series(tab,'annual')
    assert tab.locator('.readings span').count()==5
    assert any(r['country']=='RU' and r['value'] is None for r in json.loads(exported('#saveJson')))
    tab.select_option('#graphMode','3')
-   tab.select_option('#seriesPick','q1_pct')
+   choose_series(tab,'q1_pct')
    assert all(r['change_unit']=='pp' for r in json.loads(exported('#saveJson')))
-   tab.select_option('#seriesPick','annual')
+   choose_series(tab,'annual')
    tab.click('[data-remove=RU]')
    assert tab.locator('.readings span').count()==4
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    tab.select_option('#graphMode','1')
    tab.click('#compareBtn')
-   tab.select_option('#seriesPick','quarter')
-   tab.select_option('#seriesPick','monthly')
+   choose_series(tab,'quarter')
+   choose_series(tab,'monthly')
    tab.locator('#lab').evaluate('e=>e.closest("details").open=true')
    tab.locator('#scrub').fill('2025')
    tab.select_option('#flowDir','annual_out')
@@ -233,8 +239,18 @@ with sync_playwright() as p:
    assert tab.input_value('#period')==str(latest_2026)
    assert tab.locator('#plot [data-k]').count()==latest_2026-83
    tab.select_option('#period','92')
-   if width==1280 and tab.locator('#period option').count()==93:
-    tab.pdf(path=f'site/2026-09-{lang}.pdf',format='A4',scale=.8,print_background=True)
+   if width==1280:
+    report_tab=b.new_page(viewport={'width':1200,'height':900})
+    report_tab.goto(Path('site/index.html').resolve().as_uri()+f'?lang={lang}&report={_LAST["period"]}#archive')
+    assert report_tab.locator('#reportbox[open] .brief-sheet').count()==2
+    assert report_tab.locator('#reportbox .report-chart rect').count()>0
+    assert report_tab.locator('#reportbox .report-headline').inner_text()
+    Path('site/reports').mkdir(exist_ok=True)
+    pdf_path=Path('site/reports')/f'remitwatch-{_LAST["period"]}-{lang}.pdf'
+    report_tab.pdf(path=str(pdf_path),format='A4',print_background=True,prefer_css_page_size=True)
+    from pypdf import PdfReader
+    assert len(PdfReader(pdf_path).pages)==2, (lang,len(PdfReader(pdf_path).pages))
+    report_tab.close()
   tab.locator('#world').evaluate("e=>e.scrollIntoView({behavior:'instant',block:'center'})")
   assert tab.locator('#geoDirIn').get_attribute('aria-pressed')=='true'
   assert tab.locator('#geoMode option').count()==2
@@ -296,13 +312,16 @@ with sync_playwright() as p:
   tab.wait_for_function('scrollY<50',timeout=2000)
   assert not errors
   tab.locator('.overviewActions a[href*="?report="]').click()
-  assert tab.locator('#reportbox h1').inner_text()==LATEST_EN
+  assert tab.locator('#reportbox .report-date').first.inner_text()==LATEST_EN
+  assert tab.locator('#reportbox .report-headline').inner_text()
+  assert tab.locator('#reportbox .brief-sheet').count()==2
+  assert tab.locator('#reportbox .report-kpi').count()==3
   assert tab.evaluate('u=>[...document.querySelectorAll("#reportbox a")].filter(a=>a.getAttribute("href")===u).length',LATEST_URL)==1
   assert 'Git' not in tab.inner_text('#reportbox')
   # Copy a filtered comparison and reproduce the ordered export in a fresh page.
   tab.locator('#dismiss').click()
   tab.locator('#compareBtn').click()
-  tab.select_option('#seriesPick','half')
+  choose_series(tab,'half')
   for code in ('TR','US'):
    tab.locator('[data-remove='+code+']').click()
   tab.select_option('#graphMode','pp')
@@ -319,8 +338,8 @@ with sync_playwright() as p:
   fresh=b.new_page(viewport={'width':width,'height':850})
   fresh.goto(link)
   assert fresh.input_value('#seriesPick')=='half'
-  assert fresh.locator('#seriesPick option').count()==5
-  assert not fresh.locator('#seriesMore').is_visible()
+  assert fresh.locator('#seriesPick option').count()==3
+  assert fresh.locator('[data-exp-scope=country]').get_attribute('aria-pressed')=='true'
   assert fresh.input_value('#graphMode')=='pp'
   assert fresh.locator('#rangeFrom option:checked').inner_text()=='2020'
   assert fresh.locator('#rangeTo option:checked').inner_text()=='2026'
@@ -332,10 +351,8 @@ with sync_playwright() as p:
   # Check the manual-copy fallback with a single-country view and a sparse range.
   fresh.goto(link.split('?')[0]+'?series=half&country=KR&from=2023&to=2026&metric=yoy&sort=value&order=asc&lang=EN#history')
   assert fresh.input_value('#placePick')=='KR'
-  assert fresh.locator('#seriesPick option').count()==6
-  fresh.locator('#seriesMore').click()
-  assert fresh.locator('#seriesPick option').count()==13
-  fresh.locator('#seriesMore').click()
+  assert fresh.locator('#seriesPick option').count()==3
+  assert fresh.locator('[data-exp-dir=in]').get_attribute('aria-pressed')=='true'
   assert fresh.input_value('#seriesPick')=='half'
   assert fresh.input_value('#graphMode')=='3'
   assert fresh.locator('#rangeFrom option:checked').inner_text()=='2024'
@@ -357,8 +374,30 @@ with sync_playwright() as p:
   assert rows[0].startswith('status,') and sum('model_projection' in r for r in rows)==len(json.loads(Path('site/data.json').read_text())['forecast']['path'])
   proj_tab.locator('#showProj').uncheck()
   assert proj_tab.locator('#curve .projection').count()==0 and proj_tab.locator('#projInfo').is_hidden()
-  proj_tab.select_option('#seriesPick','ai')
-  assert proj_tab.locator('#projToggle').is_hidden()
+  choose_series(proj_tab,'ai')
+  assert proj_tab.locator('#projToggle').is_visible()
+  choose_series(proj_tab,'annual')
+  proj_tab.select_option('#placePick','US')
+  proj_tab.locator('#showProj').check()
+  assert proj_tab.locator('#curve .projection').count()==1
+  assert proj_tab.locator('#horizonPick').input_value()=='5'
+  from urllib.parse import unquote
+  export=lambda: json.loads(unquote(proj_tab.get_attribute('#saveJson','href').split(',',1)[1]))
+  assert len([r for r in export() if r.get('status')=='model_projection'])==5
+  proj_tab.select_option('#horizonPick','10')
+  future=[r for r in export() if r.get('status')=='model_projection']
+  assert len(future)==10 and all(r['country']=='US' and r['lo80']<=r['value']<=r['hi80'] for r in future)
+  assert int(future[-1]['period'])==int(_D['country_forecasts']['annual']['US']['last_actual'])+10
+  proj_tab.select_option('#rangeTo','0')
+  assert proj_tab.locator('#curve .projection').count()==0
+  assert 'latest published period' in proj_tab.locator('#forecastStatus').inner_text()
+  proj_tab.locator('#clearRange').click()
+  assert proj_tab.locator('#curve .projection').count()==1
+  choose_series(proj_tab,'annual_out')
+  proj_tab.select_option('#placePick','US')
+  assert proj_tab.locator('#curve .projection').count()==1
+  choose_series(proj_tab,'half_out')
+  assert proj_tab.locator('#projToggle').is_hidden() and proj_tab.locator('#forecastStatus').is_visible()
   proj_tab.close()
   fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
   fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')

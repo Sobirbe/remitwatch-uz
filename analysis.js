@@ -166,7 +166,7 @@ function analysis(date,months){
  ])
 
  return '<section id=analysis class=interactive aria-labelledby=analysisTitle><div class=row><h2 id=analysisTitle>'+t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')+' · '+date(k)+'</h2>'+
-  (badge?'<span class="analysisBadge '+tone+'">'+badge+'</span>':'')+'</div>'+
+  (badge?'<span class="analysisBadge '+tone+'">'+badge+'</span>':'')+'<button id=analysisReport type=button>'+t('Hisobotni yuklab olish|Ҳисоботни юклаб олиш|Скачать отчёт|Download report')+' ↓</button></div>'+
   '<div class=analysisGrid>'+
   block(t('Asosiy xulosalar|Асосий хулосалар|Ключевые выводы|Key findings'),list(key))+
   block(t('Dinamika va impuls|Динамика ва импульс|Динамика и импульс|Trend and momentum'),trend)+
