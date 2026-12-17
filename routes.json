@@ -10,8 +10,7 @@
     ".hero",
     "#inflowAlerts",
     "#earlyWarning",
-    "#macroContext",
-    "#openData"
+    "#macroContext"
    ]
   },
   {
@@ -112,6 +111,6 @@
   "datasets": "open-data",
   "earlyWarning": "overview",
   "macroContext": "overview",
-  "openData": "overview"
+  "openData": "open-data"
  }
 }
