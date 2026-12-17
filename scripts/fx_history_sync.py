@@ -14,6 +14,12 @@ FIELDS = ('date','effective_date','nominal','quoted_rate','adjusted_rate')
 URL = 'https://cbu.uz/uz/arkhiv-kursov-valyut/json/all/{}/'
 UA = {'User-Agent': 'RemitWatchUZ/1.0 (+https://github.com/Sobirbe/remitwatch-uz)'}
 
+def scale(code, effective):
+    """Redenomination factor. The old Turkish lira (CBU code TRL, quoted per 1000 before 2005) became
+    the new lira at 1,000,000:1 on 2005-01-01; earlier rows are expressed per new lira for continuity.
+    RUB before 1998 is handled separately as a quoted-per-1000 series."""
+    return 1e6 if code == 'TRY' and effective < date(2005,1,1) else 1.0
+
 def path(code, data=Path('data')):
     return data / ('rub_uzs_daily.csv' if code == 'RUB' else f'fx_history/{code}.csv')
 
@@ -25,7 +31,7 @@ def read(code, data=Path('data')):
         day = date.fromisoformat(row['date'])
         effective = date.fromisoformat(row['effective_date'])
         nominal, quoted, adjusted = (float(row[k]) for k in FIELDS[2:])
-        expected = quoted if code == 'RUB' and effective.year < 1998 and nominal == 1000 else quoted / nominal
+        expected = quoted if code == 'RUB' and effective.year < 1998 and nominal == 1000 else quoted / nominal * scale(code,effective)
         if row['date'] <= last or effective > day or not all(math.isfinite(v) and v > 0 for v in (nominal,quoted,adjusted)) or not math.isclose(adjusted,expected,rel_tol=1e-10):
             raise ValueError(f'invalid {code} archive row {row}')
         last = row['date']
