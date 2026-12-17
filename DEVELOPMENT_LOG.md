@@ -2,6 +2,13 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 (WB check) — World Bank series verified (Claude)
+
+Queried WDI live (BX/BM.TRF.PWKR.CD.DT, Uzbekistan). Received (source updated 2026-11-11) and paid (source updated 2026-12-16) both match `received.json`/`paid.json` exactly: 0 differing years. Non-null 2005-2025 (21 years each).
+- 1995-2004 (and earlier): the API returns null for all years before 2005 -> *never published by the source* (class 3), not a retrieval failure.
+- 2026: null -> *not yet officially published* (class 2); annual data normally appear the following year.
+- The paid series was re-stamped 2026-12-16 with unchanged values; no revision. The WB API is slow (first request timed out, retry succeeded), so `monitor.py` needs a generous timeout/retry for these hosts.
+
 ## 2026-12-17 (later) — Phase 3: FX archive verification and lira repair (Claude)
 
 PR #1 (inventory) merged by owner as 91d76ce. CBU API became reachable; `api.worldbank.org` still timed out; `gh` token still invalid.
