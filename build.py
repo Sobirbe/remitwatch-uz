@@ -5,15 +5,12 @@ p=Path('site')
 data=json.load(open('cbu.json'))
 research=json.load(open('research.json'))
 data['research']=research
+from scripts.audit import country_source, publish as publish_audit
 country_rows=[]
 for key in ['annual','half','q1_pct','annual_out','half_out']:
  for year,amounts in research[key].items():
   for cc,v in amounts.items():
-   source='L' if key=='q1_pct' else ('C' if year=='2024' or cc=='RU' else 'K') if key=='half' else 'N' if year<'2019' else 'D' if cc=='RU' else 'J'
-   if key=='annual' and cc=='GB' and year=='2023':source='S'
-   if key.startswith('annual') and year<='2021' and cc!='EU':source='T' if year<='2019' else 'U' if year=='2020' else 'V'
-   if key.startswith('half') and year<='2022':source='W'
-   if key in ('annual_out','half_out') and year in research.get(key+'_partial',{}):source=research[key+'_partial'][year]
+   source=country_source(research,key,year,cc)
    assert v>=0 and (key!='q1_pct' or v<=100)
    country_rows.append((year,key,cc,v,'percent' if key=='q1_pct' else 'USD million',source))
 assert len(country_rows)==len({r[:3] for r in country_rows})
@@ -153,6 +150,7 @@ if data['forecast']['last_actual']!=f"{int(data['start'][:4])+(int(data['start']
  data['forecast']=None
 from scripts.country_forecast import generate as country_projections
 data['country_forecasts']=country_projections(research,m,data['coverage'])
+data['audit']=publish_audit(p)
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
@@ -166,5 +164,5 @@ build_fx(p)
 import shutil
 shutil.copytree('static',p,dirs_exist_ok=True)
 (p/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+SITE_URL+'/sitemap.xml\n')
-urls=[SITE_URL+'/',SITE_URL+'/?lang=RU',SITE_URL+'/?lang=EN',SITE_URL+'/?lang=CY',SITE_URL+'/exchange-rates/index.html']
+urls=[SITE_URL+'/',SITE_URL+'/?lang=RU',SITE_URL+'/?lang=EN',SITE_URL+'/?lang=CY',SITE_URL+'/exchange-rates/index.html',SITE_URL+'/audit/index.html']
 (p/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+u.replace('&','&amp;')+'</loc></url>\n' for u in urls)+'</urlset>\n')

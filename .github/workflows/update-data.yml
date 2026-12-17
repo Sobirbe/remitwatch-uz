@@ -43,10 +43,11 @@ jobs:
           python scripts/test_fx_history_sync.py
           python scripts/fx_history_sync.py
           pip install -q numpy scipy
+          python scripts/audit.py capture
           python build.py
       - id: save
         run: |
-          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates
+          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates data/audit_state.json
           date -u >> "$GITHUB_STEP_SUMMARY"
           if git diff --cached --quiet; then
             echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"
@@ -57,6 +58,15 @@ jobs:
           git commit -m 'data: refresh CBU indicators and World Bank history'
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fx-audit
+          path: |
+            review/ticker_status.json
+            review/history_status.json
+          if-no-files-found: warn
+          retention-days: 30
   releases:
     if: github.ref == 'refs/heads/main' && github.event.schedule != '47 4 * * 1' && inputs.dataset != 'fx' && inputs.dataset != 'watch-test' && inputs.dataset != 'quarterly' && inputs.dataset != 'quarterly-test' && inputs.observation == ''
     runs-on: ubuntu-latest
@@ -70,11 +80,6 @@ jobs:
           name: release-review
           path: review/
           retention-days: 30
-  publish:
-    needs: fx
-    if: needs.fx.outputs.changed == 'true'
-    uses: ./.github/workflows/site.yml
-    secrets: inherit
   monthly:
     # Looks for the next month's CBU inflow figure. Publishes only verified values that pass all tests;
     # anything uncertain becomes a GitHub issue for a manual check.
@@ -114,6 +119,7 @@ jobs:
           python scripts/update_data.py macro
           python scripts/update_data.py check
           pip install -q numpy scipy
+          python scripts/audit.py capture
           python build.py
       - if: steps.watch.outputs.code == '10'
         name: Full browser test suite
@@ -124,7 +130,7 @@ jobs:
           period=$(python -c "import json;print(json.load(open('review/observation.json'))['period'])")
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ cbu.json site/
+          git add data/ cbu.json site/ ':(exclude)site/audit/**'
           git commit -m "data: CBU cross-border inflows for $period (auto-verified)"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -156,11 +162,6 @@ jobs:
       - if: always() && steps.watch.outputs.code == '30'
         name: Mark incomplete source check
         run: exit 1
-  publish-monthly:
-    needs: monthly
-    if: always() && needs.monthly.outputs.changed == 'true'
-    uses: ./.github/workflows/site.yml
-    secrets: inherit
   watch-test:
     # Manual check against the live CBU site: replays September 2026 from the source it came from,
     # then runs normal discovery without publishing anything.
@@ -222,6 +223,7 @@ jobs:
           python scripts/update_data.py macro
           python scripts/update_data.py check
           pip install -q numpy scipy
+          python scripts/audit.py capture
           python build.py
       - if: steps.watch.outputs.code == '10'
         name: Full browser test suite
@@ -231,7 +233,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ research.json cbu.json site/
+          git add data/ research.json cbu.json site/ ':(exclude)site/audit/**'
           git commit -m "data: CBU quarterly indicators (auto-verified)"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -261,11 +263,6 @@ jobs:
       - if: always() && steps.watch.outputs.code == '30'
         name: Mark incomplete source check
         run: exit 1
-  publish-quarterly:
-    needs: quarterly
-    if: always() && needs.quarterly.outputs.changed == 'true'
-    uses: ./.github/workflows/site.yml
-    secrets: inherit
   quarterly-test:
     # Reads the CBU documents behind the stored H1 2025, H1 2026 and 9M 2026 figures and reports what it
     # extracts (stored values should be recognised, not re-added), then runs live discovery. Publishes nothing.
@@ -301,6 +298,7 @@ jobs:
           python scripts/update_data.py macro
           python scripts/update_data.py check
           pip install -q numpy scipy
+          python scripts/audit.py capture
           python build.py
       - name: Submit for review
         env:
@@ -309,8 +307,63 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "review/cbu-$GITHUB_RUN_ID"
-          git add data/ site/ cbu.json
+          git add data/ site/ cbu.json ':(exclude)site/audit/**'
           git commit -m 'Review CBU monthly observation'
           git push -u origin HEAD
           gh pr create --base main --head "review/cbu-$GITHUB_RUN_ID" --title 'Review CBU monthly observation' --body 'Check release date, source, period and value in the data diff before merging.'
 
+
+  audit:
+    # Persist all scheduled attempts, including no-release, partial and unsuccessful checks.
+    # Only check evidence and ledger files are committed; failed data jobs never publish their working tree.
+    needs: [fx, releases, monthly, quarterly]
+    if: always() && github.ref == 'refs/heads/main' && inputs.observation == '' && (inputs.dataset == '' || inputs.dataset == 'all' || inputs.dataset == 'fx' || inputs.dataset == 'remittances' || inputs.dataset == 'quarterly')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: audit-inbox
+        continue-on-error: true
+      - name: Record source-check evidence
+        env:
+          AUDIT_MONTHLY: ${{ needs.monthly.result }}
+          AUDIT_QUARTERLY: ${{ needs.quarterly.result }}
+          AUDIT_FX: ${{ needs.fx.result }}
+          AUDIT_RELEASES: ${{ needs.releases.result }}
+        run: |
+          python scripts/audit.py capture
+          python scripts/audit.py health
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/audit_state.json data/audit_health.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'audit: persist latest source checks and observation changes'
+            git push origin HEAD:main
+          fi
+      - name: Monitor freshness and unresolved checks
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='RemitWatch data freshness and source-check attention'
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title -q '.[] | select(.title=="RemitWatch data freshness and source-check attention") | .number' | head -1)
+          if python -c "import json,sys; sys.exit(not bool(json.load(open('audit-alerts.json'))))"; then
+            { echo 'These are monitoring thresholds, not official publication deadlines. Prior verified data are retained.'
+              echo; python -c "import json; print('\n'.join('- '+s for s in json.load(open('audit-alerts.json'))))"
+              echo; echo "Evidence: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            } > /tmp/audit-alerts.md
+            if [ -n "$number" ]; then gh issue edit "$number" --body-file /tmp/audit-alerts.md; else gh issue create --title "$title" --body-file /tmp/audit-alerts.md; fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment 'No configured freshness or source-check thresholds currently exceeded.'
+          fi
+  publish-audit:
+    needs: audit
+    if: always() && needs.audit.result == 'success'
+    uses: ./.github/workflows/site.yml
+    secrets: inherit

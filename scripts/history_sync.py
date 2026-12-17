@@ -39,6 +39,7 @@ def annual(payload,code):
     return values
 
 def sync(fetch=read):
+    statuses={}
     for name,code in [('received','BX'),('paid','BM'),('data/archive_2018',None)]:
         path=Path(name+'.json')
         try:
@@ -48,12 +49,20 @@ def sync(fetch=read):
                 new=json.loads(fetch(url))
                 prior,next_values=annual(old,code),annual(new,code)
                 check(prior.keys()<=next_values.keys() and new[0]['lastupdated']>=old[0]['lastupdated'],'stale or incomplete WDI')
+                statuses[name]='checked'
                 if prior==next_values:continue
             else:
                 new=archive(fetch(ARCHIVE))
+                statuses[name]='checked'
                 if old==new:continue
             path.write_text(json.dumps(new,ensure_ascii=False,allow_nan=False)+'\n')
             print('Updated',name)
         except Exception as exc:
+            statuses[name]='unavailable'
             print('::warning::',name,'retained previous data',exc)
-if __name__=='__main__':sync()
+    return statuses
+if __name__=='__main__':
+    statuses=sync()
+    Path('review').mkdir(exist_ok=True)
+    Path('review/history_status.json').write_text(json.dumps(statuses,indent=2)+'\n')
+

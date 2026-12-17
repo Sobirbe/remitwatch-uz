@@ -15,6 +15,7 @@ jobs:
           ref: main
       - run: python scripts/update_data.py check
       - run: python scripts/test_cbu_watch.py && python scripts/test_cbu_quarterly.py && python scripts/test_fx_history_sync.py && python scripts/test_coverage.py
+      - run: python scripts/test_audit.py
       - run: python scripts/test_cbu_outflow_countries.py
       - run: python scripts/test_country_forecast.py
       - run: pip install numpy scipy

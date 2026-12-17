@@ -206,3 +206,43 @@ Scheduled source checks distinguish **checked / updated / review needed / source
 Historical narrative statistics use only completed reference windows up to the selected month, and P2P shares are compared across identical windows in consecutive years. The map remains independently selectable; later windows are explicitly identified. Forecasts are only available for the current reporting period. This is reference-period consistency, not yet historical release-vintage reconstruction.
 
 The official FX archive updater also attempts a bounded repair of missing **interior** calendar dates using the CBU's dated API. It does not overwrite reviewed observations, extrapolate before a currency's archive starts, or interpolate when the source is unavailable. Unresolved gaps retain their incomplete coverage labels.
+
+### Phase 2: public audit register
+
+The **Data audit and update status** link opens a separate page at `/audit/index.html`.
+It provides a coverage register, last recorded source-check outcomes (including incomplete
+or failed retrievals), links to the workflow evidence, a source register, known revisions
+and exact build-input checksums. It does not show a successful check until real evidence is
+recorded. Each report page identifies the current data snapshot and the build commit;
+the selected report month is a reference period, not a reconstructed publication vintage.
+
+The audit exports are:
+
+- `audit/observations.csv`: observation ID, period, dimensions, unit, value, provenance,
+  release date if actually recorded, and observation status. Legacy source mappings or
+  unidentified sources are explicitly labelled. Null values and unknown dates remain blank.
+- `audit/coverage.json`: dates, observation counts, monitoring thresholds and missing
+  calendar-day counts for FX files (where applicable).
+- `audit/health.json`: source-check outcomes and workflow evidence, separate from data dates.
+- `audit/revisions.json`: original documented revisions plus a baseline and observed
+  additions/revisions/removals/metadata changes from subsequent successful captures.
+- `audit/sources.json`: source URLs and previously recorded hashes, if available.
+- `audit/manifest.json` and `audit/snapshot.zip`: content-addressed SHA-256 manifest and exact
+  input bytes for the current build, including model results if present. Code is pinned by
+  the build commit. FX archives have file checksums and existing detailed CSV downloads;
+  the audit observation ledger covers core published aggregate and latest ticker records,
+  not each individual historical FX fixing. Git history preserves committed input files.
+
+The audit ledger starts with the existing reviewed snapshot; do not infer vintage dates
+from the period or the baseline timestamp. Scheduled FX/history/ticker (daily),
+monthly (daily), quarterly (weekly), and source monitor jobs save their successes or errors;
+the last job persists status even if an upstream data job failed or found no new release.
+One validated site deployment follows those checks. Freshness thresholds are internal
+monitoring rules, not CBU promised release deadlines. An automatically maintained GitHub
+issue summarizes attention items. The public page also calculates age relative to today.
+
+Run `python scripts/test_audit.py` for offline tests, `python scripts/audit.py capture` after
+verified changes (before committing), and `BUILD_SHA=$(git rev-parse HEAD) python build.py`
+to reproduce a site from the selected checkout. For older pre-audit dates, full
+point-in-time datasets and actual publication dates may not exist. The public snapshot ZIP
+is the current build; each Git commit and CI artifact provides evidence of historical builds.

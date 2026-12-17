@@ -116,6 +116,21 @@ with sync_playwright() as p:
   errors=[]
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.goto((Path('site/index.html').resolve()).as_uri())
+  assert tab.locator('#auditLink').get_attribute('href').startswith('audit/index.html?lang=')
+  if width==1280:
+   audit_tab=b.new_page(viewport={'width':width,'height':850})
+   audit_errors=[]
+   audit_tab.on('pageerror',lambda e:audit_errors.append(str(e)))
+   audit_tab.goto(Path('site/audit/index.html').resolve().as_uri()+'?lang=EN')
+   assert audit_tab.locator('#heading').inner_text()=='Data audit'
+   assert _D['audit']['version'][:12] in audit_tab.locator('#metrics').inner_text()
+   assert audit_tab.locator('#coverage tbody tr').count()>=20
+   assert audit_tab.locator('#health tbody tr').count()==4
+   assert audit_tab.locator('#downloads a[href="snapshot.zip"]').count()==1
+   audit_tab.select_option('#language','UZ')
+   assert audit_tab.locator('#heading').inner_text()=='Ma’lumotlar auditi'
+   assert not audit_errors,audit_errors
+   audit_tab.close()
   assert tab.locator('#macroBar').bounding_box()['height']==37
   assert tab.inner_text('#vintage').strip()=='i' and tab.get_attribute('#vintage','aria-label')
   assert tab.locator('.macroSet:first-child>span').count()==7
@@ -426,6 +441,7 @@ with sync_playwright() as p:
      report_tab.pdf(path=str(pdf_path),format='A4',print_background=True,prefer_css_page_size=True)
      pdf=PdfReader(pdf_path)
      assert len(pdf.pages)==count, (lang,report_format,len(pdf.pages))
+     assert _D['audit']['version'][:12] in ''.join(p.extract_text() or '' for p in pdf.pages)
      assert all((p.extract_text() or '').strip() for p in pdf.pages), (lang,report_format,'empty page')
     # Historical releases may be printed in either factual format, not as hindsight forecasts.
     report_tab.goto(Path('site/index.html').resolve().as_uri()+f'?lang={lang}&report=2019-01&format=analytical#archive')

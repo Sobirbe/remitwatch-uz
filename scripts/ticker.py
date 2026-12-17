@@ -110,6 +110,7 @@ def refresh(fetch=read):
         if prev!=r:
             r['updated_at']=datetime.now(timezone.utc).isoformat(timespec='seconds')
             old[k]=r
+    statuses={}
     with ThreadPoolExecutor(4) as pool:
         jobs={u:pool.submit(fetch,u) for u in (fx.URL,HOME,RES,GDP)}
         for name,u in [('FX',fx.URL),('policy',HOME),('inflation',HOME),('reserves',RES),('ratio',GDP)]:
@@ -121,10 +122,16 @@ def refresh(fetch=read):
                     fx.sync('fx',rows)
                 else:
                     save(reserves(raw) if u==RES else ratio(raw) if u==GDP else dashboard(raw,name))
+                statuses[name]='checked'
                 print(name,'checked')
             except Exception as exc:
+                statuses[name]='unavailable'
                 print('::warning::',name,'retaining last available snapshot:',type(exc).__name__,exc)
     out=[old[k] for k in LABELS]
     fx.dump(FILE.name,validate_snapshot(dict(schema_version=1,indicators=out)))
+    return statuses
 if __name__=='__main__':
-    refresh()
+    statuses=refresh()
+    Path('review').mkdir(exist_ok=True)
+    Path('review/ticker_status.json').write_text(json.dumps(statuses,indent=2)+'\n')
+
