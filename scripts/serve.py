@@ -6,7 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ROUTES = [r for r in json.loads((ROOT / 'routes.json').read_text())['routes'] if r['path'] != '/' and not r.get('standalone')]
+ROUTES = [r for r in json.loads((ROOT / 'routes.json').read_text())['routes'] if r['path'] != '/']
 ROUTE_RE = re.compile('^(' + '|'.join(re.escape(r['path'].strip('/')) for r in ROUTES) + ')/?$')
 
 
@@ -18,6 +18,8 @@ class Handler(SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
     def do_GET(self):
+        if self.path.split('?', 1)[0] == '/exchange-rates/index.html':   # same 301 as nginx.conf
+            self.send_response(301); self.send_header('Location', '/exchange-rates/' + ('?' + self.path.split('?', 1)[1] if '?' in self.path else '')); self.end_headers(); return
         # gzip text assets like nginx would, so lab timings are comparable with the live site
         p = self.translate_path(self.path)
         if os.path.isdir(p):

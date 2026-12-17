@@ -27,10 +27,16 @@ function rememberQuery(){
  const s=new URLSearchParams(location.search);for(const k of [...CARRY,...EPHEMERAL])s.delete(k)
  try{s.size?sessionStorage.setItem(qKey(route),s.toString()):sessionStorage.removeItem(qKey(route))}catch{}
 }
+const jsonCache=new Map()
+// Shared data loader: one request per URL (in-flight de-duplication) and a session-long cache; failures are not cached.
+function getJSON(url){
+ let p=jsonCache.get(url)
+ if(!p){p=fetch(url).then(res=>{if(!res.ok)throw new Error(url+' '+res.status);return res.json()});jsonCache.set(url,p);p.catch(()=>jsonCache.delete(url))}
+ return p
+}
 function navHtml(){return ROUTES.map(r=>'<a href="'+hrefFor(r)+'"'+(r.id===route.id?' aria-current="page"':'')+'>'+t(r.title)+'</a>').join('')}
 function applyRoute(){
  if(!routed)return
- for(const c of app.children)c.hidden=!route.sections.some(s=>c.matches(s))
  tabs.innerHTML=navHtml()
  const brand=document.querySelector('.brand');if(brand)brand.href=hrefFor(routeById.overview)
  document.title=route.id==='overview'?document.title:t(route.title)+' · RemitWatch UZ'
@@ -40,11 +46,9 @@ function applyRoute(){
 }
 function enter(r,{y=0,hash=location.hash}={}){
  const changed=r!==route
- route=r;applyRoute()
- window.dispatchEvent(new Event('resize'))
+ route=r;draw()
  const target=hash&&document.getElementById(decodeURIComponent(hash.slice(1)))
  if(target){const d=target.closest('details');if(d&&d!==target)d.open=true;target.scrollIntoView({behavior:'instant'})}
- else if(r.focus&&changed){const f=document.querySelector(r.focus);if(f){f.open=true;f.scrollIntoView({behavior:'instant'})}}
  else window.scrollTo({top:y,behavior:'instant'})
  const h=[...app.querySelectorAll('h1,h2')].find(x=>x.offsetParent)
  if(h&&changed){h.tabIndex=-1;h.focus({preventScroll:true})}
@@ -71,7 +75,6 @@ if(routed){
   let r=frag?route:routeAt(u.pathname);if(!r)return
   const own=u.hash?ownerOf(decodeURIComponent(u.hash.slice(1))):null
   if(own&&own!==r)r=own
-  if(r.standalone){if(r!==routeAt(u.pathname)){e.preventDefault();location.assign(pathOf(r)+u.search)}return}
   e.preventDefault()
   if(u.searchParams.has('report')){location.assign(pathOf(r)+'?'+carried(u.search)+u.hash);return}
   if(r===route&&(frag||u.pathname===location.pathname&&u.search===location.search)){

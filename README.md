@@ -82,7 +82,7 @@ The daily fx job also runs scripts/history_sync.py. It checks both table totals,
 
 ## USD/UZS exchange rate history
 
-The reference page is built at `site/exchange-rates/index.html`. The historical month-end observations and the recent daily backfill are in `data/usd_uzs_monthly.csv` and `data/usd_uzs_daily.csv`. Values are the official CBU rates per one US dollar. The month-end backfill was sampled on each calendar month's final day using the [CBU archive API](https://cbu.uz/uz/arkhiv-kursov-valyut/veb-masteram/). Each row retains the CBU effective date.
+The reference page is the portal route `/exchange-rates/` (module `fx.js`); its data is built into `site/exchange-rates/archive.json` and fetched on demand. The historical month-end observations and the recent daily backfill are in `data/usd_uzs_monthly.csv` and `data/usd_uzs_daily.csv`. Values are the official CBU rates per one US dollar. The month-end backfill was sampled on each calendar month's final day using the [CBU archive API](https://cbu.uz/uz/arkhiv-kursov-valyut/veb-masteram/). Each row retains the CBU effective date.
 
 The existing FX refresh appends validated observations to `data/fx_rates_history.csv`. The build merges those USD fixings into the daily series and derives subsequent monthly points from the last recorded fixing in each month. The current month shows the latest available fixing. The exchange-rate page deploys through the same workflow as the dashboard.
 
@@ -100,7 +100,7 @@ Every Monday the "RemitWatch data refresh" workflow runs scripts/cbu_quarterly.p
 
 ## Historical exchange rates (USD and RUB)
 
-`exchange-rates/` shows official CBU rates for the US dollar and, under a separate tab (`?cur=RUB`), the Russian ruble.
+`/exchange-rates/` shows official CBU rates for eleven currencies (`?cur=RUB`, `?fxint=daily`, `?fxfrom=`/`fxto=` persist the view); the old `/exchange-rates/index.html` URL redirects there.
 The historical exchange-rate page covers USD, RUB, EUR, GBP, JPY, KRW, KZT, CNY, TRY, AED and SAR. Source: Central Bank of Uzbekistan's dated exchange-rate JSON archive. The supplied calendar-day series (through 2026-11-30) are stored in `data/fx_history/<CCY>.csv`; the existing complete RUB archive remains `data/rub_uzs_daily.csv`. USD's reviewed month-end observations are retained for incomplete historical months. Each currency offers month-end, complete-month average, published daily fixings and full calendar-day CSV downloads. Gaps in EUR, GBP, JPY, KRW, CNY and AED within their historical coverage have been checked against the official dated CBU JSON archive; recovered observations retain the requested date, effective fixing date, original nominal, quoted rate and exact source URL in `data/fx_history_backfill.csv`. Unverified observations are never interpolated. A valid month-end fixing is retained even if other days of its month are missing; incomplete-month averages remain blank. The current month-end series is provisional. Rates are normalized per one currency unit; pre-1998 RUB is expressed in new rubles (1,000 old = 1 new).
 The daily GitHub Actions data refresh runs `scripts/fx_history_sync.py`, which requests all currencies for each missing calendar date, validates the effective date and nominal, and retries from the first unavailable day. `scripts/fx_archive.py` rebuilds the page and downloadable CSVs. The existing daily workflow publishes the rebuilt site to Fly.io. A stale CBU history is reported as a failed refresh, not silently substituted with estimates.
 

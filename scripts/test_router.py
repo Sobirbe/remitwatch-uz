@@ -30,51 +30,59 @@ with sync_playwright() as p:
     def nav_hrefs(): return pg.eval_on_selector_all('#tabs a', 'a=>a.map(x=>x.getAttribute("href"))')
     def path(): return pg.evaluate('location.pathname')
 
-    # 1. Overview shell: header/nav/ticker/lang persistent, 8 nav links, only overview sections shown.
+    # 1. Overview shell: header/nav/ticker/lang persistent, 8 nav links, only this route's sections rendered.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#tabs a')
     assert len(nav_hrefs()) == len(ROUTES['routes']) == 8, nav_hrefs()
     assert pg.is_visible('#macroBar') and pg.is_visible('#langPicker') and pg.is_visible('.brand')
-    assert 'trend' not in visible_sections() and 'countries' not in visible_sections() and 'hero' in visible_sections()
-    # every #app child belongs to at least one route
-    pg.evaluate("document.querySelectorAll('#app>*').forEach(e=>e.hidden=false)")
-    owned = pg.evaluate("ROUTES.flatMap(r=>r.sections||[])")
-    orphans = pg.evaluate("sel=>[...document.querySelectorAll('#app>*')].filter(e=>!sel.some(s=>e.matches(s))).map(e=>e.outerHTML.slice(0,60))", owned)
-    assert not orphans, orphans
-    pg.reload(); pg.wait_for_selector('#tabs a')
+    assert pg.locator('#trend,#countries,#history,#methodology,#opendata,#fxpage').count() == 0 and pg.locator('.hero').count() == 1
 
-    # 2. Client-side navigation: no document reload, persistent header node, pushState URL.
+    def owned_ok(rid):
+        """Every #app child on the route matches a declared selector; every non-optional selector is present."""
+        sel = R[rid]['sections']
+        orphans = pg.evaluate("sel=>[...document.querySelectorAll('#app>*')].filter(e=>!sel.some(s=>e.matches(s))).map(e=>e.outerHTML.slice(0,70))", sel)
+        assert not orphans, (rid, orphans)
+        missing = [s for s in sel if s != '#inflowAlerts' and pg.locator('#app > ' + s).count() == 0]
+        assert not missing, (rid, missing)
+
+    owned_ok('overview')
+
+    # 2. Client-side navigation: no document reload, persistent header node, pushState URL, only the target route is rendered.
     pg.evaluate("window.__marker=1;document.querySelector('header').__m=1")
-    for rid in ('remittances', 'corridors', 'forecasts', 'reports', 'open-data', 'methodology'):
+    for rid in ('remittances', 'corridors', 'exchange-rates', 'forecasts', 'reports', 'open-data', 'methodology'):
         t0 = time.time()
         pg.click('#tabs a[href^="%s"]' % R[rid]['path'])
-        pg.wait_for_function("sel=>[...document.querySelectorAll('#app>*')].some(e=>!e.hidden&&e.matches(sel))", arg=R[rid]['sections'][0])
+        pg.wait_for_selector('#app > ' + R[rid]['sections'][0])
         nav_ms[rid] = round((time.time() - t0) * 1000)
         assert path() == R[rid]['path'], (rid, path())
         assert pg.evaluate("window.__marker===1&&document.querySelector('header').__m===1"), rid + ': full reload happened'
         assert pg.get_attribute('#tabs a[aria-current="page"]', 'href').startswith(R[rid]['path'])
         assert 'lang=EN' in pg.evaluate('location.search')
         assert pg.evaluate("document.querySelector('link[rel=canonical]').href").endswith(R[rid]['path'])
-        assert not any(s in visible_sections() for s in ('hero',)), rid
-    assert 'sources' in visible_sections()
-    assert pg.evaluate("document.getElementById('dataGuide').open"), 'methodology focus panel closed'
+        assert pg.locator('.hero').count() == 0, rid
+        owned_ok(rid)
+        # shared period bar only where the reporting month matters
+        assert (pg.locator('.periodBar #period').count() == 1) == ('.periodBar' in R[rid]['sections']), rid
+    assert pg.evaluate("document.getElementById('dataGuide').open"), 'methodology guide closed'
 
     # 3. Back / forward.
     pg.go_back(); assert path() == '/open-data/'
-    pg.go_back(); assert path() == '/reports/' and 'warnings' in visible_sections()
+    pg.go_back(); assert path() == '/reports/' and pg.locator('#warnings').count() == 1
     pg.go_forward(); assert path() == '/open-data/'
     assert pg.evaluate('window.__marker===1'), 'history navigation reloaded the document'
 
-    # 4. Direct deep link to a route (nginx-style fallback) and exchange-rates stays a real page.
+    # 4. Direct deep links to routes (nginx-style fallback); old standalone FX URL redirects.
     pg.goto(base + '/corridors/?lang=RU'); pg.wait_for_selector('#countries')
-    assert visible_sections() == ['countries'] and pg.evaluate('document.documentElement.lang') == 'ru'
+    assert pg.evaluate("[...document.querySelectorAll('#app>*')].map(e=>e.id||e.className).join()") == 'periodBar,countries' and pg.evaluate('document.documentElement.lang') == 'ru'
     assert pg.evaluate("document.title").startswith('Коридоры')
-    pg.goto(base + '/exchange-rates/?lang=EN'); assert pg.is_visible('main') and path() == '/exchange-rates/'
+    pg.goto(base + '/exchange-rates/index.html?lang=EN&cur=EUR'); pg.wait_for_selector('#fx-plot path')
+    assert path() == '/exchange-rates/' and pg.get_attribute('#tabEUR', 'aria-selected') == 'true'
+    assert 'EUR/UZS' in pg.inner_text('#fx-subtitle')
 
     # 5. Legacy hash URLs land on the owning route.
-    for h, rid in (('trend', 'remittances'), ('countries', 'corridors'), ('archive', 'reports'), ('history', 'forecasts'), ('sources', 'open-data'), ('dataGuide', 'methodology')):
+    for h, rid in (('trend', 'remittances'), ('countries', 'corridors'), ('archive', 'reports'), ('history', 'forecasts'), ('sources', 'methodology'), ('dataGuide', 'methodology'), ('inflowAlerts', 'overview')):
         pg.goto(base + '/?lang=EN#' + h); pg.wait_for_selector('#tabs a')
         assert path() == R[rid]['path'] and pg.evaluate('location.hash') == '#' + h, (h, path())
-        assert pg.evaluate("h=>{const e=document.getElementById(h);return !!e&&e.offsetParent!==null}", h), h
+        assert pg.evaluate("h=>{const e=document.getElementById(h);return !!e&&e.offsetParent!==null}", h) or h == 'inflowAlerts', h
 
     # 6. Language persists across routes, links carry it.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#tabs a')
@@ -102,9 +110,42 @@ with sync_playwright() as p:
     pg.click('#tabs a[href^="/forecasts/"]'); pg.wait_for_selector('#explorer')
     assert 'from=2020-01' in pg.evaluate('location.search') and 'to=2023-12' in pg.evaluate('location.search')
 
-    # 9. Legacy file: mode shows every section (used by test.py).
+    # 9. Exchange rates: archive loads lazily (not in the shell HTML), currency/frequency/range persist in the URL.
+    pg.goto(base + '/exchange-rates/?lang=EN'); pg.wait_for_selector('#fx-plot path')
+    assert pg.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('exchange-rates/archive.json'))")
+    pg.click('#tabEUR'); pg.select_option('#fx-interval', 'daily'); pg.wait_for_function("location.search.includes('fxint=daily')")
+    pg.fill('#fx-fromDate', '2024-01-01'); pg.dispatch_event('#fx-fromDate', 'change')
+    q = pg.evaluate('location.search'); assert 'cur=EUR' in q and 'fxfrom=2024-01-01' in q, q
+    pg.click('#tabs a[href^="/corridors/"]'); pg.wait_for_selector('#countries')
+    pg.click('#tabs a[href^="/exchange-rates/"]'); pg.wait_for_selector('#fx-plot path')
+    assert 'cur=EUR' in pg.evaluate('location.search') and pg.input_value('#fx-interval') == 'daily' and pg.input_value('#fx-fromDate') == '2024-01-01'
+
+    # 10. Open data: manifest renders every group; the download links point at real files.
+    pg.click('#tabs a[href^="/open-data/"]'); pg.wait_for_selector('#datasets .dataset')
+    assert pg.locator('#datasets .dataset').count() >= 4 and pg.locator('#datasets a[download]').count() > 100
+    hrefs = pg.eval_on_selector_all('#datasets a[download]', 'a=>a.slice(0,6).map(x=>x.getAttribute("href"))')
+    for h in hrefs:
+        assert pg.evaluate("u=>fetch(u,{method:'HEAD'}).then(r=>r.status)", base + '/' + h) == 200, h
+
+    # 11. Reports follow the selected period: the current-period brief and the archive both open that month.
+    pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#period')
+    opt = pg.evaluate("(()=>{const o=document.querySelectorAll('#period option')[5];return [o.value,o.textContent]})()")
+    pg.select_option('#period', opt[0]); pg.wait_for_function("location.search.includes('period=')")
+    pg.click('#tabs a[href^="/remittances/"]'); pg.wait_for_selector('#analysisReport')
+    pg.click('#analysisReport'); pg.wait_for_function("document.getElementById('reportbox').open")
+    assert opt[1] in pg.inner_text('#reportbox'), ('brief does not name', opt[1])
+    pg.keyboard.press('Escape'); pg.wait_for_function("!document.getElementById('reportbox').open")
+    pg.click('#tabs a[href^="/reports/"]'); pg.wait_for_selector('#archive', state='attached')
+    pg.evaluate("document.getElementById('archive').open=true"); pg.wait_for_selector('#archiveMonths button')
+    assert pg.input_value('#yearPick') == opt[1].split()[-1]
+    pg.click('#archiveMonths button[data-report="%s"]' % opt[0]); pg.wait_for_function("document.getElementById('reportbox').open")
+    assert opt[1] in pg.inner_text('#reportbox'), ('archive brief does not name', opt[1])
+    pg.keyboard.press('Escape')
+
+    # 11. Legacy file: mode shows every section (used by test.py).
     pg2 = b.new_page(); pg2.goto((Path('site/index.html').resolve()).as_uri()); pg2.wait_for_selector('#trend')
-    assert pg2.evaluate("[...document.querySelectorAll('#app>*')].every(e=>!e.hidden)")
+    for sel in ('#trend', '#countries', '#channels', '#warnings', '#history', '#sources', '#dataGuide', '#analysis'):
+        assert pg2.locator(sel).count() == 1, sel
     assert pg2.evaluate("[...document.querySelectorAll('#tabs a')].map(a=>a.getAttribute('href')).join()").startswith('#overview')
 
     assert not errors, errors[:5]

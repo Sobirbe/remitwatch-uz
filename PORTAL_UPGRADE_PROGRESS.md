@@ -3,7 +3,7 @@
 Goal: multi-page modular portal (Overview, Remittances, Corridors, Exchange Rates, Forecasts, Reports, Open Data, Methodology). Phases 1–6; stop after each.
 
 ## Status
-- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done** (below). Phases 3–6: not started.
+- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done**. Phase 3 page modules: **done** (below). Phases 4–6: not started.
 
 ## Architecture (verified, HEAD 4351623)
 - Static site. `build.py` (168 lines) string-replaces `__TOKEN__`s in `template.html` (1608 lines, ~188 KB, 82 KB CSS) and writes ONE `site/index.html` (614 KB decoded, 179 KB gzip). Injected inline: `data.json` (197 KB), flows CSV (18 KB), world.svg (80 KB), regions svg (11 KB), explorer.js (76 KB), analysis.js (21 KB), overview.js, motion.js, lab.js, ticker.
@@ -38,31 +38,35 @@ Caveats: lab numbers, one location, shared sandbox CPU; not field/CrUX data. Com
 - `test.py` (Playwright, 741 lines): **fails here at L452** (PDF text must contain audit version) after a clean rebuild; against the committed `site/` it fails earlier (L128/L205, flaky). Cause not isolated; likely environmental — only system Chrome available (Playwright's bundled Chromium download is blocked) and pypdf 6.17. CI (which uses Playwright Chromium) is green on main (run 50037834344). Treat full `test.py` as **unverified locally**; verify in CI on the branch (Phase 5).
 - Committed `site/audit/manifest.json` version (2d815b69cd45) ≠ `site/data.json` audit version (12c2fcd6b122): committed `site/` is a build artifact that CI regenerates; not a Phase 1 fix.
 
-## Phase 2 — what exists now
-- `routes.json` = single source (8 routes, `sections` per route, legacy `anchors`). `build.py` injects it plus `router.js` (`__ROUTER__`), adds routes to `sitemap.xml`; `nginx.conf` serves the shell for the 6 shell routes (`/remittances/ /corridors/ /forecasts/ /reports/ /open-data/ /methodology/`); `/` and `/exchange-rates/` unchanged.
-- One document, persistent header/ticker/lang/nav. `router.js`: History API, link interception, back/forward with scroll restore, `aria-current`, focus + `role=status` announcement, per-route title/canonical, legacy `#hash` → owning route, `lang` + `period` (new `?period=YYYY-MM`) carried on every link and URL, per-route filter query remembered in sessionStorage and restored when returning via the nav. `<base>` is written in `<head>` (routed mode only) so relative asset/download URLs work on nested routes.
-- **Bridge, not final:** sections of the old page are shown/hidden per route (`#app>[hidden]`). Overview = hero/lead/context; Remittances = analysis, trend, channels; Corridors = countries; Forecasts = `#history` (explorer + FX archive block); Reports = `#warnings` (brief archive); Open data and Methodology both = `#sources` (Methodology opens `#dataGuide`).
-- `file:` URLs keep the legacy single-page mode (all sections, hash tabs) so `test.py` is unchanged.
-- Tests: `scripts/test_router.py` (new, in CI after `test.py`): nginx/routes drift, every `#app` child owned, no document reload across all routes, back/forward, deep links, legacy hashes, lang/period/filter persistence, legacy file mode, no console/HTTP errors — **passes**. `scripts/serve.py` = local server mirroring nginx (+gzip).
+## Phase 2 — shell + router (summary)
+`routes.json` is the single source (8 routes, `sections` = `#app` children rendered per route, legacy `anchors`). `router.js`: History API, link interception, back/forward + scroll restore, focus/`role=status` announcement, per-route title/canonical, legacy `#hash` → owning route, `lang` + `period` (`?period=YYYY-MM`) carried everywhere, per-route filter query remembered (sessionStorage) and restored via the nav, `<base>` written in `<head>` so relative URLs work on nested routes, shared `getJSON()` (in-flight de-dupe + session cache). `file:` URLs keep the legacy all-sections mode for `test.py`. nginx serves the shell for the 7 shell routes; `/exchange-rates/index.html` → 301 `/exchange-rates/`. `scripts/serve.py` mirrors nginx (+gzip).
 
-### Phase 2 benchmark (same local gzip server, baseline commit 4351623 vs branch; median of 3; lab only)
-| | base desktop | new desktop | base mobile | new mobile |
+## Phase 3 — page modules (done)
+- `draw()` now renders **only the current route** (`frag`/`view` maps in `template.html`); wiring is guarded per section. `panels()` returns `{alerts,reports,countries,channels}`. Overview = hero + inflow alerts; Remittances = analysis, trend, channels; Corridors = countries; Forecasts = interactive statistics/projections explorer; Reports = monthly brief archive; Open data; Methodology; Exchange rates.
+- Shared **period bar** (`.periodBar`, same `#period/#prev/#nextMonth` controls as the hero) on Remittances, Corridors, Reports; the month lives in `?period=` and is carried across pages.
+- **Exchange rates** is a shell route: `fx.js` (ported from the retired standalone page; ids prefixed `fx-`), archive fetched lazily from `exchange-rates/archive.json` (1.2 MB, was inlined in a separate 1.27 MB page). Currency, frequency and date range persist in the URL (`cur`, `fxint`, `fxfrom`, `fxto`). The FX teaser strip on the old single page was removed (replaced by the route).
+- **Open data** (`opendata.js` + `scripts/open_data.py`): `open-data.json` lists 159 public files (core, countries, FX, audit, reports) with size and SHA-256, computed from the files; the page fetches it lazily. **Methodology** = data guide + sources (`#sources` anchor kept) in its own page.
+- Tests: `scripts/test_router.py` (extended: per-route rendering/ownership, no reload, back/forward, deep links, legacy hashes, lang/period/filter persistence, FX lazy load + persistence, open-data links, brief names the selected month from both the Remittances button and the Reports archive, legacy file mode), `scripts/test_fx_page.py` (FX tests moved out of `test.py`, all pass), `scripts/test_open_data.py`. CI: `site.yml` now checks out `${{ github.ref }}` (it used to force `main`, so branch runs tested main) and runs the new tests; `open_data.py` is re-run after `test.py` because `test.py` rewrites `site/reports/*.pdf`.
+- Local `test.py`: reaches the same PDF-text assertion as the Phase 1 baseline (now L443; everything before passes). On `main` CI (Playwright Chromium) `test.py` passes completely — so that failure is environmental here.
+
+### Benchmark (same local gzip server; median of 3; lab only; raw: `bench/results/phase3-local-*.json`)
+| | base desktop | P3 desktop | base mobile (4× CPU, slow 4G) | P3 mobile |
 |---|---|---|---|---|
-| LCP | 272 ms | 232 ms | 1904 ms | 1920 ms (noise-level) |
+| LCP | 272 ms | **168 ms** | 1904 ms | **1816 ms** |
 | CLS | 0.001 | 0.001 | 0.047 | 0.047 |
-| TBT-like | 128 | 93 | 442 | 424 |
-| HTML gzip | 160.6 KB | 163.7 KB (+3.1 KB) | same | same |
-| Nav click→painted | hash jump 180–410 ms | route 23–33 ms | 380–710 ms | route 32–59 ms |
-Raw JSON: `bench/results/phase2-local-*.json`. Absolute numbers differ from the live runs above (local server, no TLS/latency); compare only like with like. Initial load not slower; nav well under 300 ms (already-loaded code/data; nothing lazy yet).
+| TBT-like | 128 | **53** | 442 | **253** |
+| HTML gzip | 160.6 KB | 171.2 KB (+10.6) | same | same |
+| DOM nodes (Overview) | 2142 | **407** | 2142 | 407 |
+| Route click→painted | hash jump 180–410 | 21–53 ms | 380–710 | 26–223 ms |
+Page length (screens, desktop / mobile): was 7.4 / 10.1 for one page; now max 2.9 / 4.2 (Remittances), most routes 1–2.
 
-## Known limitations → Phase 3+
-1. `/exchange-rates/` is still the standalone page (full document load, own header). Its FX archive block also appears under Forecasts (bridge). Phase 3: migrate into the shell.
-2. Month selector exists only in the Overview hero; other routes inherit the chosen period but cannot change it. Phase 3: shared period/filter bar.
-3. All routes serve the same HTML; title/canonical are set by JS (crawlers without JS see the Overview head). Phase 3/4: per-route head at build time.
-4. Methodology/Open data duplicate `#sources`; real content split in Phase 3.
-5. `track()` scroll-spy is off in routed mode; reading progress bar and back-to-top remain.
-6. No lazy loading/caching/prefetch yet (Phase 4). Hidden sections are `display:none` (no layout/animation cost) but their DOM is still built.
-7. `test.py` still exercises legacy file mode only; adapt to routes in Phase 5. Locally it fails at the same L452 PDF assertion as the Phase 1 baseline (everything before it passes) — unverified beyond that here; CI will run it plus `test_router.py` on the branch.
+## Known limitations → Phase 4+
+1. All JS (explorer 76 KB, fx, router, open data) and the 197 KB dataset are still inline in one HTML; HTML +10.6 KB gz vs baseline. Phase 4: split `data.json`/modules per route, lazy-load, prefetch.
+2. Routes re-render from scratch on every visit (cheap, 20–220 ms on throttled mobile) — no DOM/state cache yet; charts are SVG with no timers (the FX `ResizeObserver` is disconnected on leaving the route).
+3. All routes still share one HTML (title/canonical set by JS; sitemap lists all routes). Per-route `<head>` at build is not done.
+4. Forecasts page is the existing explorer (series incl. projections); a dedicated forecast summary is not built. Reports page = the monthly archive only (PDF list lives in Open data).
+5. `track()` scroll-spy is off in routed mode.
+6. `test.py` still runs the legacy file mode only. A routed-mode run of its detailed assertions is Phase 5.
 
 ## Next action
-Phase 3: migrate sections into real page modules (own markup/state per route, shared period bar, FX page into shell), keep `routes.json` as the contract.
+Phase 4: lazy loading, shared caching/prefetch, suspend inactive work, split the inline blobs; re-benchmark.

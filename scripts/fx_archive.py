@@ -215,5 +215,5 @@ def build_fx(directory):
                 monthly.append([latest[0][:7],latest[0],latest[1],None])
         archive[code] = {'monthly':monthly,'average':averages,'daily':[fixings[k] for k in sorted(fixings)],
                          'latest':latest,'coverage':[days[0][0],days[-1][0]]}
-    template = Path('fx-history.html').read_text()
-    (output/'index.html').write_text(template.replace('__FX_ARCHIVE__',json.dumps(archive,separators=(',',':'))),encoding='utf-8')
+    # Served lazily by the Exchange rates page (exchange-rates/archive.json); the old standalone page is retired.
+    (output/'archive.json').write_text(json.dumps(archive,separators=(',',':')),encoding='utf-8')
