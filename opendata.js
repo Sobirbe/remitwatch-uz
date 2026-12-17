@@ -4,6 +4,7 @@ function openDataPage(){
  return '<section id=opendata class=interactive><'+h+'>'+t('Ochiq ma’lumotlar|Очиқ маълумотлар|Открытые данные|Open data')+'</'+h+'>'+
   '<p class=lede>'+t('Barcha ochiq fayllar o‘lchami va SHA-256 nazorat yig‘indisi bilan. Ro‘yxat har yangilanishda fayllardan qayta hisoblanadi.|Барча очиқ файллар ўлчами ва SHA-256 назорат йиғиндиси билан. Рўйхат ҳар янгиланишда файллардан қайта ҳисобланади.|Все открытые файлы с размером и контрольной суммой SHA-256. Список пересчитывается по файлам при каждом обновлении.|Every public file with its size and SHA-256 checksum. The list is recomputed from the files on each update.')+'</p>'+
   '<p><a id="auditLink" href="audit/index.html?lang='+lang.value+'">'+t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')+'</a></p>'+
+  '<div id=releaseInfo></div>'+
   '<div id=datasets aria-live=polite>'+(routed?'<p class=fine>'+t('Yuklanmoqda…|Юкланмоқда…|Загрузка…|Loading…')+'</p>':'')+'</div></section>'
 }
 function loadDatasets(){
@@ -19,4 +20,19 @@ function loadDatasets(){
    return '<section class=dataset id="ds-'+g.id+'"><h2>'+t(g.title)+'</h2><p>'+t(g.desc)+'</p>'+body+'</section>'
   }).join('')
  }).catch(()=>{if(box.isConnected)box.innerHTML='<p class=fine>'+t('Ro‘yxatni yuklab bo‘lmadi.|Рўйхатни юклаб бўлмади.|Не удалось загрузить список.|Could not load the list.')+'</p>'})
+}
+
+// Licence, citation and DOI status come straight from the release catalogue (open-data/catalog.json), never restated here.
+function loadRelease(){
+ const box=document.getElementById('releaseInfo');if(!box||!routed)return
+ getJSON('open-data/catalog.json').then(c=>{
+  if(document.getElementById('releaseInfo')!==box)return
+  const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))
+  const lk=(h,l)=>'<a href="'+h+'">'+l+'</a>'
+  box.innerHTML='<section class=dataset id=release><h2>'+t('Litsenziya, iqtibos va katalog|Лицензия, иқтибос ва каталог|Лицензия, цитирование и каталог|Licence, citation and catalogue')+'</h2>'+
+   '<p>'+t('Litsenziya|Лицензия|Лицензия|Licence')+': <b>'+esc(c.licence.id)+'</b> — '+esc(c.licence.applies_to)+'</p>'+
+   '<p>'+esc(c.suggested_citation)+'</p><p class=fine>DOI: '+esc(c.doi_status)+'. '+esc(c.endorsement)+'</p>'+
+   '<p>'+lk('open-data/','Open-data catalogue')+' · '+lk('open-data/catalog.json','catalog.json')+' · '+lk('open-data/data-dictionary.json',t('Lug‘at|Луғат|Словарь|Dictionary'))+' · '+lk('open-data/remitwatch-uz-data.xlsx','Excel')+' · '+lk('audit/revisions.json',t('Tuzatishlar tarixi|Тузатишлар тарихи|История ревизий|Revision history'))+'</p>'+
+   '<details><summary>'+t('Foydalanish shartlari|Фойдаланиш шартлари|Условия использования|Terms of use')+'</summary>'+c.terms.map(x=>'<p><b>'+esc(x.title)+'.</b> '+esc(x.text)+'</p>').join('')+'</details></section>'
+ }).catch(()=>{})
 }

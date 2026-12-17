@@ -154,9 +154,18 @@ try:
 except Exception as e:
  print('early warning: using cached data/early_warning.json (',e,')')
  data['early_warning']=json.loads(Path('data/early_warning.json').read_text())
+try:
+ from scripts import macro_indicators as _mi
+ data['macro']=_mi.build(data['months'],data['start'])
+ Path('data/macro_indicators.json').write_text(json.dumps(data['macro'],ensure_ascii=False,indent=1)+'\n')
+except Exception as e:
+ print('macro indicators: using cached data/macro_indicators.json (',e,')')
+ data['macro']=json.loads(Path('data/macro_indicators.json').read_text())
 from scripts.country_forecast import generate as country_projections
 data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
+from scripts import open_data as _od
+_od.build(p,data['audit']['version'],f"{int(data['start'][:4])+(int(data['start'][5:])-1+len(data['months'])-1)//12}-{(int(data['start'][5:])-1+len(data['months'])-1)%12+1:02d}")
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
@@ -182,5 +191,5 @@ shutil.copytree('static',p,dirs_exist_ok=True)
 routes=json.load(open('routes.json'))['routes']
 urls=[SITE_URL+'/',SITE_URL+'/?lang=RU',SITE_URL+'/?lang=EN',SITE_URL+'/?lang=CY']+[SITE_URL+r['path'] for r in routes if r['path']!='/' and not r.get('standalone')]+[SITE_URL+'/audit/index.html']
 (p/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+u.replace('&','&amp;')+'</loc></url>\n' for u in urls)+'</urlset>\n')
-from scripts.open_data import write_manifest
+from scripts.data_manifest import write_manifest
 write_manifest(p,data['audit']['version'])

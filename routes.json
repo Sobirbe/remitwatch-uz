@@ -9,7 +9,9 @@
     "#overview",
     ".hero",
     "#inflowAlerts",
-    "#earlyWarning"
+    "#earlyWarning",
+    "#macroContext",
+    "#openData"
    ]
   },
   {
@@ -108,6 +110,8 @@
   "dataChecks": "methodology",
   "auditLink": "open-data",
   "datasets": "open-data",
-  "earlyWarning": "overview"
+  "earlyWarning": "overview",
+  "macroContext": "overview",
+  "openData": "overview"
  }
 }

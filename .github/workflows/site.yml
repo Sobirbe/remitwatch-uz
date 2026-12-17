@@ -18,13 +18,13 @@ jobs:
       - run: python scripts/test_audit.py && python scripts/test_ticker.py
       - run: python scripts/test_cbu_outflow_countries.py
       - run: python scripts/test_country_forecast.py
-      - run: pip install numpy scipy && python scripts/test_forecast.py && python scripts/test_early_warning.py
-      - run: pip install numpy scipy
+      - run: pip install numpy scipy openpyxl && python scripts/test_forecast.py && python scripts/test_early_warning.py && python scripts/test_macro_indicators.py && python scripts/test_open_data.py
+      - run: pip install numpy scipy openpyxl
       - run: BUILD_SHA=$(git rev-parse HEAD) python build.py
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-      - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py && python scripts/test_router.py && python scripts/test_fx_page.py && python scripts/test_lazy.py && python scripts/open_data.py && python scripts/test_regression_routed.py
-      - run: python scripts/open_data.py && python scripts/test_open_data.py
+      - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py && python scripts/test_router.py && python scripts/test_fx_page.py && python scripts/test_lazy.py && python scripts/data_manifest.py && python scripts/test_regression_routed.py
+      - run: python scripts/data_manifest.py && python scripts/test_data_manifest.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:

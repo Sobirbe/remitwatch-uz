@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "made": "2026-12-17",
+ "wb_last_updated": "2026-12-16",
+ "definition_note": "Ratios use the World Bank balance-of-payments remittance series, not the CBU transfer series shown in the main charts; the two differ in coverage and are never combined.",
+ "indicators": [
+  {
+   "id": "remit_gdp",
+   "label": "Remittances as a share of GDP",
+   "unit": "% of GDP",
+   "source": "World Bank WDI (balance of payments)",
+   "series": {
+    "2018": 10.85,
+    "2019": 10.66,
+    "2020": 8.93,
+    "2021": 10.27,
+    "2022": 14.72,
+    "2023": 11.94,
+    "2024": 12.38,
+    "2025": 12.98
+   },
+   "latest_year": 2025,
+   "latest": 12.98,
+   "meaning": "Size of household transfer inflows relative to the whole economy.",
+   "use": "External-dependence monitoring; comparison across countries.",
+   "limitations": "GDP in current USD moves with the exchange rate: the 2017 unification of the official and market rates breaks the series, so compare 2018 onward."
+  },
+  {
+   "id": "remit_per_capita",
+   "label": "Remittances per capita",
+   "unit": "USD per person",
+   "source": "World Bank WDI (balance of payments)",
+   "series": {
+    "2018": 235,
+    "2019": 259,
+    "2020": 213,
+    "2021": 278,
+    "2022": 451,
+    "2023": 409,
+    "2024": 472,
+    "2025": 592
+   },
+   "latest_year": 2025,
+   "latest": 592,
+   "meaning": "Average inflow per resident, not per recipient household.",
+   "use": "Scale of inflows relative to the population served.",
+   "limitations": "Residents, not households or migrants; current USD, not inflation-adjusted."
+  },
+  {
+   "id": "net_remittances",
+   "label": "Net remittance balance (received minus paid)",
+   "unit": "USD million",
+   "source": "World Bank WDI (balance of payments)",
+   "series": {
+    "2018": 7366,
+    "2019": 8271,
+    "2020": 6824,
+    "2021": 9068,
+    "2022": 15147,
+    "2023": 14000,
+    "2024": 16432,
+    "2025": 20781
+   },
+   "latest_year": 2025,
+   "latest": 20781,
+   "meaning": "Net transfer position; outflows by foreign workers and other senders are subtracted.",
+   "use": "Balance-of-payments analysis.",
+   "limitations": "Same World Bank definitions for both directions; the paid series is small, so net is close to gross."
+  },
+  {
+   "id": "remit_goods_exports",
+   "label": "Remittances relative to merchandise exports",
+   "unit": "% of goods exports",
+   "source": "World Bank WDI (balance of payments)",
+   "series": {
+    "2018": 69.68,
+    "2019": 57.24,
+    "2020": 54.7,
+    "2021": 67.58,
+    "2022": 103.25,
+    "2023": 75.9,
+    "2024": 87.16,
+    "2025": 91.24
+   },
+   "latest_year": 2025,
+   "latest": 91.24,
+   "meaning": "How much of the external goods earnings the transfers equal.",
+   "use": "External-financing structure.",
+   "limitations": "Merchandise exports include non-monetary gold, which varies strongly between years."
+  },
+  {
+   "id": "remit_reserves",
+   "label": "Remittances relative to international reserves",
+   "unit": "% of reserves",
+   "source": "World Bank WDI (balance of payments)",
+   "series": {
+    "2018": 28.1,
+    "2019": 29.18,
+    "2020": 20.53,
+    "2021": 26.9,
+    "2022": 44.09,
+    "2023": 42.24,
+    "2024": 41.64,
+    "2025": 33.23
+   },
+   "latest_year": 2025,
+   "latest": 33.23,
+   "meaning": "Annual inflow compared with the reserve buffer.",
+   "use": "Assessing how much of the external buffer one year of transfers represents.",
+   "limitations": "Total reserves include monetary gold at market value, so the ratio falls when the gold price rises."
+  },
+  {
+   "id": "real_value_uzs",
+   "label": "Real value of remittances in soums (2018 = 100)",
+   "unit": "index",
+   "source": "World Bank WDI + CBU exchange-rate archive",
+   "series": {
+    "2018": 100.0,
+    "2019": 107.8,
+    "2020": 91.0,
+    "2021": 114.8,
+    "2022": 177.5,
+    "2023": 158.9,
+    "2024": 183.5,
+    "2025": 213.3
+   },
+   "latest_year": 2025,
+   "latest": 213.3,
+   "meaning": "Purchasing power of the inflow in soums once price growth is removed.",
+   "use": "Whether recipient households gained or lost real transfer income.",
+   "limitations": "Uses average annual rates and the economy-wide CPI, not the basket of recipient households; before late 2017 rates are not comparable."
+  },
+  {
+   "id": "rolling_12m",
+   "label": "Rolling twelve-month inflows",
+   "unit": "USD million",
+   "source": "CBU monthly cross-border transfers",
+   "series": {
+    "2024-10": 14632,
+    "2024-11": 14742,
+    "2024-12": 14851,
+    "2025-01": 15106,
+    "2025-02": 15446,
+    "2025-03": 15701,
+    "2025-04": 15969,
+    "2025-05": 16216,
+    "2025-06": 16609,
+    "2025-07": 16797,
+    "2025-08": 17149,
+    "2025-09": 17519,
+    "2025-10": 18020,
+    "2025-11": 18363,
+    "2025-12": 18947,
+    "2026-01": 19115,
+    "2026-02": 19263,
+    "2026-03": 19382,
+    "2026-04": 19535,
+    "2026-05": 19611,
+    "2026-06": 20017,
+    "2026-07": 20188,
+    "2026-08": 20098,
+    "2026-09": 20186
+   },
+   "latest_year": "2026-09",
+   "latest": 20186,
+   "yoy_pct": 15.2,
+   "meaning": "Inflows over the last twelve months, which removes the seasonal cycle.",
+   "use": "Trend reading without seasonal noise.",
+   "limitations": "CBU definition (cross-border transfers through payment systems), narrower than the balance-of-payments series above."
+  }
+ ],
+ "omitted": [
+  {
+   "id": "hhi",
+   "reason": "Published country detail ends in 2021 and the latest periods report only grouped shares; a current HHI would be invented. The early-warning panel tracks the Russia share instead."
+  },
+  {
+   "id": "exchange_rate_sensitivity",
+   "reason": "Two shocks (2020, 2022) dominate the sample, so any estimated elasticity would be unstable and could not be defended causally."
+  },
+  {
+   "id": "volatility",
+   "reason": "Dominated by the 2022 surge; a single number would mislead. Growth rates and rolling inflows already show the swings."
+  },
+  {
+   "id": "household_fx_supply",
+   "reason": "No series separates household foreign-exchange sales from other flows."
+  },
+  {
+   "id": "resilience",
+   "reason": "No agreed, data-supported definition; would be an arbitrary composite."
+  }
+ ]
+}

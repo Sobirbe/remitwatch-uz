@@ -37,17 +37,18 @@ jobs:
       - run: |
           python scripts/test_ticker.py
           python scripts/history_sync.py
+          python scripts/macro_indicators.py sync
           python scripts/ticker.py
           python scripts/update_data.py check
           python scripts/test_rub_sync.py
           python scripts/test_fx_history_sync.py
           python scripts/fx_history_sync.py
-          pip install -q numpy scipy
+          pip install -q numpy scipy openpyxl
           python scripts/audit.py capture
           python build.py
       - id: save
         run: |
-          git add received.json paid.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates data/audit_state.json
+          git add received.json paid.json data/wb_macro.json data/macro_indicators.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates site/open-data CITATION.cff .zenodo.json data/audit_state.json
           date -u >> "$GITHUB_STEP_SUMMARY"
           if git diff --cached --quiet; then
             echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"
@@ -118,7 +119,7 @@ jobs:
           python scripts/propose.py
           python scripts/update_data.py macro
           python scripts/update_data.py check
-          pip install -q numpy scipy
+          pip install -q numpy scipy openpyxl
           python scripts/audit.py capture
           python build.py
       - if: steps.watch.outputs.code == '10'
@@ -222,7 +223,7 @@ jobs:
         run: |
           python scripts/update_data.py macro
           python scripts/update_data.py check
-          pip install -q numpy scipy
+          pip install -q numpy scipy openpyxl
           python scripts/audit.py capture
           python build.py
       - if: steps.watch.outputs.code == '10'
@@ -297,7 +298,7 @@ jobs:
           python scripts/propose.py
           python scripts/update_data.py macro
           python scripts/update_data.py check
-          pip install -q numpy scipy
+          pip install -q numpy scipy openpyxl
           python scripts/audit.py capture
           python build.py
       - name: Submit for review

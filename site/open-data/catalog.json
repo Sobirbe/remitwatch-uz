@@ -1,0 +1,753 @@
+{
+ "schema_version": 1,
+ "name": "RemitWatch UZ open data",
+ "url": "https://remitwatch-uz.fly.dev/open-data/",
+ "version": "3091b433f9f96751a06c728b0b901c5bfd4d9974e195753653f206fe32a55904",
+ "version_short": "3091b433f9f9",
+ "data_through": "2026-09",
+ "doi": null,
+ "doi_status": "not registered; no DOI is claimed until a record exists",
+ "creator": {
+  "name": "Shukurov Sobir Mamasolievich",
+  "orcid": "https://orcid.org/0000-0002-2561-3589",
+  "affiliation": "Institute for Macroeconomic and Regional Studies, Uzbekistan"
+ },
+ "endorsement": "Independent research platform; not endorsed by the Central Bank of Uzbekistan or any other institution.",
+ "licence": {
+  "id": "CC-BY-4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/",
+  "applies_to": "RemitWatch UZ own work: harmonised tables, derived indicators, forecasts, documentation and code. Does not relicense third-party source materials."
+ },
+ "terms": [
+  {
+   "title": "Primary data source",
+   "text": "Central Bank of the Republic of Uzbekistan (https://cbu.uz)."
+  },
+  {
+   "title": "Data reuse",
+   "text": "Officially designated open datasets are reused and redistributed in accordance with the applicable open-data regulations and source-specific terms of the Republic of Uzbekistan."
+  },
+  {
+   "title": "Data processing",
+   "text": "RemitWatch UZ collects, harmonizes, validates and transforms publicly available statistical information. Derived indicators, visualizations, forecasts and analytical interpretations are independently produced by RemitWatch UZ."
+  },
+  {
+   "title": "Attribution",
+   "text": "Users reproducing or redistributing datasets obtained through this platform should acknowledge both the original data provider and RemitWatch UZ where applicable."
+  },
+  {
+   "title": "Independence",
+   "text": "RemitWatch UZ is not an official publication of the Central Bank of the Republic of Uzbekistan. Its analytical findings and forecasts do not necessarily represent the views of the Central Bank."
+  },
+  {
+   "title": "Third-party rights",
+   "text": "Original source materials remain subject to their respective terms of use. Redistribution through RemitWatch UZ does not supersede those terms."
+  },
+  {
+   "title": "Disclaimer",
+   "text": "Data may be subject to revisions by the original providers. RemitWatch UZ does not guarantee the completeness or uninterrupted availability of third-party data."
+  }
+ ],
+ "rights_clarification": {
+  "subject": "Redistribution terms for statistics extracted from CBU reports and presentations",
+  "status": "drafted_not_sent",
+  "addressee": "Central Bank of the Republic of Uzbekistan (contact to be supplied by the maintainer)",
+  "sent_date": null,
+  "reference": null,
+  "response_date": null,
+  "response_summary": null,
+  "covers": "Remittance statistics that RemitWatch UZ extracts from CBU PDF reports, presentations and press materials (monthly inflows, country corridors, channel shares, nine-month and half-year totals)",
+  "request_text": "docs/LICENSING_CLARIFICATION.md",
+  "note": "Update this file when the request is sent and when a reply arrives; the catalogue shows the status exactly as recorded here. Until a written reply exists, redistribution of report-derived figures rests on the maintainer-stated terms in LICENSING.md and on source attribution."
+ },
+ "suggested_citation": "RemitWatch UZ (Shukurov, S.). Remittance observatory for Uzbekistan, dataset version 3091b433f9f9. https://remitwatch-uz.fly.dev/ (accessed YYYY-MM-DD).",
+ "data_dictionary": "https://remitwatch-uz.fly.dev/open-data/data-dictionary.json",
+ "revision_history": "https://remitwatch-uz.fly.dev/audit/revisions.json",
+ "reproduce": "https://github.com/Sobirbe/remitwatch-uz#readme",
+ "datasets": [
+  {
+   "id": "monthly-flows",
+   "identifier": "rw-uz:monthly-flows@3091b433f9f9",
+   "title": "Monthly and annual cross-border flows",
+   "description": "CBU monthly inflows and outflows with the World Bank annual series, one row per observation.",
+   "creator": "CBU / World Bank",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0. World Bank rows: World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).",
+   "rights": {
+    "own_work": {
+     "licence": "CC-BY-4.0",
+     "applies_to": "harmonisation, derived indicators, documentation"
+    },
+    "source_material": [
+     {
+      "provider": "Central Bank of Uzbekistan",
+      "material": "statistics extracted from published reports and presentations",
+      "licence": null,
+      "basis": "maintainer-stated reuse terms (LICENSING.md); original source terms continue to apply",
+      "clarification": "report_derived_statistics",
+      "rows": "series CBU, CBU_UZS_subset"
+     },
+     {
+      "provider": "World Bank",
+      "material": "World Development Indicators",
+      "licence": "CC-BY-4.0",
+      "basis": "World Bank open data terms",
+      "clarification": null,
+      "rows": "series WDI"
+     }
+    ]
+   },
+   "attribution": "Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).",
+   "files": [
+    {
+     "path": "flows.csv",
+     "url": "https://remitwatch-uz.fly.dev/flows.csv",
+     "format": "text/csv",
+     "sha256": "843f52846959efbc02c87f7455e563b0d3f498ccf1df206da1762ebfb24f156d",
+     "bytes": 18132,
+     "rows": 155,
+     "columns": [
+      "period",
+      "series",
+      "direction",
+      "usd_million",
+      "source",
+      "source_url"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "annual-coverage",
+   "identifier": "rw-uz:annual-coverage@3091b433f9f9",
+   "title": "Annual coverage and reconciliation",
+   "description": "Annual totals from each source side by side; definitions differ and are not summed.",
+   "creator": "CBU / World Bank",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0. World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).",
+   "rights": {
+    "own_work": {
+     "licence": "CC-BY-4.0",
+     "applies_to": "harmonisation, derived indicators, documentation"
+    },
+    "source_material": [
+     {
+      "provider": "Central Bank of Uzbekistan",
+      "material": "statistics extracted from published reports and presentations",
+      "licence": null,
+      "basis": "maintainer-stated reuse terms (LICENSING.md); original source terms continue to apply",
+      "clarification": "report_derived_statistics",
+      "columns": "CBU_*"
+     },
+     {
+      "provider": "World Bank",
+      "material": "World Development Indicators",
+      "licence": "CC-BY-4.0",
+      "basis": "World Bank open data terms",
+      "clarification": null,
+      "columns": "WDI_*"
+     }
+    ]
+   },
+   "attribution": "Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).",
+   "files": [
+    {
+     "path": "annual-coverage.csv",
+     "url": "https://remitwatch-uz.fly.dev/annual-coverage.csv",
+     "format": "text/csv",
+     "sha256": "a64c586ce47e5ff0d91cb724d84817dbc6dd945b8d78428884573622d9d7f769",
+     "bytes": 1117,
+     "rows": 32,
+     "columns": [
+      "year",
+      "WDI_received_USD_mn",
+      "WDI_paid_USD_mn",
+      "CBU_12_month_inflows_USD_mn",
+      "CBU_Jan_Sep_inflows_USD_mn",
+      "CBU_months_available",
+      "CBU_reported_in_USD_mn",
+      "CBU_reported_out_USD_mn",
+      "CBU_9M_reported_in_USD_mn",
+      "CBU_9M_reported_out_USD_mn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "country-corridors",
+   "identifier": "rw-uz:country-corridors@3091b433f9f9",
+   "title": "Corridors by country",
+   "description": "Inflows and outflows by counterpart country, annual and half-year, with source page per row.",
+   "creator": "CBU",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0.",
+   "rights": {
+    "own_work": {
+     "licence": "CC-BY-4.0",
+     "applies_to": "harmonisation, derived indicators, documentation"
+    },
+    "source_material": [
+     {
+      "provider": "Central Bank of Uzbekistan",
+      "material": "statistics extracted from published reports and presentations",
+      "licence": null,
+      "basis": "maintainer-stated reuse terms (LICENSING.md); original source terms continue to apply",
+      "clarification": "report_derived_statistics"
+     }
+    ]
+   },
+   "attribution": "Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).",
+   "files": [
+    {
+     "path": "country-inflows.csv",
+     "url": "https://remitwatch-uz.fly.dev/country-inflows.csv",
+     "format": "text/csv",
+     "sha256": "8d8a092ddad786ac1a8edc56e6f1e6d7a1429d52cc175691e115e657fab2ce15",
+     "bytes": 59895,
+     "rows": 439,
+     "columns": [
+      "year",
+      "period",
+      "country",
+      "direction",
+      "value",
+      "unit",
+      "source",
+      "is_aggregate",
+      "source_url"
+     ]
+    },
+    {
+     "path": "country-outflows.csv",
+     "url": "https://remitwatch-uz.fly.dev/country-outflows.csv",
+     "format": "text/csv",
+     "sha256": "e237951457ce232653cff3606181b5907a42b10780805ebba69230ca50146af2",
+     "bytes": 58398,
+     "rows": 411,
+     "columns": [
+      "year",
+      "period",
+      "country",
+      "direction",
+      "value",
+      "unit",
+      "source",
+      "is_aggregate",
+      "source_url"
+     ]
+    },
+    {
+     "path": "countries.csv",
+     "url": "https://remitwatch-uz.fly.dev/countries.csv",
+     "format": "text/csv",
+     "sha256": "1f0481fd1c28299e877918604aa280491b171801250c77a654ac4f75407491cd",
+     "bytes": 116737,
+     "rows": 860,
+     "columns": [
+      "year",
+      "period",
+      "origin",
+      "value",
+      "unit",
+      "source",
+      "is_aggregate",
+      "source_url"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "audit-ledger",
+   "identifier": "rw-uz:audit-ledger@3091b433f9f9",
+   "title": "Observation ledger and indicator inventory",
+   "description": "Every stored observation with status, plus coverage and gap classification per indicator.",
+   "creator": "RemitWatch UZ audit",
+   "licence_statement": "Derived from the sources above; same terms apply.",
+   "rights": {
+    "own_work": {
+     "licence": "CC-BY-4.0",
+     "applies_to": "harmonisation, derived indicators, documentation"
+    },
+    "source_material": [
+     {
+      "provider": "Central Bank of Uzbekistan",
+      "material": "statistics extracted from published reports and presentations",
+      "licence": null,
+      "basis": "maintainer-stated reuse terms (LICENSING.md); original source terms continue to apply",
+      "clarification": "report_derived_statistics"
+     },
+     {
+      "provider": "World Bank",
+      "material": "World Development Indicators",
+      "licence": "CC-BY-4.0",
+      "basis": "World Bank open data terms",
+      "clarification": null
+     }
+    ]
+   },
+   "attribution": "Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).",
+   "files": [
+    {
+     "path": "audit/observations.csv",
+     "url": "https://remitwatch-uz.fly.dev/audit/observations.csv",
+     "format": "text/csv",
+     "sha256": "1d8f1b5f80d28d38ea8cb2ae55601c97dc8e1077a18f371628f8d9c0874509aa",
+     "bytes": 274107,
+     "rows": 1091,
+     "columns": [
+      "observation_id",
+      "indicator",
+      "period",
+      "dimension",
+      "value",
+      "unit",
+      "source_id",
+      "source_url",
+      "release_date",
+      "status",
+      "observation_updated_at",
+      "detail"
+     ]
+    },
+    {
+     "path": "audit/inventory.csv",
+     "url": "https://remitwatch-uz.fly.dev/audit/inventory.csv",
+     "format": "text/csv",
+     "sha256": "1b76fe9b6a3c6aa86ee9e3cef79c27b0b31cc49977bf45b3833f916ffb42586c",
+     "bytes": 14245,
+     "rows": 33,
+     "columns": [
+      "indicator",
+      "definition",
+      "unit",
+      "frequency",
+      "geography",
+      "earliest_observation",
+      "latest_observation",
+      "observations",
+      "missing_observations",
+      "gap_class",
+      "gap_class_label",
+      "gap_note",
+      "expected_attention_after_days",
+      "latest_official_release_dates",
+      "last_successful_retrieval",
+      "source",
+      "source_url",
+      "transformation",
+      "update_mechanism",
+      "revision_status",
+      "quality_status"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exchange-rates",
+   "identifier": "rw-uz:exchange-rates@3091b433f9f9",
+   "title": "Official CBU exchange rates (daily and monthly)",
+   "description": "Daily official rate with the effective fixing date, and monthly summaries, for USD, EUR, RUB, KZT, CNY, GBP, JPY, KRW, AED and TRY.",
+   "creator": "CBU",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0.",
+   "rights": {
+    "own_work": {
+     "licence": "CC-BY-4.0",
+     "applies_to": "harmonisation, derived indicators, documentation"
+    },
+    "source_material": [
+     {
+      "provider": "Central Bank of Uzbekistan",
+      "material": "official exchange-rate publication",
+      "licence": null,
+      "basis": "maintainer-stated reuse terms (LICENSING.md); not separately confirmed for this publication",
+      "clarification": "report_derived_statistics"
+     }
+    ]
+   },
+   "attribution": "Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).",
+   "files": [
+    {
+     "path": "exchange-rates/aed_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/aed_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "c3356def096d79502760d4403de6a038eb72e9255647162c0d5240f1fe989025",
+     "bytes": 256360,
+     "rows": 8746,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_aed"
+     ]
+    },
+    {
+     "path": "exchange-rates/aed_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/aed_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "38f41bea026ebbdaa2af6f1848a4fca39c7b9cd44eacb26ce06ac879c4a9c10a",
+     "bytes": 15750,
+     "rows": 288,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/cny_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/cny_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "db4564d7e883c26087f3f0e17297ecebb196cd8122ad8bc18fe1994ec4f6ba59",
+     "bytes": 256208,
+     "rows": 8746,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_cny"
+     ]
+    },
+    {
+     "path": "exchange-rates/cny_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/cny_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "22569429e792fb19f90ec2e9f4ad63d3e0792f9c2141709d682238097503e854",
+     "bytes": 15938,
+     "rows": 288,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/eur_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/eur_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "3ab8ff01bdbf9aaf309e39977fc0faedcab3917b0d06510c445ede5bb904d51b",
+     "bytes": 264345,
+     "rows": 8746,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_eur"
+     ]
+    },
+    {
+     "path": "exchange-rates/eur_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/eur_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "52427e4c518576bb5f70e043532d3d7c17f7c4cad6bc6ba74e1712981682accf",
+     "bytes": 16192,
+     "rows": 288,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/gbp_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/gbp_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "a7007d23fcf5a9281775b71728d688711943a84144455e8dcdaeeb76276eca0d",
+     "bytes": 354118,
+     "rows": 11858,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_gbp"
+     ]
+    },
+    {
+     "path": "exchange-rates/gbp_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/gbp_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "d55c4823d61a478e8c4acc7fd8dc14c02dcba2ef21095d7030881bb391715b61",
+     "bytes": 21717,
+     "rows": 390,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/jpy_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/jpy_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "86cf7743928bb4efd35a32b46dfe63db4ada36d69c4b111a49c97f0efd32c25c",
+     "bytes": 360123,
+     "rows": 11858,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_jpy"
+     ]
+    },
+    {
+     "path": "exchange-rates/jpy_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/jpy_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "c0fc01ff1659c391d667b2ea1b80283615b31449cc52642846f548aa9a7ba883",
+     "bytes": 21614,
+     "rows": 390,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/krw_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/krw_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "efaa214e8f1cc23edebe09f7ac9e78dc827cb81eba650aed5ac5c1db84e7f330",
+     "bytes": 319728,
+     "rows": 10573,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_krw"
+     ]
+    },
+    {
+     "path": "exchange-rates/krw_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/krw_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "79c499c2a06096331d01dbdd9776214ed02dfe93b74601b16c8eda0169c2be2a",
+     "bytes": 19333,
+     "rows": 348,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/kzt_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/kzt_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "e04d3e0bd972ab0780905411cd1bb844ca5a87de6319e249b81cee33b451a33d",
+     "bytes": 94629,
+     "rows": 3391,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_kzt"
+     ]
+    },
+    {
+     "path": "exchange-rates/kzt_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/kzt_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "a5ea19c1f901284f00efce7d213ba9b0d54703f7b1816ba1c0945e9ee350bbb7",
+     "bytes": 6033,
+     "rows": 112,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/rub_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/rub_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "0f18cebc5f2af34c927fe442f4f4a9aa7c7e6bf65d915d2018f252078705a8e7",
+     "bytes": 332670,
+     "rows": 11858,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_rub"
+     ]
+    },
+    {
+     "path": "exchange-rates/rub_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/rub_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "2c9f79018f3d5a295a0b76dd3dc2b9b90191d70415f7da028cee74f8c1e9e339",
+     "bytes": 20737,
+     "rows": 390,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/sar_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/sar_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "90aaa7995719306ae8b46c8c970ab17e8c598bd39a6f7fb2cae45e0e1328011f",
+     "bytes": 93517,
+     "rows": 3125,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_sar"
+     ]
+    },
+    {
+     "path": "exchange-rates/sar_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/sar_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "0a7bad49191009e1016390ab4282fa914bda14d1cfaaa732f3bce461976ba7c9",
+     "bytes": 5853,
+     "rows": 104,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/try_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/try_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "4da6e98ebfa2ff203a6dea4840b3d21b204cd3a745ab435d620fa817b669f6d9",
+     "bytes": 256122,
+     "rows": 8746,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_try"
+     ]
+    },
+    {
+     "path": "exchange-rates/try_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/try_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "abdecb4923e52e5ddbab2b1d76b316aed167cf66aa8e1eef353978fce49caef9",
+     "bytes": 15784,
+     "rows": 288,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    },
+    {
+     "path": "exchange-rates/usd_uzs_daily.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/usd_uzs_daily.csv",
+     "format": "text/csv",
+     "sha256": "a384baef986547d353a0e1153d7d7c4d50adad22f0af14b64567d4feedf8fffb",
+     "bytes": 350601,
+     "rows": 11858,
+     "columns": [
+      "date",
+      "effective_date",
+      "uzs_per_usd"
+     ]
+    },
+    {
+     "path": "exchange-rates/usd_uzs_monthly.csv",
+     "url": "https://remitwatch-uz.fly.dev/exchange-rates/usd_uzs_monthly.csv",
+     "format": "text/csv",
+     "sha256": "cbc7ee5dc16fca9e25276df9be4ea2d921046e6bca6331e506fd057a07ee024a",
+     "bytes": 21504,
+     "rows": 390,
+     "columns": [
+      "month",
+      "average",
+      "month_end",
+      "month_end_effective",
+      "observations",
+      "expected_days",
+      "complete"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "analytics",
+   "identifier": "rw-uz:analytics@3091b433f9f9",
+   "title": "Early-warning, macro-context and forecast layers",
+   "description": "Machine-readable JSON behind the early-warning panel, the macroeconomic context table and the monthly projection. Model outputs, not observations.",
+   "creator": "RemitWatch UZ",
+   "rights": {
+    "own_work": {
+     "licence": "CC-BY-4.0",
+     "applies_to": "model outputs and indicators"
+    },
+    "source_material": [
+     {
+      "provider": "Central Bank of Uzbekistan",
+      "material": "statistics extracted from published reports and presentations",
+      "licence": null,
+      "basis": "maintainer-stated reuse terms (LICENSING.md); original source terms continue to apply",
+      "clarification": "report_derived_statistics"
+     },
+     {
+      "provider": "World Bank",
+      "material": "World Development Indicators",
+      "licence": "CC-BY-4.0",
+      "basis": "World Bank open data terms",
+      "clarification": null
+     }
+    ]
+   },
+   "attribution": "Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).",
+   "licence_statement": "Model outputs derived from the sources above; macro ratios use World Bank data (World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).).",
+   "files": [
+    {
+     "path": "open-data/early-warning.json",
+     "url": "https://remitwatch-uz.fly.dev/open-data/early-warning.json",
+     "format": "application/json",
+     "sha256": "df50f9da4690190fefa88117a6ebceca8d6c282e6907b76280bc52b2ceeb6d8d",
+     "bytes": 4538
+    },
+    {
+     "path": "open-data/macro-indicators.json",
+     "url": "https://remitwatch-uz.fly.dev/open-data/macro-indicators.json",
+     "format": "application/json",
+     "sha256": "dc5cb002409e1c8bb90cbc291bcab8430e89b3c02d2e4c1907a4ea43c02a6e89",
+     "bytes": 6120
+    },
+    {
+     "path": "open-data/forecast.json",
+     "url": "https://remitwatch-uz.fly.dev/open-data/forecast.json",
+     "format": "application/json",
+     "sha256": "897006837452e375a72d2a74af88798056a4df9b82941a9b4ea437bd8aab80cc",
+     "bytes": 6778
+    }
+   ]
+  }
+ ]
+}

@@ -42,6 +42,9 @@ with sync_playwright() as p:
         body = urllib.request.urlopen(base + '/' + f['path']).read()
         assert len(body) == f['bytes'] and hashlib.sha256(body).hexdigest() == f['sha256'], f['path']
     stats['served_files_verified'] = len(files)
+    pg.goto(base + '/open-data/?lang=EN'); pg.wait_for_selector('#release', timeout=8000)   # licence/citation/DOI status come from open-data/catalog.json
+    cat = json.loads(Path('site/open-data/catalog.json').read_text())
+    assert cat['licence']['id'] in pg.inner_text('#release') and cat['doi_status'] in pg.inner_text('#release') and pg.locator('#release a[href="open-data/catalog.json"]').count() == 1
     assert not pg.errors, pg.errors
 
     # ---- 2. Report accuracy for every published month (EN): value, YoY, period label, download file -----------------

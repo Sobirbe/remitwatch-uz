@@ -1,0 +1,245 @@
+{
+ "flows.csv": {
+  "period": "Month YYYY-MM, or year YYYY for annual rows.",
+  "series": "CBU = cross-border transfers (CBU definition); WDI = World Bank balance-of-payments series; CBU_UZS_subset = UZS-denominated subset.",
+  "direction": "in/out = CBU series; received/paid = World Bank series.",
+  "usd_million": "Value in USD million.",
+  "source": "Source identifier: a letter code listed in the site source list, a World Bank indicator code, or a URL.",
+  "source_url": "Link to the document (and page) the value was taken from."
+ },
+ "annual-coverage.csv": {
+  "year": "Calendar year.",
+  "WDI_received_USD_mn": "World Bank received (BX.TRF.PWKR.CD.DT), USD million.",
+  "WDI_paid_USD_mn": "World Bank paid (BM.TRF.PWKR.CD.DT), USD million.",
+  "CBU_12_month_inflows_USD_mn": "Sum of 12 CBU monthly inflows, when all 12 exist.",
+  "CBU_Jan_Sep_inflows_USD_mn": "Sum of CBU January-September inflows.",
+  "CBU_months_available": "Number of CBU monthly values available for the year.",
+  "CBU_reported_in_USD_mn": "CBU-reported annual inflow total.",
+  "CBU_reported_out_USD_mn": "CBU-reported annual outflow total.",
+  "CBU_9M_reported_in_USD_mn": "CBU-reported nine-month inflow.",
+  "CBU_9M_reported_out_USD_mn": "CBU-reported nine-month outflow."
+ },
+ "country-inflows.csv": {
+  "year": "Calendar year.",
+  "period": "annual or half (H1).",
+  "country": "Counterpart country or group code.",
+  "direction": "in.",
+  "value": "Reported value; absent rows are not published.",
+  "unit": "Unit of the value column.",
+  "source": "Source identifier: a letter code listed in the site source list, a World Bank indicator code, or a URL.",
+  "is_aggregate": "1 if the row is a total or regional group, 0 for a single country.",
+  "source_url": "Link to the document (and page) the value was taken from."
+ },
+ "country-outflows.csv": {
+  "year": "Calendar year.",
+  "period": "annual, half, or annual partial.",
+  "country": "Counterpart country or group code.",
+  "direction": "out.",
+  "value": "Reported value.",
+  "unit": "Unit of the value column.",
+  "source": "Source identifier: a letter code listed in the site source list, a World Bank indicator code, or a URL.",
+  "is_aggregate": "1 if the row is a total or regional group, 0 for a single country.",
+  "source_url": "Link to the document (and page) the value was taken from."
+ },
+ "countries.csv": {
+  "year": "Calendar year.",
+  "period": "annual, half (H1), annual_out, half_out, or q1_pct (share of the quarter, percent).",
+  "origin": "Country or group code (ISO 3166 alpha-2 where available).",
+  "value": "Reported value; blank values are not published, never zero.",
+  "unit": "Unit of the value column.",
+  "source": "Source identifier: a letter code listed in the site source list, a World Bank indicator code, or a URL.",
+  "is_aggregate": "1 if the row is a total or regional group, 0 for a single country.",
+  "source_url": "Link to the document (and page) the value was taken from."
+ },
+ "audit/observations.csv": {
+  "observation_id": "Stable identifier of the observation.",
+  "indicator": "Indicator family (monthly_inflows, corridor_in, corridor_out, corridor_share, wdi_BX, wdi_BM, historic_total_in/out).",
+  "period": "Reference period.",
+  "dimension": "Country code or UZB for national totals.",
+  "value": "Observed value.",
+  "unit": "Unit.",
+  "source_id": "Source identifier.",
+  "source_url": "Document link.",
+  "release_date": "Publication date when known.",
+  "status": "legacy_mapped, legacy_source_unconfirmed, rounded, derived, revised, unavailable, unspecified.",
+  "observation_updated_at": "When the ledger last saw a change.",
+  "detail": "Additional note."
+ },
+ "audit/inventory.csv": {
+  "indicator": "Indicator name.",
+  "definition": "What is measured.",
+  "unit": "Unit.",
+  "frequency": "Publication frequency.",
+  "geography": "Coverage.",
+  "earliest_observation": "First period held.",
+  "latest_observation": "Latest period held.",
+  "observations": "Observations held.",
+  "missing_observations": "Expected but absent periods.",
+  "gap_class": "Missing-data category.",
+  "gap_class_label": "Readable gap category.",
+  "gap_note": "Explanation.",
+  "expected_attention_after_days": "Days after which a new release is expected.",
+  "latest_official_release_dates": "Latest known publication dates.",
+  "last_successful_retrieval": "Last successful automated retrieval.",
+  "source": "Source name.",
+  "source_url": "Source link.",
+  "transformation": "Any transformation applied.",
+  "update_mechanism": "How the series is updated.",
+  "revision_status": "Revision state.",
+  "quality_status": "Quality state."
+ },
+ "exchange-rates/aed_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_aed": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/aed_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/cny_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_cny": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/cny_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/eur_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_eur": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/eur_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/gbp_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_gbp": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/gbp_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/jpy_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_jpy": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/jpy_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/krw_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_krw": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/krw_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/kzt_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_kzt": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/kzt_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/rub_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_rub": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/rub_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/sar_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_sar": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/sar_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/try_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_try": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/try_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ },
+ "exchange-rates/usd_uzs_daily.csv": {
+  "date": "Calendar day.",
+  "effective_date": "Date of the official fixing in force (weekends and holidays carry the last rate).",
+  "uzs_per_usd": "UZS per unit of the currency (RUB, KZT etc. per their CBU nominal)."
+ },
+ "exchange-rates/usd_uzs_monthly.csv": {
+  "month": "YYYY-MM.",
+  "average": "Mean of daily rates in force.",
+  "month_end": "Rate on the last day.",
+  "month_end_effective": "Fixing date behind the month-end rate.",
+  "observations": "Days observed.",
+  "expected_days": "Days in month.",
+  "complete": "True if all days observed."
+ }
+}

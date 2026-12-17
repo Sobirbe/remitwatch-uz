@@ -44,7 +44,7 @@ with sync_playwright() as p:
         sel = R[rid]['sections']
         orphans = pg.evaluate("sel=>[...document.querySelectorAll('#app>*')].filter(e=>!sel.some(s=>e.matches(s))).map(e=>e.outerHTML.slice(0,70))", sel)
         assert not orphans, (rid, orphans)
-        missing = [s for s in sel if s not in ('#inflowAlerts', '#earlyWarning') and pg.locator('#app > ' + s).count() == 0]
+        missing = [s for s in sel if s not in ('#inflowAlerts', '#earlyWarning', '#macroContext', '#openData') and pg.locator('#app > ' + s).count() == 0]
         assert not missing, (rid, missing)
 
     owned_ok('overview')

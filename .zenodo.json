@@ -1,0 +1,22 @@
+{
+ "title": "RemitWatch UZ: remittance observatory for Uzbekistan",
+ "upload_type": "dataset",
+ "license": "cc-by-4.0",
+ "version": "3091b433f9f9",
+ "creators": [
+  {
+   "name": "Shukurov, Sobir Mamasolievich",
+   "affiliation": "Institute for Macroeconomic and Regional Studies, Uzbekistan",
+   "orcid": "0000-0002-2561-3589"
+  }
+ ],
+ "description": "Auditable remittance statistics for Uzbekistan (CBU, World Bank) with source links, revision ledger, early-warning and macro-context layers. Independent platform; not endorsed by any institution.",
+ "related_identifiers": [
+  {
+   "identifier": "https://remitwatch-uz.fly.dev/open-data/",
+   "relation": "isDescribedBy",
+   "scheme": "url"
+  }
+ ],
+ "notes": "Metadata prepared for a Zenodo deposit; no DOI exists until the maintainer publishes the record."
+}
