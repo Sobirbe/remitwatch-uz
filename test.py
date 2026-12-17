@@ -176,9 +176,7 @@ with sync_playwright() as p:
     tab.select_option('#geoYear','2025')
     tab.locator('#rankings [data-cc=KZ]').click()
     assert tab.locator('#profile .profile-meta').count()==1
-    if (_D['country_forecasts']['annual'].get('KZ') or {}).get('path'):
-     assert tab.locator('#profile .profile-meta .profile-forecast').count()==1
-     assert 'country=KZ' in tab.locator('#profile .profile-meta .profile-forecast').get_attribute('href')
+    assert tab.locator('#profile .profile-meta a').count()==0
     history_window=tab.locator('#profileHistory').evaluate("""e=>{
      const rows=[...e.querySelectorAll('tr')],edge=e.getBoundingClientRect().top+e.clientHeight
      const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length
@@ -457,6 +455,9 @@ with sync_playwright() as p:
    tab.locator('#geoLinks a').click()
   assert country_download.value.suggested_filename=='country-inflows.csv'
   assert Path(country_download.value.path()).read_bytes()==Path('site/country-inflows.csv').read_bytes()
+  # Use a published year containing every tested corridor.
+  map_year=max(y for y,values in _D['research']['annual'].items() if all(cc in values and values[cc] is not None for cc in ('RU','US','KZ','KR')))
+  tab.select_option('#geoYear',map_year)
   # The supplementary MTO download is available only for Russia.
   tab.locator('#world [data-iso=RU]').evaluate("e=>e.onmouseenter()")
   assert tab.locator('#countryLinks a[download="RU-MTO-2008-2009.csv"]').count()==1

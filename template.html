@@ -277,8 +277,8 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #geoLinks{gap:8px 14px;justify-content:flex-end;align-items:center}
 #countries .sectionhead{margin-bottom:10px}
 #countries .geoBoard{margin-bottom:0}
-#geoLinks a,#profile .profile-forecast{min-height:0;padding:3px 0;border:0;background:none;border-radius:0;color:#2F5DA8;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-#geoLinks a:hover,#profile .profile-forecast:hover{background:none;color:#192E53}
+#geoLinks a{min-height:0;padding:3px 0;border:0;background:none;border-radius:0;color:#2F5DA8;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#geoLinks a:hover{background:none;color:#192E53}
 #profile .profile-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px}
 #profile .profile-meta .kicker{margin:0}
 @media(max-width:600px){#geoLinks{justify-content:flex-start}#profile .profile-meta{gap:4px 10px}}
@@ -749,7 +749,6 @@ html{scroll-padding-top:172px!important}
 .forecast-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}
 .forecast-summary>div{min-width:0;background:#edf3f9;border-left:3px solid var(--lapis);padding:12px}
 .forecast-summary small{display:block;line-height:1.4}.forecast-summary strong{display:block;color:var(--lapis);font-size:clamp(18px,2.2vw,25px);line-height:1.4;margin:5px 0}
-#profile .profile-forecast{display:inline-flex;align-items:center;margin:0}
 @media(max-width:760px){.explorer-nav{grid-template-columns:1fr;gap:12px}#explorer .filters{grid-template-columns:repeat(2,minmax(0,1fr))}#explorer .explorer-tabs button{font-size:13px;padding:9px 3px}#explorer #compareBtn{margin-left:0}.forecast-summary{grid-template-columns:1fr}}
 
 #reportbox{width:min(880px,96vw);background:#e8edf1}
@@ -1270,10 +1269,7 @@ function wire(date,unit){
   const values=timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null):[]
   const chart=timeline.length<2?'':spark(values,'#1B3867')
   const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
-  const forecastMode=mode.endsWith('_out')?'annual_out':'annual'
-  const forecastModel=d.country_forecasts?.[forecastMode]?.[selected]
-  const forecastLink=forecastModel?.path?.length?'<a class=profile-forecast href="?series='+forecastMode+'&country='+selected+'&lang='+lang.value+'#history" title="'+t('Mamlakat prognozini ko‘rish|Мамлакат прогнозини кўриш|Посмотреть прогноз по стране|View country forecast')+'">'+t('Prognoz|Прогноз|Прогноз|Forecast')+' ↗</a>':''
-  profile.innerHTML='<div class=profile-meta><span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span>'+forecastLink+'</div><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
+  profile.innerHTML='<div class=profile-meta><span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span></div><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
   fitProfileHistory()
   const downloadFile=geoDirection(mode)==='out'?'country-outflows.csv':'country-inflows.csv'
   const downloadLabel=geoDirection(mode)==='out'?t('Chiqim CSV|Чиқим CSV|Отток CSV|Outflows CSV'):t('Kirim CSV|Кирим CSV|Приток CSV|Inflows CSV')
