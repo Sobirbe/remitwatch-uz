@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims
+from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims, source_health, record_failure, set_fetch_budget
 import cbu_outflow_countries as destination_watch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -157,29 +157,41 @@ def pages_of(url):
     return [(1, html_text(raw))]
 
 
-def gather(urls=None):
+def gather(urls=None, health=None):
     """[(url, day, page, text)] for relevant CBU documents."""
+    health = health if health is not None else source_health()
     docs = []
-    targets = {u: date.today().isoformat() for u in urls} if urls else discover_pages()
+    targets = {u: date.today().isoformat() for u in urls} if urls else discover_pages(health)
     for url, day in targets.items():
         try:
             pages = pages_of(url)
+            if not any(t.strip() for _,t in pages):
+                raise ValueError('empty document')
+            health['documents_retrieved'].append(url)
         except Exception as e:
-            print('unavailable', url, e)
+            record_failure(health, 'document', url, e)
             continue
         whole = ' '.join(t for _, t in pages)
         if not urls and not KEYWORDS.search(whole):
             continue
         docs += [(url, day, n, t) for n, t in pages]
         if not urls and not url.lower().endswith('.pdf'):
-            raw = fetch(url).decode('utf-8', 'replace')
+            try:
+                raw = fetch(url).decode('utf-8', 'replace')
+            except Exception as e:
+                record_failure(health, 'PDF discovery', url, e)
+                continue
             for pdf in dict.fromkeys(re.findall(r'href="([^"]+\.pdf)"', raw, re.I)):
                 pdf = pdf if pdf.startswith('http') else 'https://cbu.uz' + pdf
                 if pdf.startswith('https://cbu.uz/'):
                     try:
-                        docs += [(pdf, day, n, t) for n, t in pages_of(pdf)]
+                        pp=pages_of(pdf)
+                        if not any(t.strip() for _,t in pp):
+                            raise ValueError('PDF has no extractable text')
+                        docs += [(pdf, day, n, t) for n,t in pp]
+                        health['documents_retrieved'].append(pdf)
                     except Exception as e:
-                        print('unreadable', pdf, e)
+                        record_failure(health, 'PDF', pdf, e)
     return docs
 
 
@@ -351,9 +363,11 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--url', action='append')
     a = ap.parse_args()
+    set_fetch_budget(12*60 if a.dry_run else 24*60)
     cov_path, res_path, ser_path, cbu_path = ROOT / 'data/coverage.json', ROOT / 'research.json', ROOT / 'data/remittances_series.json', ROOT / 'cbu.json'
     coverage, research, series = (json.loads(p.read_text()) for p in (cov_path, res_path, ser_path))
-    docs = gather(a.url)
+    health = source_health()
+    docs = gather(a.url, health)
     changes, review = plan(docs, coverage, research, series)
     # Annual reports are scanned only by the explicit destination parser.
     annual_docs, errors = destination_watch.annual_documents(pages_of) if not a.url else ([], [])
@@ -362,7 +376,9 @@ def main():
     review += destination_review + errors
     REVIEW.mkdir(exist_ok=True)
     ignored = getattr(plan, 'ignored', [])
-    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs + annual_docs}), accepted=changes, review=review, ignored=ignored), ensure_ascii=False, indent=2))
+    incomplete=bool(health['failures'] or errors or not health['documents_retrieved'])
+    status=('updated_with_source_errors' if incomplete else 'updated') if changes else ('source_unavailable' if incomplete else 'review_needed' if review else 'checked_no_new_release')
+    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs + annual_docs}), accepted=changes, review=review, ignored=ignored, status=status, source_health=health), ensure_ascii=False, indent=2))
     print('documents read:', len({d[0] for d in docs}))
     for c in changes:
         print('VERIFIED', json.dumps({k: v for k, v in c.items() if k != 'text'}, ensure_ascii=False))
@@ -371,6 +387,7 @@ def main():
     for r in ignored:
         print('IGNORED ', json.dumps({k: v for k, v in r.items() if k != 'text'}, ensure_ascii=False))
     if a.dry_run:
+        if incomplete: sys.exit(30)
         return
     if changes:
         applied = apply(changes, coverage, research, series)
@@ -383,6 +400,9 @@ def main():
             cbu_path.write_text(json.dumps(cbu, ensure_ascii=False, indent=2) + '\n')
             (REVIEW / 'quarterly_applied.json').write_text(json.dumps(applied, ensure_ascii=False, indent=2))
             sys.exit(10)
+    if incomplete:
+        print('SOURCE UNAVAILABLE: quarterly check incomplete')
+        sys.exit(30)
     if review:
         sys.exit(20)
 

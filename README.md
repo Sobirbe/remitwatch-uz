@@ -197,3 +197,12 @@ These notes are evidence-based context, not causal effect estimates;
 unexplained changes do not receive a speculative reason. Forecast formats
 include an illustrative ±10% sensitivity of the model median, separate from
 the published model uncertainty ranges.
+
+
+### Phase 1 reliability safeguards
+
+Scheduled source checks distinguish **checked / updated / review needed / source unavailable**. The monthly and quarterly watchers retain per-source retrieval errors in the Actions review artifacts and step summary. Missing or malformed feeds/pages/PDFs cannot produce a clean “nothing new” result; exit 30 opens a deduplicated review issue and marks an incomplete check as failed. Verified values may still be published when unrelated sources fail, with the degraded status and issue retained. CBUSS is a supplementary source: its outage is a visible warning in the publication monitor rather than a failure of independently retrieved documents.
+
+Historical narrative statistics use only completed reference windows up to the selected month, and P2P shares are compared across identical windows in consecutive years. The map remains independently selectable; later windows are explicitly identified. Forecasts are only available for the current reporting period. This is reference-period consistency, not yet historical release-vintage reconstruction.
+
+The official FX archive updater also attempts a bounded repair of missing **interior** calendar dates using the CBU's dated API. It does not overwrite reviewed observations, extrapolate before a currency's archive starts, or interpolate when the source is unavailable. Unresolved gaps retain their incomplete coverage labels.

@@ -92,3 +92,12 @@ noise = ('2026-yilning yanvar-iyun oylarida Oâ€˜zbekistonga kelib tushgan pul oâ
 acc, rev = plan([('n', 'd', 2, noise)], coverage, research, upto)
 assert acc == [] and rev == [], (acc, rev)
 print('cbu_quarterly tests passed')
+
+from unittest.mock import patch
+import cbu_quarterly as q
+from cbu_watch import source_health
+health=source_health()
+with patch.object(q,'pages_of',side_effect=OSError('simulated outage')):
+    assert q.gather(['https://cbu.uz/test'],health)==[]
+assert health['failures'] and not health['documents_retrieved']
+print('Quarterly retrieval failure regression test passed')

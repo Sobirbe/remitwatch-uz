@@ -51,4 +51,15 @@ def check(k):
 with concurrent.futures.ThreadPoolExecutor(7) as pool: result=dict(pool.map(check,src))
 (stage/'status.json').write_text(json.dumps(result,indent=2))
 print(result)
-if any(x!='retrieved' for x in result.values()):raise SystemExit(1)
+# CBUSS is supplementary discovery; its outage must not mark the independently
+# retrieved official documents or FX pipeline as failed. Keep the warning visible.
+summary=['### Publication source monitor','| Source | Result |','|---|---|']
+for key,status in result.items():
+ summary.append('| '+key+' | '+status.replace('|','/').replace('\n',' ')+' |')
+ if status.startswith('error'):
+  print('::warning::'+key+' '+status)
+import os
+if os.environ.get('GITHUB_STEP_SUMMARY'):
+ with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(summary)+'\n')
+if any(v!='retrieved' for k,v in result.items() if k!='cbuss'):raise SystemExit(1)
+

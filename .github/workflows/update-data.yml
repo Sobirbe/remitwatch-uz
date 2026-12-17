@@ -102,7 +102,10 @@ jobs:
           python scripts/cbu_watch.py
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          test $code -eq 0 -o $code -eq 10 -o $code -eq 20
+          status=$(python -c "import json; print(json.load(open('review/cbu_watch.json'))['status'])" 2>/dev/null || echo failed)
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "Monthly source check: $status (exit $code)" >> "$GITHUB_STEP_SUMMARY"
+          test $code -eq 0 -o $code -eq 10 -o $code -eq 20 -o $code -eq 30
       - if: steps.watch.outputs.code == '10'
         name: Add the verified month and rebuild
         run: |
@@ -126,15 +129,19 @@ jobs:
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "Published $period: $(cat review/observation.json)" >> "$GITHUB_STEP_SUMMARY"
-      - if: failure() || steps.watch.outputs.code == '20'
+      - if: failure() || steps.watch.outputs.code == '20' || steps.watch.outputs.code == '30' || steps.watch.outputs.status == 'updated_with_source_errors'
         name: Ask for a manual check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           target=$(python -c "import json;print(json.load(open('review/cbu_watch.json'))['target'])" 2>/dev/null || echo next)
           title="CBU $target remittance figure needs a manual check"
+          status="${{ steps.watch.outputs.status }}"
+          if [ "$status" = "source_unavailable" ] || [ "$status" = "updated_with_source_errors" ]; then
+            title="CBU monthly source retrieval incomplete"
+          fi
           if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[].number')" ]; then
-            { echo "The daily watcher found CBU publications about $target but could not verify the monthly value automatically (or a later step failed)."
+            { echo "The daily watcher requires attention for $target. Status: $status. Retrieval failure means data freshness is unconfirmed; it does not mean that no release exists."
               echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
               echo; echo "To add it by hand: Actions -> RemitWatch data refresh -> Run workflow, with the observation JSON (see README)."
               echo; echo '```json'; head -c 6000 review/cbu_watch.json 2>/dev/null; echo; echo '```'; } > /tmp/body.md
@@ -146,6 +153,9 @@ jobs:
           name: cbu-watch
           path: review/
           retention-days: 30
+      - if: always() && steps.watch.outputs.code == '30'
+        name: Mark incomplete source check
+        run: exit 1
   publish-monthly:
     needs: monthly
     if: always() && needs.monthly.outputs.changed == 'true'
@@ -201,8 +211,11 @@ jobs:
           python scripts/cbu_quarterly.py
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          status=$(python -c "import json; print(json.load(open('review/quarterly.json'))['status'])" 2>/dev/null || echo failed)
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "Quarterly source check: $status (exit $code)" >> "$GITHUB_STEP_SUMMARY"
           python -c "import json; print('review_pending='+str(bool(json.load(open('review/quarterly.json'))['review'])).lower())" >> "$GITHUB_OUTPUT"
-          test $code -eq 0 -o $code -eq 10 -o $code -eq 20
+          test $code -eq 0 -o $code -eq 10 -o $code -eq 20 -o $code -eq 30
       - if: steps.watch.outputs.code == '10'
         name: Rebuild with the verified figures (the build re-checks totals against the monthly series)
         run: |
@@ -223,14 +236,18 @@ jobs:
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
           { echo '### Published'; echo '```json'; cat review/quarterly_applied.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - if: failure() || steps.watch.outputs.code == '20' || steps.watch.outputs.review_pending == 'true'
+      - if: failure() || steps.watch.outputs.code == '20' || steps.watch.outputs.code == '30' || steps.watch.outputs.status == 'updated_with_source_errors' || steps.watch.outputs.review_pending == 'true'
         name: Ask for a manual check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="CBU quarterly indicators need a manual check"
+          status="${{ steps.watch.outputs.status }}"
+          if [ "$status" = "source_unavailable" ] || [ "$status" = "updated_with_source_errors" ]; then
+            title="CBU quarterly source retrieval incomplete"
+          fi
           if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[].number')" ]; then
-            { echo "The weekly quarterly watcher found CBU figures it could not verify, or a later step failed."
+            { echo "The weekly quarterly watcher requires attention. Status: $status. Retrieval failure means data freshness is unconfirmed."
               echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
               echo; echo '```json'; head -c 6000 review/quarterly.json 2>/dev/null; echo; echo '```'; } > /tmp/body.md
             gh issue create --title "$title" --body-file /tmp/body.md
@@ -241,6 +258,9 @@ jobs:
           name: cbu-quarterly
           path: review/
           retention-days: 30
+      - if: always() && steps.watch.outputs.code == '30'
+        name: Mark incomplete source check
+        run: exit 1
   publish-quarterly:
     needs: quarterly
     if: always() && needs.quarterly.outputs.changed == 'true'

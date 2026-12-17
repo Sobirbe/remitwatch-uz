@@ -33,13 +33,13 @@ def read(code, data=Path('data')):
         raise ValueError(f'empty archive: {code}')
     return rows
 
-def parse(payload, day):
+def parse(payload, day, required=CURRENCIES):
     if not isinstance(payload,list):
         raise ValueError('CBU payload is not an array')
     result = {}
     for r in payload:
         code = r.get('Ccy')
-        if code not in CURRENCIES:
+        if code not in required:
             continue
         effective = datetime.strptime(r['Date'],'%d.%m.%Y').date()
         nominal, rate = float(r['Nominal']), float(r['Rate'])
@@ -47,8 +47,8 @@ def parse(payload, day):
             raise ValueError(f'invalid CBU observation: {code} {day}')
         adjusted = rate if code == 'RUB' and effective.year < 1998 and nominal == 1000 else rate / nominal
         result[code] = dict(zip(FIELDS,(day.isoformat(),effective.isoformat(),nominal,rate,adjusted)))
-    if set(result) != set(CURRENCIES):
-        raise ValueError(f'missing CBU rates for {day}: {set(CURRENCIES)-set(result)}')
+    if set(result) != set(required):
+        raise ValueError(f'missing CBU rates for {day}: {set(required)-set(result)}')
     return result
 
 def fetch(day):
@@ -84,16 +84,58 @@ def extend(archives, today, get=fetch, limit=60, pause=.3):
         time.sleep(pause)
     return added
 
+def repair_gaps(archives, get=fetch, limit=24, pause=.5, max_seconds=120):
+    """Fill missing interior calendar days ONLY from CBU dated responses.
+
+    Never invent dates before a currency's known start. Never overwrite existing
+    reviewed rows. A partial historical response may repair one currency without
+    affecting others, and out-of-order or contradictory fixings are rejected.
+    """
+    missing = {}
+    for code, rows in archives.items():
+        for before, after in zip(rows, rows[1:]):
+            day = date.fromisoformat(before['date']) + timedelta(days=1)
+            end = date.fromisoformat(after['date'])
+            while day < end:
+                missing.setdefault(day, {})[code] = (before, after)
+                day += timedelta(days=1)
+    added = {code:[] for code in archives}
+    start=time.monotonic()
+    for i,(day, needed) in enumerate(sorted(missing.items())):
+        if i>=limit or time.monotonic()-start>=max_seconds: break
+        try:
+            payload=get(day)
+        except Exception as e:
+            print(f'::warning::Historical FX repair stopped at {day}: {e}')
+            break
+        for code,(before,after) in needed.items():
+            try:
+                row=parse(payload,day,(code,))[code]
+                if not before['effective_date'] <= row['effective_date'] <= after['effective_date']:
+                    raise ValueError('effective fixing conflicts with surrounding dates')
+                for neighbour in (before,after):
+                    if row['effective_date']==neighbour['effective_date'] and not math.isclose(float(row['adjusted_rate']),float(neighbour['adjusted_rate']),rel_tol=1e-9):
+                        raise ValueError('same official fixing conflicts with existing archive')
+                added[code].append(row)
+            except Exception as e:
+                print(f'::warning::Historical {code} {day} remains incomplete: {e}')
+        time.sleep(pause)
+    print('Historical FX gap dates:',len(missing),'verified repairs:',sum(map(len,added.values())))
+    return added
+
+
 def main():
     archives = {c:read(c) for c in CURRENCIES}
     today = datetime.now(ZoneInfo('Asia/Tashkent')).date()
     added = extend(archives,today)
+    repairs = repair_gaps({code:archives[code]+added[code] for code in CURRENCIES})
     for code, rows in added.items():
+        rows = rows + repairs[code]
         if not rows: continue
         p = path(code)
         tmp = p.with_suffix('.tmp')
         with tmp.open('w',newline='') as f:
-            w = csv.DictWriter(f,fieldnames=FIELDS,lineterminator='\n');w.writeheader();w.writerows(archives[code]+rows)
+            w = csv.DictWriter(f,fieldnames=FIELDS,lineterminator='\n');w.writeheader();w.writerows(sorted(archives[code]+rows,key=lambda row:row['date']))
         os.replace(tmp,p)
     print('CBU histories:', ', '.join(f'{c} +{len(added[c])}, through {(added[c] or archives[c])[-1]["date"]}' for c in CURRENCIES))
     # No silent success on a stale archive (but retain successful observations locally).

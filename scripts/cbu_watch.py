@@ -1,10 +1,11 @@
 """Watch CBU publications for the next monthly cross-border inflow figure.
 
 Run from the repository root. Exit codes:
-  0  nothing new (or dry run)
+  0  successful source check, nothing new (or successful dry run)
   10 a new month was found and verified; observation written to review/observation.json
   20 a relevant publication mentions the next month but the value could not be verified;
      details written to review/cbu_watch.json for a human to check
+  30 source retrieval was incomplete; no verified new value (never "nothing new")
 
 A value is accepted only when
   * it follows a run of at least four numbers that match the months already in the series
@@ -33,16 +34,25 @@ MONTHS = {
 ALT = {8: ['sentyabr'], 9: ['oktyabr']}
 
 
+_DEADLINE = None
+
+def set_fetch_budget(seconds):
+    global _DEADLINE
+    _DEADLINE = time.monotonic()+seconds
+
 def fetch(url, tries=3):
     for attempt in range(tries):
+        remaining = (_DEADLINE-time.monotonic()) if _DEADLINE is not None else 60
+        if remaining < 3:
+            raise TimeoutError("source discovery time budget exhausted")
         time.sleep(0.8)  # be gentle with cbu.uz; it refuses bursts
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=min(25,remaining-1)) as r:
                 return r.read()
         except Exception:
             if attempt == tries - 1:
                 raise
-            time.sleep(3 * 2 ** attempt)
+            time.sleep(min(3 * 2 ** attempt,max(0,remaining-3)))
 
 
 def pdf_text(raw):
@@ -94,16 +104,41 @@ def ytd_claims(text, month):
     return claims
 
 
-def discover_pages():
+def record_failure(health, kind, url, error):
+    health['failures'].append(dict(kind=kind, url=url, error=str(error)))
+    print(f'::warning::{kind} unavailable {url}: {error}')
+
+
+def source_health():
+    return dict(discovery_ok=[], documents_retrieved=[], failures=[])
+
+
+def discovery_status(health, docs, accepted, report):
+    """A candidate may be published after verification; an incomplete scan must remain visible."""
+    if accepted:
+        return 'updated_with_source_errors' if health['failures'] else 'updated'
+    if health['failures'] or not health['documents_retrieved']:
+        return 'source_unavailable'
+    if report['mentions'] or report['candidates']:
+        return 'review_needed'
+    return 'checked_no_new_release'
+
+
+def discover_pages(health=None):
     """{url: published date} for recent CBU feed items and press releases."""
+    health = health if health is not None else source_health()
     pages = {}
     for feed in FEEDS:
         try:
             raw = fetch(feed).decode('utf-8', 'replace')
+            items = re.findall(r'(?s)<item(?:\s[^>]*)?>(.*?)</item>', raw)
+            if not items:
+                raise ValueError('no RSS items returned')
+            health['discovery_ok'].append(feed)
         except Exception as e:
-            print('feed unavailable', feed, e)
+            record_failure(health, 'feed', feed, e)
             continue
-        for item in re.findall(r'(?s)<item>(.*?)</item>', raw)[:40]:
+        for item in items[:40]:
             title = html.unescape(re.sub(r'<[^>]+>', '', (re.search(r'(?s)<title>(.*?)</title>', item) or [None, ''])[1]))
             link = (re.search(r'(?s)<link>(.*?)</link>', item) or [None, ''])[1].strip()
             pub = (re.search(r'(?s)<pubDate>(.*?)</pubDate>', item) or [None, ''])[1].strip()
@@ -116,27 +151,36 @@ def discover_pages():
     for listing in LISTS:
         try:
             raw = fetch(listing).decode('utf-8', 'replace')
+            links = re.findall(r'href=[\"\'](?:https://cbu\.uz)?(/(?:uz|ru)/press_center/releases/\d+/)[\"\']', raw)
+            if not links:
+                raise ValueError('no release links returned')
+            health['discovery_ok'].append(listing)
         except Exception as e:
-            print('list unavailable', listing, e)
+            record_failure(health, 'listing', listing, e)
             continue
-        for path in dict.fromkeys(re.findall(r'href="(/(?:uz|ru)/press_center/releases/\d+/)"', raw)).keys():
+        for path in dict.fromkeys(links):
             pages.setdefault('https://cbu.uz' + path, date.today().isoformat())
             if len(pages) > 60:
                 break
     return pages
 
 
-def candidates(pretend_last=None):
+def candidates(pretend_last=None, health=None):
     """(url, published date, text) for recent CBU documents that look relevant."""
-    pages = discover_pages()
+    health = health if health is not None else source_health()
+    pages = discover_pages(health)
     docs = []
     for url, day in pages.items():
         try:
             raw = fetch(url)
         except Exception as e:
-            print('page unavailable', url, e)
+            record_failure(health, 'page', url, e)
             continue
         text = html_text(raw)
+        if len(text.strip()) < 100:
+            record_failure(health, "page", url, "empty or unexpected page")
+            continue
+        health['documents_retrieved'].append(url)
         if not KEYWORDS.search(text):
             continue
         docs.append((url, day, text))
@@ -145,9 +189,13 @@ def candidates(pretend_last=None):
             if not pdf.startswith('https://cbu.uz/'):
                 continue
             try:
-                docs.append((pdf, day, pdf_text(fetch(pdf))))
+                extracted = pdf_text(fetch(pdf))
+                if not extracted.strip():
+                    raise ValueError('PDF has no extractable text')
+                docs.append((pdf, day, extracted))
+                health['documents_retrieved'].append(pdf)
             except Exception as e:
-                print('pdf unreadable', pdf, e)
+                record_failure(health, 'pdf', pdf, e)
     return docs
 
 
@@ -174,15 +222,17 @@ def decide(series, docs, pretend_last=None):
     so_far = sum(vals[year_start:]) if mth > 1 else 0
     prev, last_year = vals[-1], vals[-12] if len(vals) >= 12 else None
     report = dict(target=target, checked=[d[0] for d in docs], candidates={}, mentions=mentions)
-    accepted = None
+    verified = []
     for v, where in sorted(found.items(), key=lambda kv: -len(kv[1])):
         plausible = 0.6 * prev <= v <= 1.5 * prev and (last_year is None or 0.5 * last_year <= v <= 1.8 * last_year)
         ytd_ok = any(abs(c - (so_far + v)) <= (5 if round(c) % 100 else 55) + 15 for m in mentions for c in m['ytd'])
         two_docs = len({w['url'] for w in where}) >= 2
         report['candidates'][v] = dict(sources=where, plausible=plausible, ytd_agrees=ytd_ok, two_documents=two_docs)
-        if plausible and (ytd_ok or two_docs) and accepted is None:
-            accepted = (v, where)
-    return target, accepted, report
+        if plausible and (ytd_ok or two_docs):
+            verified.append((v, where))
+    # Conflicting verified candidates require review, never pick one by sort order.
+    report['conflicting_candidates'] = [v for v,_ in verified] if len(verified)>1 else []
+    return target, verified[0] if len(verified)==1 else None, report
 
 
 def main():
@@ -191,15 +241,26 @@ def main():
     ap.add_argument('--pretend-last', help='treat this YYYY-MM as the latest known month (testing)')
     ap.add_argument('--url', action='append', help='check these document URLs instead of discovering')
     a = ap.parse_args()
+    set_fetch_budget(10*60 if a.dry_run else 18*60)
     series = json.loads((ROOT / 'data/remittances_series.json').read_text())
+    health = source_health()
     if a.url:
         docs = []
         for u in a.url:
-            raw = fetch(u.split('#')[0])
-            docs.append((u, date.today().isoformat(), pdf_text(raw) if raw.startswith(b'%PDF') else html_text(raw)))
+            try:
+                raw = fetch(u.split('#')[0])
+                extracted = pdf_text(raw) if raw.startswith(b'%PDF') else html_text(raw)
+                if not extracted.strip():
+                    raise ValueError('empty document')
+                docs.append((u, date.today().isoformat(), extracted))
+                health['documents_retrieved'].append(u)
+            except Exception as e:
+                record_failure(health, 'explicit document', u, e)
     else:
-        docs = candidates()
+        docs = candidates(health=health)
     target, accepted, report = decide(series, docs, a.pretend_last)
+    report['source_health'] = health
+    report['status'] = discovery_status(health, docs, accepted, report)
     REVIEW.mkdir(exist_ok=True)
     (REVIEW / 'cbu_watch.json').write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str))
     print('documents checked:', len(report['checked']))
@@ -214,11 +275,14 @@ def main():
                    release_date=max(w['day'] for w in where), url=where[0]['url'].split('#')[0])
         (REVIEW / 'observation.json').write_text(json.dumps(obs, ensure_ascii=False))
         print('ACCEPTED', obs)
-        sys.exit(0 if a.dry_run else 10)
-    if report['mentions'] and not a.dry_run:
-        print('NEEDS REVIEW: publications mention', target, 'but no verified value')
-        sys.exit(20)
-    print('Nothing new for', target)
+        sys.exit((30 if health['failures'] else 0) if a.dry_run else 10)
+    if report['status'] == 'source_unavailable':
+        print('SOURCE UNAVAILABLE: retrieval incomplete for', target, '; freshness cannot be confirmed')
+        sys.exit(30)
+    if report['status'] == 'review_needed':
+        print('NEEDS REVIEW: candidate or related publication for', target, 'but no verified value')
+        sys.exit(0 if a.dry_run else 20)
+    print('CHECKED: no verified new release for', target)
 
 
 if __name__ == '__main__':

@@ -65,3 +65,29 @@ assert decide(series, [('pdf', 'd', pdf), ('rel', 'd', rel)], pretend_last='2026
 fraud = 'По итогам анализа случаев с 1 января по 1 октября 2026 года. Переводы денег с обещанием их приумножить. Ущерб 14,0 млрд сумов.'
 assert decide(upto, [('f', 'd', fraud)])[2]['mentions'] == []
 print('cbu_watch tests passed')
+
+# A failed retrieval must not be reported as "no new release".
+from unittest.mock import patch
+import cbu_watch as watcher
+health=watcher.source_health()
+with patch.object(watcher,'fetch',side_effect=OSError('simulated outage')):
+    docs=watcher.candidates(health=health)
+assert docs==[] and len(health['failures'])==len(watcher.FEEDS)+len(watcher.LISTS)
+target,accepted,report=watcher.decide(upto,docs)
+assert watcher.discovery_status(health,docs,accepted,report)=='source_unavailable'
+healthy=watcher.source_health()
+healthy['documents_retrieved']=['https://cbu.uz/checked']
+assert watcher.discovery_status(healthy,[],None,{'mentions':[], 'candidates':{}})=='checked_no_new_release'
+assert watcher.discovery_status(healthy,[],None,{'mentions':[], 'candidates':{1900:{}}})=='review_needed'
+assert watcher.discovery_status(health,[doc],(1900,[]),{})=='updated_with_source_errors'
+# A 200 response with an unexpected body is not successful discovery.
+with patch.object(watcher,'fetch',return_value=b'<html>maintenance</html>'):
+    health=watcher.source_health()
+    assert watcher.candidates(health=health)==[]
+    assert health['failures'] and not health['discovery_ok']
+print('CBU retrieval failure regression tests passed')
+
+# Conflicting independently corroborated values cannot auto-publish.
+other=chart.replace(' 1 900',' 1 950')
+_,accepted,report=decide(upto,two+[('https://cbu.uz/c.pdf','2026-12-01',other),('https://cbu.uz/d.pdf','2026-12-01',other)])
+assert accepted is None and set(report['conflicting_candidates'])=={1900,1950}

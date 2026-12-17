@@ -106,9 +106,7 @@ function analysis(date,months){
  const rb=d.rub||{},rNow=rb[monthID(k)],rBefore=k>=12?rb[monthID(k-12)]:null
  if(now&&before&&rNow&&rBefore){
   const bn=m[k]*now/rNow/1e3,rubG=100*((m[k]*now/rNow)/(m[k-12]*before/rBefore)-1),usdG=100*(m[k]/m[k-12]-1)
-  const gap=rubG-usdG,why=Math.abs(gap)<1?T('Rubl va dollar bo‘yicha o‘sish deyarli bir xil.','Рубль ва доллар бўйича ўсиш деярли бир хил.','Рост в рублях и долларах почти одинаков.','Growth in rubles and dollars is almost the same.')
-   :gap<0?T('Demak, dollardagi o‘sishning bir qismi rublning dollarga nisbatan mustahkamlanishi hisobiga.','Демак, доллардаги ўсишнинг бир қисми рублнинг долларга нисбатан мустаҳкамланиши ҳисобига.','Значит, часть роста в долларах объясняется укреплением рубля к доллару.','So part of the growth in dollars reflects a stronger ruble against the dollar.')
-   :T('Demak, rubl dollarga nisbatan zaiflashgani dollardagi o‘sishni kamaytirib ko‘rsatmoqda.','Демак, рубль долларга нисбатан заифлашгани доллардаги ўсишни камайтириб кўрсатмоқда.','Значит, ослабление рубля к доллару занижает рост в долларах.','So a weaker ruble against the dollar makes the dollar growth look smaller.')
+  const why=T(' Bu bir xil jami tushumning ikki valyutadagi hisob-kitobi; sababiy ta’sir o‘lchanmagan.',' Бу бир хил жами тушумнинг икки валютадаги ҳисоб-китоби; сабабий таъсир ўлчанмаган.',' Это пересчёт одного потока в две валюты, а не оценка причинного эффекта.',' This is the same aggregate flow expressed in two currencies, not an estimate of a causal exchange-rate effect.')
   som+='<p>'+T(`Rublda hisoblaganda tushum ≈${fmt(Math.round(bn*10)/10)} mlrd rubl, yillik o‘zgarish ${p1(rubG)} (dollarda ${p1(usdG)}). `,
    `Рублда ҳисоблаганда тушум ≈${fmt(Math.round(bn*10)/10)} млрд рубль, йиллик ўзгариш ${p1(rubG)} (долларда ${p1(usdG)}). `,
    `В рублях поступления составляют ≈${fmt(Math.round(bn*10)/10)} млрд руб., ${p1(rubG)} год к году (в долларах ${p1(usdG)}). `,
@@ -125,16 +123,16 @@ function analysis(date,months){
      `Outflows year to date were about USD ${fmt(Math.round(out/100)/10)} billion (CBU, rounded): roughly ${fmt(Math.round(100*out/ytdNow))} dollars out for every 100 dollars in.`)
   :t('Bu davr uchun chiqim ma’lumoti e’lon qilinmagan.|Бу давр учун чиқим маълумоти эълон қилинмаган.|Данные об оттоке за этот период не опубликованы.|No outflow figure has been published for this period.'))+'</p>'
 
- // 6. structure (latest published period up to the selected year, labelled explicitly)
+ // 6. structure (reference periods must end by the selected month; no future-period data)
  const structure=[]
- const qYears=Object.keys(R.q1_pct).map(Number).filter(v=>v<=y&&v>=y-1&&R.q1_pct[v-1]?.RU!=null&&R.q1_pct[v]?.RU!=null).sort()
+ const qYears=Object.keys(R.q1_pct).map(Number).filter(v=>(v-2019)*12+2<=k&&v>=y-1&&R.q1_pct[v-1]?.RU!=null&&R.q1_pct[v]?.RU!=null).sort()
  if(qYears.length){
   const qy=qYears.at(-1),a=R.q1_pct[qy-1].RU,b=R.q1_pct[qy].RU
   structure.push(T(`Rossiya ulushi (I chorak): ${qy-1}-yil ${fmt(a)}%, ${qy}-yil ${fmt(b)}% (${pp(b-a)}).`,`Россия улуши (I чорак): ${qy-1} йил ${fmt(a)}%, ${qy} йил ${fmt(b)}% (${pp(b-a)}).`,`Доля России (I квартал): ${qy-1} г. — ${fmt(a)}%, ${qy} г. — ${fmt(b)}% (${pp(b-a)}).`,`Russia’s share (Q1): ${fmt(a)}% in ${qy-1}, ${fmt(b)}% in ${qy} (${pp(b-a)}).`)+
    (b<a?T(' Boshqa yo‘nalishlar ulushi oshgan.',' Бошқа йўналишлар улуши ошган.',' Доля других направлений выросла.',' Other corridors gained share.'):''))
  }
  const agg=['EU','Europe','Other']
- const hYears=Object.keys(R.half).map(Number).filter(v=>v<=y&&v>=y-1&&R.half[v-1]).sort()
+ const hYears=Object.keys(R.half).map(Number).filter(v=>(v-2019)*12+5<=k&&v>=y-1&&R.half[v-1]).sort()
  if(hYears.length){
   const hy=hYears.at(-1),g=Object.entries(R.half[hy]).filter(([cc,v])=>!agg.includes(cc)&&R.half[hy-1][cc]>=20).map(([cc,v])=>[cc,100*(v/R.half[hy-1][cc]-1)]).sort((a,b)=>b[1]-a[1])
   if(g.length){
@@ -143,13 +141,18 @@ function analysis(date,months){
   }
  }
  const ch=[]
- for(const [yy,v] of Object.entries(R.annual_channels_million))ch.push([yy,+yy,v.map(n=>100*n/sum(v))])
- for(const r of d.coverage||[])if(r.direction==='in'&&/^\d{4}-H1$/.test(r.period)&&r.channel_value_pct)ch.push(['01–06/'+r.period.slice(0,4),+r.period.slice(0,4)+0.5,r.channel_value_pct])
- const pair=(()=>{
-  const h=ch.filter(r=>r[1]%1&&Math.floor(r[1])<=y&&Math.floor(r[1])>=y-1).sort((a,b)=>a[1]-b[1]),an=ch.filter(r=>!(r[1]%1)&&r[1]<=y&&r[1]>=y-2).sort((a,b)=>a[1]-b[1])
-  const cands=[h.length>1&&[h.at(-2),h.at(-1)],an.length>1&&[an.at(-2),an.at(-1)]].filter(Boolean)
-  return cands.sort((a,b)=>b[1][1]-a[1][1])[0]
- })()
+ for(const [yy,v] of Object.entries(R.annual_channels_million))ch.push([yy,(+yy-2019)*12+11,v.map(n=>100*n/sum(v)),+yy,'FY'])
+ const labels={Q1:'01–03/',H1:'01–06/','9M':'01–09/',FY:''}
+ const ends={Q1:2,H1:5,'9M':8,FY:11}
+ for(const r of d.coverage||[]){
+  const year=+r.period.slice(0,4),span=r.period.slice(5)
+  if(r.direction==='in'&&r.channel_value_pct&&ends[span]!=null&&!(span==='FY'&&R.annual_channels_million[year]))
+   ch.push([span==='FY'?String(year):labels[span]+year,(year-2019)*12+ends[span],r.channel_value_pct,year,span])
+ }
+ // Compare only matching windows in consecutive years, with both windows completed.
+ const eligible=ch.filter(r=>r[1]<=k&&r[3]>=y-2)
+ const pair=eligible.map(current=>[eligible.find(prev=>prev[3]===current[3]-1&&prev[4]===current[4]),current])
+  .filter(p=>p[0]).sort((a,b)=>b[1][1]-a[1][1])[0]
  if(pair){
   const [[la,,sa],[lb,,sb]]=pair
   structure.push(T(`P2P (kartadan kartaga) o‘tkazmalar ulushi: ${la} — ${fmt(Math.round(sa[0]*10)/10)}%, ${lb} — ${fmt(Math.round(sb[0]*10)/10)}% (${pp(sb[0]-sa[0])}).`,

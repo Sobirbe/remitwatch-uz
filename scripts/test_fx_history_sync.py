@@ -1,7 +1,7 @@
 """Deterministic parser, catch-up, and interruption tests, independent of network."""
 import unittest
 from datetime import date,timedelta
-from fx_history_sync import CURRENCIES, parse, extend
+from fx_history_sync import CURRENCIES, parse, extend, repair_gaps
 from fx_archive import rub_monthly, publish_month
 
 def payload(day, nominal=1):
@@ -46,5 +46,20 @@ class HistoryTest(unittest.TestCase):
         resumed=extend({c:archives[c]+partial[c] for c in CURRENCIES},end,get=payload,pause=0)
         self.assertTrue(all(len(rs)==2 for rs in resumed.values()))
         self.assertTrue(all(rs[-1]['date']==end.isoformat() for rs in resumed.values()))
+
+    def test_repair_only_interior_official_gaps(self):
+        d=date(2005,5,1); end=d+timedelta(days=2)
+        code='EUR'
+        archives={code:[parse(payload(day),day)[code] for day in (d,end)]}
+        observed=[]
+        def official(day):
+            observed.append(day)
+            return [r for r in payload(day) if r['Ccy']==code]
+        repaired=repair_gaps(archives,get=official,pause=0)
+        self.assertEqual(observed,[d+timedelta(days=1)])
+        self.assertEqual(repaired[code][0]['date'],'2005-05-02')
+        self.assertEqual(len(archives[code]),2)
+        self.assertEqual(repair_gaps(archives,get=lambda day: [],pause=0)[code],[])
+        self.assertEqual(repair_gaps(archives,get=lambda day: payload(end),pause=0)[code],[])
 
 if __name__=='__main__': unittest.main()
