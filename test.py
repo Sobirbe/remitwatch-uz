@@ -242,7 +242,7 @@ with sync_playwright() as p:
     const old=e.scrollTop;e.scrollTop=0;
     const rows=[...e.querySelectorAll('.rank')],edge=e.getBoundingClientRect().top+e.clientHeight;
     const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length;
-    const limit=5;
+    const limit=innerWidth>=1020?8:5;
     e.scrollTop=e.scrollHeight;const scrolled=e.scrollTop>0;e.scrollTop=old;
     return {visible,total:rows.length,limit,scrolled,overflow:getComputedStyle(e).overflowY};
    }""")

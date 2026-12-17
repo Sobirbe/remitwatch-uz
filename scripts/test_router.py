@@ -77,7 +77,7 @@ with sync_playwright() as p:
 
     # 4. Direct deep links to routes (nginx-style fallback); old standalone FX URL redirects.
     pg.goto(base + '/corridors/?lang=RU'); pg.wait_for_selector('#countries')
-    assert pg.evaluate("[...document.querySelectorAll('#app>*')].map(e=>e.id||e.className).join()") == 'periodBar,countries' and pg.evaluate('document.documentElement.lang') == 'ru'
+    assert pg.evaluate("[...document.querySelectorAll('#app>*')].map(e=>e.id||e.className).join()") == 'countries' and pg.evaluate('document.documentElement.lang') == 'ru'
     assert pg.evaluate("document.title").startswith('Коридоры')
     pg.goto(base + '/exchange-rates/index.html?lang=EN&cur=EUR'); pg.wait_for_selector('#fx-plot path')
     assert path() == '/exchange-rates/' and pg.get_attribute('#tabEUR', 'aria-selected') == 'true'

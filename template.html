@@ -1509,10 +1509,10 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 const view={
 overview:()=>frag.hero()+P.alerts,
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
-corridors:()=>periodBar()+P.countries,
+corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
 reports:()=>`${periodBar()}${P.reports}`,
-methodology:()=>`<section id=methodology>${routed?'<a id=sources></a><h1>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
+methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
 <h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
 <p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Uning yillik ko‘rsatkichlari yuklab olinadigan ma’lumotlarda alohida saqlanadi.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Унинг йиллик кўрсаткичлари юклаб олинадиган маълумотларда алоҳида сақланади.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому его годовые показатели хранятся отдельно в скачиваемых данных.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so its annual figures remain separate in the downloadable data.')}</p>

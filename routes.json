@@ -29,7 +29,6 @@
    "path": "/corridors/",
    "title": "Yo‘nalishlar|Йўналишлар|Коридоры|Corridors",
    "sections": [
-    ".periodBar",
     "#countries"
    ],
    "needs": [
