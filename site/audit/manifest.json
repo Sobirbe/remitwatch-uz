@@ -20,6 +20,7 @@
     "data/fx_history_repair_evidence.json": "d405dee1dfd882fd1050ff5adde306d46257674e13bf6695a1b2d40450ffde51",
     "data/fx_rates_history.csv": "eb9d096f0bf9b4448c1730d28356bb9a45eeef0cb3337f1b7950eb2e1d5a960b",
     "data/fx_rates_latest.json": "35331685e115130cbc97958d4233b40c35b24ef93dcf1bf728d73657529ce8c5",
+    "data/macro_indicators.json": "dc5cb002409e1c8bb90cbc291bcab8430e89b3c02d2e4c1907a4ea43c02a6e89",
     "data/macro_ticker.json": "0d60cf7fa3c76ea9917a9a664ae48c774bb776c6a79f1c7d0b3329802eece01b",
     "data/macro_ticker.schema.json": "1346ab43d141343bff035b9e74338056e8027d57ea647c8a435505cf7e2a49e6",
     "data/metadata.json": "ab6f72d742a6f8b4b1ff33052011513538fdddbcc02c693e1a28bad73a65ae9b",
@@ -28,11 +29,12 @@
     "data/rub_uzs_monthly_reference.csv": "1e732dcaa0617bb2771ea6dc14ace2e297156ba9350f43b28b1d5c6639a16f1d",
     "data/usd_uzs_daily.csv": "2232e00d62e091a762a3103cb2b760f3b5d636ad01060083f796c801a108f452",
     "data/usd_uzs_monthly.csv": "f72a1682866e3ec58242757549ba461aee347c6930b6b21f5c47232b0a934c88",
+    "data/wb_macro.json": "49f382d3b69e64f1dbc1fd261bdcdd7ea5ab92bb28e5126f120ef32804d93cb8",
     "fingerprints.json": "b8bc071528691c8b9825a79a55a0d06a444dcb4e28e771349e3a9b0ada009cea",
     "paid.json": "01df3b8fde4b302894fa07faab60414debdc398705df8271ffeff9241afa41fb",
     "received.json": "b18e315adbccaa3b75c6d3a088f1d9b1a0342cc96109ee587ce05e97dacf4fd3",
     "research.json": "235ac1a01f8d4c2c744e5fc1225492a10a916b61034459416ca85f80c024a7fe"
   },
   "schema_version": 1,
-  "version": "69aa6740175dbf76eb1470b2af8f7dd3cdd318026de0b9fdbd32cc5b17f843fc"
+  "version": "932115c866413a78ead34d0bf9245435f70c363e4672db502aa87810e2c717a5"
 }
