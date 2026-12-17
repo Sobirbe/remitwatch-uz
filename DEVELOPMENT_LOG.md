@@ -2,6 +2,13 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Phase 6: macroeconomic indicators (implemented, awaiting CI)
+- `scripts/macro_indicators.py` (+ test): World Bank WDI snapshot `data/wb_macro.json` (GDP, population, goods exports, reserves, remittances in/out, CPI; WDI updated 2026-12-16, data to 2025) -> `data/macro_indicators.json`; collapsible "Macroeconomic context" table in four languages; weekly/daily `sync` step added to the data-refresh job (keeps last good snapshot on failure).
+- Computed: remittances/GDP (13.0% in 2025), per capita (USD 592), net balance, share of goods exports (91%), share of reserves (33%), real soum value (2018 = 100; 2025 = 213), rolling 12 months (20,186m to Sep 2026, +15.2%).
+- Definition rule: ratios use the World Bank balance-of-payments series (2024: 17.2bn), not the CBU transfer series (14.9bn); never combined. Series start in 2018 because the 2017 rate unification breaks USD ratios.
+- Omitted with reasons: HHI (no current country detail), exchange-rate sensitivity (two shocks), volatility, household FX supply, resilience composite.
+- Limits: goods exports include non-monetary gold; reserves include gold at market value; real value uses the economy-wide CPI.
+
 ## 2026-12-17 — Phase 5: scheduled-refresh verification (partially complete)
 - Scheduled runs: 12-16 00:27 and 15:26 UTC failed in `releases` (monitor.py, pre-retry code); 12-17 11:00 UTC `releases`, `fx`, `audit` green, but `monthly` red at "Mark incomplete source check" (exit 30).
 - Cause of the red `monthly`: the Russian news RSS feed is valid but has had zero items since 2026-12-14; the watcher counted that as a retrieval failure, so every daily run reported `source_unavailable` for 2026-10. Reproduced locally. Fix: `feed_is_valid_empty()` accepts a complete channel with no items; truncated or error bodies still fail. Test added. Local status is now `review_needed` (exit 20, not red): a January press-conference PDF mentions 2026-10 without a figure.

@@ -154,6 +154,13 @@ try:
 except Exception as e:
  print('early warning: using cached data/early_warning.json (',e,')')
  data['early_warning']=json.loads(Path('data/early_warning.json').read_text())
+try:
+ from scripts import macro_indicators as _mi
+ data['macro']=_mi.build(data['months'],data['start'])
+ Path('data/macro_indicators.json').write_text(json.dumps(data['macro'],ensure_ascii=False,indent=1)+'\n')
+except Exception as e:
+ print('macro indicators: using cached data/macro_indicators.json (',e,')')
+ data['macro']=json.loads(Path('data/macro_indicators.json').read_text())
 from scripts.country_forecast import generate as country_projections
 data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
