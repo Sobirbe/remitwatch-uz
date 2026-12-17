@@ -102,6 +102,8 @@ with sync_playwright() as p:
    source_link.wait_for(state='visible')
    tab.locator('#viewSources summary').click()
    source_link.wait_for(state='hidden')
+   assert tab.locator('#countries .sectionhead #geoLinks a[download="countries.csv"]').count()==1
+   assert tab.locator('#countries > #geoLinks').count()==0
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
     assert tab.locator('#profile .spark .solid-line').get_attribute('d').count('M')==2
@@ -114,6 +116,10 @@ with sync_playwright() as p:
     assert not tab.locator('#growthLegend').is_visible()
     tab.select_option('#geoYear','2025')
     tab.locator('#rankings [data-cc=KZ]').click()
+    assert tab.locator('#profile .profile-meta').count()==1
+    if (_D['country_forecasts']['annual'].get('KZ') or {}).get('path'):
+     assert tab.locator('#profile .profile-meta .profile-forecast').count()==1
+     assert 'country=KZ' in tab.locator('#profile .profile-meta .profile-forecast').get_attribute('href')
     history_window=tab.locator('#profileHistory').evaluate("""e=>{
      const rows=[...e.querySelectorAll('tr')],edge=e.getBoundingClientRect().top+e.clientHeight
      const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length
