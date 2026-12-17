@@ -54,6 +54,33 @@ DICT = {
 FX_DAILY = {'date': 'Calendar day.', 'effective_date': 'Date of the official fixing in force (weekends and holidays carry the last rate).', 'uzs_per_*': 'UZS per unit of the currency (RUB, KZT etc. per their CBU nominal).'}
 FX_MONTHLY = {'month': 'YYYY-MM.', 'average': 'Mean of daily rates in force.', 'month_end': 'Rate on the last day.', 'month_end_effective': 'Fixing date behind the month-end rate.', 'observations': 'Days observed.', 'expected_days': 'Days in month.', 'complete': 'True if all days observed.'}
 
+# Rights per dataset. Report-derived CBU statistics (figures read from PDF reports, presentations and press
+# materials) are tracked separately because their redistribution terms are the subject of a written clarification.
+CBU_REPORT = dict(provider='Central Bank of Uzbekistan', material='statistics extracted from published reports and presentations', licence=None,
+                  basis='maintainer-stated reuse terms (LICENSING.md); original source terms continue to apply', clarification='report_derived_statistics')
+CBU_API = dict(provider='Central Bank of Uzbekistan', material='official exchange-rate publication', licence=None,
+               basis='maintainer-stated reuse terms (LICENSING.md); not separately confirmed for this publication', clarification='report_derived_statistics')
+WB = dict(provider='World Bank', material='World Development Indicators', licence='CC-BY-4.0', basis='World Bank open data terms', clarification=None)
+OWN = dict(licence=OWN_LICENCE, applies_to='harmonisation, derived indicators, documentation')
+RIGHTS = {
+    'monthly-flows': dict(own_work=OWN, source_material=[dict(CBU_REPORT, rows='series CBU, CBU_UZS_subset'), dict(WB, rows='series WDI')]),
+    'annual-coverage': dict(own_work=OWN, source_material=[dict(CBU_REPORT, columns='CBU_*'), dict(WB, columns='WDI_*')]),
+    'country-corridors': dict(own_work=OWN, source_material=[CBU_REPORT]),
+    'audit-ledger': dict(own_work=OWN, source_material=[CBU_REPORT, WB]),
+    'exchange-rates': dict(own_work=OWN, source_material=[CBU_API]),
+    'analytics': dict(own_work=dict(OWN, applies_to='model outputs and indicators'), source_material=[CBU_REPORT, WB]),
+}
+ATTRIBUTION = 'Source: Central Bank of Uzbekistan / World Bank; processed by RemitWatch UZ (https://remitwatch-uz.fly.dev/).'
+
+
+def clarification(root):
+    c = json.loads((root / 'data/licensing_clarification.json').read_text())
+    assert c['status'] in ('drafted_not_sent', 'sent', 'answered'), c['status']
+    assert c['status'] == 'drafted_not_sent' or c['sent_date'], 'a sent request needs its date'
+    assert c['status'] != 'answered' or (c['response_date'] and c['response_summary']), 'an answer needs date and summary'
+    return c
+
+
 GROUPS = [
     ('monthly-flows', 'Monthly and annual cross-border flows', 'CBU monthly inflows and outflows with the World Bank annual series, one row per observation.', ['flows.csv'], 'CBU / World Bank', CBU_NOTE + ' World Bank rows: ' + WDI_NOTE),
     ('annual-coverage', 'Annual coverage and reconciliation', 'Annual totals from each source side by side; definitions differ and are not summed.', ['annual-coverage.csv'], 'CBU / World Bank', CBU_NOTE + ' ' + WDI_NOTE),
@@ -92,16 +119,16 @@ def build(site=ROOT / 'site', version=None, data_through=None, root=ROOT):
     for slug, title, desc, files, creator, licence in GROUPS:
         fl = [dict(path=f, url=f'{SITE_URL}/{f}', format='text/csv', sha256=sha(site / f), bytes=(site / f).stat().st_size,
                    rows=len(table(site / f)[1]), columns=table(site / f)[0]) for f in files]
-        datasets.append(dict(id=slug, identifier=f'rw-uz:{slug}@{short}', title=title, description=desc, creator=creator, licence_statement=licence, files=fl))
+        datasets.append(dict(id=slug, identifier=f'rw-uz:{slug}@{short}', title=title, description=desc, creator=creator, licence_statement=licence, rights=RIGHTS[slug], attribution=ATTRIBUTION, files=fl))
     fx = sorted((site / 'exchange-rates').glob('*.csv'))
     datasets.append(dict(id='exchange-rates', identifier=f'rw-uz:exchange-rates@{short}', title='Official CBU exchange rates (daily and monthly)',
                          description='Daily official rate with the effective fixing date, and monthly summaries, for USD, EUR, RUB, KZT, CNY, GBP, JPY, KRW, AED and TRY.',
-                         creator='CBU', licence_statement=CBU_NOTE,
+                         creator='CBU', licence_statement=CBU_NOTE, rights=RIGHTS['exchange-rates'], attribution=ATTRIBUTION,
                          files=[dict(path='exchange-rates/' + p.name, url=f'{SITE_URL}/exchange-rates/{p.name}', format='text/csv', sha256=sha(p), bytes=p.stat().st_size,
                                      rows=len(table(p)[1]), columns=table(p)[0]) for p in fx]))
     datasets.append(dict(id='analytics', identifier=f'rw-uz:analytics@{short}', title='Early-warning, macro-context and forecast layers',
                          description='Machine-readable JSON behind the early-warning panel, the macroeconomic context table and the monthly projection. Model outputs, not observations.',
-                         creator='RemitWatch UZ', licence_statement='Model outputs derived from the sources above; macro ratios use World Bank data (' + WDI_NOTE + ').',
+                         creator='RemitWatch UZ', rights=RIGHTS['analytics'], attribution=ATTRIBUTION, licence_statement='Model outputs derived from the sources above; macro ratios use World Bank data (' + WDI_NOTE + ').',
                          files=[dict(path=f'open-data/{n}', url=f'{SITE_URL}/open-data/{n}', format='application/json', sha256=sha(out / n), bytes=(out / n).stat().st_size)
                                 for n in ('early-warning.json', 'macro-indicators.json', 'forecast.json')]))
     # Data dictionary
@@ -121,7 +148,8 @@ def build(site=ROOT / 'site', version=None, data_through=None, root=ROOT):
                    creator=dict(name='Shukurov Sobir Mamasolievich', orcid='https://orcid.org/0000-0002-2561-3589', affiliation='Institute for Macroeconomic and Regional Studies, Uzbekistan'),
                    endorsement='Independent research platform; not endorsed by the Central Bank of Uzbekistan or any other institution.',
                    licence=dict(id=OWN_LICENCE, url='https://creativecommons.org/licenses/by/4.0/', applies_to='RemitWatch UZ own work: harmonised tables, derived indicators, forecasts, documentation and code. Does not relicense third-party source materials.'),
-                   terms=[dict(title=t, text=x) for t, x in TERMS], suggested_citation=cite, data_dictionary=f'{SITE_URL}/open-data/data-dictionary.json',
+                   terms=[dict(title=t, text=x) for t, x in TERMS],
+                   rights_clarification=clarification(root), suggested_citation=cite, data_dictionary=f'{SITE_URL}/open-data/data-dictionary.json',
                    revision_history=f'{SITE_URL}/audit/revisions.json', reproduce=f'{REPO}#readme', datasets=datasets)
     (out / 'catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n')
     workbook(site, out, catalog, dd, macro)
@@ -140,16 +168,23 @@ def number(c):
     return int(v) if v.is_integer() and '.' not in c else v
 
 
+def rights_line(d):
+    parts = [f"own work {d['rights']['own_work']['licence']}"]
+    for m in d['rights']['source_material']:
+        parts.append(f"{m['provider']} {m['material']}: " + (m['licence'] + ' (confirmed)' if m['licence'] else 'terms per source; written clarification ' + ('pending' if m['clarification'] else 'n/a')))
+    return '; '.join(parts)
+
+
 def page(out, catalog):
     import html
-    rows = ''.join(f"<tr><td><b>{html.escape(d['title'])}</b><br><small>{html.escape(d['description'])}</small><br><small>{html.escape(d['licence_statement'])}</small></td><td>"
+    rows = ''.join(f"<tr><td><b>{html.escape(d['title'])}</b><br><small>{html.escape(d['description'])}</small><br><small>{html.escape(d['licence_statement'])}</small><br><small><b>Rights:</b> {html.escape(rights_line(d))}</small></td><td>"
                    + '<br>'.join(f"<a href='{html.escape('../' + f['path'])}'>{html.escape(f['path'])}</a> <small>{f.get('rows', '')} rows · sha256 {f['sha256'][:12]}</small>" for f in d['files']) + '</td></tr>' for d in catalog['datasets'])
     terms = ''.join(f"<p><b>{html.escape(t['title'])}.</b> {html.escape(t['text'])}</p>" for t in catalog['terms'])
     (out / 'index.html').write_text(f'''<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>RemitWatch UZ open data</title>
 <style>body{{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px 4vw;color:#16233a}}table{{border-collapse:collapse;width:100%}}td{{border-top:1px solid #ccd;padding:10px;vertical-align:top}}small{{color:#4a566b}}code{{background:#eef;padding:1px 4px}}</style>
 <h1>RemitWatch UZ open data</h1><p>Version <code>{catalog['version_short']}</code> · data through {catalog['data_through']} · DOI: not registered. {html.escape(catalog['endorsement'])}</p>
 <p><a href='remitwatch-uz-data.xlsx'>Excel workbook (all tables)</a> · <a href='catalog.json'>catalog.json</a> · <a href='data-dictionary.json'>data dictionary</a> · <a href='../audit/revisions.json'>revision history</a> · <a href='../audit/'>audit</a></p>
-<p><b>Licence:</b> RemitWatch UZ own work is released under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>; third-party source materials keep their own terms.</p>{terms}<p><b>Suggested citation:</b> {html.escape(catalog['suggested_citation'])}</p>
+<p><b>Licence:</b> RemitWatch UZ own work is released under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>; third-party source materials keep their own terms.</p>{terms}<p><b>Clarification of report-derived statistics:</b> status <code>{catalog['rights_clarification']['status']}</code>. {html.escape(catalog['rights_clarification']['note'])}</p><p><b>Suggested citation:</b> {html.escape(catalog['suggested_citation'])}</p>
 <p><b>Definitions:</b> CBU cross-border transfers and World Bank balance-of-payments remittances differ and are never summed. A blank value means not published, not zero. Model outputs (early warning, forecast) are labelled as such.</p>
 <table>{rows}</table>''')
 
@@ -159,7 +194,7 @@ def workbook(site, out, catalog, dd, macro):
     from openpyxl.styles import Font
     wb = Workbook(); ws = wb.active; ws.title = 'README'
     for r in [['RemitWatch UZ open data'], ['Dataset version', catalog['version']], ['Data through', catalog['data_through']], ['DOI', 'not registered'],
-              ['Citation', catalog['suggested_citation']], ['Endorsement', catalog['endorsement']],
+              ['Citation', catalog['suggested_citation']], ['Endorsement', catalog['endorsement']], ['Licence', 'RemitWatch UZ own work: CC BY 4.0. World Bank data: CC BY 4.0. Report-derived CBU statistics: source terms apply; written clarification ' + catalog['rights_clarification']['status'].replace('_', ' ') + '. See catalog.json (rights per dataset).'],
               ['Definitions', 'CBU cross-border transfers and World Bank balance-of-payments remittances differ; they are never summed. Blank means not published, not zero.'],
               ['Sheets', 'one per CSV, named after the file; macro_indicators is the flattened context table; see data-dictionary.json for columns.']]:
         ws.append(r)

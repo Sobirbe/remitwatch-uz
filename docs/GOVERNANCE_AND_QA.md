@@ -6,8 +6,9 @@
 2. **No fabrication.** No invented, interpolated or back-filled observations; no claimed DOI; no claimed endorsement.
 3. **Traceability.** Each value links to its document; changes are recorded in the revision ledger.
 4. **Transparency of limits.** Gaps, definitions and model weaknesses are published next to the numbers.
-5. **Licensing.** Own work is CC BY 4.0; source materials keep their own terms (see [LICENSING](../LICENSING.md)).
-6. **Single accountable maintainer**, with all changes visible in the public repository history; in the current workflow, changes reach `main` through pull requests merged by the maintainer.
+5. **Licensing.** Own work is CC BY 4.0; source materials keep their own terms (see [LICENSING](../LICENSING.md)). Rights are stated per dataset in the catalogue. Written clarification for report-derived CBU statistics is requested separately ([draft](LICENSING_CLARIFICATION.md); status in `data/licensing_clarification.json`).
+6. **Retained by design.** Automatic updates, interactive visualisations and downloadable datasets are core functions and are kept in any change to licensing or presentation.
+7. **Single accountable maintainer**, with all changes visible in the public repository history; in the current workflow, changes reach `main` through pull requests merged by the maintainer.
 
 ## Update and maintenance procedures
 
