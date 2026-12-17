@@ -833,12 +833,40 @@ html{scroll-padding-top:172px!important}
 }
 
 @media print{#dataGuide{display:block!important}#dataGuide>summary{display:none}#dataGuide .guide-body h3{font-size:14px;margin:8px 0 0}}
+
+/* ---- Language dropdown: same look as Ochiq Mahalla (flags, native names, turquoise selection) ---- */
+nav .rw-lang{position:relative;grid-column:2!important;grid-row:1!important;align-self:center;justify-self:end;z-index:12}
+nav .rw-lang>select{position:absolute;top:0;left:0;width:1px!important;height:1px;min-height:0!important;max-width:none!important;padding:0!important;border:0;opacity:0;pointer-events:none;overflow:hidden}
+nav .rw-lang-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0;padding:0 10px 0 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:#087e9c;font:600 15.5px/1.3 var(--ui);letter-spacing:0;white-space:nowrap;cursor:pointer;box-shadow:none;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+nav .rw-lang-btn:hover,nav .rw-lang.open .rw-lang-btn{background:#eef8fc;color:#076883;border-color:#d6eef5}
+nav .rw-lang-btn:focus-visible{outline:2px solid #087e9c;outline-offset:2px}
+.rw-chev{width:12px;height:12px;flex:none;margin-left:1px;transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.rw-lang.open .rw-chev{transform:rotate(180deg)}
+.rw-lang-list{position:absolute;right:0;top:calc(100% + 8px);width:min(236px,calc(100vw - 24px));margin:0;padding:8px;list-style:none;background:#fff;border:1px solid #e4eaee;border-radius:10px;box-shadow:0 9px 30px #153a5521,0 2px 6px #153a550a;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .24s cubic-bezier(.4,0,.2,1),visibility 0s linear .24s}
+.rw-lang.open .rw-lang-list{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.rw-lang-list li{display:flex;align-items:center;gap:11px;min-height:46px;margin:0;padding:9px 13px;border-radius:7px;font:400 16.5px/1.35 var(--ui);color:#233644;cursor:pointer;outline:0;transition:background-color .15s ease,color .15s ease}
+.rw-lang-list li+li{margin-top:2px}
+.rw-lang-list li:hover{background:#f3f9fb}
+.rw-lang-list li[aria-selected=true]{background:#e0f4f8;color:#06657c;font-weight:600}
+.rw-lang-list li:focus-visible{box-shadow:inset 0 0 0 2px #087e9c80}
+.rw-check{width:16px;height:16px;flex:none;margin-left:auto;color:#087e9c;opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .2s ease}
+.rw-lang-list li[aria-selected=true] .rw-check{opacity:1;transform:none}
+.rw-flag{display:inline-block;position:relative;flex:none;width:19px;height:19px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px #102f481f}
+.rw-flag.flag-uz{background:linear-gradient(#0099b5 31%,#ce1126 31% 35%,white 35% 65%,#ce1126 65% 69%,#1eb53a 69%)}
+.rw-flag.flag-uz:before{content:'';position:absolute;top:1.8px;left:6px;width:4px;height:4px;border-radius:50%;box-shadow:-1.35px 0 white}
+.rw-flag.flag-uz:after{content:'';position:absolute;left:10px;top:2px;width:1px;height:1px;background:white;border-radius:50%;box-shadow:2px 0 white,0 2px white,2px 2px white,-2px 2px white}
+.rw-flag.flag-ru{background:linear-gradient(white 33%,#0039a6 33% 67%,#d52b1e 67%)}
+.rw-flag.flag-en{background:linear-gradient(90deg,transparent 39%,#cf142b 39% 61%,transparent 61%),linear-gradient(transparent 39%,#cf142b 39% 61%,transparent 61%),linear-gradient(90deg,transparent 33%,white 33% 67%,transparent 67%),linear-gradient(transparent 33%,white 33% 67%,transparent 67%),linear-gradient(45deg,transparent 41%,white 41% 47%,#cf142b 47% 53%,white 53% 59%,transparent 59%),linear-gradient(-45deg,#012169 41%,white 41% 47%,#cf142b 47% 53%,white 53% 59%,#012169 59%)}
+@media(max-width:600px){nav .rw-lang-btn{font-size:14.5px;gap:6px;padding:0 6px;min-height:42px}.rw-lang-list li{min-height:48px;font-size:16.5px}}
+@media(max-width:360px){nav .rw-lang-btn{font-size:13.5px;gap:5px;padding:0 4px}}
+@media(prefers-reduced-motion:reduce){.rw-chev,.rw-lang-list,.rw-check,.rw-lang-list li,nav .rw-lang-btn{transition:none}}
+@media print{nav .rw-lang{display:none}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
 <span id=regionMapLabel hidden></span>
 __REGIONAL_MAP__
-<span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><select id=lang aria-label=Language><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
+<span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><div class=rw-lang id=langPicker translate=no><select id=lang aria-label=Language tabindex=-1 aria-hidden=true><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></div></nav><div id=progress></div></header><dialog id=reportbox></dialog><main id=app></main><button hidden id=up>↑</button>
 <script>
 const d=__DATA__,m=d.months,fmt=n=>n==null?'—':n.toLocaleString(['ru-RU','ru-RU','ru-RU','en-US'][lang.selectedIndex],{maximumFractionDigits:1}),pct=(a,b)=>b?(a>b?'+':'')+fmt((a/b-1)*100)+'%':'—',sum=a=>a.reduce((x,y)=>x+y,0),t=s=>s.split('|')[lang.selectedIndex],card=(l,v,n)=>'<article><small>'+l+'</small><b>'+v+'</b>'+n+'</article>',table=rows=>'<table>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>'
 function auditReportStamp(){return t('Joriy kesim|Жорий кесим|Текущая версия|Current snapshot')+' '+d.audit.version.slice(0,12)+(d.audit.code_commit?' · '+d.audit.code_commit.slice(0,8):'')}
@@ -1513,6 +1541,37 @@ for(const el of disclosures()){
 refresh()
 }
 try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.getItem('rw.lang');if(['EN','UZ','RU','CY'].includes(saved))lang.value=saved}catch{}
+(()=>{const box=document.getElementById('langPicker');if(!box)return
+const names={UZ:'O‘zbekcha',CY:'Ўзбекча',RU:'Русский',EN:'English'},tags={UZ:'uz-Latn',CY:'uz-Cyrl',RU:'ru',EN:'en'},flags={UZ:'uz',CY:'uz',RU:'ru',EN:'en'}
+const flag=k=>'<span class="rw-flag flag-'+flags[k]+'" aria-hidden=true></span>'
+const chev='<svg class=rw-chev viewBox="0 0 12 12" aria-hidden=true><path d="M2.5 4.5 6 8l3.5-3.5" fill=none stroke=currentColor stroke-width=1.7 stroke-linecap=round stroke-linejoin=round /></svg>'
+const check='<svg class=rw-check viewBox="0 0 16 16" aria-hidden=true><path d="m3.5 8.5 3 3 6-7" fill=none stroke=currentColor stroke-width=1.9 stroke-linecap=round stroke-linejoin=round /></svg>'
+const btn=document.createElement('button'),list=document.createElement('ul')
+btn.type='button';btn.className='rw-lang-btn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','langList')
+list.className='rw-lang-list';list.id='langList';list.setAttribute('role','listbox');list.setAttribute('aria-label','Til · Тил · Язык · Language')
+for(const k of Object.keys(names)){const li=document.createElement('li');li.setAttribute('role','option');li.tabIndex=-1;li.dataset.lang=k;li.lang=tags[k];li.innerHTML=flag(k)+'<span>'+names[k]+'</span>'+check;list.append(li)}
+box.append(btn,list)
+const items=()=>[...list.children],isOpen=()=>box.classList.contains('open')
+const open=focusSel=>{box.classList.add('open');btn.setAttribute('aria-expanded','true');if(focusSel)(list.querySelector('[aria-selected=true]')||list.firstElementChild).focus({preventScroll:true})}
+const close=refocus=>{if(!isOpen())return;box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(refocus)btn.focus({preventScroll:true})}
+const sync=()=>{const k=lang.value;btn.lang=tags[k];btn.setAttribute('aria-label','Language: '+names[k]);btn.innerHTML=flag(k)+'<span>'+names[k]+'</span>'+chev;for(const li of items())li.setAttribute('aria-selected',li.dataset.lang===k)}
+const choose=k=>{close(true);if(lang.value!==k){lang.value=k;lang.dispatchEvent(new Event('change'))}}
+btn.addEventListener('click',()=>isOpen()?close():open(false))
+list.addEventListener('click',e=>{const li=e.target.closest('li');if(li)choose(li.dataset.lang)})
+document.addEventListener('click',e=>{if(!box.contains(e.target))close()})
+box.addEventListener('focusout',e=>{if(e.relatedTarget&&!box.contains(e.relatedTarget))close()})
+box.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&isOpen()){e.preventDefault();e.stopPropagation();close(true);return}
+ if(e.target===btn){if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(true)}return}
+ const li=e.target.closest('li');if(!li)return
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(li.dataset.lang);return}
+ if(e.key==='Tab'){close();return}
+ if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+ e.preventDefault();const a=items(),i=a.indexOf(li),n=a.length
+ a[e.key==='Home'?0:e.key==='End'?n-1:e.key==='ArrowDown'?(i+1)%n:(i-1+n)%n].focus()
+})
+lang.addEventListener('change',sync);sync()
+})()
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}
 draw()
 function openResearchPanel(){
