@@ -7,7 +7,7 @@ from serve import serve
 
 srv = serve(0, 'site'); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 mods = {p.name.split('.')[0]: p.name for p in Path('site/js').glob('*.js')}
-assert set(mods) == {'explorer', 'fx', 'opendata', 'world'}, mods
+assert set(mods) == {'explorer', 'fx', 'world'}, mods
 timing = {}
 
 with sync_playwright() as p:
@@ -26,9 +26,9 @@ with sync_playwright() as p:
     # 1. Overview loads none of the route modules; idle prefetch only hints them (no script elements).
     pg = page(); pg.goto(base + '/'); pg.wait_for_selector('#tabs a')
     assert scripts(pg) == 0 and pg.evaluate('typeof explorer')=='undefined' and pg.evaluate('typeof fxModule')=='undefined'
-    pg.wait_for_function("document.querySelectorAll('link[rel=prefetch]').length===4", timeout=8000)
+    pg.wait_for_function("document.querySelectorAll('link[rel=prefetch]').length===3", timeout=8000)
     assert scripts(pg) == 0, 'prefetch must not execute modules'
-    assert count(pg, '/archive.json') == 0 and count(pg, '/open-data.json') == 0, 'data is fetched on intent only'
+    assert count(pg, '/archive.json') == 0, 'data is fetched on intent only'
 
     # 2. First visit loads the module (one script), renders it; revisits add no requests.
     pg.click('#tabs a[href*="forecasts"]'); pg.wait_for_selector('#explorer table', state='attached', timeout=8000)
@@ -53,8 +53,6 @@ with sync_playwright() as p:
     # 4. Deep links render their module directly and keep their query.
     pg = page(); pg.goto(base + '/forecasts/?series=received&lang=EN'); pg.wait_for_selector('#explorer table', state='attached', timeout=8000)
     assert 'series=received' in pg.url and not pg.errors, (pg.url, pg.errors)
-    pg = page(); pg.goto(base + '/open-data/#auditLink'); pg.wait_for_selector('#opendata .dataset, #opendata table', timeout=8000)
-    assert pg.evaluate("document.getElementById('auditLink')!==null") and not pg.errors, pg.errors
 
     # 5. A failing module shows a retry message, keeps URL and navigation state; reload recovers.
     pg = page(); pg.route('**/js/explorer.*.js', lambda r: r.abort())

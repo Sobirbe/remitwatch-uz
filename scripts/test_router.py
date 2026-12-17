@@ -11,8 +11,8 @@ nav_ms = {}
 
 # Drift guards: nginx.conf knows every shell route; every #app child is owned by some route.
 nginx = Path('nginx.conf').read_text()
-# /open-data/ must be matched exactly before the ^~ prefix that serves the release files, or the portal page is shadowed (seen in production).
-assert re.search(r'location = /open-data/ \{[^}]*try_files /index.html', nginx) and nginx.index('location = /open-data/') < nginx.index('location ^~ /open-data/')
+# /open-data/ is the static release catalogue (not a portal route): the ^~ rule serves it and the route regex must not match it.
+assert 'location ^~ /open-data/' in nginx and 'open-data' not in re.search(r'location ~ \^/\(([^)]*)\)', nginx).group(1)
 for r in ROUTES['routes']:
     slug = r['path'].strip('/')
     if slug and not r.get('standalone'):
@@ -37,7 +37,7 @@ with sync_playwright() as p:
 
     # 1. Overview shell: header/nav/ticker/lang persistent, 8 nav links, only this route's sections rendered.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#tabs a')
-    assert len(nav_hrefs()) == len(ROUTES['routes']) == 8, nav_hrefs()
+    assert len(nav_hrefs()) == len(ROUTES['routes']) == 7, nav_hrefs()
     assert pg.is_visible('#macroBar') and pg.is_visible('#langPicker') and pg.is_visible('.brand')
     assert pg.locator('#trend,#countries,#history,#methodology,#opendata,#fxpage').count() == 0 and pg.locator('.hero').count() == 1
 
@@ -53,7 +53,7 @@ with sync_playwright() as p:
 
     # 2. Client-side navigation: no document reload, persistent header node, pushState URL, only the target route is rendered.
     pg.evaluate("window.__marker=1;document.querySelector('header').__m=1")
-    for rid in ('remittances', 'corridors', 'exchange-rates', 'forecasts', 'reports', 'open-data', 'methodology'):
+    for rid in ('remittances', 'corridors', 'exchange-rates', 'forecasts', 'reports', 'methodology'):
         t0 = time.time()
         pg.click('#tabs a[href^="%s"]' % R[rid]['path'])
         pg.wait_for_function("!document.querySelector('#app[aria-busy]')")   # first visit may wait for the route's module
@@ -71,9 +71,8 @@ with sync_playwright() as p:
     assert pg.evaluate("document.getElementById('dataGuide').open"), 'methodology guide closed'
 
     # 3. Back / forward.
-    pg.go_back(); assert path() == '/open-data/'
     pg.go_back(); assert path() == '/reports/' and pg.locator('#warnings').count() == 1
-    pg.go_forward(); assert path() == '/open-data/'
+    pg.go_forward(); assert path() == '/methodology/'
     assert pg.evaluate('window.__marker===1'), 'history navigation reloaded the document'
 
     # 4. Direct deep links to routes (nginx-style fallback); old standalone FX URL redirects.
@@ -125,13 +124,6 @@ with sync_playwright() as p:
     pg.click('#tabs a[href^="/corridors/"]'); pg.wait_for_selector('#countries')
     pg.click('#tabs a[href^="/exchange-rates/"]'); pg.wait_for_selector('#fx-plot path')
     assert 'cur=EUR' in pg.evaluate('location.search') and pg.input_value('#fx-interval') == 'daily' and pg.input_value('#fx-fromDate') == '2024-01-01'
-
-    # 10. Open data: manifest renders every group; the download links point at real files.
-    pg.click('#tabs a[href^="/open-data/"]'); pg.wait_for_selector('#datasets .dataset')
-    assert pg.locator('#datasets .dataset').count() >= 4 and pg.locator('#datasets a[download]').count() > 100
-    hrefs = pg.eval_on_selector_all('#datasets a[download]', 'a=>a.slice(0,6).map(x=>x.getAttribute("href"))')
-    for h in hrefs:
-        assert pg.evaluate("u=>fetch(u,{method:'HEAD'}).then(r=>r.status)", base + '/' + h) == 200, h
 
     # 11. Reports follow the selected period: the current-period brief and the archive both open that month.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#period')

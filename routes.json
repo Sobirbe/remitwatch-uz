@@ -68,17 +68,6 @@
    ]
   },
   {
-   "id": "open-data",
-   "path": "/open-data/",
-   "title": "Ochiq ma’lumotlar|Очиқ маълумотлар|Открытые данные|Open data",
-   "sections": [
-    "#opendata"
-   ],
-   "needs": [
-    "opendata"
-   ]
-  },
-  {
    "id": "methodology",
    "path": "/methodology/",
    "title": "Metodologiya|Методология|Методология|Methodology",
@@ -107,10 +96,10 @@
   "references": "methodology",
   "uncdf": "methodology",
   "dataChecks": "methodology",
-  "auditLink": "open-data",
-  "datasets": "open-data",
+  "auditLink": "methodology",
+  "datasets": "methodology",
   "earlyWarning": "overview",
   "macroContext": "overview",
-  "openData": "open-data"
+  "openData": "methodology"
  }
 }

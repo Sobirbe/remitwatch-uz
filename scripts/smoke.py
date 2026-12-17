@@ -22,18 +22,11 @@ for r in routes:
         s, body, _ = get(r['path']); check(s == 200 and body == get('/')[1], f"{r['path']} is not the app shell")
 s, _, h = get('/exchange-rates/index.html', follow=False); check(s == 301, f'/exchange-rates/index.html should redirect, got {s}')
 mods = re.findall(r'js/[a-z]+\.[0-9a-f]{10}\.js', shell or '')
-check(len(set(mods)) == 4, f'expected 4 module files in the shell, found {sorted(set(mods))}')
+check(len(set(mods)) == 3, f'expected 3 module files in the shell, found {sorted(set(mods))}')
 for m in set(mods):
     s, body, h = get('/' + m); check(s == 200 and 'immutable' in (h.get('Cache-Control') or ''), f'{m}: {s} {h.get("Cache-Control")}')
 s, body, _ = get('/data.json'); data = json.loads(body) if s == 200 else {}; check(s == 200, 'data.json')
-s, body, _ = get('/open-data.json'); man = json.loads(body) if s == 200 else {}; check(s == 200, 'open-data.json')
-check(man.get('version') == data.get('audit', {}).get('version'), 'open-data version != data.json audit version')
-bad = 0
-for g in man.get('groups', []):
-    for f in g['files']:
-        s, body, _ = get('/' + f['path'])
-        if s != 200 or len(body) != f['bytes'] or hashlib.sha256(body).hexdigest() != f['sha256']: bad += 1; print('FAIL file', f['path'], s)
-check(bad == 0, f'{bad} open-data files differ from the manifest')
+s, body, _ = get('/open-data/'); check(s == 200 and b'<main id=app' not in body, 'GET /open-data/ serves the static catalogue, not the portal shell')
 s, body, _ = get('/open-data/index.html'); check(s == 200 and b'<main id=app' not in body and b'open data' in body.lower(), 'static release catalogue page /open-data/index.html')
 s, body, _ = get('/open-data/catalog.json'); check(s == 200 and json.loads(body).get('licence', {}).get('id'), 'open-data/catalog.json')
 s, body, _ = get('/exchange-rates/archive.json'); check(s == 200 and len(body) > 100000, 'FX archive.json')

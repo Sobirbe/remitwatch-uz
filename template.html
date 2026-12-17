@@ -1541,7 +1541,6 @@ remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>periodBar()+P.countries,
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
 reports:()=>`${periodBar()}${P.reports}`,
-"open-data":()=>openDataPage(),
 methodology:()=>`<section id=methodology>${routed?'<a id=sources></a><h1>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
 <h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
@@ -1560,10 +1559,9 @@ methodology:()=>`<section id=methodology>${routed?'<a id=sources></a><h1>'+t('Me
 "exchange-rates":()=>fxPage()
 }
 // Legacy single-page mode (file: URLs, used by test.py): every section in the old order.
-const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${openDataPage()}${view.methodology()}</footer>`
+const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
 app.innerHTML=routed?view[route.id]():legacy()
 if(routed&&route.id==='exchange-rates')fxInit()
-if(routed&&route.id==='open-data'){loadDatasets();loadRelease()}
 wire(date,unit)
 arrange(date,unit)
 if(document.getElementById('explorer'))explorer(date,unit)
