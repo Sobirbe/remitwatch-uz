@@ -164,6 +164,8 @@ except Exception as e:
 from scripts.country_forecast import generate as country_projections
 data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
+from scripts import open_data as _od
+_od.build(p,data['audit']['version'],f"{int(data['start'][:4])+(int(data['start'][5:])-1+len(data['months'])-1)//12}-{(int(data['start'][5:])-1+len(data['months'])-1)%12+1:02d}")
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))

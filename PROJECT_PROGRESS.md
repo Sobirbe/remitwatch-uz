@@ -11,6 +11,7 @@ Updated 2026-12-17.
 | 7 Forecast (monthly) | Redesigned to equal-weight benchmark + state-space with causal evaluation; awaiting CI; annual/country forecasts reviewed (branch annual-forecast-review); early-warning indicators implemented (Phase 7), awaiting CI and first scheduled refresh |
 | 5 Autonomous maintenance | Partially complete: empty-RSS false failure fixed (merged); first scheduled run after fixes pending (18 Dec 04:17 UTC) |
 | 6 Macro indicators | Implemented (claude/phase6-macro); awaiting CI. Six ratios + rolling 12m; five indicators omitted with reasons |
-| 8,9 | Not started |
+| 8 Open data | Implemented (claude/phase8-open-data); awaiting CI. Licence and Zenodo/DOI are the maintainer's decisions |
+| 9 Institutional readiness | Not started |
 
 Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.

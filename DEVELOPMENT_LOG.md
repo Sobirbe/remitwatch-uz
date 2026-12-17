@@ -2,6 +2,13 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Phase 8: open data and research infrastructure (implemented, awaiting CI)
+- `scripts/open_data.py` runs inside `build.py` and writes `site/open-data/`: `catalog.json` (6 datasets, per-file sha256/rows/columns, version = audit manifest hash, identifier `rw-uz:<slug>@<version12>`), `data-dictionary.json` (every column of every CSV; the build fails on an undocumented column), an Excel workbook mirroring the CSVs plus macro indicators (fixed timestamps so identical data gives an identical file), JSON endpoints for early-warning, macro and forecast, an HTML catalogue page, and `CITATION.cff` / `.zenodo.json`.
+- nginx serves `/open-data/` with CORS enabled; panel "Open data and citation" in four languages. Revision history stays at `audit/revisions.json`. Tests: `scripts/test_open_data.py` (checksums, dictionary coverage, no DOI claimed, workbook equals CSV). CI and refresh jobs now install openpyxl.
+- No DOI is claimed (`doi: null`). Not endorsed by any institution (stated in catalog and page).
+- Open decisions for the maintainer: code/data licence is unspecified (`code_licence: not yet specified`); CBU redistribution terms were not found, so the catalogue says to confirm them; Zenodo deposit and DOI entry need the maintainer's account.
+- Not done: methodology document (goes with Phase 9), stand-alone reproducibility guide beyond README.
+
 ## 2026-12-17 — Phase 6: macroeconomic indicators (implemented, awaiting CI)
 - `scripts/macro_indicators.py` (+ test): World Bank WDI snapshot `data/wb_macro.json` (GDP, population, goods exports, reserves, remittances in/out, CPI; WDI updated 2026-12-16, data to 2025) -> `data/macro_indicators.json`; collapsible "Macroeconomic context" table in four languages; weekly/daily `sync` step added to the data-refresh job (keeps last good snapshot on failure).
 - Computed: remittances/GDP (13.0% in 2025), per capita (USD 592), net balance, share of goods exports (91%), share of reserves (33%), real soum value (2018 = 100; 2025 = 213), rolling 12 months (20,186m to Sep 2026, +15.2%).
