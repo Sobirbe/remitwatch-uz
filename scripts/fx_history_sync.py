@@ -84,7 +84,12 @@ def extend(archives, today, get=fetch, limit=60, pause=.3):
         time.sleep(pause)
     return added
 
-def repair_gaps(archives, get=fetch, limit=24, pause=.5, max_seconds=120):
+def fetch_one(code,day):
+    url=URL.replace("/all/",f"/{code}/").format(day.isoformat())
+    with urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=20) as response:
+        return json.load(response)
+
+def repair_gaps(archives, get=fetch, limit=24, pause=.5, max_seconds=120, get_one=None):
     """Fill missing interior calendar days ONLY from CBU dated responses.
 
     Never invent dates before a currency's known start. Never overwrite existing
@@ -107,10 +112,15 @@ def repair_gaps(archives, get=fetch, limit=24, pause=.5, max_seconds=120):
             payload=get(day)
         except Exception as e:
             print(f'::warning::Historical FX repair stopped at {day}: {e}')
-            break
+            payload=[]
+            if get_one is None:break
         for code,(before,after) in needed.items():
             try:
-                row=parse(payload,day,(code,))[code]
+                try:
+                    row=parse(payload,day,(code,))[code]
+                except ValueError:
+                    if get_one is None:raise
+                    row=parse(get_one(code,day),day,(code,))[code]
                 if not before['effective_date'] <= row['effective_date'] <= after['effective_date']:
                     raise ValueError('effective fixing conflicts with surrounding dates')
                 for neighbour in (before,after):
@@ -128,7 +138,7 @@ def main():
     archives = {c:read(c) for c in CURRENCIES}
     today = datetime.now(ZoneInfo('Asia/Tashkent')).date()
     added = extend(archives,today)
-    repairs = repair_gaps({code:archives[code]+added[code] for code in CURRENCIES})
+    repairs = repair_gaps({code:archives[code]+added[code] for code in CURRENCIES},get_one=fetch_one)
     for code, rows in added.items():
         rows = rows + repairs[code]
         if not rows: continue

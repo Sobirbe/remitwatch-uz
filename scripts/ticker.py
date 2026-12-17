@@ -10,6 +10,7 @@ else:
     import update_data as fx
 
 HOME='https://cbu.uz/en/'
+POLICY_LIST=HOME+'monetary-policy/publications/press-releases/'
 RES=HOME+'statistics/e-gdds/data/111574/'
 GDP='https://api.worldbank.org/v2/country/UZB/indicator/NY.GDP.MKTP.CD?format=json'
 FILE=Path('data/macro_ticker.json')
@@ -36,9 +37,12 @@ def valid(r):
     fx.check((-30 if k=='inflation' else 0)<r['value']<(1e6 if k.isupper() else 1000),'range')
     fx.check(r['delta'] is None or math.isfinite(r['delta']),'delta')
     if r['period'] is not None:
-        fmt='%Y' if k=='ratio' else '%Y-%m' if k=='reserves' else '%Y-%m-%d'
+        fmt='%Y' if k=='ratio' else '%Y-%m' if k in ('reserves','inflation') else '%Y-%m-%d'
         fx.check(datetime.strptime(r['period'],fmt).date()<=date.today(),'future period')
     else: fx.check(k=='inflation','missing period')
+    if r.get('release_date'):
+        fx.check(date.fromisoformat(r['release_date'])<=date.today(),'future release')
+        fx.check(r['period'] and r['release_date']>=r['period'],'release precedes reference period')
     datetime.fromisoformat(r['updated_at'])
 def validate_snapshot(data):
     fx.check(data['schema_version']==1 and [r['indicator_id'] for r in data['indicators']]==list(LABELS),'ticker structure')
@@ -47,13 +51,34 @@ def validate_snapshot(data):
     return data
 def clean(raw):
     return ' '.join(html.unescape(re.sub('<[^>]*>',' ',raw)).split())
-def dashboard(s,k):
-    label='Policy rate' if k=='policy' else 'Inflation'
-    block=s.split('dashboard__informer_title">'+label+'</div>')[1].split('</div>')[0]
-    text=clean(block)
-    value=float(re.match(r'([0-9.,]+)\s*%',text)[1].replace(',','.'))
-    when=datetime.strptime(re.search(r'from (\d{2}\.\d{2}\.\d{4})',text)[1],'%d.%m.%Y').date().isoformat() if k=='policy' else None
-    return record(k,value,'percent',when,HOME)
+def policy_release(listing, fetch):
+    """Use the dated official decision and its explicit headline CPI reference month."""
+    from urllib.parse import urljoin
+    title_pattern=r'At its meeting on (\d{1,2} [A-Za-z]+ 20\d{2}).*?(?:keep|raise|reduce|lower|increase|cut).*?policy rate (?:at|to) ([0-9.,]+) percent'
+    releases=[]
+    for href,body in re.findall(r'<h3[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>',listing,re.S|re.I):
+        title=clean(body)
+        m=re.search(title_pattern,title,re.I)
+        if m:
+            day=datetime.strptime(m[1],'%d %B %Y').date()
+            url=urljoin(POLICY_LIST,href)
+            if url.startswith(POLICY_LIST) and day<=date.today():
+                releases.append((day,url,float(m[2].replace(',','.'))))
+    fx.check(bool(releases),'no dated policy decision')
+    day,url,value=max(releases)
+    raw=fetch(url)
+    title=clean(re.search(r'<h1[^>]*>(.*?)</h1>',raw,re.S|re.I)[1])
+    m=re.search(title_pattern,title,re.I)
+    fx.check(m and datetime.strptime(m[1],'%d %B %Y').date()==day and float(m[2].replace(',','.'))==value,'policy article mismatch')
+    article=clean(re.search(r'<article[^>]*>(.*?)</article>',raw,re.S|re.I)[1])
+    infl=re.search(r'In ([A-Za-z]+ 20\d{2}), annual (?:headline )?inflation (?:rose|fell|declined|increased|decreased|amounted|stood|reached|was|remained)(?: to| at)? ([0-9.,]+) percent',article,re.I)
+    policy=record('policy',value,'percent',day.isoformat(),url,release_date=day.isoformat(),period_basis='decision date')
+    inflation=None
+    if infl:
+        period=datetime.strptime(infl[1],'%B %Y').strftime('%Y-%m')
+        inflation=record('inflation',float(infl[2].replace(',','.')),'percent',period,url,release_date=day.isoformat(),period_basis='headline CPI reference month')
+    return policy,inflation
+
 def reserves(s):
     fx.check('million USD, end of period' in s,'reserve unit')
     tables=re.findall(r'<table\b.*?</table>',s,re.S)
@@ -104,7 +129,7 @@ def refresh(fetch=read):
     def save(r):
         k=r['indicator_id']
         prev=old.get(k,{})
-        if prev and r['period']:fx.check(r['period']>=prev['period'],'stale period')
+        if prev.get('period') and r['period']:fx.check(r['period']>=prev['period'],'stale period')
         r['updated_at']=prev.get('updated_at') or datetime.now(timezone.utc).isoformat(timespec='seconds')
         valid(r)
         if prev!=r:
@@ -112,20 +137,30 @@ def refresh(fetch=read):
             old[k]=r
     statuses={}
     with ThreadPoolExecutor(4) as pool:
-        jobs={u:pool.submit(fetch,u) for u in (fx.URL,HOME,RES,GDP)}
-        for name,u in [('FX',fx.URL),('policy',HOME),('inflation',HOME),('reserves',RES),('ratio',GDP)]:
+        jobs={u:pool.submit(fetch,u) for u in (fx.URL,POLICY_LIST,RES,GDP)}
+        for name,u in [('FX',fx.URL),('policy',POLICY_LIST),('reserves',RES),('ratio',GDP)]:
             try:
                 raw=jobs[u].result()
                 if name=='FX':
                     items,rows=rates(raw)
                     for r in items:save(r)
                     fx.sync('fx',rows)
+                elif name=='policy':
+                    policy,inflation=policy_release(raw,fetch)
+                    save(policy)
+                    if inflation is not None:
+                        save(inflation)
+                        statuses['inflation']='checked'
+                    else:
+                        statuses['inflation']='unavailable'
+                        print('::warning::No explicit headline inflation reference month in latest policy release')
                 else:
-                    save(reserves(raw) if u==RES else ratio(raw) if u==GDP else dashboard(raw,name))
+                    save(reserves(raw) if u==RES else ratio(raw))
                 statuses[name]='checked'
                 print(name,'checked')
             except Exception as exc:
                 statuses[name]='unavailable'
+                if name=='policy': statuses['inflation']='unavailable'
                 print('::warning::',name,'retaining last available snapshot:',type(exc).__name__,exc)
     out=[old[k] for k in LABELS]
     fx.dump(FILE.name,validate_snapshot(dict(schema_version=1,indicators=out)))

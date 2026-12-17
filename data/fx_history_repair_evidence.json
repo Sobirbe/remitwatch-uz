@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "currency": "USD",
+      "date": "1994-10-06",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-06/",
+      "retrieved_at": "2026-12-17T06:57:13+00:00",
+      "sha256": "4d8a05a053bf8eeed185db8f012f3b14876b29246e3da21a47caf4999128bf8f",
+      "observation": {
+        "date": "1994-10-06",
+        "effective_date": "1994-10-06",
+        "nominal": 1.0,
+        "quoted_rate": 20.0,
+        "adjusted_rate": 20.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-07",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-07/",
+      "retrieved_at": "2026-12-17T06:57:13+00:00",
+      "sha256": "4d8a05a053bf8eeed185db8f012f3b14876b29246e3da21a47caf4999128bf8f",
+      "observation": {
+        "date": "1994-10-07",
+        "effective_date": "1994-10-06",
+        "nominal": 1.0,
+        "quoted_rate": 20.0,
+        "adjusted_rate": 20.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-08",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-08/",
+      "retrieved_at": "2026-12-17T06:57:13+00:00",
+      "sha256": "4d8a05a053bf8eeed185db8f012f3b14876b29246e3da21a47caf4999128bf8f",
+      "observation": {
+        "date": "1994-10-08",
+        "effective_date": "1994-10-06",
+        "nominal": 1.0,
+        "quoted_rate": 20.0,
+        "adjusted_rate": 20.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-09",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-09/",
+      "retrieved_at": "2026-12-17T06:57:13+00:00",
+      "sha256": "4d8a05a053bf8eeed185db8f012f3b14876b29246e3da21a47caf4999128bf8f",
+      "observation": {
+        "date": "1994-10-09",
+        "effective_date": "1994-10-06",
+        "nominal": 1.0,
+        "quoted_rate": 20.0,
+        "adjusted_rate": 20.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-10",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-10/",
+      "retrieved_at": "2026-12-17T06:57:18+00:00",
+      "sha256": "4d8a05a053bf8eeed185db8f012f3b14876b29246e3da21a47caf4999128bf8f",
+      "observation": {
+        "date": "1994-10-10",
+        "effective_date": "1994-10-06",
+        "nominal": 1.0,
+        "quoted_rate": 20.0,
+        "adjusted_rate": 20.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-11",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-11/",
+      "retrieved_at": "2026-12-17T06:57:17+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-11",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-12",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-12/",
+      "retrieved_at": "2026-12-17T06:57:17+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-12",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-13",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-13/",
+      "retrieved_at": "2026-12-17T06:57:18+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-13",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-14",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-14/",
+      "retrieved_at": "2026-12-17T06:57:22+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-14",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-15",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-15/",
+      "retrieved_at": "2026-12-17T06:57:22+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-15",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-16",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-16/",
+      "retrieved_at": "2026-12-17T06:57:22+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-16",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-17",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-17/",
+      "retrieved_at": "2026-12-17T06:57:24+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-17",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-18",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-18/",
+      "retrieved_at": "2026-12-17T06:57:26+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-18",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-19",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-19/",
+      "retrieved_at": "2026-12-17T06:57:26+00:00",
+      "sha256": "d10d73f93300730f32d4f7b8d6ad6ccd4499ad6a6e3b996dff904a5163c01d88",
+      "observation": {
+        "date": "1994-10-19",
+        "effective_date": "1994-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-20",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-20/",
+      "retrieved_at": "2026-12-17T06:57:26+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-20",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-21",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-21/",
+      "retrieved_at": "2026-12-17T06:57:26+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-21",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-22",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-22/",
+      "retrieved_at": "2026-12-17T06:57:32+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-22",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-23",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-23/",
+      "retrieved_at": "2026-12-17T06:57:32+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-23",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-24",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-24/",
+      "retrieved_at": "2026-12-17T06:57:31+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-24",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-25",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-25/",
+      "retrieved_at": "2026-12-17T06:57:31+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-25",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-26",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-26/",
+      "retrieved_at": "2026-12-17T06:57:35+00:00",
+      "sha256": "4c868c26d0cb0329b07b47adc33389dfa07bc9cfe91b73f5a4bc322a987cf767",
+      "observation": {
+        "date": "1994-10-26",
+        "effective_date": "1994-10-20",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-27",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-27/",
+      "retrieved_at": "2026-12-17T06:57:36+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-10-27",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-28",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-28/",
+      "retrieved_at": "2026-12-17T06:57:36+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-10-28",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-29",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-29/",
+      "retrieved_at": "2026-12-17T06:57:36+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-10-29",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-30",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-30/",
+      "retrieved_at": "2026-12-17T06:57:39+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-10-30",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-10-31",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-10-31/",
+      "retrieved_at": "2026-12-17T06:57:39+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-10-31",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-01",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-01/",
+      "retrieved_at": "2026-12-17T06:57:39+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-11-01",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-02",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-02/",
+      "retrieved_at": "2026-12-17T06:57:39+00:00",
+      "sha256": "096b37b2af94b1eac8a3100609b0bf60464d72206289c499e117fd3113a3030c",
+      "observation": {
+        "date": "1994-11-02",
+        "effective_date": "1994-10-27",
+        "nominal": 1.0,
+        "quoted_rate": 22.0,
+        "adjusted_rate": 22.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-03",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-03/",
+      "retrieved_at": "2026-12-17T06:57:48+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-03",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-04",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-04/",
+      "retrieved_at": "2026-12-17T06:57:48+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-04",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-05",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-05/",
+      "retrieved_at": "2026-12-17T06:57:48+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-05",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-06",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-06/",
+      "retrieved_at": "2026-12-17T06:57:48+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-06",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-07",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-07/",
+      "retrieved_at": "2026-12-17T06:57:51+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-07",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-08",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-08/",
+      "retrieved_at": "2026-12-17T06:57:51+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-08",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-09",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-09/",
+      "retrieved_at": "2026-12-17T06:57:51+00:00",
+      "sha256": "a0038748c1465d3eeacff1884b3880f8376ef691023837c253d7f692925a498b",
+      "observation": {
+        "date": "1994-11-09",
+        "effective_date": "1994-11-03",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-10",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-10/",
+      "retrieved_at": "2026-12-17T06:57:51+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-10",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-11",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-11/",
+      "retrieved_at": "2026-12-17T06:57:55+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-11",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-12",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-12/",
+      "retrieved_at": "2026-12-17T06:57:55+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-12",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-13",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-13/",
+      "retrieved_at": "2026-12-17T06:57:55+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-13",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-14",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-14/",
+      "retrieved_at": "2026-12-17T06:57:55+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-14",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-15",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-15/",
+      "retrieved_at": "2026-12-17T06:57:58+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-15",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-16",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-16/",
+      "retrieved_at": "2026-12-17T06:57:57+00:00",
+      "sha256": "8c5e5bc1cf5131626ffa7c8de6d65824ac724234e8144bb109faeda1fe85568a",
+      "observation": {
+        "date": "1994-11-16",
+        "effective_date": "1994-11-10",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "1994-11-27",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/1994-11-27/",
+      "retrieved_at": "2026-12-17T06:57:58+00:00",
+      "sha256": "a8d15b7104ddf87e1bbfb0c34cbf25e218b811a9572a5e79a6ec51e5d15001f0",
+      "observation": {
+        "date": "1994-11-27",
+        "effective_date": "1994-11-24",
+        "nominal": 1.0,
+        "quoted_rate": 23.0,
+        "adjusted_rate": 23.0
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-20",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-20/",
+      "retrieved_at": "2026-12-17T06:57:57+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-20",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-21",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-21/",
+      "retrieved_at": "2026-12-17T06:58:02+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-21",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-22",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-22/",
+      "retrieved_at": "2026-12-17T06:58:02+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-22",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-23",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-23/",
+      "retrieved_at": "2026-12-17T06:58:02+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-23",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-24",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-24/",
+      "retrieved_at": "2026-12-17T06:58:02+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-24",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-25",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-25/",
+      "retrieved_at": "2026-12-17T06:58:06+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-25",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2003-05-26",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2003-05-26/",
+      "retrieved_at": "2026-12-17T06:58:06+00:00",
+      "sha256": "8d7a58392c41c53b8e89b75034b969b7f367011808ba17d5b87bebc2229cbd78",
+      "observation": {
+        "date": "2003-05-26",
+        "effective_date": "2003-05-13",
+        "nominal": 1.0,
+        "quoted_rate": 970.25,
+        "adjusted_rate": 970.25
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2005-05-05",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2005-05-05/",
+      "retrieved_at": "2026-12-17T06:58:06+00:00",
+      "sha256": "140ebb7ae6923627869b6c560cb411e90c57c7f35d03ec21ae036e7defa373c0",
+      "observation": {
+        "date": "2005-05-05",
+        "effective_date": "2005-05-03",
+        "nominal": 1.0,
+        "quoted_rate": 1090.26,
+        "adjusted_rate": 1090.26
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2005-05-06",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2005-05-06/",
+      "retrieved_at": "2026-12-17T06:58:06+00:00",
+      "sha256": "140ebb7ae6923627869b6c560cb411e90c57c7f35d03ec21ae036e7defa373c0",
+      "observation": {
+        "date": "2005-05-06",
+        "effective_date": "2005-05-03",
+        "nominal": 1.0,
+        "quoted_rate": 1090.26,
+        "adjusted_rate": 1090.26
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2005-05-07",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2005-05-07/",
+      "retrieved_at": "2026-12-17T06:58:10+00:00",
+      "sha256": "140ebb7ae6923627869b6c560cb411e90c57c7f35d03ec21ae036e7defa373c0",
+      "observation": {
+        "date": "2005-05-07",
+        "effective_date": "2005-05-03",
+        "nominal": 1.0,
+        "quoted_rate": 1090.26,
+        "adjusted_rate": 1090.26
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2005-05-08",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2005-05-08/",
+      "retrieved_at": "2026-12-17T06:58:10+00:00",
+      "sha256": "140ebb7ae6923627869b6c560cb411e90c57c7f35d03ec21ae036e7defa373c0",
+      "observation": {
+        "date": "2005-05-08",
+        "effective_date": "2005-05-03",
+        "nominal": 1.0,
+        "quoted_rate": 1090.26,
+        "adjusted_rate": 1090.26
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2005-05-09",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2005-05-09/",
+      "retrieved_at": "2026-12-17T06:58:14+00:00",
+      "sha256": "140ebb7ae6923627869b6c560cb411e90c57c7f35d03ec21ae036e7defa373c0",
+      "observation": {
+        "date": "2005-05-09",
+        "effective_date": "2005-05-03",
+        "nominal": 1.0,
+        "quoted_rate": 1090.26,
+        "adjusted_rate": 1090.26
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2005-10-17",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2005-10-17/",
+      "retrieved_at": "2026-12-17T06:58:14+00:00",
+      "sha256": "828e958f63f8eab61430551c0f317b6f5415ee18f0a7aa15a1d2975175552612",
+      "observation": {
+        "date": "2005-10-17",
+        "effective_date": "2005-10-11",
+        "nominal": 1.0,
+        "quoted_rate": 1145.42,
+        "adjusted_rate": 1145.42
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2007-11-05",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2007-11-05/",
+      "retrieved_at": "2026-12-17T06:58:19+00:00",
+      "sha256": "d4a8504e472a09d416eda761cd6fed76ace724a8f0cf5984be96bb7354bb5d3c",
+      "observation": {
+        "date": "2007-11-05",
+        "effective_date": "2007-10-30",
+        "nominal": 1.0,
+        "quoted_rate": 1280.65,
+        "adjusted_rate": 1280.65
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-01-02",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-01-02/",
+      "retrieved_at": "2026-12-17T06:58:19+00:00",
+      "sha256": "ab90dad97712d6fe3f64844a36737ab02fd1d7bcf3f78bcc02854ba0b5c8f556",
+      "observation": {
+        "date": "2008-01-02",
+        "effective_date": "2008-01-01",
+        "nominal": 1.0,
+        "quoted_rate": 1291.23,
+        "adjusted_rate": 1291.23
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-01-03",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-01-03/",
+      "retrieved_at": "2026-12-17T06:58:15+00:00",
+      "sha256": "ab90dad97712d6fe3f64844a36737ab02fd1d7bcf3f78bcc02854ba0b5c8f556",
+      "observation": {
+        "date": "2008-01-03",
+        "effective_date": "2008-01-01",
+        "nominal": 1.0,
+        "quoted_rate": 1291.23,
+        "adjusted_rate": 1291.23
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-01-04",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-01-04/",
+      "retrieved_at": "2026-12-17T06:58:16+00:00",
+      "sha256": "ab90dad97712d6fe3f64844a36737ab02fd1d7bcf3f78bcc02854ba0b5c8f556",
+      "observation": {
+        "date": "2008-01-04",
+        "effective_date": "2008-01-01",
+        "nominal": 1.0,
+        "quoted_rate": 1291.23,
+        "adjusted_rate": 1291.23
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-01-05",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-01-05/",
+      "retrieved_at": "2026-12-17T06:58:20+00:00",
+      "sha256": "ab90dad97712d6fe3f64844a36737ab02fd1d7bcf3f78bcc02854ba0b5c8f556",
+      "observation": {
+        "date": "2008-01-05",
+        "effective_date": "2008-01-01",
+        "nominal": 1.0,
+        "quoted_rate": 1291.23,
+        "adjusted_rate": 1291.23
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-01-06",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-01-06/",
+      "retrieved_at": "2026-12-17T06:58:20+00:00",
+      "sha256": "ab90dad97712d6fe3f64844a36737ab02fd1d7bcf3f78bcc02854ba0b5c8f556",
+      "observation": {
+        "date": "2008-01-06",
+        "effective_date": "2008-01-01",
+        "nominal": 1.0,
+        "quoted_rate": 1291.23,
+        "adjusted_rate": 1291.23
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-01-07",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-01-07/",
+      "retrieved_at": "2026-12-17T06:58:24+00:00",
+      "sha256": "ab90dad97712d6fe3f64844a36737ab02fd1d7bcf3f78bcc02854ba0b5c8f556",
+      "observation": {
+        "date": "2008-01-07",
+        "effective_date": "2008-01-01",
+        "nominal": 1.0,
+        "quoted_rate": 1291.23,
+        "adjusted_rate": 1291.23
+      }
+    },
+    {
+      "currency": "USD",
+      "date": "2008-02-18",
+      "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2008-02-18/",
+      "retrieved_at": "2026-12-17T06:58:24+00:00",
+      "sha256": "068a5a9cbef25b3015c6389094063912c630cd17ddf1b4eb9071ae06990c556a",
+      "observation": {
+        "date": "2008-02-18",
+        "effective_date": "2008-02-12",
+        "nominal": 1.0,
+        "quoted_rate": 1295.12,
+        "adjusted_rate": 1295.12
+      }
+    }
+  ],
+  "unresolved": []
+}

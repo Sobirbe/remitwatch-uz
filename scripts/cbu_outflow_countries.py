@@ -59,7 +59,7 @@ def annual_documents(pages_of, latest=2):
         return docs, [dict(url=INDEX, reason=str(e))]
     for year,url in reports:
         try:
-            docs.extend((url, date.today().isoformat(), page, text) for page,text in pages_of(url) if OUT.search(norm(text)))
+            docs.extend((url, None, page, text) for page,text in pages_of(url) if OUT.search(norm(text)))
         except Exception as e:
             errors.append(dict(url=url, year=year, reason=str(e)))
     return docs, errors

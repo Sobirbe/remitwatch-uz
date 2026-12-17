@@ -51,38 +51,42 @@
       "labels": {
         "en": "Policy rate",
         "uz_lat": "Asosiy stavka",
-        "uz_cyrl": "\u0410\u0441\u043e\u0441\u0438\u0439 \u0441\u0442\u0430\u0432\u043a\u0430",
-        "ru": "\u041a\u043b\u044e\u0447\u0435\u0432\u0430\u044f \u0441\u0442\u0430\u0432\u043a\u0430"
+        "uz_cyrl": "Асосий ставка",
+        "ru": "Ключевая ставка"
       },
       "value": 14.0,
       "unit": "percent",
       "delta": null,
-      "period": "2026-11-04",
-      "source_url": "https://cbu.uz/en/",
-      "updated_at": "2026-12-14T17:18:30+00:00"
+      "period": "2026-12-16",
+      "source_url": "https://cbu.uz/en/monetary-policy/publications/press-releases/5204275/",
+      "release_date": "2026-12-16",
+      "period_basis": "decision date",
+      "updated_at": "2026-12-17T07:01:57+00:00"
     },
     {
       "indicator_id": "inflation",
       "labels": {
         "en": "Inflation, YoY",
         "uz_lat": "Yillik inflyatsiya",
-        "uz_cyrl": "\u0419\u0438\u043b\u043b\u0438\u043a \u0438\u043d\u0444\u043b\u044f\u0446\u0438\u044f",
-        "ru": "\u0413\u043e\u0434\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043b\u044f\u0446\u0438\u044f"
+        "uz_cyrl": "Йиллик инфляция",
+        "ru": "Годовая инфляция"
       },
       "value": 7.0,
       "unit": "percent",
       "delta": null,
-      "period": null,
-      "source_url": "https://cbu.uz/en/",
-      "updated_at": "2026-12-14T17:18:30+00:00"
+      "period": "2026-11",
+      "source_url": "https://cbu.uz/en/monetary-policy/publications/press-releases/5204275/",
+      "release_date": "2026-12-16",
+      "period_basis": "headline CPI reference month",
+      "updated_at": "2026-12-17T07:01:57+00:00"
     },
     {
       "indicator_id": "reserves",
       "labels": {
         "en": "International reserves",
         "uz_lat": "Xalqaro zaxiralar",
-        "uz_cyrl": "\u0425\u0430\u043b\u049b\u0430\u0440\u043e \u0437\u0430\u0445\u0438\u0440\u0430\u043b\u0430\u0440",
-        "ru": "\u041c\u0435\u0436\u0434\u0443\u043d\u0430\u0440\u043e\u0434\u043d\u044b\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u044b"
+        "uz_cyrl": "Халқаро захиралар",
+        "ru": "Международные резервы"
       },
       "value": 58.73627,
       "unit": "USD_bn",
@@ -97,8 +101,8 @@
       "labels": {
         "en": "Inflows / GDP",
         "uz_lat": "Kirim / YaIM",
-        "uz_cyrl": "\u041a\u0438\u0440\u0438\u043c / \u042f\u0418\u041c",
-        "ru": "\u041f\u043e\u0441\u0442\u0443\u043f\u043b\u0435\u043d\u0438\u044f / \u0412\u0412\u041f"
+        "uz_cyrl": "Кирим / ЯИМ",
+        "ru": "Поступления / ВВП"
       },
       "value": 12.8858,
       "unit": "percent",

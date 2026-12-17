@@ -23,10 +23,16 @@ ROOT = Path(__file__).resolve().parent.parent
 REVIEW = ROOT / 'review'
 UA = {'User-Agent': 'RemitWatchUZ/1.0 (+https://github.com/Sobirbe/remitwatch-uz)'}
 FEEDS = ['https://cbu.uz/uz/press_center/news/rss/', 'https://cbu.uz/ru/press_center/news/rss/']
-LISTS = ['https://cbu.uz/uz/press_center/releases/', 'https://cbu.uz/ru/press_center/releases/']
-TRANSFER = r"pul\s+(?:o.?|ö)tkazma|transchegaraviy|пул\s+ўтказма|денежн\w*\s+перевод|трансграничн\w*\s+(?:денежн\w*\s+)?перевод"
-KEYWORDS = re.compile(r"valyuta bozor|pul (?:o.?|ö)tkazma|transchegaraviy|matbuot anjuman|içki valyuta|денежн\w* перевод|валютн\w* рын|трансгранич|пресс-конференц|ички валюта|пул ўтказма", re.I)
+LISTS = [
+    f'https://cbu.uz/{lang}/press_center/{section}/'+page
+    for lang in ('uz','ru','en')
+    for section in ('releases','reviews','presentations')
+    for page in ('','?PAGEN_1=2','?PAGEN_1=3') if section=='releases' or not page
+]
+TRANSFER = r"pul\s+(?:o.?|ö)tkazma|transchegaraviy|пул\s+ўтказма|денежн\w*\s+перевод|трансграничн\w*\s+(?:денежн\w*\s+)?перевод|remittances|cross.border (?:money |personal )?transfers"
+KEYWORDS = re.compile(r"valyuta bozor|pul (?:o.?|ö)tkazma|transchegaraviy|matbuot anjuman|içki valyuta|денежн\w* перевод|валютн\w* рын|трансгранич|пресс-конференц|ички валюта|пул ўтказма|foreign exchange market|currency market|remittances|money transfers|cross.border|press conference|labor market|labour market|mehnat bozori|рынок труда", re.I)
 MONTHS = {
+    'en': ['january','february','march','april','may','june','july','august','september','october','november','december'],
     'uz': ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
     'cy': ['январ', 'феврал', 'март', 'апрел', 'май', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'],
     'ru': ['январ', 'феврал', 'март', 'апрел', 'ма[йя]', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'],
@@ -95,12 +101,16 @@ def anchored(tokens, known, min_run=4):
 def ytd_claims(text, month):
     """Year-to-date totals (USD million) stated for January–<month> in UZ/CY/RU text."""
     t = text.replace(' ', ' ')
-    names = [MONTHS['uz'][month], MONTHS['cy'][month], MONTHS['ru'][month]] + ALT.get(month, [])
+    names = [MONTHS['en'][month], MONTHS['uz'][month], MONTHS['cy'][month], MONTHS['ru'][month]] + ALT.get(month, [])
     claims = []
     for m in re.finditer(r'(\d{1,2}[.,]\d{1,3})\s*(mlrd|млрд)', t, re.I):
         window = t[max(0, m.start() - 420):m.start()].lower()
         if any(re.search(n, window) for n in names) or re.search(rf'\b{month + 1}\s*(oy|ой|месяц|-?oylik)', window):
             claims.append(float(m.group(1).replace(',', '.')) * 1000)
+    for m in re.finditer(r'(?:USD\s*|US\$\s*|\$\s*)(\d{1,2}(?:\.\d{1,3})?)\s*billion',t,re.I):
+        window=t[max(0,m.start()-320):m.start()+120].lower()
+        if MONTHS['en'][month] in window and re.search(TRANSFER,window,re.I) and re.search(r'january|first|nine months|ten months|eleven months',window):
+            claims.append(float(m[1])*1000)
     return claims
 
 
@@ -124,6 +134,17 @@ def discovery_status(health, docs, accepted, report):
     return 'checked_no_new_release'
 
 
+def published_date(raw, fallback=None):
+    # The reference date in the body is not the publication date.
+    if isinstance(raw,bytes):raw=raw.decode('utf-8','replace')
+    m=re.search(r'<meta\b[^>]*itemprop=["\']datePublished["\'][^>]*content=["\'](20\d{2}-\d{2}-\d{2})',raw,re.I)
+    candidate=m[1] if m else fallback
+    try:
+        d=date.fromisoformat(candidate)
+        return d.isoformat() if d<=date.today() else None
+    except (ValueError,TypeError):
+        return None
+
 def discover_pages(health=None):
     """{url: published date} for recent CBU feed items and press releases."""
     health = health if health is not None else source_health()
@@ -146,22 +167,22 @@ def discover_pages(health=None):
                 try:
                     day = parsedate_to_datetime(pub).date().isoformat()
                 except Exception:
-                    day = date.today().isoformat()
+                    day = None
                 pages[link] = day
     for listing in LISTS:
         try:
             raw = fetch(listing).decode('utf-8', 'replace')
-            links = re.findall(r'href=[\"\'](?:https://cbu\.uz)?(/(?:uz|ru)/press_center/releases/\d+/)[\"\']', raw)
+            links = re.findall(r'<a\b[^>]*href=["\'](?:https://cbu\.uz)?(/(?:uz|ru|en)/press_center/(?:releases|reviews|presentations)/\d+/)["\'][^>]*>(.*?)</a>', raw,re.S|re.I)
             if not links:
-                raise ValueError('no release links returned')
+                raise ValueError('no publication links returned')
             health['discovery_ok'].append(listing)
         except Exception as e:
             record_failure(health, 'listing', listing, e)
             continue
-        for path in dict.fromkeys(links):
-            pages.setdefault('https://cbu.uz' + path, date.today().isoformat())
-            if len(pages) > 60:
-                break
+        for path, body in links:
+            title=html.unescape(re.sub('<[^>]+>',' ',body))
+            if KEYWORDS.search(title):
+                pages.setdefault('https://cbu.uz' + path, None)
     return pages
 
 
@@ -176,6 +197,7 @@ def candidates(pretend_last=None, health=None):
         except Exception as e:
             record_failure(health, 'page', url, e)
             continue
+        day = published_date(raw,day)
         text = html_text(raw)
         if len(text.strip()) < 100:
             record_failure(health, "page", url, "empty or unexpected page")
@@ -214,7 +236,7 @@ def decide(series, docs, pretend_last=None):
         hits = anchored(numbers(text), known)
         for v, run, stride in hits:
             found.setdefault(v, []).append(dict(url=url, day=day, run=run, stride=stride))
-        names = [MONTHS['uz'][mth - 1], MONTHS['cy'][mth - 1], MONTHS['ru'][mth - 1]] + ALT.get(mth - 1, [])
+        names = [MONTHS['en'][mth - 1], MONTHS['uz'][mth - 1], MONTHS['cy'][mth - 1], MONTHS['ru'][mth - 1]] + ALT.get(mth - 1, [])
         low = text.lower()
         if (any(re.search(n, low) for n in names) or re.search(rf'\b{mth}\s*(oy|ой|месяц|-?oylik)', low)) and re.search(TRANSFER, text, re.I) and re.search(r'dollar|долл|\$', text, re.I):
             mentions.append(dict(url=url, day=day, ytd=ytd_claims(text, mth - 1)))
@@ -252,13 +274,23 @@ def main():
                 extracted = pdf_text(raw) if raw.startswith(b'%PDF') else html_text(raw)
                 if not extracted.strip():
                     raise ValueError('empty document')
-                docs.append((u, date.today().isoformat(), extracted))
+                docs.append((u, published_date(raw), extracted))
                 health['documents_retrieved'].append(u)
             except Exception as e:
                 record_failure(health, 'explicit document', u, e)
     else:
         docs = candidates(health=health)
     target, accepted, report = decide(series, docs, a.pretend_last)
+    if accepted and not a.dry_run:
+        import calendar
+        year,month=map(int,target.split('-'))
+        end=date(year,month,calendar.monthrange(year,month)[1]).isoformat()
+        dated=[w for w in accepted[1] if w['day'] and end<=w['day']<=date.today().isoformat()]
+        if not dated:
+            report['date_review']='Verified value lacks an explicit, valid source publication date'
+            accepted=None
+        else:
+            accepted=(accepted[0],dated)
     report['source_health'] = health
     report['status'] = discovery_status(health, docs, accepted, report)
     REVIEW.mkdir(exist_ok=True)
@@ -272,7 +304,7 @@ def main():
         v, where = accepted
         src = 'M' + target.replace('-', '')
         obs = dict(period=target, usd_million=int(v), source=src, status='preliminary',
-                   release_date=max(w['day'] for w in where), url=where[0]['url'].split('#')[0])
+                   release_date=where[0]['day'], url=where[0]['url'].split('#')[0])
         (REVIEW / 'observation.json').write_text(json.dumps(obs, ensure_ascii=False))
         print('ACCEPTED', obs)
         sys.exit((30 if health['failures'] else 0) if a.dry_run else 10)

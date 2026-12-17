@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims, source_health, record_failure, set_fetch_budget
+from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims, source_health, record_failure, set_fetch_budget, published_date
 import cbu_outflow_countries as destination_watch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -161,7 +161,7 @@ def gather(urls=None, health=None):
     """[(url, day, page, text)] for relevant CBU documents."""
     health = health if health is not None else source_health()
     docs = []
-    targets = {u: date.today().isoformat() for u in urls} if urls else discover_pages(health)
+    targets = {u: None for u in urls} if urls else discover_pages(health)
     for url, day in targets.items():
         try:
             pages = pages_of(url)
@@ -174,10 +174,17 @@ def gather(urls=None, health=None):
         whole = ' '.join(t for _, t in pages)
         if not urls and not KEYWORDS.search(whole):
             continue
+        raw=None
+        if not url.lower().endswith('.pdf'):
+            try:
+                raw=fetch(url).decode('utf-8','replace')
+                day=published_date(raw,day)
+            except Exception as e:
+                record_failure(health,'publication date',url,e)
         docs += [(url, day, n, t) for n, t in pages]
         if not urls and not url.lower().endswith('.pdf'):
             try:
-                raw = fetch(url).decode('utf-8', 'replace')
+                raw = raw if raw is not None else fetch(url).decode('utf-8', 'replace')
             except Exception as e:
                 record_failure(health, 'PDF discovery', url, e)
                 continue
@@ -266,7 +273,7 @@ def plan(docs, coverage, research, series):
             if kind in ('country', 'share'):
                 groups.setdefault((kind, span, year), {}).setdefault(value[0], (value[1], page, day, snip))
         for (kind, span, year), found in groups.items():
-            if kind == 'country' and span not in ('H1', 'FY'):
+            if (kind == 'country' and span not in ('H1', 'FY')) or (kind=='share' and span!='Q1'):
                 continue
             key = 'q1_pct' if kind == 'share' else {'H1': 'half', 'FY': 'annual'}[span]
             ev = dict(url=url, page=next(iter(found.values()))[1], day=next(iter(found.values()))[2])
@@ -319,7 +326,7 @@ def plan(docs, coverage, research, series):
                 new_sum, old_sum = sum(window), sum(year_vals)
                 confirmed = any(abs(c - new_sum) <= 70 and abs(c - old_sum) > abs(c - new_sum) for c in claims)
                 entry = dict(type='revision', period=series[y0 + j]['period'], old=year_vals[j], value=window[j], url=url, page=page, day=day)
-                (accepted if confirmed else review).append(entry if confirmed else dict(entry, reason='no confirming total'))
+                (accepted if confirmed and day else review).append(entry if confirmed and day else dict(entry, reason='missing release date or no confirming total'))
     # de-duplicate
     seen, uniq = set(), []
     for a in accepted:
@@ -350,6 +357,7 @@ def apply(changes, coverage, research, series):
                 ch['pending'] = 'needs the inflow total for the same period'
         elif ch['type'] in ('countries', 'country_out'):
             research.setdefault(ch['key'], {})[ch['year']] = ch['value']
+            research.setdefault('country_sources',{}).setdefault(ch['key'],{})[ch['year']]=sid
             if ch['type'] == 'country_out':
                 research.setdefault(ch['key'] + '_partial', {})[ch['year']] = sid
         elif ch['type'] == 'revision':
@@ -397,6 +405,9 @@ def main():
             ser_path.write_text(json.dumps(series, indent=2) + '\n')
             cbu = json.loads(cbu_path.read_text())
             cbu['months'] = [r['usd_million'] for r in series]
+            for row in series:
+                if row['source'] not in cbu['sources'] and row['source'] in research['sources']:
+                    cbu['sources'][row['source']]=research['sources'][row['source']]
             cbu_path.write_text(json.dumps(cbu, ensure_ascii=False, indent=2) + '\n')
             (REVIEW / 'quarterly_applied.json').write_text(json.dumps(applied, ensure_ascii=False, indent=2))
             sys.exit(10)

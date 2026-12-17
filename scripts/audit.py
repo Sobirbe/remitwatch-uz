@@ -35,6 +35,8 @@ def digest(value):
     return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
 
 def country_source(research, key, year, cc):
+    explicit=research.get('country_sources',{}).get(key,{}).get(year)
+    if explicit:return explicit
     # The pre-existing country export's mapping; do not represent it as an observed release date.
     source='L' if key=='q1_pct' else ('C' if year=='2024' or cc=='RU' else 'K') if key=='half' else 'N' if year<'2019' else 'D' if cc=='RU' else 'J'
     if key=='annual' and cc=='GB' and year=='2023':source='S'
@@ -104,9 +106,10 @@ def observations(root=ROOT):
     for row in read('data/macro_ticker.json',root,{}).get('indicators',[]):
         id=row['indicator_id']
         detail='Source update timestamp is not the publication date.'
+        if row.get('period_basis'):detail+=' Reference period: '+row['period_basis']+'.'
         if row.get('derived'):
             detail+=' Derived from CBU monthly sums and '+str(row.get('gdp_url'))+'; source rows '+json.dumps(row.get('inflows_sources',[]),ensure_ascii=False)
-        add('ticker_'+id,row.get('period'),row.get('value'),row['unit'],url=row.get('source_url'),updated=row.get('updated_at'),status='derived' if row.get('derived') else 'unspecified',key='ticker|'+id,detail=detail)
+        add('ticker_'+id,row.get('period'),row.get('value'),row['unit'],url=row.get('source_url'),release=row.get('release_date'),updated=row.get('updated_at'),status='derived' if row.get('derived') else 'unspecified',key='ticker|'+id,detail=detail)
     return dict(sorted(rows.items()))
 
 def differences(previous, current, at, run=None):
@@ -200,7 +203,7 @@ def coverage(rows, root=ROOT):
     group('2018 monthly archive (out)',lambda r:r['indicator']=='archive_2018_out',None,'releases','USD million')
     group('Historical national inflows',lambda r:r['indicator']=='historic_total_in',None,'quarterly','USD million')
     group('Historical national outflows',lambda r:r['indicator']=='historic_total_out',None,'quarterly','USD million')
-    group('Corridor percentage shares',lambda r:r['indicator']=='corridor_share',130,'quarterly','percent')
+    group('Reported Q1 corridor percentage shares',lambda r:r['indicator']=='corridor_share',130,'quarterly','percent')
     group('Annual channel volumes',lambda r:r['indicator']=='annual_channel_volume',550,'quarterly','USD million')
     group('Russia MTO-only archive',lambda r:r['indicator'].startswith('russia_mto_'),None,'releases','USD million')
     group('Transfer channel shares',lambda r:r['indicator']=='channel_share',225,'quarterly','percent')

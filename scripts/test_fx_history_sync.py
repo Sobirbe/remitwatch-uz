@@ -60,6 +60,8 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(repaired[code][0]['date'],'2005-05-02')
         self.assertEqual(len(archives[code]),2)
         self.assertEqual(repair_gaps(archives,get=lambda day: [],pause=0)[code],[])
+        fallback=repair_gaps(archives,get=lambda day: [],get_one=lambda c,day: official(day),pause=0)
+        self.assertEqual(fallback[code][0]['date'],'2005-05-02')
         self.assertEqual(repair_gaps(archives,get=lambda day: payload(end),pause=0)[code],[])
 
 if __name__=='__main__': unittest.main()

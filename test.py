@@ -44,8 +44,8 @@ LATEST_EN=['January','February','March','April','May','June','July','August','Se
 LATEST_URL=(_D['sources']|_D['research']['sources']).get(_LAST['source'],'')
 subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_fx_history_sync.py'],check=True)
-# The six historical backfills must be continuous within each currency's actual coverage.
-backfill_codes=('EUR','GBP','JPY','KRW','CNY','AED')
+# The seven historical backfills must be continuous within each currency's actual coverage.
+backfill_codes=('USD','EUR','GBP','JPY','KRW','CNY','AED')
 archives={}
 for code in backfill_codes:
  with open(Path('data/fx_history')/f'{code}.csv',encoding='utf-8',newline='') as f:
