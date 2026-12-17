@@ -24,6 +24,7 @@ Checkpoint tag: `checkpoint-pre-takeover` = 46ef6b9 (production at takeover; liv
 - `scripts/inventory.py`: per-indicator inventory (definition, unit, frequency, geography, first/latest observation, counts, missing count, gap class from the six required categories, source, transformation, update mechanism, quality status). Never labels a gap as a retrieval failure without evidence. Published with each build as `audit/inventory.json` and `audit/inventory.csv`. Test: `scripts/test_audit.py`.
 
 ### Blocked by external dependency
+- Direct pushes to `main` (and tag creation) are rejected with HTTP 403 from the takeover sandbox; pushes to other branches work. Work is on branch `claude/phase3-inventory` (58ae969+) and needs a pull request merge by the owner. Branch `review-fixes` is already contained in `main`.
 - The takeover sandbox cannot reach `cbu.uz` or `api.worldbank.org` (proxy 403), and `gh` has no valid token. Official retrieval, pre-2019 monthly recovery, October 2026 data, FX pre-2003 verification for AED/CNY/EUR, KZT (from 2017-09), SAR (2018-05), TRY (2009-02) start dates, and Actions log inspection need those hosts/token allowed.
 
 ### Next
