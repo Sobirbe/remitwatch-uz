@@ -35,10 +35,16 @@ def run(p):
     nav=[]
     tabs=pg.eval_on_selector_all('#tabs a','els=>els.map(e=>e.getAttribute("href"))')
     for h in tabs:
-        t=pg.evaluate("""async h=>{const a=document.querySelector('#tabs a[href="'+h+'"]');const t0=performance.now();a.click();
-          return await new Promise(r=>{const end=()=>r(Math.round(performance.now()-t0));
-          const chk=()=>{const el=document.querySelector(h);const y=el?el.getBoundingClientRect().top:1e9;
-            if(Math.abs(y)<140||document.querySelector('#tabs a[aria-current][href="'+h+'"]'))end();else if(performance.now()-t0>3000)end();else requestAnimationFrame(chk)};chk()})}""",h)
+        if h.startswith('/exchange-rates'): continue   # standalone page: full document navigation until Phase 3
+        if h.startswith('/'):   # routed portal: click -> URL changed, link marked current, a section visible, painted
+            t=pg.evaluate("""async h=>{const sel='#tabs a[href="'+h+'"]';const a=document.querySelector(sel);const t0=performance.now();a.click();
+              return await new Promise(r=>{const chk=()=>{const ok=location.pathname===h.split('?')[0]&&[...document.querySelectorAll('#app>*')].some(e=>!e.hidden&&e.offsetHeight>0);
+              if(ok)requestAnimationFrame(()=>requestAnimationFrame(()=>r(Math.round(performance.now()-t0))));else if(performance.now()-t0>3000)r(3000);else requestAnimationFrame(chk)};chk()})}""",h)
+        else:
+            t=pg.evaluate("""async h=>{const a=document.querySelector('#tabs a[href="'+h+'"]');const t0=performance.now();a.click();
+              return await new Promise(r=>{const end=()=>r(Math.round(performance.now()-t0));
+              const chk=()=>{const el=document.querySelector(h);const y=el?el.getBoundingClientRect().top:1e9;
+                if(Math.abs(y)<140||document.querySelector('#tabs a[aria-current][href="'+h+'"]'))end();else if(performance.now()-t0>3000)end();else requestAnimationFrame(chk)};chk()})}""",h)
         nav.append((h,t))
     m['tabs']=nav
     # reload with warm HTTP cache (revalidation) – closest current analogue of a "cached" page load

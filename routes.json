@@ -1,0 +1,22 @@
+{
+ "_note": "Single source for the portal routes. 'sections' are #app child selectors shown on that route (Phase 2 bridge: Phase 3 moves each section into its own page module). 'anchors' maps legacy #hash ids to the route that owns them.",
+ "routes": [
+  {"id": "overview",      "path": "/",               "title": "Bosh sahifa|Бош саҳифа|Главная|Home",                                   "sections": ["#overview", ".hero", ".leadChart", ".monthlyLead", ".context"]},
+  {"id": "remittances",   "path": "/remittances/",   "title": "Pul o‘tkazmalari|Пул ўтказмалари|Переводы|Remittances",                  "sections": ["#analysis", "#trend", "#channels"]},
+  {"id": "corridors",     "path": "/corridors/",     "title": "Yo‘nalishlar|Йўналишлар|Коридоры|Corridors",                            "sections": ["#countries"]},
+  {"id": "exchange-rates","path": "/exchange-rates/","title": "Valyuta kurslari|Валюта курслари|Курсы валют|Exchange rates",           "standalone": true},
+  {"id": "forecasts",     "path": "/forecasts/",     "title": "Prognozlar|Прогнозлар|Прогнозы|Forecasts",                              "sections": ["#history"]},
+  {"id": "reports",       "path": "/reports/",       "title": "Hisobotlar|Ҳисоботлар|Отчёты|Reports",                                  "sections": ["#warnings"]},
+  {"id": "open-data",     "path": "/open-data/",     "title": "Ochiq ma’lumotlar|Очиқ маълумотлар|Открытые данные|Open data",          "sections": ["#sources"]},
+  {"id": "methodology",   "path": "/methodology/",   "title": "Metodologiya|Методология|Методология|Methodology",                      "sections": ["#sources"], "focus": "#dataGuide"}
+ ],
+ "anchors": {
+  "overview": "overview",
+  "analysis": "remittances", "trend": "remittances", "channels": "remittances", "monthlyTable": "remittances", "quarterlyTable": "remittances",
+  "countries": "corridors",
+  "history": "forecasts", "explorer": "forecasts", "fxArchiveHeading": "forecasts",
+  "warnings": "reports", "archive": "reports",
+  "sources": "open-data", "wdiPanel": "open-data", "auditLink": "open-data",
+  "dataGuide": "methodology", "references": "methodology", "uncdf": "methodology", "dataChecks": "methodology"
+ }
+}

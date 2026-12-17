@@ -3,7 +3,7 @@
 Goal: multi-page modular portal (Overview, Remittances, Corridors, Exchange Rates, Forecasts, Reports, Open Data, Methodology). Phases 1–6; stop after each.
 
 ## Status
-- Phase 1 audit + baseline: **done** (this file, `bench/`). Phases 2–6: not started.
+- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done** (below). Phases 3–6: not started.
 
 ## Architecture (verified, HEAD 4351623)
 - Static site. `build.py` (168 lines) string-replaces `__TOKEN__`s in `template.html` (1608 lines, ~188 KB, 82 KB CSS) and writes ONE `site/index.html` (614 KB decoded, 179 KB gzip). Injected inline: `data.json` (197 KB), flows CSV (18 KB), world.svg (80 KB), regions svg (11 KB), explorer.js (76 KB), analysis.js (21 KB), overview.js, motion.js, lab.js, ticker.
@@ -38,13 +38,31 @@ Caveats: lab numbers, one location, shared sandbox CPU; not field/CrUX data. Com
 - `test.py` (Playwright, 741 lines): **fails here at L452** (PDF text must contain audit version) after a clean rebuild; against the committed `site/` it fails earlier (L128/L205, flaky). Cause not isolated; likely environmental — only system Chrome available (Playwright's bundled Chromium download is blocked) and pypdf 6.17. CI (which uses Playwright Chromium) is green on main (run 50037834344). Treat full `test.py` as **unverified locally**; verify in CI on the branch (Phase 5).
 - Committed `site/audit/manifest.json` version (2d815b69cd45) ≠ `site/data.json` audit version (12c2fcd6b122): committed `site/` is a build artifact that CI regenerates; not a Phase 1 fix.
 
-## Constraints for Phase 2 (decisions to confirm)
-1. Keep build.py string-injection pipeline; no framework. Emit one static HTML shell per route (`/`, `/remittances/`, …) so permanent URLs work without nginx rewrites and without JS; shared header/nav/ticker/lang in every shell.
-2. Router: History API, intercept same-origin links, keep `?lang` + filter params across routes; map legacy hashes (`#trend`, `#countries`, `#archive`, `#history`) to new routes.
-3. Split `data.json`/inline blobs: small core (months, ticker) inline; page datasets fetched lazily with shared cache + in-flight dedupe; prefetch on hover/idle.
-4. Break the monolith's global state into a shared module; `draw()` per page rather than whole `#app`.
-5. Reports must read the selected period from shared state (current dialog does; keep tests).
-6. Rollback: work on `portal-upgrade`; main untouched; deploy via Fly release rollback (`flyctl releases`/`deploy --image <previous>`).
+## Phase 2 — what exists now
+- `routes.json` = single source (8 routes, `sections` per route, legacy `anchors`). `build.py` injects it plus `router.js` (`__ROUTER__`), adds routes to `sitemap.xml`; `nginx.conf` serves the shell for the 6 shell routes (`/remittances/ /corridors/ /forecasts/ /reports/ /open-data/ /methodology/`); `/` and `/exchange-rates/` unchanged.
+- One document, persistent header/ticker/lang/nav. `router.js`: History API, link interception, back/forward with scroll restore, `aria-current`, focus + `role=status` announcement, per-route title/canonical, legacy `#hash` → owning route, `lang` + `period` (new `?period=YYYY-MM`) carried on every link and URL, per-route filter query remembered in sessionStorage and restored when returning via the nav. `<base>` is written in `<head>` (routed mode only) so relative asset/download URLs work on nested routes.
+- **Bridge, not final:** sections of the old page are shown/hidden per route (`#app>[hidden]`). Overview = hero/lead/context; Remittances = analysis, trend, channels; Corridors = countries; Forecasts = `#history` (explorer + FX archive block); Reports = `#warnings` (brief archive); Open data and Methodology both = `#sources` (Methodology opens `#dataGuide`).
+- `file:` URLs keep the legacy single-page mode (all sections, hash tabs) so `test.py` is unchanged.
+- Tests: `scripts/test_router.py` (new, in CI after `test.py`): nginx/routes drift, every `#app` child owned, no document reload across all routes, back/forward, deep links, legacy hashes, lang/period/filter persistence, legacy file mode, no console/HTTP errors — **passes**. `scripts/serve.py` = local server mirroring nginx (+gzip).
+
+### Phase 2 benchmark (same local gzip server, baseline commit 4351623 vs branch; median of 3; lab only)
+| | base desktop | new desktop | base mobile | new mobile |
+|---|---|---|---|---|
+| LCP | 272 ms | 232 ms | 1904 ms | 1920 ms (noise-level) |
+| CLS | 0.001 | 0.001 | 0.047 | 0.047 |
+| TBT-like | 128 | 93 | 442 | 424 |
+| HTML gzip | 160.6 KB | 163.7 KB (+3.1 KB) | same | same |
+| Nav click→painted | hash jump 180–410 ms | route 23–33 ms | 380–710 ms | route 32–59 ms |
+Raw JSON: `bench/results/phase2-local-*.json`. Absolute numbers differ from the live runs above (local server, no TLS/latency); compare only like with like. Initial load not slower; nav well under 300 ms (already-loaded code/data; nothing lazy yet).
+
+## Known limitations → Phase 3+
+1. `/exchange-rates/` is still the standalone page (full document load, own header). Its FX archive block also appears under Forecasts (bridge). Phase 3: migrate into the shell.
+2. Month selector exists only in the Overview hero; other routes inherit the chosen period but cannot change it. Phase 3: shared period/filter bar.
+3. All routes serve the same HTML; title/canonical are set by JS (crawlers without JS see the Overview head). Phase 3/4: per-route head at build time.
+4. Methodology/Open data duplicate `#sources`; real content split in Phase 3.
+5. `track()` scroll-spy is off in routed mode; reading progress bar and back-to-top remain.
+6. No lazy loading/caching/prefetch yet (Phase 4). Hidden sections are `display:none` (no layout/animation cost) but their DOM is still built.
+7. `test.py` still exercises legacy file mode only; adapt to routes in Phase 5. Locally it fails at the same L452 PDF assertion as the Phase 1 baseline (everything before it passes) — unverified beyond that here; CI will run it plus `test_router.py` on the branch.
 
 ## Next action
-Phase 2: shared layout + routing skeleton behind the existing page (no content migration yet). Needs go-ahead and answers to the open points below.
+Phase 3: migrate sections into real page modules (own markup/state per route, shared period bar, FX page into shell), keep `routes.json` as the contract.
