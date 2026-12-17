@@ -1,9 +1,10 @@
 {
-  "code_commit": "7028f7f4b876ea4dd6ace788c3f0257773ad1b48",
+  "code_commit": null,
   "files": {
     "cbu.json": "8e65cb05d72635f9f8eb1781f9deaf16aca49ed02d59d6378a5b8cf41ecacaf6",
     "data/archive_2018.json": "47d0d3a532a91770146e7df965ac5515b649f762400e682525aba5e7cf052f47",
     "data/coverage.json": "d631dcca99bc5527225e096c075415a409a986608a35801199d5cf8b64b5b346",
+    "data/early_warning.json": "df50f9da4690190fefa88117a6ebceca8d6c282e6907b76280bc52b2ceeb6d8d",
     "data/forecast.json": "897006837452e375a72d2a74af88798056a4df9b82941a9b4ea437bd8aab80cc",
     "data/fx_history/AED.csv": "46044acfe5d37912965901f145cf910f2aebe5b5f9e22ad493547fe2d7022a3a",
     "data/fx_history/CNY.csv": "a2b7e8c9b80041c56b08e8951baf0c08d994152cc10421721f1821e528d760ea",
@@ -33,5 +34,5 @@
     "research.json": "235ac1a01f8d4c2c744e5fc1225492a10a916b61034459416ca85f80c024a7fe"
   },
   "schema_version": 1,
-  "version": "fbd03c9a835393862db87cd6ec7542e62265cd02483438bb45e4e18d2916738d"
+  "version": "69aa6740175dbf76eb1470b2af8f7dd3cdd318026de0b9fdbd32cc5b17f843fc"
 }

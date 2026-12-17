@@ -2,6 +2,13 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Phase 7: early-warning indicators (implemented, awaiting CI/operational verification)
+- New `scripts/early_warning.py` -> `data/early_warning.json`, built by `build.py`; collapsible panel `#earlyWarning` (UZ/CY/RU/EN); `scripts/test_early_warning.py` in CI.
+- Six indicators: abrupt decline (YoY <= -5% watch / -10% alert), persistent decline (2/3 months of negative 3-month YoY), surprise vs one-month projection (z <= -1.28 / -2, scale from past errors only), RUB and USD 30-day moves (5th/1st percentile of the adverse tail since 2018-02), Russia corridor share change (Q1 vs Q1; 75th percentile of annual changes 2014-21).
+- Evidence: 14 of 81 months breach watch, all inside 2020, March 2022 and 2023; none elsewhere. Only two downturn episodes exist, so thresholds are checked against history, not statistically calibrated. FX percentiles are in-sample.
+- Not computed (no reliable series): external disruption, labour-market conditions, latest-period HHI. Current status: all normal.
+- Limits: corridor threshold mixes annual changes with a Q1 comparison; UI unit labels are English-only.
+
 ## 2026-12-17 (annual/country projections review) — Claude
 
 Backtest `scripts/annual_eval.py` (74 annual series, 333 rolling one-step forecasts, no look-ahead):
