@@ -1,0 +1,42 @@
+{
+ "url": "http://127.0.0.1:43555/?lang=EN",
+ "profile": "desktop",
+ "runs": 3,
+ "median": {
+  "ttfb": 11.9,
+  "fcp": 168,
+  "lcp": 168,
+  "cls": 0.001,
+  "tbt": 53,
+  "lt": 1,
+  "load": 165.2,
+  "warm_reload_load": 85.5,
+  "doc_transfer": 171202,
+  "doc_decoded": 644831,
+  "res_transfer": 100636,
+  "res_count": 4,
+  "requests": 5,
+  "dom": 407,
+  "scroll_h": 826,
+  "heap": 2403610
+ },
+ "all_lcp": [
+  164,
+  168,
+  172
+ ],
+ "all_cls": [
+  0.0007,
+  0.0007,
+  0.001
+ ],
+ "tab_nav_ms_median": {
+  "/?lang=EN": 21,
+  "/remittances/?lang=EN": 45,
+  "/corridors/?lang=EN": 44,
+  "/forecasts/?lang=EN": 53,
+  "/reports/?lang=EN": 34,
+  "/open-data/?lang=EN": 26,
+  "/methodology/?lang=EN": 29
+ }
+}

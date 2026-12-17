@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
       - run: python scripts/update_data.py check
       - run: python scripts/test_cbu_watch.py && python scripts/test_cbu_quarterly.py && python scripts/test_fx_history_sync.py && python scripts/test_coverage.py
       - run: python scripts/test_audit.py && python scripts/test_ticker.py
@@ -23,7 +23,8 @@ jobs:
       - run: BUILD_SHA=$(git rev-parse HEAD) python build.py
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-      - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py
+      - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py && python scripts/test_router.py && python scripts/test_fx_page.py && python scripts/test_lazy.py && python scripts/data_manifest.py && python scripts/test_regression_routed.py
+      - run: python scripts/data_manifest.py && python scripts/test_data_manifest.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -37,4 +38,7 @@ jobs:
         run: flyctl deploy --remote-only --ha=false --app remitwatch-uz
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - if: github.ref == 'refs/heads/main' && vars.FLY_ENABLED == 'true'
+        name: Post-deploy smoke test (fails the run if the live site is wrong; see PORTAL_UPGRADE_PROGRESS.md for rollback)
+        run: sleep 20 && python scripts/smoke.py https://remitwatch-uz.fly.dev
 

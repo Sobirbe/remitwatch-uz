@@ -1,0 +1,41 @@
+{
+ "url": "https://remitwatch-uz.fly.dev/",
+ "profile": "mobile",
+ "runs": 3,
+ "median": {
+  "ttfb": 223.6,
+  "fcp": 544,
+  "lcp": 2044,
+  "cls": 0.047,
+  "tbt": 378,
+  "lt": 1,
+  "load": 2242.9,
+  "warm_reload_load": 674.1,
+  "doc_transfer": 178498,
+  "doc_decoded": 614701,
+  "res_transfer": 100675,
+  "res_count": 5,
+  "requests": 6,
+  "dom": 2142,
+  "scroll_h": 8491,
+  "heap": 3485037
+ },
+ "all_lcp": [
+  2040,
+  2044,
+  2124
+ ],
+ "all_cls": [
+  0.0474,
+  0.0474,
+  0.0474
+ ],
+ "tab_nav_ms_median": {
+  "#overview": 4,
+  "#analysis": 527,
+  "#trend": 723,
+  "#countries": 307,
+  "#archive": 20,
+  "#history": 358
+ }
+}

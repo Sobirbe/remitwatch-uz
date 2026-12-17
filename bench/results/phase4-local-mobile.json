@@ -1,0 +1,42 @@
+{
+ "url": "http://127.0.0.1:8765/?lang=EN",
+ "profile": "mobile",
+ "runs": 3,
+ "median": {
+  "ttfb": 156.2,
+  "fcp": 320,
+  "lcp": 1436,
+  "cls": 0.047,
+  "tbt": 196,
+  "lt": 1,
+  "load": 1622.3,
+  "warm_reload_load": 1024.8,
+  "doc_transfer": 116350,
+  "doc_decoded": 486367,
+  "res_transfer": 158934,
+  "res_count": 8,
+  "requests": 9,
+  "dom": 411,
+  "scroll_h": 1538,
+  "heap": 2940584
+ },
+ "all_lcp": [
+  1540,
+  1436,
+  1404
+ ],
+ "all_cls": [
+  0.0474,
+  0.0474,
+  0.0474
+ ],
+ "tab_nav_ms_median": {
+  "/?lang=EN": 24,
+  "/remittances/?lang=EN": 176,
+  "/corridors/?lang=EN": 165,
+  "/forecasts/?lang=EN": 142,
+  "/reports/?lang=EN": 123,
+  "/open-data/?lang=EN": 30,
+  "/methodology/?lang=EN": 74
+ }
+}

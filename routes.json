@@ -1,0 +1,117 @@
+{
+ "_note": "Single source for the portal routes. 'sections' = #app children rendered on that route (checked by test_router); 'anchors' maps legacy #hash ids to the owning route.",
+ "routes": [
+  {
+   "id": "overview",
+   "path": "/",
+   "title": "Bosh sahifa|Бош саҳифа|Главная|Home",
+   "sections": [
+    "#overview",
+    ".hero",
+    "#inflowAlerts",
+    "#earlyWarning",
+    "#macroContext",
+    "#openData"
+   ]
+  },
+  {
+   "id": "remittances",
+   "path": "/remittances/",
+   "title": "Pul o‘tkazmalari|Пул ўтказмалари|Переводы|Remittances",
+   "sections": [
+    ".periodBar",
+    "#analysis",
+    "#trend",
+    "#channels"
+   ]
+  },
+  {
+   "id": "corridors",
+   "path": "/corridors/",
+   "title": "Yo‘nalishlar|Йўналишлар|Коридоры|Corridors",
+   "sections": [
+    ".periodBar",
+    "#countries"
+   ],
+   "needs": [
+    "world"
+   ]
+  },
+  {
+   "id": "exchange-rates",
+   "path": "/exchange-rates/",
+   "title": "Valyuta kurslari|Валюта курслари|Курсы валют|Exchange rates",
+   "sections": [
+    "#fxpage"
+   ],
+   "needs": [
+    "fx"
+   ]
+  },
+  {
+   "id": "forecasts",
+   "path": "/forecasts/",
+   "title": "Prognozlar|Прогнозлар|Прогнозы|Forecasts",
+   "sections": [
+    "#history"
+   ],
+   "needs": [
+    "explorer"
+   ]
+  },
+  {
+   "id": "reports",
+   "path": "/reports/",
+   "title": "Hisobotlar|Ҳисоботлар|Отчёты|Reports",
+   "sections": [
+    ".periodBar",
+    "#warnings"
+   ]
+  },
+  {
+   "id": "open-data",
+   "path": "/open-data/",
+   "title": "Ochiq ma’lumotlar|Очиқ маълумотлар|Открытые данные|Open data",
+   "sections": [
+    "#opendata"
+   ],
+   "needs": [
+    "opendata"
+   ]
+  },
+  {
+   "id": "methodology",
+   "path": "/methodology/",
+   "title": "Metodologiya|Методология|Методология|Methodology",
+   "sections": [
+    "#methodology"
+   ]
+  }
+ ],
+ "anchors": {
+  "overview": "overview",
+  "inflowAlerts": "overview",
+  "analysis": "remittances",
+  "trend": "remittances",
+  "channels": "remittances",
+  "monthlyTable": "remittances",
+  "quarterlyTable": "remittances",
+  "countries": "corridors",
+  "history": "forecasts",
+  "explorer": "forecasts",
+  "fxArchiveHeading": "exchange-rates",
+  "warnings": "reports",
+  "archive": "reports",
+  "sources": "methodology",
+  "wdiPanel": "methodology",
+  "dataGuide": "methodology",
+  "references": "methodology",
+  "uncdf": "methodology",
+  "dataChecks": "methodology",
+  "auditLink": "open-data",
+  "datasets": "open-data",
+  "earlyWarning": "overview",
+  "macroContext": "overview",
+  "openData": "overview"
+ }
+}

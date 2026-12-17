@@ -117,8 +117,6 @@ with sync_playwright() as p:
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#auditLink').get_attribute('href').startswith('audit/index.html?lang=')
-  gap=tab.evaluate("""()=>document.querySelector('#history .fx-archive h2').getBoundingClientRect().top-document.querySelector('#viewTable').getBoundingClientRect().bottom""")
-  assert 0<=gap<=28, gap
   if width==1280:
    audit_tab=b.new_page(viewport={'width':width,'height':850})
    audit_errors=[]
@@ -292,13 +290,6 @@ with sync_playwright() as p:
    assert tab.locator('#evidence,#channels .story').count()==0
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('#wdiPanel').count()==0
-   fx_cards=tab.locator('#history .fx-currency-strip a')
-   assert fx_cards.count()==11
-   fx_codes=['USD','EUR','RUB','GBP','JPY','KRW','KZT','CNY','TRY','AED','SAR']
-   assert fx_cards.locator('.fx-code').all_text_contents()==fx_codes
-   assert fx_cards.locator('.fx-symbol').all_text_contents()==['$','€','₽','£','¥','₩','₸','CN¥','₺','د.إ','ر.س']
-   assert [fx_cards.nth(j).get_attribute('href') for j in range(11)]==[f'exchange-rates/index.html?lang={lang}&cur={code}' for code in fx_codes]
-   assert fx_cards.evaluate_all('(els)=>new Set(els.map(el=>el.offsetTop)).size')==1
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('#trendTables > details').count()==2
    assert tab.locator('#trend > p').count()==0
@@ -622,7 +613,8 @@ with sync_playwright() as p:
   assert fresh.locator('#rangeTo option:checked').inner_text()=='2026'
   assert fresh.locator('#compareTools [data-remove]').evaluate_all('els=>els.map(el=>el.dataset.remove)')==['KZ','KR']
   for selector in ('#saveRows','#saveJson'):
-   assert fresh.get_attribute(selector,'href')==tab.get_attribute(selector,'href')
+   same_export=lambda page:re.sub(r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d[:\d.]*Z?','T',__import__('urllib.parse',fromlist=['unquote']).unquote(page.get_attribute(selector,'href')))   # exports carry a generation time (differs between page loads)
+   assert same_export(fresh)==same_export(tab)
   assert fresh.evaluate('document.documentElement.scrollWidth')<=width
 
   # Check the manual-copy fallback with a single-country view and a sparse range.
@@ -687,57 +679,5 @@ with sync_playwright() as p:
   choose_series(proj_tab,'half_out')
   assert proj_tab.locator('#projToggle').is_hidden() and proj_tab.locator('#forecastStatus').is_visible()
   proj_tab.close()
-  fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
-  fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')
-  assert fx_tab.locator('h1').inner_text()=='Historical exchange rates'
-  assert fx_tab.locator('.cur .fx-symbol').all_text_contents()==['$','€','₽','£','¥','₩','₸','CN¥','₺','د.إ','ر.س']
-  assert fx_tab.locator('.cur .fx-tile').evaluate_all('(els)=>new Set(els.map(el=>el.offsetTop)).size')==1
-  assert fx_tab.locator('#subtitle').inner_text()=='US dollar · USD/UZS' and fx_tab.locator('#rubFiles').is_visible()
-  assert fx_tab.input_value('#fromDate')=='1994-07'
-  assert fx_tab.input_value('#interval')=='monthly'
-  assert fx_tab.locator('#published').get_attribute('datetime')>= '2026-12-15'
-  assert fx_tab.locator('#plot path').count()==1
-  assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
-  fx_tab.locator('#fromDate').fill('1994-08')
-  fx_tab.locator('#toDate').fill('1994-09')
-  with fx_tab.expect_download() as download:
-   fx_tab.locator('#download').click()
-  rows=Path(download.value.path()).read_text().splitlines()
-  assert rows[0]=='period,effective_date,uzs_per_usd_month_end,uzs_per_usd_average'
-  assert [row.split(',')[0] for row in rows[1:]]==['1994-08','1994-09']
-  fx_tab.select_option('#interval','daily')
-  assert fx_tab.locator('#fromDate').get_attribute('type')=='date'
-  assert fx_tab.locator('#probe').get_attribute('max')=='24'
-  fx_tab.locator('#tabRUB').click()
-  assert 'cur=RUB' in fx_tab.url and fx_tab.locator('#subtitle').inner_text()=='Russian ruble · RUB/UZS'
-  assert fx_tab.locator('#rubFiles').is_visible() and fx_tab.locator('#plot path').count()==1
-  fx_tab.select_option('#interval','monthly')
-  assert fx_tab.input_value('#fromDate')=='1994-07'
-  fx_tab.locator('#fromDate').fill('1997-12')
-  fx_tab.locator('#toDate').fill('1998-01')
-  with fx_tab.expect_download() as download:
-   fx_tab.locator('#download').click()
-  rows=Path(download.value.path()).read_text().splitlines()
-  assert rows[0]=='period,effective_date,uzs_per_rub_month_end,uzs_per_rub_average' and download.value.suggested_filename.startswith('remitwatch-rub-uzs-monthly')
-  dec,jan=[float(r.split(',')[2]) for r in rows[1:]]
-  assert 10<dec<20 and abs(jan/dec-1)<0.05  # the 1998 redenomination leaves no jump
-  assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
-  fx_tab.select_option('#language','UZ')
-  assert fx_tab.locator('h1').inner_text()=='Tarixiy valyuta kurslari'
-  assert fx_tab.locator('#subtitle').inner_text()=='Rossiya rubli · RUB/UZS'
-  assert fx_tab.get_attribute('#home','href')=='../index.html?lang=UZ'
-  for code in ['EUR','GBP','JPY','KRW','KZT','CNY','TRY','AED','SAR']:
-   fx_tab.locator('#tab'+code).click()
-   assert 'cur='+code in fx_tab.url
-   assert code+'/UZS' in fx_tab.locator('#subtitle').inner_text()
-   assert fx_tab.locator('#plot path').count()==1
-   assert fx_tab.get_attribute('#rubDaily','href')==code.lower()+'_uzs_daily.csv'
-   fx_tab.select_option('#interval','average')
-   assert fx_tab.locator('#plot path').count()==1
-   fx_tab.select_option('#interval','daily')
-   assert fx_tab.locator('#plot path').count()==1
-   fx_tab.select_option('#interval','monthly')
-   assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
-  fx_tab.close()
  b.close()
 

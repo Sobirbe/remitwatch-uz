@@ -13,5 +13,6 @@ Updated 2026-12-17.
 | 6 Macro indicators | Implemented (claude/phase6-macro); awaiting CI. Six ratios + rolling 12m; five indicators omitted with reasons |
 | 8 Open data | Merged; licence set (CC BY 4.0, terms in LICENSING.md); dataset-level rights metadata added (claude/dataset-licensing); Zenodo/DOI pending the maintainer |
 | 9 Institutional readiness | Documentation written (claude/phase9-institutional); awaiting maintainer review |
+| Portal upgrade (`portal-upgrade`) | Phases 1-5 done and CI-green; Phase 6 prepared (main merged in, smoke test, rollback) — awaiting approval to merge/deploy; details in PORTAL_UPGRADE_PROGRESS.md |
 
 Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.
