@@ -1,0 +1,127 @@
+[
+  {
+    "id": "A",
+    "reviewed_document_sha256": "8908022bcc0bdbb4a67c0d56d869364752226e1c0107d299a2c1253acab294ad",
+    "url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43"
+  },
+  {
+    "id": "B",
+    "reviewed_document_sha256": "f5608d44177123400cb856756eeea619c70971b4577730ca476a233bcb8259f9",
+    "url": "https://cbu.uz/upload/medialibrary/1f3/ahwdrav2657f0nu1uesi65xoppe9t0du/MPR_Q2_v13_o_zb.pdf#page=40"
+  },
+  {
+    "id": "C",
+    "reviewed_document_sha256": "9dfeafd4a20abcd22f9287018e31c0b33279ca356f405472a56ca6a16a0e619b",
+    "url": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf"
+  },
+  {
+    "id": "D",
+    "reviewed_document_sha256": "4ad4167a959455b9d99183cebafd0295a200543a1de361656e3bdab36f6fc79f",
+    "url": "https://cbu.uz/upload/iblock/fa2/bosg9g712b0257ovp9z2t937n063neyh/ZHismoniy-sharkh-2024.pdf"
+  },
+  {
+    "id": "E",
+    "reviewed_document_sha256": "1dd82600d9172e135b1399ec2c084e1af4f572c1d1553ab15461392f91121c09",
+    "url": "https://cbu.uz/upload/iblock/bf5/Prezentatsiya.pdf#page=12"
+  },
+  {
+    "id": "F",
+    "reviewed_document_sha256": "176ac82b189bc2cb1731a1ca3d3de41be6d346be8b4697177f3c03c5c0da57dd",
+    "url": "https://cbu.uz/upload/iblock/7a3/3rypry501481ny6j72uwbjk1bn29ztaw/Matbuot-anzhumani-_-26-yanvar.pdf#page=6"
+  },
+  {
+    "id": "G",
+    "reviewed_document_sha256": "7eb8f1a4b7e7ee3a93c65037483e17a5db718a8a53d0f69f9e22b37b79aab7cd",
+    "url": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8"
+  },
+  {
+    "id": "H",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/en/press_center/releases/4359624/"
+  },
+  {
+    "id": "J",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/iblock/367/m44ddiv5ibi0qck9n5kadrpxofebimzi/2.-Sharh-migratsiya-ENG.pdf#page=4"
+  },
+  {
+    "id": "K",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3"
+  },
+  {
+    "id": "L",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/iblock/789/2p21t0slnrb1selfp0hrs1hmvv72n272/Mehnat-bozori-sharhi-2026_yil-I-chorak.pdf#page=9"
+  },
+  {
+    "id": "M",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf#page=3"
+  },
+  {
+    "id": "N",
+    "reviewed_document_sha256": null,
+    "url": "https://www.uzdaily.uz/en/uzbekistan-receives-remittances-for-us511-billion-in-2018/"
+  },
+  {
+    "id": "O",
+    "reviewed_document_sha256": null,
+    "url": "https://www.cbr.ru/Collection/Collection/File/19670/Cross-border_08_e.pdf"
+  },
+  {
+    "id": "P",
+    "reviewed_document_sha256": null,
+    "url": "https://cbr.ru/collection/collection/file/19669/cross-border_09_e.pdf"
+  },
+  {
+    "id": "Q",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/ed6/1535r5kvq4spx2n1giih7jvdia0t9o0g/Annual-Report-2023.pdf#page=101"
+  },
+  {
+    "id": "R",
+    "reviewed_document_sha256": null,
+    "url": "https://www.uzdaily.uz/en/the-volume-of-foreign-remittances-reaches-us120-billion-in-2020/"
+  },
+  {
+    "id": "S",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/f27/1pe2gj41x2s1qafmi548hnvzg4aoh87x/Annual-Report-2025_.pdf#page=109"
+  },
+  {
+    "id": "T",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/89e/BALANCE-OF-PAYMENTS_-INTERNATIONAL-INVESTMENT-POSITION.pdf#page=67"
+  },
+  {
+    "id": "U",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/a7a/en_BOP_-IIP_-EXD_4Q2020.pdf#page=64"
+  },
+  {
+    "id": "V",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/b9b/en_BOP_-IIP_-EXD_4Q2021.pdf#page=67"
+  },
+  {
+    "id": "W",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/11c/xjd5zu61fxdayye0u60sxbbyzlvcjbf7/en_BOP_-IIP_2Q2022.pdf#page=42"
+  },
+  {
+    "id": "X",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/961/c7zfjexu3h0f302za00orzs0sjt3lghg/Yillik-hisobot-2023.pdf#page=108"
+  },
+  {
+    "id": "Y",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/iblock/1c9/hehttjcmjisx3uhm9ni8td3h0327nurx/Labor-Market-2026_2.pdf#page=9"
+  },
+  {
+    "id": "Z",
+    "reviewed_document_sha256": null,
+    "url": "https://cbu.uz/upload/medialibrary/f09/97s10c90awxkge6q19qc1r5b6ok10lxi/Markaziy-bank-yillik-hisoboti-2024.pdf#page=110"
+  }
+]

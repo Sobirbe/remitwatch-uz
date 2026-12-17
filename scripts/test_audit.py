@@ -94,4 +94,21 @@ class AuditTest(unittest.TestCase):
         write(self.root/'data/remittances_series.json',series)
         self.assertNotEqual(manifest(self.root)['version'],v)
 
+    def test_inventory_classifies_gaps_without_inventing_failures(self):
+        import inventory
+        from datetime import date
+        inv=inventory.build(self.root,today=date(2026,12,17))
+        by={i['indicator']:i for i in inv['items']}
+        self.assertEqual(by['CBU monthly inflows']['missing_observations'],0)
+        self.assertEqual(by['CBU monthly inflows']['gap_class'],'undetermined_offline')
+        self.assertNotIn('retrieval_failure',{i['gap_class'] for i in inv['items']})
+        real={i['indicator']:i for i in inventory.build(ROOT,today=date(2026,12,17))['items']}
+        self.assertEqual(real['FX archive: USD']['missing_observations'],0)
+        self.assertIsNone(real['FX archive: USD']['gap_class'])
+        self.assertTrue(all(i['gap_class'] in inv['classes'] for i in inv['items'] if i['gap_class']))
+        out=self.root/'out';out.mkdir()
+        inventory.write(out,self.root,date(2026,12,17))
+        self.assertEqual(len(list(csv.DictReader((out/'inventory.csv').open()))),len(inv['items']))
+
+
 if __name__=='__main__':unittest.main()
