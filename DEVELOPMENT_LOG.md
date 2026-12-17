@@ -2,6 +2,12 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 (monitor) — releases job hardening (Claude)
+
+Reproduced `python monitor.py` with network open: all 25 document/API sources `retrieved`, no revisions; only CBUSS unavailable (already exempt). The CI failures of 2026-12-16 were therefore not a persistent fault. Likely causes: timeouts on slow CBU/World Bank hosts (WB timed out on first request during verification) or a source-document revision, both of which previously exited 1. Exact CI cause remains unconfirmed (logs need authentication).
+- `monitor.py`: 4 attempts with exponential backoff (2/4/8 s); `review PDF revision` now emits a warning and is staged in `review/` instead of failing the job; retrieval errors still fail it.
+- Verification pending: the next scheduled `RemitWatch data refresh` run must show `releases` green.
+
 ## 2026-12-17 (WB check) — World Bank series verified (Claude)
 
 Queried WDI live (BX/BM.TRF.PWKR.CD.DT, Uzbekistan). Received (source updated 2026-11-11) and paid (source updated 2026-12-16) both match `received.json`/`paid.json` exactly: 0 differing years. Non-null 2005-2025 (21 years each).
