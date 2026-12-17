@@ -141,7 +141,13 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 .analysis-reports{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin:16px 0}
 .analysis-reports>.extra{margin:0;min-width:0;max-height:none;overflow:visible}
 .analysis-reports>.extra>summary{position:static;margin:0;padding:8px 0;background:none}
-#archiveMonths{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));margin-top:6px}
+#archive .sectionhead{justify-content:flex-start;gap:8px 12px;margin-bottom:10px}
+#archiveMonths{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px}
+#archiveMonths .issue{padding:12px 8px;gap:5px}
+#archiveMonths .issue small{font-size:14px;white-space:nowrap}
+@media(min-width:1360px){#archiveMonths{grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}}
+@media(max-width:760px){#archiveMonths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){#archiveMonths{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.analysis-reports{grid-template-columns:1fr;gap:8px}}
 #trend .group .bar{width:72%;max-width:54px;background:#2F5DA8}
 #trend .group .bar[aria-pressed=true]{outline-color:var(--lapis)}
@@ -927,8 +933,8 @@ function panels(date,unit){
  <div class=signals>${alerts.map(([value,period,label])=>'<div class=signal><span class="tag '+(value< -10?'high':'warn')+'">'+declineStatus(value)+'</span><strong>'+label+'</strong><b>'+percent(value)+'</b><p>'+period+' · '+comparison+'</p></div>').join('')}</div>
  </section>` : ''}
  <div class=analysis-reports>
- <details class="interactive extra" id=archive><summary>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
- <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></details>
+ <details class="interactive extra" id=archive><summary>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select><small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small></div>
+ <div id=archiveMonths></div></details>
  </div></div>
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
@@ -1242,7 +1248,8 @@ function wire(date,unit){
  geo()
  function issues(){
   const start=(archiveYear-2019)*12
-  archiveMonths.innerHTML=m.slice(start,start+12).map((n,j)=>{let k=start+j;return '<button class=issue data-report="'+k+'"><small>'+date(k)+'</small><b>'+fmt(n)+'</b><span class="'+(growth(k)<0?'minus':'')+'">'+percent(growth(k))+' ↗</span></button>'}).join('')
+  const shortMonths=t('Yan Fev Mar Apr May Iyn Iyl Avg Sen Okt Noy Dek|Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек|Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек|Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec').split(' ')
+  archiveMonths.innerHTML=m.slice(start,start+12).map((n,j)=>{let k=start+j;return '<button class=issue data-report="'+k+'" title="'+date(k)+'"><small>'+shortMonths[k%12]+'</small><b>'+fmt(n)+'</b><span class="'+(growth(k)<0?'minus':'')+'">'+percent(growth(k))+' ↗</span></button>'}).join('')
   if(motion.seen.has(archiveMonths))motion.ink(archiveMonths)
   archiveMonths.querySelectorAll('button').forEach(btn=>btn.onclick=()=>brief(+btn.dataset.report))
  }
