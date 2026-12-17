@@ -148,7 +148,7 @@ if data['forecast']['last_actual']!=f"{int(data['start'][:4])+(int(data['start']
  print('forecast: cached projection is older than the latest month; hidden')
  data['forecast']=None
 from scripts.country_forecast import generate as country_projections
-data['country_forecasts']=country_projections(research,m,data['coverage'])
+data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot

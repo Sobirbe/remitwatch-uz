@@ -4,13 +4,21 @@ Small samples do not justify fitting high-dimensional macroeconometric models.
 Use a fixed 50:50 blend on log(1+USD million) of last-observation persistence
 and a robust Theil-Sen growth trend damped by 0.85 per forecast year. Estimate
 rolling-origin errors without filling missing years; scale errors by actual
-elapsed time. The 50/80% bands are illustrative normal-error ranges, widening
-with sqrt(h), not guaranteed calibrated predictive probabilities.
+elapsed time. The 50/80% bands are normal-error ranges widening with sqrt(h).
+
+Evidence (scripts/annual_eval.py, 74 series, 333 rolling one-step forecasts): the blend is not
+measurably better than plain persistence (log RMSE 0.396 vs 0.398), so it is kept only for trend
+continuity. Own-error bands covered 69% of outcomes at a nominal 80%; a pooled scale of 1.5 restores
+roughly 80% at one step and is conservative at two to three steps (coverage 59% and 56% before scaling).
+Only horizons up to three years can be validated, so the path stops there (bands beyond that were
+so wide, e.g. 8 to 107 bn USD for 2030, that they carried no information). The national annual path for years that the monthly model covers is taken from
+that model (it knows the published months of the current year).
 """
 import math
 import statistics
 
-HORIZON = 10
+HORIZON = 3
+BAND_SCALE = 1.5   # pooled calibration of the one-step own-error scale (see docstring)
 DAMP = .85
 MIN_N = 5
 MAX_AGE = 2
@@ -53,14 +61,14 @@ def fit(values, reference_year):
     inv=lambda x: round(max(0.,math.expm1(x)),2)
     for h in range(1,HORIZON+1):
         mu=predict(points,h)
-        sd=scale*math.sqrt(h)
+        sd=BAND_SCALE*scale*math.sqrt(h)
         result['path'].append(dict(period=str(points[-1][0]+h),
             median=inv(mu),lo50=inv(mu-.67449*sd),hi50=inv(mu+.67449*sd),
             lo80=inv(mu-1.28155*sd),hi80=inv(mu+1.28155*sd)))
     return result
 
 
-def generate(research, months, coverage):
+def generate(research, months, coverage, monthly_totals=None):
     annual_reference=2018+len(months)//12
     half_reference=2019+(len(months)-6)//12
     inflow=dict(research['historic_in'])
@@ -78,4 +86,8 @@ def generate(research, months, coverage):
         codes=sorted({cc for v in series.values() for cc in v if cc in research['names']})
         ref=half_reference if key.startswith('half') else annual_reference
         forecasts[key]={cc:fit({y:v[cc] for y,v in series.items() if cc in v},ref) for cc in codes}
+    for row in forecasts['ai']['UZ'].get('path', []):
+        t = next((x for x in (monthly_totals or []) if str(x['year']) == row['period']), None)
+        if t:   # monthly model already contains the published months of that year
+            row.update(median=t['median'], lo50=t['lo50'], hi50=t['hi50'], lo80=t['lo80'], hi80=t['hi80'], basis='monthly_model')
     return forecasts

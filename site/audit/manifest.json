@@ -1,10 +1,10 @@
 {
-  "code_commit": "7c9ff3e15cb9fb9db9977c5366cbda31738eea03",
+  "code_commit": "7028f7f4b876ea4dd6ace788c3f0257773ad1b48",
   "files": {
     "cbu.json": "8e65cb05d72635f9f8eb1781f9deaf16aca49ed02d59d6378a5b8cf41ecacaf6",
     "data/archive_2018.json": "47d0d3a532a91770146e7df965ac5515b649f762400e682525aba5e7cf052f47",
     "data/coverage.json": "d631dcca99bc5527225e096c075415a409a986608a35801199d5cf8b64b5b346",
-    "data/forecast.json": "40922dd4ffc902268e476d64c546f8714597f87b85a26d3fd4ace47fd25c1866",
+    "data/forecast.json": "897006837452e375a72d2a74af88798056a4df9b82941a9b4ea437bd8aab80cc",
     "data/fx_history/AED.csv": "46044acfe5d37912965901f145cf910f2aebe5b5f9e22ad493547fe2d7022a3a",
     "data/fx_history/CNY.csv": "a2b7e8c9b80041c56b08e8951baf0c08d994152cc10421721f1821e528d760ea",
     "data/fx_history/EUR.csv": "2ee71a537b0ee55617bac55736c369e532527c26293b3f608e25e018429af4f8",
@@ -33,5 +33,5 @@
     "research.json": "235ac1a01f8d4c2c744e5fc1225492a10a916b61034459416ca85f80c024a7fe"
   },
   "schema_version": 1,
-  "version": "21d76cb17babf8a72a3a95ee8eb49f9bdcb47d667e2b42a4bb6fb5c2e9589185"
+  "version": "fbd03c9a835393862db87cd6ec7542e62265cd02483438bb45e4e18d2916738d"
 }

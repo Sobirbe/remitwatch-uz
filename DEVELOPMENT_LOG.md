@@ -2,6 +2,16 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 (annual/country projections review) — Claude
+
+Backtest `scripts/annual_eval.py` (74 annual series, 333 rolling one-step forecasts, no look-ahead):
+- Blend of persistence + damped Theil-Sen trend is not measurably better than persistence (log RMSE 0.396 vs 0.398; trend-only 0.404). Kept for trend continuity, disclosed in UI and docstring.
+- Own-error 80% bands covered only 69% (n=112); at 2 and 3 steps 59% and 56%. Pooled `BAND_SCALE=1.5` added (one-step scale factor 1.44; unstable across halves 1.6 / 1.05, so treat as approximate).
+- National 2026 annual band had a lower bound (13.4 bn) below inflows already received Jan-Sep (15.2 bn) and ignored the monthly model. Now years covered by the monthly model take its totals (2026: 20.6 bn, 80% 20.0-21.4; 2027: 21.8, 18.4-25.8), marked `basis: monthly_model`; `totals` gained lo50/hi50.
+- Horizon cut 10 -> 3 years (only 1-3 steps testable; 2030 bands were 6-107 bn). Horizon picker now 2/3 years (default 3).
+- National series 2014-2025 checked: 2019-2021 values agree between historic_in and monthly sums, so no definition break. Pre-2019 vs later comparability otherwise unverified.
+- Not done: country half-year projections not separately backtested; no early-warning indicators.
+
 ## 2026-12-17 (forecast redesign) — monthly projection simplified to two models (Claude)
 
 Causal rolling-origin evaluation (`scripts/forecast_eval.py`, 24 origins from 2024-09, expanding window, nothing fitted on future errors) found:
