@@ -72,6 +72,43 @@ def choose_series(tab,key):
  tab.locator(f'[data-exp-scope="{scope}"]').click()
  tab.locator(f'[data-exp-dir="{direction}"]').click()
  tab.select_option('#seriesPick',key)
+def verify_waterfall(page,period):
+ r=_D['research']; months=_D['months']
+ y,m=map(int,period.split('-')); selected=(y-2019)*12+m-1
+ candidates=[((int(y)-2019)*12+(11 if key=='annual' else 5),key,y) for key in ('annual','half') for y in r[key] if (int(y)-2019)*12+(11 if key=='annual' else 5)<=selected]
+ _,key,yr=max(candidates); prior=str(int(yr)-1)
+ def national(y):
+  if key=='annual' and y in r['historic_in']: return r['historic_in'][y]
+  if key=='half' and y in r.get('h1Totals',{}).get('in',{}):return r['h1Totals']['in'][y]
+  n=12 if key=='annual' else 6; start=(int(y)-2019)*12
+  return sum(months[start:start+n]) if start>=0 and start+n<=selected+1 else None
+ old=r[key].get(prior,{}); now=r[key][yr]
+ matched=set(old)&set(now)&set(r['names'])
+ matched-={'EU','Europe','Other'}
+ total_old,total_now=national(prior),national(yr)
+ chart=page.locator('#reportbox .contribution-waterfall')
+ if not matched or total_old is None or total_now is None or total_old<=0 or total_old-sum(old[c] for c in matched)<-.1 or total_now-sum(now[c] for c in matched)<-.1:
+  assert chart.count()==0
+  return
+ assert chart.count()==1
+ assert chart.get_attribute('data-period-key')==key and chart.get_attribute('data-period-year')==yr
+ a=chart.evaluate('''e=>({prior:+e.dataset.prior,current:+e.dataset.current,total:+e.dataset.total,rows:[...e.querySelectorAll('.waterfall-row')].map(r=>({kind:r.dataset.kind,country:r.dataset.country,start:+r.dataset.start,end:+r.dataset.end,delta:+r.dataset.delta}))})''')
+ same=lambda x,y: abs(x-y)<1e-6
+ assert same(a['prior'],total_old) and same(a['current'],total_now) and same(a['total'],total_now-total_old),a
+ running=0; shown=set()
+ for row in a['rows'][:-1]:
+  assert same(row['start'],running) and same(row['end'],running+row['delta']),row
+  if row['kind']=='country':
+   c=row['country']; assert c in matched and c not in shown and same(row['delta'],now[c]-old[c]);shown.add(c)
+  elif row['kind']=='matched':
+   assert same(row['delta'],sum(now[c]-old[c] for c in matched-shown))
+  elif row['kind']=='residual':
+   assert same(row['delta'],total_now-total_old-sum(now[c]-old[c] for c in matched))
+  else: assert False,row
+  running=row['end']
+ assert a['rows'][-2]['kind']=='residual' and a['rows'][-1]['kind']=='total'
+ assert same(running,a['total']) and same(a['rows'][-1]['start'],0) and same(a['rows'][-1]['end'],a['total']),a
+ assert chart.locator('.waterfall-row').count()<=8
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('os').getenv('CHROME',None),args=['--no-sandbox'])
  for width in (360,1280):
@@ -374,6 +411,7 @@ with sync_playwright() as p:
      assert report_tab.locator('#reportbox .report-chart').count()>0
      assert report_tab.locator('#reportbox .report-headline').inner_text()
      assert report_tab.locator('#reportbox .report-method').count()==count
+     if report_format=='analytical':verify_waterfall(report_tab,period)
      if report_format!='forecast':
       first_sheet=report_tab.locator('#reportbox .brief-sheet').first
       assert first_sheet.locator('.report-callout,.report-takeaway').count()==0
@@ -398,6 +436,9 @@ with sync_playwright() as p:
     # Custom report deep links preserve selected range, scope and metric.
     if lang=='EN':
      base=Path('site/index.html').resolve().as_uri()
+     for historical in ('2019-01','2023-12','2024-06'):
+      report_tab.goto(base+'?lang=EN&report='+historical+'&format=analytical#archive')
+      verify_waterfall(report_tab,historical)
      report_tab.goto(base+'?lang=EN&series=monthly&from=2020-04&to=2020-04&report=custom#history')
      assert report_tab.locator('#reportFormat').input_value()=='executive'
      assert report_tab.locator('.selection-report .report-headline').is_visible()
@@ -582,7 +623,14 @@ with sync_playwright() as p:
   proj_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
   proj_tab.goto(Path('site/index.html').resolve().as_uri()+'?lang=EN#history')
   assert proj_tab.locator('#curve .projection').count()==1 and proj_tab.locator('#projInfo').is_visible()
-  assert 'For projection purposes only' in proj_tab.locator('#projInfo').inner_text()
+  assert proj_tab.locator('#projInfo > summary').inner_text()=='Forecast details (not an official forecast)'
+  assert proj_tab.locator('#projInfo').get_attribute('open') is None
+  assert proj_tab.locator('#projInfo .proj-body').is_hidden()
+  proj_tab.locator('#projInfo > summary').click()
+  assert proj_tab.locator('#projInfo .proj-body').is_visible() and 'For projection purposes only' in proj_tab.locator('#projInfo').inner_text()
+  proj_tab.locator('#projInfo > summary').click()
+  assert proj_tab.locator('#projInfo .proj-body').is_hidden()
+
   with proj_tab.expect_download() as download:
    proj_tab.locator('#saveRows').click()
   rows=Path(download.value.path()).read_text().splitlines()
@@ -596,6 +644,10 @@ with sync_playwright() as p:
   proj_tab.locator('#showProj').check()
   assert proj_tab.locator('#curve .projection').count()==1
   assert proj_tab.locator('#horizonPick').input_value()=='5'
+  assert proj_tab.locator('#projInfo > summary').is_visible() and proj_tab.locator('#projInfo .proj-body').is_hidden()
+  proj_tab.locator('#projInfo > summary').click()
+  assert proj_tab.locator('#projInfo .forecast-summary').is_visible()
+  proj_tab.locator('#projInfo > summary').click()
   from urllib.parse import unquote
   export=lambda: json.loads(unquote(proj_tab.get_attribute('#saveJson','href').split(',',1)[1]))
   assert len([r for r in export() if r.get('status')=='model_projection'])==5

@@ -153,7 +153,7 @@ function explorer(date,unit){
  select('rangeFrom',t('Boshlanishi|Бошланиши|С|From'))+select('rangeTo',t('Tugashi|Тугаши|По|Through'))+'</div>'+
  '<div class=explorer-chart-tools><label class=metric-choice>'+t('Ko‘rsatish|Кўрсатиш|Показать|Display')+'<select id=graphMode aria-label="'+growthLabel+'"></select></label><button id=clearRange>'+t('Barcha davrlar|Барча даврлар|Все периоды|All periods')+'</button><button id=compareBtn type=button></button></div><div id=compareTools></div>'+
  '<div id=projectionTools class=projection-tools hidden><label id=projToggle class=projToggle hidden><input type=checkbox id=showProj> '+t('Model prognozini ko‘rsatish|Модель прогнозини кўрсатиш|Показать модельный прогноз|Show projection')+'</label><label id=horizonLabel hidden>'+t('Prognoz davri|Прогноз даври|Горизонт прогноза|Forecast horizon')+'<select id=horizonPick><option value=5>'+t('5 yil|5 йил|5 лет|5 years')+'</option><option value=10>'+t('10 yil|10 йил|10 лет|10 years')+'</option></select></label></div>'+
- '<p id=forecastStatus class=fine hidden></p><p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div><div id=projInfo hidden></div>'+
+ '<p id=forecastStatus class=fine hidden></p><p id=seriesNote class=fine></p><output id=probe></output><div id=curve></div><details id=projInfo hidden></details>'+
  '<div class=row><small id=matches></small><div class=explorerActions><button id=copyView type=button aria-describedby=viewStatus>'+t('Ko‘rinish havolasini nusxalash|Кўриниш ҳаволасини нусхалаш|Скопировать ссылку на выборку|Copy view link')+'</button><button id=selectionReportBtn type=button>'+t('Hisobot|Ҳисобот|Отчёт|Download report')+'</button><a id=saveRows>↓ CSV</a><a id=saveJson>↓ JSON</a></div></div>'+
  '<small id=viewStatus role=status></small><input id=viewUrl readonly hidden aria-label="'+t('Ko‘rinish havolasi|Кўриниш ҳаволаси|Ссылка на выборку|View link')+'">'+
  '<details id=viewSources><summary>'+t('Tanlangan ma’lumotlar manbalari|Танланган маълумотлар манбалари|Источники выбранных данных|Sources for this view')+'</summary><ul></ul></details>'+
@@ -436,8 +436,10 @@ function explorer(date,unit){
   }
   graph.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(clamp(+graph.getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?-1:1)))}}
   get('viewTable').querySelectorAll('tbody button').forEach((b,j)=>b.onfocus=b.onclick=b.onmouseenter=()=>{const id=b.closest('tr').dataset.id,k=data.findIndex(r=>r.id===id);show(k>=0?k:data.length+proj.findIndex(p=>p.id===id))})
-  get('projInfo').hidden=!proj.length
-  get('projInfo').innerHTML=proj.length?(annualProj?annualNote(F,proj):projNote(F)):''
+  const info=get('projInfo')
+  info.hidden=!proj.length
+  if(!proj.length)info.open=false
+  info.innerHTML=proj.length?'<summary>'+t('Prognoz tafsilotlari (rasmiy prognoz emas)|Прогноз тафсилотлари (расмий прогноз эмас)|Подробности прогноза (неофициальный прогноз)|Forecast details (not an official forecast)')+'</summary><div class=proj-body>'+(annualProj?annualNote(F,proj):projNote(F))+'</div>':''
   show(sortOnly?+graph.getAttribute('aria-valuenow'):data.length-1)
  }
  get('showProj').onchange=e=>{s.projection=e.target.checked;render()}

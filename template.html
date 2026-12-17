@@ -346,7 +346,7 @@ body:has(#macroBar[data-still]) .region-dot{animation:none}
 .projToggle{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:#1B4773;margin-right:auto;cursor:pointer}.projToggle[hidden]{display:none}.projToggle input{width:18px;height:18px;accent-color:#2663A1}
 #projInfo{margin:10px 0 4px;padding:12px 16px;border-radius:10px;background:#E8F1FA;border-left:4px solid #5B9BD5;font-size:15px;color:#20354A}#projInfo[hidden]{display:none}
 #projInfo p{margin:4px 0}#projInfo b{font:inherit;font-weight:700;color:#143454;display:inline;margin:0}.projTotals{display:flex;flex-wrap:wrap;gap:6px 22px}.projTotals small{color:#48617A}
-#projInfo summary{color:#1B4773}.projTable{font-size:14px}.projTable tr.best td{font-weight:700;background:#C6DCF2}
+#projInfo{border-top:0}#projInfo[open]{max-height:none;overflow:visible}#projInfo>summary{position:static;background:none;margin:0;padding:2px 0;min-height:0;cursor:pointer;color:#1B4773;font-weight:650}#projInfo .proj-body{padding-top:9px}#projInfo summary{color:#1B4773}.projTable{font-size:14px}.projTable tr.best td{font-weight:700;background:#C6DCF2}
 .projProbe{color:#1B4773}#curve text.projLabel{font-weight:650;font-size:12px}tr.proj td{color:#1B4773;font-style:italic}
 #explorer>h2{text-align:center}#compareBtn{display:block;margin:0 auto 14px}
 .welcome details[open]{max-height:none;overflow:visible}
@@ -765,6 +765,17 @@ html{scroll-padding-top:172px!important}
 .executive-brief .report-second-title{font-size:29px;margin:0}
 .report-chart{display:block;width:100%;max-height:220px;height:auto;overflow:visible}
 .report-chart text{font:13px system-ui;fill:#40566b}.report-chart .chart-value{font-weight:700;fill:#17345b;font-size:14px}
+.contribution-waterfall{display:grid;margin:6px 0 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.waterfall-row{display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr) minmax(58px,16%);gap:8px;align-items:center;min-height:26px}
+.waterfall-label{line-height:1.2;color:#40566b;overflow-wrap:anywhere}.waterfall-row strong{font-size:inherit;text-align:right;color:#17345b;white-space:nowrap}
+.waterfall-lane{height:100%;min-height:26px;position:relative}.waterfall-zero,.waterfall-link{position:absolute;top:0;height:100%;border-left:1px solid #a5b5c5}
+.waterfall-link{border-left:1px dashed #8496a8}.waterfall-link.from{height:50%}.waterfall-link.to{top:50%;height:50%}
+.waterfall-bar{position:absolute;top:50%;transform:translateY(-50%);height:16px;background:#176b73;border-radius:2px;min-width:0}
+.waterfall-row.negative .waterfall-bar{background:#ab5260}.waterfall-row.residual .waterfall-bar{background:#8395a8}.waterfall-row.total .waterfall-bar{background:#244c83}.waterfall-row.total{border-top:1px solid #d6e1e9;font-weight:750}
+.waterfall-bar[data-zero]{width:1px!important;background:#8193a6}
+@media(max-width:600px){.contribution-waterfall{font-size:11px}.waterfall-row{grid-template-columns:minmax(0,35%) minmax(0,1fr) minmax(48px,21%);gap:4px}.waterfall-label{overflow-wrap:anywhere}}
+@media print{.contribution-waterfall{font-size:11px}.waterfall-row,.waterfall-lane{min-height:24px}.waterfall-bar{height:14px}}
+
 .report-legend{display:flex;align-items:center;gap:14px;font-size:13px;color:#4c6175;flex-wrap:wrap}.report-legend span{display:flex;align-items:center;gap:6px}.report-legend span:last-child{margin-left:auto}.report-legend i{display:inline-block;width:12px;height:12px}
 .report-rbar{margin-top:9px;break-inside:avoid}.report-rbar>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:15px}.report-rbar strong{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;color:#19385d}
 .report-track{height:11px;background:#edf1f5;margin-top:5px}.report-track i{display:block;height:100%}
@@ -1083,6 +1094,18 @@ function executiveReport(k,date,unit,format="executive"){
  }
  const denominator=geo?nationalTotal(geo.key,Number(geo.year)-1):null
  const contributions=geo?Object.entries(R[geo.key][geo.year]).filter(([cc,v])=>R.names[cc]&&!['EU','Europe','Other'].includes(cc)&&Number.isFinite(v)&&Number.isFinite(geoBefore[cc])).map(([cc,v])=>({cc,v,old:geoBefore[cc],delta:v-geoBefore[cc]})).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)):[]
+ // National growth bridge: use matching country observations only; no missing country is assumed zero.
+ const geoTotal=geo?nationalTotal(geo.key,Number(geo.year)):null
+ const matchedOld=sum(contributions.map(r=>r.old)),matchedNow=sum(contributions.map(r=>r.v))
+ const residualOld=Number.isFinite(denominator)?denominator-matchedOld:null,residualNow=Number.isFinite(geoTotal)?geoTotal-matchedNow:null
+ const reconciles=contributions.length>0&&Number.isFinite(denominator)&&denominator>0&&Number.isFinite(geoTotal)&&geoTotal>=0&&residualOld>=-.1&&residualNow>=-.1
+ const namedContributions=contributions.slice(0,5).map(r=>({...r,name:country(r.cc),kind:'country'}))
+ const grouped=contributions.slice(5)
+ const otherMatched=grouped.length?{name:T('Boshqa mamlakatlar','Бошқа мамлакатлар','Другие страны','Other matched'),kind:'matched',old:sum(grouped.map(r=>r.old)),v:sum(grouped.map(r=>r.v)),delta:sum(grouped.map(r=>r.delta))}:null
+ const unallocated=reconciles?{name:T('Taqsimlanmagan qoldiq','Тақсимланмаган қолдиқ','Нераспределённый остаток','Unallocated residual'),kind:'residual',old:residualOld,v:residualNow,delta:residualNow-residualOld}:null
+ const nationalChange=reconciles?{name:T('Jami o‘zgarish','Жами ўзгариш','Общее изменение','Total change'),kind:'total',old:denominator,v:geoTotal,delta:geoTotal-denominator}:null
+ const bridgeRows=[...namedContributions,otherMatched,unallocated,nationalChange].filter(Boolean)
+ const comparisonPeriod=geo?(geo.key==='half'?T('Yanvar–iyun','Январь–июнь','Январь–июнь','January–June')+' ':'')+(Number(geo.year)-1)+' → '+geo.year:'—'
  // No index of concentration is claimed from partial country releases.
  const missingRussia=geo&&R[geo.key][geo.year].RU==null
  const sourceName=T('O‘zbekiston Respublikasi Markaziy banki','Ўзбекистон Республикаси Марказий банки','Центральный банк Республики Узбекистан','Central Bank of the Republic of Uzbekistan')
@@ -1122,12 +1145,35 @@ function executiveReport(k,date,unit,format="executive"){
   return svg+'</svg>'
  }
  const monthlyPoints=(start,end)=>m.slice(start,end+1).map((v,j)=>({period:monthID(start+j),value:v}))
- const contributionsChart=()=>{
+ const partialContributionsChart=()=>{
   if(!contributions.length)return note(noData)
-  const rows=contributions.slice(0,6),max=Math.max(1,...rows.map(r=>Math.abs(r.delta))),center=365,scale=175/max
+  const rows=bridgeRows,max=Math.max(1,...rows.map(r=>Math.abs(r.delta))),center=365,scale=175/max
   let svg='<svg class=report-chart role=img aria-label="'+T('Tushum o‘zgarishi','Тушум ўзгариши','Изменение поступлений','Change in inflows')+'" viewBox="0 0 700 '+(rows.length*35+28)+'"><path d="M'+center+' 4V'+(rows.length*35)+'" stroke="#9aabb7"/>'
-  rows.forEach((r,j)=>{const y=11+j*35,w=Math.abs(r.delta)*scale;svg+='<text x="4" y="'+(y+14)+'">'+country(r.cc)+'</text><rect x="'+(r.delta<0?center-w:center)+'" y="'+y+'" width="'+w+'" height="20" fill="'+(r.delta<0?'#ab5260':'#176b73')+'"/><text x="695" y="'+(y+14)+'" text-anchor="end" class=chart-value>'+fmtSigned(r.delta)+'</text>'})
+  rows.forEach((r,j)=>{const y=11+j*35,w=Math.abs(r.delta)*scale;svg+='<text x="4" y="'+(y+14)+'">'+r.name+'</text><rect x="'+(r.delta<0?center-w:center)+'" y="'+y+'" width="'+w+'" height="20" fill="'+(r.delta<0?'#ab5260':'#176b73')+'"/><text x="695" y="'+(y+14)+'" text-anchor="end" class=chart-value>'+fmtSigned(r.delta)+'</text>'})
   return svg+'</svg>'
+ }
+ const contributionsChart=()=>{
+  if(!reconciles)return partialContributionsChart()
+  // Each floating bar begins where the preceding one ends; the total runs from zero.
+  let running=0
+  const steps=bridgeRows.map(r=>{
+   const start=r.kind==='total'?0:running,end=r.kind==='total'?r.delta:running+r.delta
+   if(r.kind!=='total')running=end
+   return {...r,start,end}
+  })
+  const values=steps.flatMap(r=>[r.start,r.end]),lo=Math.min(0,...values),hi=Math.max(0,...values),range=Math.max(1,hi-lo)
+  const pos=v=>100*(v-lo)/range
+  const pct=v=>Math.max(0,Math.min(100,pos(v)))+'%'
+  const heading=T('Hissalar yig‘indisi milliy o‘zgarishga teng','Ҳиссалар йиғиндиси миллий ўзгаришга тенг','Сумма вкладов равна общему изменению','Contributions reconcile to national change')
+  return '<div class=contribution-waterfall role="img" aria-label="'+heading+'" data-period-key="'+geo.key+'" data-period-year="'+geo.year+'" data-prior="'+denominator+'" data-current="'+geoTotal+'" data-total="'+nationalChange.delta+'">'+
+   steps.map((r,j)=>{
+    const start=pct(r.start),end=pct(r.end),barLeft=pct(Math.min(r.start,r.end)),barWidth=Math.min(100,100*Math.abs(r.end-r.start)/range)+'%'
+    const tone=r.kind==='total'?'total':r.kind==='residual'?'residual':r.delta<0?'negative':'positive'
+    return '<div class="waterfall-row '+tone+'" data-kind="'+r.kind+'" data-country="'+(r.cc||'')+'" data-start="'+r.start+'" data-end="'+r.end+'" data-delta="'+r.delta+'"><span class=waterfall-label>'+r.name+'</span><div class=waterfall-lane><i class=waterfall-zero style="left:'+pct(0)+'"></i>'+
+     (j&&r.kind!=='total'?'<i class="waterfall-link from" style="left:'+start+'"></i>':'')+
+     (j<steps.length-2?'<i class="waterfall-link to" style="left:'+end+'"></i>':'')+
+     '<i class=waterfall-bar style="left:'+barLeft+';width:'+barWidth+'"'+(Math.abs(r.delta)<1e-9?' data-zero':'')+'></i></div><strong>'+fmtSigned(Math.abs(r.delta)<1e-9?0:r.delta)+'</strong></div>'
+   }).join('')+'</div>'
  }
 
  const urls=new Set(),refs=[...sourceIDs].filter(Boolean).map(code=>{const url=R.sources[code]||d.sources[code];if(!url||urls.has(url))return '';urls.add(url);return source(code)}).filter(Boolean)
@@ -1182,10 +1228,16 @@ function executiveReport(k,date,unit,format="executive"){
    sec(T('Kalendar oyi bo‘yicha mavsumiy indeks','Календарь ойи бўйича мавсумий индекс','Сезонный индекс по месяцам','Seasonal index by calendar month'),seasonChart+
    '<div class=report-kpis two>'+card(T('Oylik o‘zgarish','Ойлик ўзгариш','Месяц к месяцу','Raw MoM'),rate(rawMoM),'')+card(T('Mavsumiy tuzatishdan keyin','Мавсумий тузатишдан кейин','С сезонной поправкой','Season-adjusted MoM'),rate(adjusted),'')+'</div>')+
    sec(T('Valyutaga qayta hisoblash','Валютага қайта ҳисоблаш','Пересчёт в валюту','Currency translation'),fxRows.length?tab([T('Valyuta','Валюта','Валюта','Currency'),T('Bir USD uchun','Бир USD учун','За 1 USD','Per USD'),T('Kurs YoY','Курс YoY','Курс за год','Rate YoY'),T('Mahalliy qiymat YoY','Маҳаллий қиймат YoY','Сумма за год','Translated YoY')],fxRows):note(noData)),smallMethod(T('Mavsumiy omillar 2020 va 2022-yillarsiz hisoblanadi. Oy oxiri kursida qayta hisoblash sababiy tahlil emas.','Мавсумий омиллар 2020 ва 2022-йилларсиз ҳисобланади. Ой охири курсида қайта ҳисоблаш сабабий таҳлил эмас.','Сезонность без 2020 и 2022 гг. Пересчёт по курсу на конец месяца не устанавливает причинность.','Seasonality excludes 2020 and 2022. Month-end FX translation is not a causal decomposition.')))
-  const p5=sheet(5,title(T('Qaysi yo‘nalishlar o‘zgarishga hissa qo‘shdi?','Қайси йўналишлар ўзгаришга ҳисса қўшди?','Какие направления внесли вклад в изменение?','Which corridors contributed to the change?'),geoPeriod)+
-   sec(T('Ikki davrda ham e’lon qilingan mamlakatlar','Икки даврда ҳам эълон қилинган мамлакатлар','Страны, опубликованные в обоих периодах','Countries reported in both periods')+' · '+unit,contributionsChart())+
-   sec(T('O‘sish hissasi','Ўсиш ҳиссаси','Вклад в рост','Growth contribution'),contributions.length?tab([T('Mamlakat','Мамлакат','Страна','Country'),T('Avvalgi davr','Аввалги давр','Ранее','Prior'),T('Joriy davr','Жорий давр','Текущий','Current'),T('Farq','Фарқ','Разница','Change'),T('Hissa (f.b.)','Ҳисса (ф.б.)','Вклад (п.п.)','Contribution (pp)')],contributions.slice(0,8).map(r=>[country(r.cc),fmt(r.old),fmt(r.v),fmtSigned(r.delta),denominator>0?fmtSigned(100*r.delta/denominator):'—'])):note(noData))+
-   note(warnings+' '+T('Hissalar milliy o‘sish yig‘indisi emas: faqat ikki davr uchun mavjud mamlakatlar kiritildi.','Ҳиссалар миллий ўсиш йиғиндиси эмас: фақат икки давр учун мавжуд мамлакатлар киритилди.','Вклады не суммируются в национальный рост: включены только страны с данными за оба периода.','Contributions do not sum to national growth: only matched published countries are included.')),smallMethod(T('Hissa = mamlakat summasi farqi / avvalgi milliy jami × 100.','Ҳисса = мамлакат суммаси фарқи / аввалги миллий жами × 100.','Вклад = изменение суммы страны / предыдущий национальный итог × 100.','Contribution = corridor amount change / previous national total × 100.')+' '+(denominator>0?money(denominator):'—')))
+  const bridgeNote=reconciles?T(
+   'Qoldiq — ikkala davr uchun taqqoslanadigan summasi yo‘q yo‘nalishlar, qamrov va yaxlitlash farqlari. Uni alohida mamlakatga bog‘lab bo‘lmaydi.',
+   'Қолдиқ — иккала давр учун таққосланадиган суммаси йўқ йўналишлар, қамров ва яхлитлаш фарқлари. Уни алоҳида мамлакатга боғлаб бўлмайди.',
+   'Нераспределённый остаток включает направления без сопоставимых данных и различия округления. Его нельзя отнести к отдельной стране.',
+   'The residual includes flows without comparable country amounts and rounding or coverage differences. It cannot be attributed to a specific country.'
+  ):T('To‘liq milliy taqqoslash mavjud emas: faqat ikkala davrda ham e’lon qilingan mamlakatlar ko‘rsatilgan.','Тўлиқ миллий таққослаш мавжуд эмас: фақат иккала даврда ҳам эълон қилинган мамлакатлар кўрсатилган.','Полное сопоставление с национальным итогом недоступно: показаны только страны с данными за оба периода.','A full national reconciliation is unavailable: only countries reported in both periods are shown.')
+  const p5=sheet(5,title(T('Qaysi yo‘nalishlar o‘zgarishga hissa qo‘shdi?','Қайси йўналишлар ўзгаришга ҳисса қўшди?','Какие направления внесли вклад в изменение?','Which corridors contributed to the change?'),comparisonPeriod)+
+   sec((reconciles?T('Jami tushum o‘zgarishining tarkibi','Жами тушум ўзгаришининг таркиби','Состав изменения общего притока','Decomposition of total inflow change'):T('Ikki davrda ham e’lon qilingan mamlakatlar','Икки даврда ҳам эълон қилинган мамлакатлар','Страны, опубликованные в обоих периодах','Countries reported in both periods'))+' · '+unit,contributionsChart())+
+   sec(T('O‘sish hissasi','Ўсиш ҳиссаси','Вклад в рост','Growth contribution'),bridgeRows.length?tab([T('Mamlakat / qoldiq','Мамлакат / қолдиқ','Страна / остаток','Country / residual'),T('Avvalgi davr','Аввалги давр','Ранее','Prior'),T('Joriy davr','Жорий давр','Текущий','Current'),T('Farq','Фарқ','Разница','Change'),T('Hissa (f.b.)','Ҳисса (ф.б.)','Вклад (п.п.)','Contribution (pp)')],bridgeRows.map(r=>[r.name,fmt(r.old),fmt(r.v),fmtSigned(r.delta),denominator>0?fmtSigned(100*r.delta/denominator):'—'])):note(noData))+
+   note(warnings+' '+bridgeNote),smallMethod(T('Hissa = summa farqi / avvalgi milliy jami × 100.','Ҳисса = сумма фарқи / аввалги миллий жами × 100.','Вклад = изменение суммы / предыдущий национальный итог × 100.','Contribution = amount change / previous national total × 100.')+' '+(denominator>0?money(denominator):'—')))
   return wrap([p1,p2,p3,p4,p5])
  }
  const F=d.forecast,available=k===m.length-1&&F?.last_actual===monthID(k)&&F.path?.length
