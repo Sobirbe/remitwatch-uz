@@ -282,6 +282,8 @@ def publish(directory, root=ROOT):
     write(output/'health.json',health)
     write(output/'revisions.json',revisions)
     write(output/'coverage.json',groups)
+    import inventory
+    inventory.write(output,root)
     with (output/'observations.csv').open('w',encoding='utf-8',newline='') as f:
         cols=['observation_id',*next(iter(rows.values())).keys()]
         w=csv.DictWriter(f,fieldnames=cols,lineterminator='\n')

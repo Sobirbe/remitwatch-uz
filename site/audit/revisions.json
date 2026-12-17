@@ -1,0 +1,82 @@
+{
+  "baseline_commit": "548cd1a0259f4476dc0bc13abfa85dcab2fec14f",
+  "baseline_recorded_at": "2026-12-17T06:44:52+00:00",
+  "events": [],
+  "legacy_documented": [
+    {
+      "new_source": "G",
+      "new_source_url": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8",
+      "new_usd_million": 1337,
+      "old_source": "A",
+      "old_source_url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
+      "old_usd_million": 1335,
+      "period": "2026-03"
+    }
+  ],
+  "uncaptured_changes": [
+    {
+      "after": {
+        "detail": "Source update timestamp is not the publication date. Reference period: headline CPI reference month.",
+        "dimension": "UZB",
+        "indicator": "ticker_inflation",
+        "observation_updated_at": "2026-12-17T07:01:57+00:00",
+        "period": "2026-11",
+        "release_date": "2026-12-16",
+        "source_id": null,
+        "source_url": "https://cbu.uz/en/monetary-policy/publications/press-releases/5204275/",
+        "status": "unspecified",
+        "unit": "percent",
+        "value": 7.0
+      },
+      "before": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_inflation",
+        "observation_updated_at": "2026-12-14T17:18:30+00:00",
+        "period": null,
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/en/",
+        "status": "unspecified",
+        "unit": "percent",
+        "value": 7.0
+      },
+      "kind": "new_period",
+      "observation_id": "ticker|inflation",
+      "recorded_at": null,
+      "run": null
+    },
+    {
+      "after": {
+        "detail": "Source update timestamp is not the publication date. Reference period: decision date.",
+        "dimension": "UZB",
+        "indicator": "ticker_policy",
+        "observation_updated_at": "2026-12-17T07:01:57+00:00",
+        "period": "2026-12-16",
+        "release_date": "2026-12-16",
+        "source_id": null,
+        "source_url": "https://cbu.uz/en/monetary-policy/publications/press-releases/5204275/",
+        "status": "unspecified",
+        "unit": "percent",
+        "value": 14.0
+      },
+      "before": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_policy",
+        "observation_updated_at": "2026-12-14T17:18:30+00:00",
+        "period": "2026-11-04",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/en/",
+        "status": "unspecified",
+        "unit": "percent",
+        "value": 14.0
+      },
+      "kind": "new_period",
+      "observation_id": "ticker|policy",
+      "recorded_at": null,
+      "run": null
+    }
+  ]
+}
