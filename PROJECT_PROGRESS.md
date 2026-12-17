@@ -1,0 +1,13 @@
+# Project progress (current state only; full history in DEVELOPMENT_LOG.md)
+
+Updated 2026-12-17.
+
+| Phase | Status |
+|---|---|
+| 1 Data integrity / automation | Implemented; tests pass; scheduled `releases` fix (monitor.py retries) awaiting operational verification |
+| 2 Auditability | Implemented and exercised by tests; baseline record count not independently re-verified |
+| 3 Coverage | Partially complete: inventory + lira 2003-2009 + WB verified done; country outflows (end FY2024), Q1 corridor shares (end 2026-Q1) and Oct-2026 inflow undetermined, need new CBU bulletins |
+| 4 Reporting integrity | In progress: period propagation verified for FY2024, FY2025, 2026 YTD, quarter, month; generation timestamp added to report footer |
+| 5-9 | Not started |
+
+Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.

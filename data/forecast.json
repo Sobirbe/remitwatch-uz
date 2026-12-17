@@ -1,10 +1,10 @@
 {
- "made": "2026-12-16",
+ "made": "2026-12-17",
  "last_actual": "2026-09",
  "regime_start": "2023-01",
  "first_origin": "2024-09",
  "origins": 24,
- "rates_through": "2026-12-16",
+ "rates_through": "2026-12-17",
  "path": [
   {
    "period": "2026-10",
@@ -48,22 +48,22 @@
   },
   {
    "period": "2026-12",
-   "median": 1753,
-   "lo50": 1635,
-   "hi50": 1880,
-   "lo80": 1535,
-   "hi80": 2002,
+   "median": 1747,
+   "lo50": 1630,
+   "hi50": 1872,
+   "lo80": 1531,
+   "hi80": 1992,
    "weights": {
-    "benchmark": 0.278,
-    "bvar": 0.186,
-    "statespace": 0.186,
-    "midas": 0.35
+    "benchmark": 0.276,
+    "bvar": 0.184,
+    "statespace": 0.185,
+    "midas": 0.355
    },
    "models": {
     "benchmark": 1926,
     "bvar": 1654,
     "statespace": 1617,
-    "midas": 1752
+    "midas": 1735
    }
   },
   {
@@ -304,13 +304,13 @@
   },
   "midas": {
    "1": 10.5,
-   "3": 11.0,
+   "3": 10.9,
    "6": null,
    "12": null
   },
   "combined": {
    "1": 9.5,
-   "3": 10.4,
+   "3": 10.3,
    "6": 11.0,
    "12": 15.0
   }
@@ -325,9 +325,9 @@
   {
    "year": 2026,
    "actual_months": 9,
-   "median": 20605,
-   "lo80": 19954,
-   "hi80": 21343
+   "median": 20599,
+   "lo80": 19950,
+   "hi80": 21333
   },
   {
    "year": 2027,

@@ -1,4 +1,4 @@
-import json,csv
+import json,csv,re
 from decimal import Decimal
 from datetime import date,timedelta
 from playwright.sync_api import sync_playwright
@@ -442,6 +442,7 @@ with sync_playwright() as p:
       assert removed[lang] not in first_sheet.inner_text()
       assert first_sheet.locator('.report-method').count()==1
      assert not any(x in report_tab.locator('#reportbox').inner_text() for x in ['NaN','undefined','Infinity'])
+     assert re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d UTC',report_tab.locator('#reportbox').inner_text()),(lang,report_format,'missing generation timestamp')
      suffix='' if report_format=='executive' else '-'+report_format
      Path('site/reports').mkdir(exist_ok=True)
      pdf_path=Path('site/reports')/f'remitwatch-{period}-{lang}{suffix}.pdf'
