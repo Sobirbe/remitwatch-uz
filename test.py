@@ -153,7 +153,13 @@ with sync_playwright() as p:
    if ranking_window['total']>ranking_window['limit']:
     assert ranking_window['scrolled'] and ranking_window['overflow']=='auto'
    assert tab.locator('#world .traveller').count()==1
-   assert tab.locator('#sources .keyline').is_visible()
+   guide=tab.locator('#dataGuide')
+   assert guide.locator('summary').is_visible()
+   assert not guide.locator('.guide-body').is_visible()
+   guide.locator('summary').click()
+   assert guide.locator('.guide-body h3').count()==3 and guide.locator('.keyline').is_visible()
+   guide.locator('summary').click()
+   assert not guide.locator('.keyline').is_visible()
    assert not tab.locator('#references .reports').is_visible()
    tab.locator('#references > summary').click()
    assert tab.locator('#references .reports a').count()>=24

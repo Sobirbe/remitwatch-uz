@@ -304,7 +304,14 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 .overviewActions a{display:inline-flex;align-items:center;color:#173058}
 #geoLegend span+span::before{content:" · "}
 @media print{.overviewActions{display:none}}
-#sources>p{font-size:15px;line-height:1.55;margin:6px 0 16px}
+#sources>details{margin-top:0}
+#sources>details:first-of-type{border-top:0}
+#sources #dataGuide[open]{max-height:none;overflow:visible}
+#sources #dataGuide>summary{position:static;background:none}
+#sources #dataGuide .guide-body{padding:0 0 8px}
+#sources #dataGuide p{font-size:15px;line-height:1.55;margin:4px 0 12px}
+#sources #dataGuide h3{font-size:17px;margin:12px 0 0}
+#sources #dataGuide h3:first-child{margin-top:4px}
 #sources h3{font-size:17px;margin:16px 0 0}
 #sources .keyline{background:#EFF2F7;padding:12px;border-radius:8px}
 #sources summary{padding:10px 0;cursor:pointer;color:#173058}
@@ -810,6 +817,7 @@ html{scroll-padding-top:172px!important}
  .report-foot{font-size:10px;padding-top:5px}
 }
 
+@media print{#dataGuide{display:block!important}#dataGuide>summary{display:none}#dataGuide .guide-body h3{font-size:14px;margin:8px 0 0}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
@@ -1373,13 +1381,15 @@ ${panels(date,unit)}
 <section id=history><div id=explorer class=interactive></div>
 <div class="fx-archive interactive"><h2 id="fxArchiveHeading">${t('Tarixiy valyuta kurslari|Тарихий валюта курслари|Исторические курсы валют|Historical exchange rates')}</h2>
 <div class="fx-currency-strip" aria-labelledby="fxArchiveHeading">${[["USD","$","AQSH dollari|АҚШ доллари|Доллар США|US dollar"],["EUR","€","Yevro|Евро|Евро|Euro"],["RUB","₽","Rossiya rubli|Россия рубли|Российский рубль|Russian ruble"],["GBP","£","Funt sterling|Фунт стерлинг|Фунт стерлингов|Pound sterling"],["JPY","¥","Yaponiya iyenasi|Япония иенаси|Японская иена|Japanese yen"],["KRW","₩","Koreya voni|Корея вони|Южнокорейская вона|South Korean won"],["KZT","₸","Qozog‘iston tengesi|Қозоғистон тенгеси|Казахстанский тенге|Kazakh tenge"],["CNY","CN¥","Xitoy yuani|Хитой юани|Китайский юань|Chinese yuan"],["TRY","₺","Turkiya lirasi|Туркия лираси|Турецкая лира|Turkish lira"],["AED","د.إ","BAA dirhami|БАА дирҳами|Дирхам ОАЭ|UAE dirham"],["SAR","ر.س","Saudiya riyoli|Саудия риёли|Саудовский риял|Saudi riyal"]].map(([code,symbol,name])=>`<a class="fx-tile" href="exchange-rates/index.html?lang=${lang.value}&cur=${code}" aria-label="${t(name)} (${code})" title="${t(name)}"><span class="fx-symbol" ${symbol.length>1?'data-wide':''} aria-hidden="true" dir="auto">${symbol}</span><span class="fx-code">${code}</span></a>`).join('')}</div></div></section><footer id=sources>
-<h2>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h2>
+<details id="dataGuide"><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
+<h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
 <p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Uning yillik ko‘rsatkichlari yuklab olinadigan ma’lumotlarda alohida saqlanadi.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Унинг йиллик кўрсаткичлари юклаб олинадиган маълумотларда алоҳида сақланади.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому его годовые показатели хранятся отдельно в скачиваемых данных.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so its annual figures remain separate in the downloadable data.')}</p>
 <h3>${t('Nega sanalar farq qiladi?|Нега саналар фарқ қилади?|Почему даты различаются?|Why do the dates differ?')}</h3>
 <p>${t('Jami tushumlar haqidagi ma’lumotlar mamlakatlar bo‘yicha taqsimotdan oldin e’lon qilinishi mumkin. Taqqoslashdan oldin har bir grafikdagi davrga qarang.|Жами тушумлар ҳақидаги маълумотлар мамлакатлар бўйича тақсимотдан олдин эълон қилиниши мумкин. Таққослашдан олдин ҳар бир графикдаги даврга қаранг.|Общую сумму переводов могут опубликовать раньше, чем данные по странам. Перед сравнением проверьте период на каждом графике.|The total may be published before the breakdown by country. Check the dates on each chart before comparing figures.')}</p>
 <h3>${t('Raqamlarni qanday tushunish kerak?|Рақамларни қандай тушуниш керак?|Как читать цифры?|How do I read the figures?')}</h3>
 <p>${t('Masalan, martni tanlasangiz, jami tushum yanvar, fevral va mart oylarida kelgan pulni qamrab oladi. Grafikdagi mart ustuni esa faqat shu oydagi tushumni ko‘rsatadi.|Масалан, мартни танласангиз, жами тушум январь, февраль ва март ойларида келган пулни қамраб олади. Графикдаги март устуни эса фақат шу ойдаги тушумни кўрсатади.|Например, если выбрать март, итоговая сумма покажет поступления за январь, февраль и март вместе. Столбец за март на графике покажет поступления только за этот месяц.|Choose March and the total includes January, February and March. The March bar on the chart shows March alone.')}</p>
 <p class="keyline">${t('«—» Ma’lumot yo‘q. Bu nol degani emas. «≈» Taxminiy summa.|«—» Маълумот йўқ. Бу нол дегани эмас. «≈» Тахминий сумма.|«—» Данных нет. Это не означает ноль. «≈» Приблизительная сумма.|A dash (—) means the figure is unavailable. It does not mean zero. The ≈ sign marks an approximate amount.')}</p>
+</div></details>
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
 <p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div><p>${t('O‘zbekiston hududlari xaritasi|Ўзбекистон ҳудудлари харитаси|Карта регионов Узбекистана|Uzbekistan regional map')} · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a></p>
 <details id="russiaMto"><summary>2008–09 · ${t('Rossiya bilan pul o‘tkazmalari|Россия билан пул ўтказмалари|Переводы между Россией и Узбекистаном|Russia–Uzbekistan transfers')} · MTO</summary>
@@ -1463,4 +1473,7 @@ if(['received','paid'].includes(viewParams.get('series'))&&['','#history'].inclu
  document.getElementById('sources').scrollIntoView({behavior:'instant'})
 }
 openResearchPanel()
+let restoreDataGuide=false
+addEventListener('beforeprint',()=>{const guide=document.getElementById('dataGuide');restoreDataGuide=!!guide&&!guide.open;if(guide)guide.open=true})
+addEventListener('afterprint',()=>{const guide=document.getElementById('dataGuide');if(guide&&restoreDataGuide)guide.open=false;restoreDataGuide=false})
 </script></html>
