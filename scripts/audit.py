@@ -282,6 +282,7 @@ def publish(directory, root=ROOT):
     write(output/'health.json',health)
     write(output/'revisions.json',revisions)
     write(output/'coverage.json',groups)
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
     import inventory
     inventory.write(output,root)
     with (output/'observations.csv').open('w',encoding='utf-8',newline='') as f:

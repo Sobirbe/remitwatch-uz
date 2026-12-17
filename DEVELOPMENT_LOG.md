@@ -2,6 +2,17 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 (forecast redesign) — monthly projection simplified to two models (Claude)
+
+Causal rolling-origin evaluation (`scripts/forecast_eval.py`, 24 origins from 2024-09, expanding window, nothing fitted on future errors) found:
+- The previous "combined" accuracy was optimistic: inverse-MSE weights and bands used the same errors being scored. Causal version: RMSE 9.9/12.8/14.4/15.4% at 1/3/6/12 months vs the 9.5/10.3/11.0/15.0% displayed; equal weights beat inverse-MSE weights at every horizon.
+- No single model suffices: benchmark is biased low (-4.5 to -8.1%) and its 80% band covers only 40-62% at 3-6 months; state-space/level models are biased high (+1 to +16%).
+- The BVAR (RUB/USD cross rate) added nothing: every combination containing it was worse than the same set without it. MIDAS only nowcasts 1-3 months and cannot be backtested at longer horizons.
+- Chosen: equal-weight log average of benchmark + damped-trend state-space. RMSE 9.3/11.0/10.9/14.0%, MAE 115/140/139/181 USD m, bias -1.7/-0.1/+1.8/+4.2%, causal 80% coverage 0.85-0.90 (n=10-20 tests).
+- Caveat: choosing the pair from 15 subsets on 24 overlapping origins is itself data-dependent; benchmark+sa_naive and benchmark+statespace are indistinguishable (sum MAE 573 vs 575). Re-run `forecast_eval.py` as the sample grows.
+- Code: `scripts/forecast.py` rewritten (BVAR/MIDAS removed, `run(months,start)`); `data/forecast.json` now has `evaluation` (RMSE, MAE, MASE, bias, coverage by horizon) and `design`; UI table, notes in 4 languages, README updated; `scripts/test_forecast.py` (look-ahead, design, band ordering) added to CI. 2027 total moves 22.0 -> 21.8 bn USD (80%: 18.4-25.8).
+- Not changed: annual country forecasts (`country_forecast.py`), not evaluated here. No early-warning thresholds yet.
+
 ## 2026-12-17 (Phase 4 exports) — Report and export integrity (Claude)
 
 Verified in a real browser against `site/data.json`: custom reports for FY2024, FY2025, Jan-Sep 2026, Q2 2025, one historical and the latest month show the selected range and exact sums; filtered CSV/JSON exports match the data, label projections (`status=model_projection` vs `published`) and parse without misaligned rows.
