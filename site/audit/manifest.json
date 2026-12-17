@@ -1,5 +1,5 @@
 {
-  "code_commit": "46ef6b9fafd9a289b7ba89b543d26a7a8434f09d",
+  "code_commit": "91d76cec979c10d3792d000bff53e1ac4d531f50",
   "files": {
     "cbu.json": "8e65cb05d72635f9f8eb1781f9deaf16aca49ed02d59d6378a5b8cf41ecacaf6",
     "data/archive_2018.json": "47d0d3a532a91770146e7df965ac5515b649f762400e682525aba5e7cf052f47",
@@ -13,7 +13,7 @@
     "data/fx_history/KRW.csv": "d918541f93e3db5c43d6a13c04a294672db485d3da5d0cbed0ea27b7e84acee4",
     "data/fx_history/KZT.csv": "6e629b00d1d12ae884d435ca3585e5aaa41dd013e3ed6fb5ac582275cd1aef82",
     "data/fx_history/SAR.csv": "12e5eee6caccd4139b19ad8251e5279946b942b078aaf36c044edf882406ddcf",
-    "data/fx_history/TRY.csv": "18b4e80525e1843565a38e5bb9bc11970580f07b0c6692281a0b8fe3453c74e7",
+    "data/fx_history/TRY.csv": "09f98eb04b7496cbda2f0b99466eaf936be41dd6cadc7a9050d33cc8fa9864eb",
     "data/fx_history/USD.csv": "c74a82db2c44d0954d309c9a56164fb75f7c8461c095cb25713ec2fe9d3f2529",
     "data/fx_history_backfill.csv": "f92322e0e681c3a61aa1c337680c7a95c8ca727bb66f50ad1d31c2cf29503ce0",
     "data/fx_history_repair_evidence.json": "d405dee1dfd882fd1050ff5adde306d46257674e13bf6695a1b2d40450ffde51",
@@ -33,5 +33,5 @@
     "research.json": "235ac1a01f8d4c2c744e5fc1225492a10a916b61034459416ca85f80c024a7fe"
   },
   "schema_version": 1,
-  "version": "359ef16e522f602d5c46253f2284d3b04c91633e31ac1ded06bf64bb371129fe"
+  "version": "2d815b69cd45c407c455b187589ced269b0991ba08f3db569514c59bdbfc2ac8"
 }

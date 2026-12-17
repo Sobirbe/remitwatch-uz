@@ -64,4 +64,19 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(fallback[code][0]['date'],'2005-05-02')
         self.assertEqual(repair_gaps(archives,get=lambda day: payload(end),pause=0)[code],[])
 
+    def test_lira_redenomination_continuity(self):
+        from fx_history_sync import read, scale
+        from datetime import date as D
+        self.assertEqual(scale('TRY',D(2004,12,28)),1e6)
+        self.assertEqual(scale('TRY',D(2005,1,4)),1.0)
+        self.assertEqual(scale('USD',D(2004,12,28)),1.0)
+        rows=read('TRY')
+        before=[r for r in rows if r['date']=='2005-01-03'][0]
+        after=[r for r in rows if r['date']=='2005-01-04'][0]
+        self.assertEqual(before['effective_date'],'2004-12-28')
+        # per-new-lira values must be continuous across the 1 January 2005 redenomination
+        self.assertLess(abs(float(after['adjusted_rate'])/float(before['adjusted_rate'])-1),0.05)
+        self.assertEqual(rows[0]['date'],'2003-01-07')
+
+
 if __name__=='__main__': unittest.main()

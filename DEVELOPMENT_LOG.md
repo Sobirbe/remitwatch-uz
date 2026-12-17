@@ -2,6 +2,27 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 (later) — Phase 3: FX archive verification and lira repair (Claude)
+
+PR #1 (inventory) merged by owner as 91d76ce. CBU API became reachable; `api.worldbank.org` still timed out; `gh` token still invalid.
+
+### Verified against the live CBU dated API
+- Archive start dates are the earliest official dates: AED/CNY/EUR 2003-01-07 (absent on 2002-06-03), KZT 2017-09-05 (absent 2017-09-04), SAR 2018-05-29 (absent 2018-05-28). No earlier data exist for these codes, so those are *never published* gaps, not retrieval failures.
+- CBU quoted the Turkish lira as code `TRL` from 2003-01-07 until 2009-02-09, then `TRY`. The repository started TRY at 2009-02-10, omitting 2,226 days.
+
+### Implemented
+- Prepended 2003-01-07..2009-02-09 to `data/fx_history/TRY.csv` from official per-day `/TRL/{date}/` responses (2,226 rows, 0 request errors). Raw `nominal` and `quoted_rate` kept as published. Before 2005-01-01 CBU quoted per 1000 old lira; `adjusted_rate` is per new lira (x 1,000,000, redenomination 2005-01-01). Continuity check across the break: 780 -> 787 UZS per lira.
+- `scripts/fx_history_sync.py`: `scale()` and validator accept the redenomination; regression test `test_lira_redenomination_continuity`.
+- Rebuilt `site/` (TRY exports now start 2003-01-07), inventory regenerated.
+
+### Limitations
+- CBU published TRL fixings irregularly in 2003-2008 (306 distinct effective dates, median 7 days apart, maximum 77 days). Calendar days carry the last fixing with `effective_date` preserved; readers should not treat these as daily quotes. Pre-2005 quotes have only two decimals per 1000 old lira (about +/-0.8% resolution in UZS per new lira).
+- Not yet done for TRY pre-2003: no official data exist in this archive.
+- `scripts/cbu_watch.py` on 2026-12-17: no 2026-10 figure found, but retrieval was incomplete, so the October 2026 inflow remains *undetermined*, not confirmed unpublished.
+
+### Still open
+Country outflows beyond FY2024; Q1 2026 corridor shares; World Bank refresh (host unreachable); `monitor.py` failure cause (needs Actions log); RUB nominal review; Phase 4 report-period tests.
+
 ## 2026-12-17 — Takeover audit and Phase 3 start (Claude)
 
 Checkpoint tag: `checkpoint-pre-takeover` = 46ef6b9 (production at takeover; live `data.json` reported the same commit).
