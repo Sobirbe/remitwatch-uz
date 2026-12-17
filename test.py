@@ -342,6 +342,7 @@ with sync_playwright() as p:
    import json
    exported=lambda key:unquote(tab.get_attribute(key,'href').split(',',1)[1])
    assert len(exported('#saveRows').splitlines())==4
+   assert {'dataset_version','generated_utc'}<=set(exported('#saveRows').splitlines()[0].split(','))
    assert [x['value'] for x in json.loads(exported('#saveJson'))]==[1924,1817,2144]
    tab.click('#compareBtn')
    assert tab.locator('#curve path[stroke-dasharray]').count()==4

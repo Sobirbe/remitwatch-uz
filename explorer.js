@@ -390,10 +390,12 @@ function explorer(date,unit){
   if(lastPositions)motion.rows(grid,lastPositions)
   const records=ordered.map(r=>({...(proj.length?{status:'published'}:{}),series:s.key,period:r.id,country:r.cc||(place.parentElement.hidden?null:s.country),unit:share?'percent':'USD_million',value:r.value,prior_year:r.values[2],change:r.values[3],change_unit:share?'pp':'percent',source:r.source,...(s.compare&&s.key!=='q1_pct'?{amount_usd_million:r.amount,national_total_usd_million:r.total,share_pct:r.amount!=null&&r.total?100*r.amount/r.total:null}:{})}))
   for(const p of proj)records.push({status:'model_projection',series:s.key,period:p.id,country:annualProj&&modes.includes(s.key)?s.country:null,unit:'USD_million',value:p.raw.median,prior_year:p.prior,change:p.prior?Math.round(1000*(p.raw.median/p.prior-1))/10:null,change_unit:'percent',source:annualProj?'RemitWatch damped corridor model':'RemitWatch model combination',lo80:p.raw.lo80,hi80:p.raw.hi80,lo50:p.raw.lo50,hi50:p.raw.hi50})
+  const stamp={dataset_version:d.audit.version.slice(0,12),generated_utc:new Date().toISOString().slice(0,19)+'Z'}
+  records.forEach(r=>Object.assign(r,stamp))
   const cols=[...new Set(records.flatMap(Object.keys))]
   const csv=[cols,...records.map(r=>cols.map(c=>r[c]??''))].map(r=>r.join(',')).join('\r\n')
   for(const [id,ext,content] of [['saveRows','csv',csv],['saveJson','json',JSON.stringify(records,null,2)]]){
-   get(id).download=['RemitWatch',s.key,share?'share':'usd',s.compare?s.places.join("-"):records[0].country,data[0].id,data.at(-1).id].filter(Boolean).join('-')+'.'+ext
+   get(id).download=['RemitWatch',s.key,share?'share':'usd',s.compare?s.places.join("-"):records[0].country,data[0].id,data.at(-1).id,proj.length?'with-projection':null].filter(Boolean).join('-')+'.'+ext
    get(id).href='data:'+(ext==='csv'?'text/csv':'application/json')+';charset=utf-8,'+encodeURIComponent(content)
   }
   const codes=s.compare?s.places.slice():[place.parentElement.hidden?null:s.country]
