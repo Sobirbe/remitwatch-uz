@@ -38,7 +38,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-cache')
+        self.send_header('Cache-Control', 'public, max-age=31536000, immutable' if self.path.startswith('/js/') else 'no-cache')
         super().end_headers()
 
     def log_message(self, *a):

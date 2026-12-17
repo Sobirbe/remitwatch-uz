@@ -29,6 +29,9 @@
    "sections": [
     ".periodBar",
     "#countries"
+   ],
+   "needs": [
+    "world"
    ]
   },
   {
@@ -37,6 +40,9 @@
    "title": "Valyuta kurslari|Валюта курслари|Курсы валют|Exchange rates",
    "sections": [
     "#fxpage"
+   ],
+   "needs": [
+    "fx"
    ]
   },
   {
@@ -45,6 +51,9 @@
    "title": "Prognozlar|Прогнозлар|Прогнозы|Forecasts",
    "sections": [
     "#history"
+   ],
+   "needs": [
+    "explorer"
    ]
   },
   {
@@ -62,6 +71,9 @@
    "title": "Ochiq ma’lumotlar|Очиқ маълумотлар|Открытые данные|Open data",
    "sections": [
     "#opendata"
+   ],
+   "needs": [
+    "opendata"
    ]
   },
   {

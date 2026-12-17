@@ -3,7 +3,7 @@
 Goal: multi-page modular portal (Overview, Remittances, Corridors, Exchange Rates, Forecasts, Reports, Open Data, Methodology). Phases 1–6; stop after each.
 
 ## Status
-- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done**. Phase 3 page modules: **done** (below). Phases 4–6: not started.
+- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done**. Phase 3 page modules: **done**. Phase 4 lazy loading/caching: **done** (below). Phases 5–6: not started.
 
 ## Architecture (verified, HEAD 4351623)
 - Static site. `build.py` (168 lines) string-replaces `__TOKEN__`s in `template.html` (1608 lines, ~188 KB, 82 KB CSS) and writes ONE `site/index.html` (614 KB decoded, 179 KB gzip). Injected inline: `data.json` (197 KB), flows CSV (18 KB), world.svg (80 KB), regions svg (11 KB), explorer.js (76 KB), analysis.js (21 KB), overview.js, motion.js, lab.js, ticker.
@@ -60,13 +60,31 @@ Caveats: lab numbers, one location, shared sandbox CPU; not field/CrUX data. Com
 | Route click→painted | hash jump 180–410 | 21–53 ms | 380–710 | 26–223 ms |
 Page length (screens, desktop / mobile): was 7.4 / 10.1 for one page; now max 2.9 / 4.2 (Remittances), most routes 1–2.
 
-## Known limitations → Phase 4+
-1. All JS (explorer 76 KB, fx, router, open data) and the 197 KB dataset are still inline in one HTML; HTML +10.6 KB gz vs baseline. Phase 4: split `data.json`/modules per route, lazy-load, prefetch.
-2. Routes re-render from scratch on every visit (cheap, 20–220 ms on throttled mobile) — no DOM/state cache yet; charts are SVG with no timers (the FX `ResizeObserver` is disconnected on leaving the route).
-3. All routes still share one HTML (title/canonical set by JS; sitemap lists all routes). Per-route `<head>` at build is not done.
-4. Forecasts page is the existing explorer (series incl. projections); a dedicated forecast summary is not built. Reports page = the monthly archive only (PDF list lives in Open data).
-5. `track()` scroll-spy is off in routed mode.
-6. `test.py` still runs the legacy file mode only. A routed-mode run of its detailed assertions is Phase 5.
+## Phase 4 — lazy loading, caching, prefetch, suspend (done)
+- **Split out of the HTML** into content-hashed files `site/js/<name>.<hash>.js` (built by `build.py`, map injected as `RW_MODS`): `explorer` (forecasts page, 62 KB; shared helpers stay inline as `explorer-core.js` because the monthly brief uses them), `fx`, `opendata`, `world` (map SVG, only Corridors). Routes declare them in `routes.json` (`needs`). `nginx.conf`: `/js/` immutable 1-year cache; gzip on.
+- **Router**: `enter()` keeps the current page, moves the navigation, loads the missing modules once (in-flight de-dupe), then renders; a navigation away before arrival never renders the old route; failures show a retry message (URL/nav state kept). Deep links wait for the modules before the first render. `file:` mode (test.py) pre-loads all modules synchronously.
+- **Prefetch**: hover/focus/touch on any internal link warms that route (module via `<link rel=prefetch>` — fetched, not executed, because the explorer reads the URL when it runs — and FX archive / open-data manifest via `getJSON`, so the later request is a cache hit). After `load`, idle time prefetches all module files (skipped on save-data/2G). Data files are never prefetched speculatively.
+- **Suspend**: ticker tape and header dots pause when the tab is hidden or the element is off-screen (`.rw-paused`, `[data-off]`); the FX ResizeObserver is disposed on leaving its route (Phase 3). Charts are static SVG (no timers/rAF loops).
+- **Not done, deliberately**: caching rendered DOM per route. Re-render costs 24–176 ms on throttled mobile / 21–72 ms desktop, within the ≤300 ms target, and a DOM cache would risk stale state and duplicate listeners for no measurable gain.
+- Tests: `scripts/test_lazy.py` (no module on Overview; prefetch hints only; one script per module; zero module requests on revisit; revisit ≤300 ms; map renders; FX archive requested once after hover; deep links; failed module → retry; stale navigation; animations pause when hidden; resize error-free). Router, FX, open-data and 8 unit suites pass locally. Local `test.py` stops at the same PDF assertion as baseline (environmental; legacy mode itself works up to it).
+
+### Benchmark (same local gzip server, `?lang=EN`, median of 3; lab only; raw `bench/results/phase4-local-*.json`)
+| | base desktop | P3 | **P4** | base mobile | P3 | **P4** |
+|---|---|---|---|---|---|---|
+| LCP ms | 272 | 168 | **168** | 1904 | 1816 | **1436** |
+| FCP ms | – | 168 | 168 | – | 332 | 320 |
+| CLS | 0.001 | 0.001 | 0.001 | 0.047 | 0.047 | 0.047 |
+| TBT-like ms | 128 | 53 | **47** | 442 | 253 | **196** |
+| HTML gzip KB | 160.6 | 171.2 | **116.4** | same | | |
+| load ms | – | 165 | 156 | – | 2017 | 1622 |
+Cold first-visit navigation (module fetch included), mobile 4× CPU: 30–176 ms; desktop 28–72 ms. Total bytes after the idle prefetch are about equal to Phase 3 (the 159 KB of module files arrive after load, at idle priority); the critical-path HTML is 32 % smaller than Phase 3 and 27 % smaller than baseline.
+
+## Known limitations → Phase 5+
+1. `data.json` (197 KB) is still inline: every route needs the series, so splitting would add a request to the critical path. Revisit only with evidence.
+2. All routes share one HTML (title/canonical set by JS; sitemap lists all routes). Per-route `<head>` at build is not done.
+3. Forecasts page = existing explorer; a dedicated forecast summary is not built. Reports = monthly archive only.
+4. `test.py` still runs the legacy file mode only; routed-mode regression is Phase 5.
+5. Lab numbers only (no field data); production compression is applied by the platform edge as well as nginx (unverified for the new `gzip on`).
 
 ## Next action
-Phase 4: lazy loading, shared caching/prefetch, suspend inactive work, split the inline blobs; re-benchmark.
+Phase 5: routed-mode regression (port the remaining `test.py` assertions), data-integrity checks against `data.json`/open-data hashes, report-period accuracy per month, then CI on the branch.
