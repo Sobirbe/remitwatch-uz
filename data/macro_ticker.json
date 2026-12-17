@@ -9,12 +9,12 @@
         "uz_cyrl": "USD/UZS",
         "ru": "USD/UZS"
       },
-      "value": 12213.08,
+      "value": 12212.25,
       "unit": "UZS",
-      "delta": 0.11887,
-      "period": "2026-12-16",
+      "delta": -0.0068,
+      "period": "2026-12-17",
       "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
-      "updated_at": "2026-12-16T00:27:27+00:00"
+      "updated_at": "2026-12-17T11:00:32+00:00"
     },
     {
       "indicator_id": "RUB",
@@ -24,12 +24,12 @@
         "uz_cyrl": "RUB/UZS",
         "ru": "RUB/UZS"
       },
-      "value": 147.66,
+      "value": 146.04,
       "unit": "UZS",
-      "delta": 0.66126,
-      "period": "2026-12-16",
+      "delta": -1.09711,
+      "period": "2026-12-17",
       "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
-      "updated_at": "2026-12-16T00:27:27+00:00"
+      "updated_at": "2026-12-17T11:00:32+00:00"
     },
     {
       "indicator_id": "EUR",
@@ -39,20 +39,20 @@
         "uz_cyrl": "EUR/UZS",
         "ru": "EUR/UZS"
       },
-      "value": 13107.08,
+      "value": 13071.99,
       "unit": "UZS",
-      "delta": -0.10449,
-      "period": "2026-12-16",
+      "delta": -0.26772,
+      "period": "2026-12-17",
       "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
-      "updated_at": "2026-12-16T00:27:27+00:00"
+      "updated_at": "2026-12-17T11:00:32+00:00"
     },
     {
       "indicator_id": "policy",
       "labels": {
         "en": "Policy rate",
         "uz_lat": "Asosiy stavka",
-        "uz_cyrl": "Асосий ставка",
-        "ru": "Ключевая ставка"
+        "uz_cyrl": "\u0410\u0441\u043e\u0441\u0438\u0439 \u0441\u0442\u0430\u0432\u043a\u0430",
+        "ru": "\u041a\u043b\u044e\u0447\u0435\u0432\u0430\u044f \u0441\u0442\u0430\u0432\u043a\u0430"
       },
       "value": 14.0,
       "unit": "percent",
@@ -68,8 +68,8 @@
       "labels": {
         "en": "Inflation, YoY",
         "uz_lat": "Yillik inflyatsiya",
-        "uz_cyrl": "Йиллик инфляция",
-        "ru": "Годовая инфляция"
+        "uz_cyrl": "\u0419\u0438\u043b\u043b\u0438\u043a \u0438\u043d\u0444\u043b\u044f\u0446\u0438\u044f",
+        "ru": "\u0413\u043e\u0434\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043b\u044f\u0446\u0438\u044f"
       },
       "value": 7.0,
       "unit": "percent",
@@ -85,8 +85,8 @@
       "labels": {
         "en": "International reserves",
         "uz_lat": "Xalqaro zaxiralar",
-        "uz_cyrl": "Халқаро захиралар",
-        "ru": "Международные резервы"
+        "uz_cyrl": "\u0425\u0430\u043b\u049b\u0430\u0440\u043e \u0437\u0430\u0445\u0438\u0440\u0430\u043b\u0430\u0440",
+        "ru": "\u041c\u0435\u0436\u0434\u0443\u043d\u0430\u0440\u043e\u0434\u043d\u044b\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u044b"
       },
       "value": 58.73627,
       "unit": "USD_bn",
@@ -101,22 +101,22 @@
       "labels": {
         "en": "Inflows / GDP",
         "uz_lat": "Kirim / YaIM",
-        "uz_cyrl": "Кирим / ЯИМ",
-        "ru": "Поступления / ВВП"
+        "uz_cyrl": "\u041a\u0438\u0440\u0438\u043c / \u042f\u0418\u041c",
+        "ru": "\u041f\u043e\u0441\u0442\u0443\u043f\u043b\u0435\u043d\u0438\u044f / \u0412\u0412\u041f"
       },
-      "value": 12.8858,
+      "value": 11.2065,
       "unit": "percent",
       "delta": null,
       "period": "2025",
       "source_url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
       "gdp_url": "https://api.worldbank.org/v2/country/UZB/indicator/NY.GDP.MKTP.CD?format=json",
-      "gdp_usd": 147038081129.405,
+      "gdp_usd": 169071621507.608,
       "inflows_usd_million": 18947,
       "inflows_sources": [
         "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43"
       ],
       "derived": true,
-      "updated_at": "2026-12-14T17:18:30+00:00"
+      "updated_at": "2026-12-17T11:00:42+00:00"
     }
   ]
 }

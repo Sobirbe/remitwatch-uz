@@ -112,12 +112,12 @@ period,series,direction,usd_million,source,source_url
 2026-9M,CBU,out,2000,M (rounded),https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf#page=3
 2025-H1,CBU,out,1200,C (rounded),https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf
 2026-H1,CBU,out,1300,K (rounded),https://cbu.uz/upload/iblock/02b/n4p9nyn7idoap0d08g8rre91i096qec2/sharh.pdf#page=3
-2025,WDI,received,21100.9,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
-2024,WDI,received,16579.3,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
-2023,WDI,received,14168.9,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
-2022,WDI,received,15512.1,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
-2021,WDI,received,9276.8,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
-2020,WDI,received,7083.7,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
+2025,WDI,received,21944.2,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
+2024,WDI,received,17169.2,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
+2023,WDI,received,14595.5,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
+2022,WDI,received,15772.0,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
+2021,WDI,received,9515.8,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
+2020,WDI,received,7164.7,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
 2019,WDI,received,8546.2,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
 2018,WDI,received,7609.6,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
 2017,WDI,received,7130.2,BX.TRF.PWKR.CD.DT,https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json
