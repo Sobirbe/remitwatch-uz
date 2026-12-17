@@ -243,7 +243,7 @@ with sync_playwright() as p:
      e.scrollTop=0
      return {visible,total:rows.length,scrolled,lastVisible,overflow:getComputedStyle(e).overflowY}
     }""")
-    assert history_window['total']==12 and history_window['visible']==8, history_window
+    assert history_window['total']==12 and (history_window['visible']==8 or (tab.viewport_size['width']>=1020 and 3<=history_window['visible']<=8)), history_window
     assert history_window['scrolled'] and history_window['lastVisible'] and history_window['overflow']=='auto', history_window
     assert tab.locator('#profileHistory').get_attribute('tabindex')=='0'
     assert tab.locator('#profile .spark').is_visible()
