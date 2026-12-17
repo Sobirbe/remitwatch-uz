@@ -318,7 +318,6 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #sources .keyline{background:#EFF2F7;padding:12px;border-radius:8px}
 #sources summary{padding:10px 0;cursor:pointer;color:#173058}
 #sources .reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding-bottom:14px}
-#sources>.row{margin-top:18px;flex-wrap:wrap}
 
 .brand .region-map{display:block;flex:none;width:100px;height:auto}
 @media(max-width:680px){.brand .region-map{width:clamp(44px,15vw,66px)}}
@@ -1415,7 +1414,7 @@ ${panels(date,unit)}
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
 <p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div><p>${t('O‘zbekiston hududlari xaritasi|Ўзбекистон ҳудудлари харитаси|Карта регионов Узбекистана|Uzbekistan regional map')} · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a></p>
 </details>
-<div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a><a id=annualCoverage download="annual-coverage.csv" href="annual-coverage.csv">↓ ${t('Yillik qamrov|Йиллик қамров|Годовой охват|Annual coverage')} · CSV</a></div></footer>`
+</footer>`
 wire(date,unit)
 arrange(date,unit)
 explorer(date,unit)
@@ -1458,8 +1457,6 @@ for(const el of disclosures()){
  if(state){el.open=state[0];el.scrollTop=state[1]}
 }
 refresh()
-csv.href='flows.csv'
-jsonlink.href='data:application/json,'+encodeURIComponent(JSON.stringify(d))
 }
 try{let saved=new URLSearchParams(location.search).get('lang')||localStorage.getItem('rw.lang');if(['EN','UZ','RU','CY'].includes(saved))lang.value=saved}catch{}
 lang.onchange=()=>{const orig=scrollY;const anchor=document.getElementById(active||'overview');const top=anchor.getBoundingClientRect().top;draw();window.scrollTo({top:orig===0?0:scrollY+document.getElementById(anchor.id).getBoundingClientRect().top-top,behavior:'instant'});try{localStorage.setItem('rw.lang',lang.value)}catch{}}

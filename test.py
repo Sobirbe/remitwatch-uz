@@ -243,7 +243,7 @@ with sync_playwright() as p:
    assert tab.locator('#trendTables > details').count()==2
    assert tab.locator('#trend > p').count()==0
    assert tab.locator('#historicalTotals').count()==0
-   assert tab.locator('#annualCoverage').get_attribute('href')=='annual-coverage.csv'
+   assert tab.locator('#sources a[download],#csv,#jsonlink,#annualCoverage').count()==0
    assert tab.locator('#references #russiaMto').count()==0
    assert tab.locator('#earlyTransfers').count()==0
    for section in ('monthlyTable','quarterlyTable'):
