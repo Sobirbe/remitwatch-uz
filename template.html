@@ -671,6 +671,20 @@ section p,section li{font-size:17px}
 #profileHistory[tabindex]{scrollbar-gutter:stable;overscroll-behavior-y:contain}
 #profileHistory:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
 @media print{#profileHistory{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto!important}}
+@media screen and (min-width:1020px){
+.geoBoard{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"map list" "map profile";align-items:start;gap:12px 18px}
+.geoBoard .geoMap{grid-area:map}
+.geoBoard #rankings{max-height:232px!important}
+.geoBoard #profile{padding:12px 14px}
+.geoBoard #profile h3{font-size:19px}
+.geoBoard #profileHistory{max-height:176px!important}
+.geoBoard .rank{padding:4px 10px;min-height:0;gap:0 8px}
+.geoBoard .rank{grid-template-columns:minmax(0,1fr) auto auto}
+.geoBoard .rank span:first-child{grid-row:auto}
+.geoBoard .rank span:nth-child(3){min-width:56px}
+.geoBoard .rank .rail{margin-top:1px}
+.geoBoard #profileHistory{max-height:150px!important}
+}
 @media print{#rankings{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto}}
 .scrollData{max-height:none!important;overflow-y:visible!important}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-areas:"lead mid" "rail links"}.heroText,.hero .overviewActions{border-left:0;border-top:1px solid var(--ink);padding:16px 0 0;margin-top:20px}.hero .overviewActions{padding-left:24px;border-left:1px solid var(--rule)}}
