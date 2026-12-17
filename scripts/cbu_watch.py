@@ -145,6 +145,12 @@ def published_date(raw, fallback=None):
     except (ValueError,TypeError):
         return None
 
+def feed_is_valid_empty(raw):
+    """A complete RSS document with a channel and no items is an empty feed (the RU feed is, as of 2026-12),
+    not a retrieval failure; error pages and truncated bodies lack the closing tags."""
+    return bool(re.search(r'<rss\b', raw) and '<channel>' in raw and '</channel>' in raw and '</rss>' in raw)
+
+
 def discover_pages(health=None):
     """{url: published date} for recent CBU feed items and press releases."""
     health = health if health is not None else source_health()
@@ -153,7 +159,7 @@ def discover_pages(health=None):
         try:
             raw = fetch(feed).decode('utf-8', 'replace')
             items = re.findall(r'(?s)<item(?:\s[^>]*)?>(.*?)</item>', raw)
-            if not items:
+            if not items and not feed_is_valid_empty(raw):
                 raise ValueError('no RSS items returned')
             health['discovery_ok'].append(feed)
         except Exception as e:

@@ -2,6 +2,12 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Phase 5: scheduled-refresh verification (partially complete)
+- Scheduled runs: 12-16 00:27 and 15:26 UTC failed in `releases` (monitor.py, pre-retry code); 12-17 11:00 UTC `releases`, `fx`, `audit` green, but `monthly` red at "Mark incomplete source check" (exit 30).
+- Cause of the red `monthly`: the Russian news RSS feed is valid but has had zero items since 2026-12-14; the watcher counted that as a retrieval failure, so every daily run reported `source_unavailable` for 2026-10. Reproduced locally. Fix: `feed_is_valid_empty()` accepts a complete channel with no items; truncated or error bodies still fail. Test added. Local status is now `review_needed` (exit 20, not red): a January press-conference PDF mentions 2026-10 without a figure.
+- Bot commits seen 12-17 11:01 (data refresh) and 11:11 (audit): one each, no duplicates.
+- Still unverified: first scheduled run after this fix and after the monitor.py retry change; October 2026 inflow is still undetermined (no published figure found).
+
 ## 2026-12-17 — Phase 7: early-warning indicators (implemented, awaiting CI/operational verification)
 - New `scripts/early_warning.py` -> `data/early_warning.json`, built by `build.py`; collapsible panel `#earlyWarning` (UZ/CY/RU/EN); `scripts/test_early_warning.py` in CI.
 - Six indicators: abrupt decline (YoY <= -5% watch / -10% alert), persistent decline (2/3 months of negative 3-month YoY), surprise vs one-month projection (z <= -1.28 / -2, scale from past errors only), RUB and USD 30-day moves (5th/1st percentile of the adverse tail since 2018-02), Russia corridor share change (Q1 vs Q1; 75th percentile of annual changes 2014-21).
