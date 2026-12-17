@@ -928,7 +928,6 @@ function panels(date,unit){
  </section>` : ''}
  <div class=analysis-reports>
  <details class="interactive extra" id=archive><summary>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select></div>
- <p class=fine>${t('Hisobotlar eng so‘nggi e’lon qilingan ma’lumotlar asosida tuzilgan.|Ҳисоботлар энг сўнгги эълон қилинган маълумотлар асосида тузилган.|Отчёты используют последние опубликованные данные.|Reports use the latest published data.')}</p>
  <small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small><div id=archiveMonths></div></details>
  </div></div>
  <section id=countries class=interactive>
