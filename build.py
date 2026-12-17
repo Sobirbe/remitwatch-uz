@@ -1,4 +1,5 @@
 import json,csv,sqlite3,datetime,os
+from decimal import Decimal
 from pathlib import Path
 p=Path('site')
 data=json.load(open('cbu.json'))
@@ -22,6 +23,45 @@ with open(p/'countries.csv','w') as f:
  writer=csv.writer(f,lineterminator="\n")
  writer.writerow(['year','period','origin','value','unit','source','is_aggregate','source_url'])
  writer.writerows([r+(int(r[2] in AGGREGATES),source_urls.get(r[5],'')) for r in country_rows])
+# Direction-specific downloads contain the available monetary amounts only.
+# The combined archive remains available for the full dataset, including percentage shares.
+for direction,keys,filename in [('in',('annual','half'),'country-inflows.csv'),('out',('annual_out','half_out'),'country-outflows.csv')]:
+ with open(p/filename,'w',encoding='utf-8',newline='') as f:
+  writer=csv.writer(f,lineterminator="\n")
+  writer.writerow(['year','period','country','direction','value','unit','source','is_aggregate','source_url'])
+  writer.writerows([(year,key,cc,direction,v,unit,source,int(cc in AGGREGATES),source_urls.get(source,'')) for year,key,cc,v,unit,source in country_rows if key in keys])
+# Export country history independently in each direction; net = inflows − outflows
+# only when the same country and reporting period have both published values.
+country_dir=p/'country'
+country_dir.mkdir(exist_ok=True)
+monetary_rows=[r for r in country_rows if r[1] in ('annual','half','annual_out','half_out')]
+lookup={(year,key,cc):(v,source) for year,key,cc,v,_,source in monetary_rows}
+data['country_exports']={}
+for cc in sorted({r[2] for r in monetary_rows}):
+ counts={}
+ for direction,keys,label in [('in',('annual','half'),'inflows'),('out',('annual_out','half_out'),'outflows')]:
+  observations=[(year,key.removesuffix('_out'),country,direction,v,unit,source,int(country in AGGREGATES),source_urls.get(source,'')) for year,key,country,v,unit,source in monetary_rows if country==cc and key in keys]
+  counts[direction]=len(observations)
+  if observations:
+   with open(country_dir/f'{cc}-{label}.csv','w',encoding='utf-8',newline='') as f:
+    writer=csv.writer(f,lineterminator="\n")
+    writer.writerow(['year','period','country','direction','value','unit','source','is_aggregate','source_url'])
+    writer.writerows(sorted(observations,key=lambda row:(row[0],row[1])))
+ net_rows=[]
+ for year,key,country,v,_,source in monetary_rows:
+  if country!=cc or key not in ('annual','half'):continue
+  other=lookup.get((year,key+'_out',cc))
+  if other is None:continue
+  out_value,out_source=other
+  net=Decimal(str(v))-Decimal(str(out_value))
+  net_rows.append((year,key,cc,net,v,out_value,'USD million',source,source_urls.get(source,''),out_source,source_urls.get(out_source,''),int(cc in AGGREGATES)))
+ counts['net']=len(net_rows)
+ if net_rows:
+  with open(country_dir/f'{cc}-net-flows.csv','w',encoding='utf-8',newline='') as f:
+   writer=csv.writer(f,lineterminator="\n")
+   writer.writerow(['year','period','country','net_usd_million','inflow_usd_million','outflow_usd_million','unit','inflow_source','inflow_source_url','outflow_source','outflow_source_url','is_aggregate'])
+   writer.writerows(sorted(net_rows,key=lambda row:(row[0],row[1])))
+ data['country_exports'][cc]=counts
 data['countries_csv']=(p/'countries.csv').read_text()
 series=json.load(open('data/remittances_series.json'))
 data['series']=series

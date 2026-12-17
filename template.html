@@ -592,7 +592,14 @@ footer#sources aside,footer#sources .note{background:#F5F7FA;border-radius:0}
 
 .geoMap{position:relative;display:grid;grid-template-areas:'tip' 'map' 'legend';grid-template-columns:minmax(0,1fr)}
 #geoLegend{grid-area:legend}#world{grid-area:map;width:100%;justify-self:stretch;margin:0}
-#mapTip{grid-area:tip;justify-self:end;text-align:right;margin:0 0 8px;min-height:1.4em;font:600 16px/1.4 var(--ui);color:var(--ink)}
+#mapTools{grid-area:tip;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:0 0 8px;min-width:0}
+#mapTip{text-align:left;margin:0;min-height:1.4em;font:600 16px/1.4 var(--ui);color:var(--ink);min-width:0}
+#countryLinks{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0;text-align:left;font-size:13px;color:#526174}
+#countryLinks strong{font-size:13px;font-weight:650;color:#192E53}
+#countryLinks a{min-height:0;padding:3px 0;border:0;background:none;border-radius:0;color:#2F5DA8;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#countryLinks a:hover{background:none;color:#192E53}
+#countryLinks .unavailable{color:#79848f;font-size:13px;white-space:nowrap}
+@media print{#countryLinks{display:none}}
 
 @media(max-width:680px){#mapTip{font-size:14px}}
 
@@ -972,7 +979,7 @@ function panels(date,unit){
   </div>
   <div class=subrow><select id=geoMode aria-label="${t('Davr|Давр|Период|Period type')}">${geoOptions()}</select><select id=geoYear aria-label="${t('Yil|Йил|Год|Year')}"></select></div>
  </div>
- <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>__WORLD__</div><strong id=mapTip></strong></div><div id=profile aria-live=polite></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>__WORLD__</div><div id=mapTools><strong id=mapTip></strong><div id=countryLinks aria-live="polite"></div></div></div><div id=profile aria-live=polite></div></div>
  </section>
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
  <div class=subrow>${labels.map((x,j)=>'<small><i class=dot style="background:'+c[j]+'"></i>'+x+'</small>').join('')}</div>
@@ -1209,6 +1216,15 @@ function executiveReport(k,date,unit,format="executive"){
  return wrap([pF1,pF2,pF3,pF4])
 }
 
+function setCountryDownload(cc){
+ const links=document.getElementById('countryLinks')
+ if(!links||!cc)return
+ const counts=d.country_exports?.[cc]||{}
+ const labels=[['in','inflows',t('Kirim|Кирим|Приток|Inflows')],['out','outflows',t('Chiqim|Чиқим|Отток|Outflows')],['net','net-flows',t('Sof saldo|Соф сальдо|Сальдо|Net flows')]]
+ const missing=t('Mos ma’lumot mavjud emas|Мос маълумот мавжуд эмас|Нет сопоставимых данных|No matching published values')
+ links.dataset.country=cc
+ links.innerHTML='<strong>'+origin(cc)+' · CSV:</strong>'+labels.map(([key,file,label])=>counts[key]?'<a href="country/'+encodeURIComponent(cc)+'-'+file+'.csv" download="'+cc+'-'+file+'.csv" title="'+origin(cc)+' · '+label+'">'+label+' ↓</a>':'<span class=unavailable title="'+missing+'">'+label+' —</span>').join('')
+}
 function wire(date,unit){
  function geo(){
   const dataset=R[mode],years=Object.keys(dataset).reverse(),share=mode==='q1_pct'
@@ -1232,6 +1248,7 @@ function wire(date,unit){
   geoNote.textContent=coverage+' · '+(share?'%':unit)+' · '+t('O‘tgan yilga nisbatan|Ўтган йилга нисбатан|К прошлому году|Change from prior year')+
    (partialOut?' · '+t('Faqat summasi e’lon qilingan mamlakatlar; qolganlari bo‘yicha ma’lumot yo‘q.|Фақат суммаси эълон қилинган мамлакатлар; қолганлари бўйича маълумот йўқ.|Только страны с опубликованными суммами; по остальным данных нет.|Only published destinations are shown; other countries were not reported.'):'')
   mapTip.textContent=''
+  setCountryDownload(selected)
   worldView(now,share,unit,geo)
   if(!world.querySelector('.journey'))mapTip.textContent=origin(selected)+' · '+fmt(now[selected])+(share?'%':' '+unit)
   const lastRanks=motion.positions(rankings),oldScroll=rankings.scrollTop
@@ -1257,8 +1274,13 @@ function wire(date,unit){
   const forecastLink=forecastModel?.path?.length?'<a class=profile-forecast href="?series='+forecastMode+'&country='+selected+'&lang='+lang.value+'#history" title="'+t('Mamlakat prognozini ko‘rish|Мамлакат прогнозини кўриш|Посмотреть прогноз по стране|View country forecast')+'">'+t('Prognoz|Прогноз|Прогноз|Forecast')+' ↗</a>':''
   profile.innerHTML='<div class=profile-meta><span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span>'+forecastLink+'</div><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
   fitProfileHistory()
-  geoLinks.innerHTML='<a download="countries.csv" href="countries.csv">↓ CSV</a>'+(partialOut?source(partialOut):'')
-  rankings.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
+  const downloadFile=geoDirection(mode)==='out'?'country-outflows.csv':'country-inflows.csv'
+  const downloadLabel=geoDirection(mode)==='out'?t('Chiqim CSV|Чиқим CSV|Отток CSV|Outflows CSV'):t('Kirim CSV|Кирим CSV|Приток CSV|Inflows CSV')
+  geoLinks.innerHTML='<a download="'+downloadFile+'" href="'+downloadFile+'" title="'+t('Barcha mavjud yillik va yarim yillik summalar|Барча мавжуд йиллик ва ярим йиллик суммалар|Все доступные годовые и полугодовые суммы|All available annual and half-year amounts')+'">↓ '+downloadLabel+'</a>'
+  rankings.querySelectorAll('button').forEach(el=>{
+   el.onmouseenter=el.onfocus=()=>setCountryDownload(el.dataset.cc)
+   el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+  })
  }
  document.querySelectorAll('.geoDirTabs button').forEach(btn=>btn.onclick=()=>{
   const dir=btn.dataset.geoDir

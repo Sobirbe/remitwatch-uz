@@ -51,7 +51,7 @@ function worldView(now,share,unit,geo){
   const msg=(out?'UZ → '+country(cc):country(cc)+' → UZ')+' · '+fmt(now[cc])+(share?'%':' '+unit)
   p.setAttribute('aria-label',msg)
   p.setAttribute('role','button')
-  p.onfocus=p.onmouseenter=()=>mapTip.textContent=msg
+  p.onfocus=p.onmouseenter=()=>{mapTip.textContent=msg;setCountryDownload(cc)}
   p.onclick=()=>{selected=cc;geo()}
   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}}
   if(cc===selected)mapTip.textContent=msg

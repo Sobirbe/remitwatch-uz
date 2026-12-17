@@ -1,9 +1,39 @@
-import json
+import json,csv
+from decimal import Decimal
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import subprocess,sys,json as _json
 # Latest month in the built data: tests that look at "the newest release" follow it, so a new CBU month does not break them.
 _D=_json.loads(Path('site/data.json').read_text())
+# Ensure each download contains only its own direction and all published monetary observations.
+for direction,periods,filename in [('in',('annual','half'),'country-inflows.csv'),('out',('annual_out','half_out'),'country-outflows.csv')]:
+ with open(Path('site')/filename,encoding='utf-8',newline='') as f:
+  observations=list(csv.DictReader(f))
+ expected={(year,period,cc):float(value) for period in periods for year,countries in _D['research'][period].items() for cc,value in countries.items()}
+ assert len(observations)==len(expected)
+ assert {(r['year'],r['period'],r['country']):float(r['value']) for r in observations}==expected
+ assert all(r['direction']==direction and r['unit']=='USD million' and r['source_url'] for r in observations)
+# Per-country export files contain no observations from other countries.
+for cc,counts in _D['country_exports'].items():
+ for direction,keys,label in [('in',('annual','half'),'inflows'),('out',('annual_out','half_out'),'outflows')]:
+  expected={(year,key.removesuffix('_out')):float(values[cc]) for key in keys for year,values in _D['research'][key].items() if cc in values}
+  assert counts[direction]==len(expected)
+  if expected:
+   with open(Path('site/country')/f'{cc}-{label}.csv',encoding='utf-8',newline='') as f: rows=list(csv.DictReader(f))
+   assert len(rows)==len(expected)
+   assert all(row['country']==cc and row['direction']==direction and row['source_url'] for row in rows)
+   assert {(row['year'],row['period']):float(row['value']) for row in rows}==expected
+ matched={}
+ for period in ('annual','half'):
+  for year,countries in _D['research'][period].items():
+   other=_D['research'][period+'_out'].get(year,{})
+   if cc in countries and cc in other: matched[(year,period)]=Decimal(str(countries[cc]))-Decimal(str(other[cc]))
+ assert counts['net']==len(matched)
+ if matched:
+  with open(Path('site/country')/f'{cc}-net-flows.csv',encoding='utf-8',newline='') as f: rows=list(csv.DictReader(f))
+  assert len(rows)==len(matched)
+  assert all(row['country']==cc and row['inflow_source_url'] and row['outflow_source_url'] for row in rows)
+  assert {(row['year'],row['period']):Decimal(row['net_usd_million']) for row in rows}==matched
 _LAST=_D['series'][-1]
 LATEST_EN=['January','February','March','April','May','June','July','August','September','October','November','December'][int(_LAST['period'][5:])-1]+' '+_LAST['period'][:4]
 LATEST_URL=(_D['sources']|_D['research']['sources']).get(_LAST['source'],'')
@@ -102,7 +132,8 @@ with sync_playwright() as p:
    source_link.wait_for(state='visible')
    tab.locator('#viewSources summary').click()
    source_link.wait_for(state='hidden')
-   assert tab.locator('#countries .sectionhead #geoLinks a[download="countries.csv"]').count()==1
+   assert tab.locator('#countries .sectionhead #geoLinks a[download="country-inflows.csv"]').count()==1
+   assert tab.locator('#geoLinks a').count()==1
    assert tab.locator('#countries > #geoLinks').count()==0
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
@@ -377,7 +408,12 @@ with sync_playwright() as p:
   tab.select_option('#geoYear','2024')
   assert tab.locator('#rankings .rank').count()==5
   assert tab.locator('#geoNote').inner_text()
-  assert tab.locator('#geoLinks a[href*="Markaziy-bank-yillik-hisoboti-2024.pdf"]').count()==1
+  assert tab.locator('#geoLinks a').count()==1
+  assert tab.locator('#geoLinks a').get_attribute('href')=='country-outflows.csv'
+  with tab.expect_download() as country_download:
+   tab.locator('#geoLinks a').click()
+  assert country_download.value.suggested_filename=='country-outflows.csv'
+  assert Path(country_download.value.path()).read_bytes()==Path('site/country-outflows.csv').read_bytes()
   assert tab.locator('#world .journey').get_attribute('d').startswith('M610 110')
   available_out_year=tab.locator('#geoYear option').last.inner_text()
   tab.select_option('#geoYear',available_out_year)
@@ -390,6 +426,23 @@ with sync_playwright() as p:
   assert tab.input_value('#geoMode')=='annual_out'
   tab.locator('#geoDirIn').click()
   assert tab.input_value('#geoMode')=='annual'
+  assert tab.locator('#geoLinks a').get_attribute('href')=='country-inflows.csv'
+  with tab.expect_download() as country_download:
+   tab.locator('#geoLinks a').click()
+  assert country_download.value.suggested_filename=='country-inflows.csv'
+  assert Path(country_download.value.path()).read_bytes()==Path('site/country-inflows.csv').read_bytes()
+  # Hovering the US maps the individual links to that country and leaves them reachable after mouseout.
+  tab.locator('#world [data-iso=US]').evaluate("e=>e.onmouseenter()")
+  assert tab.locator('#countryLinks').get_attribute('data-country')=='US'
+  tab.locator('#world').evaluate("e=>e.onmouseleave()")
+  assert tab.locator('#countryLinks').get_attribute('data-country')=='US'
+  for kind in ('inflows','outflows','net-flows'):
+   link=tab.locator(f'#countryLinks a[download="US-{kind}.csv"]')
+   assert link.count()==1
+   with tab.expect_download() as country_download:
+    link.click()
+   assert country_download.value.suggested_filename==f'US-{kind}.csv'
+   assert Path(country_download.value.path()).read_bytes()==Path(f'site/country/US-{kind}.csv').read_bytes()
   for code in ('KZ','KR','US'):
    tab.locator(f'#world [data-iso={code}]').evaluate('e=>e.onclick()')
    assert tab.locator('#world .journey').count()==1
