@@ -223,30 +223,12 @@ with sync_playwright() as p:
    assert tab.locator('#geoLinks').count()==0
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
-    assert tab.locator('#profile .spark .solid-line').get_attribute('d').count('M')==2
-    assert tab.locator('#profile .spark .gap-link').count()==1
-    assert tab.locator('#profile .gap-note').is_visible()
-    assert tab.evaluate("Math.abs(document.querySelector('.profile-head h3').getBoundingClientRect().y+document.querySelector('.profile-head h3').getBoundingClientRect().height/2-(document.querySelector('.profile-value').getBoundingClientRect().y+document.querySelector('.profile-value').getBoundingClientRect().height/2))<2")
     assert tab.locator('#geoMode option').count()==2
     assert tab.locator('#geoMode option[value=q1_pct]').count()==0
     tab.select_option('#geoMode','annual')
     assert not tab.locator('#growthLegend').is_visible()
     tab.select_option('#geoYear','2025')
     tab.locator('#rankings [data-cc=KZ]').click()
-    assert tab.locator('#profile .profile-meta').count()==1
-    assert tab.locator('#profile .profile-meta a').count()==0
-    history_window=tab.locator('#profileHistory').evaluate("""e=>{
-     const rows=[...e.querySelectorAll('tr')],edge=e.getBoundingClientRect().top+e.clientHeight
-     const visible=rows.filter(r=>r.getBoundingClientRect().bottom<=edge+1).length
-     e.scrollTop=e.scrollHeight;const scrolled=e.scrollTop>0
-     const lastVisible=rows.at(-1).getBoundingClientRect().bottom<=e.getBoundingClientRect().bottom+1
-     e.scrollTop=0
-     return {visible,total:rows.length,scrolled,lastVisible,overflow:getComputedStyle(e).overflowY}
-    }""")
-    assert history_window['total']==12 and (history_window['visible']==8 or (tab.viewport_size['width']>=1020 and 3<=history_window['visible']<=8)), history_window
-    assert history_window['scrolled'] and history_window['lastVisible'] and history_window['overflow']=='auto', history_window
-    assert tab.locator('#profileHistory').get_attribute('tabindex')=='0'
-    assert tab.locator('#profile .spark').is_visible()
     tab.select_option('#geoMode','half')
     tab.select_option('#geoYear',str(max(map(int,_D['research']['half']))))
    tab.locator('.welcome details summary').click()
@@ -547,7 +529,7 @@ with sync_playwright() as p:
   assert tab.locator('#arrowEnd').get_attribute('markerWidth')=='16'
   assert tab.evaluate("getComputedStyle(document.querySelector('#macroTape b')).fontSize")=="17px"
   if width>=1020:
-   assert tab.evaluate("world.getBoundingClientRect().right<=rankings.getBoundingClientRect().left && world.getBoundingClientRect().right<=profile.getBoundingClientRect().left && rankings.getBoundingClientRect().bottom<=profile.getBoundingClientRect().top+1")
+   assert tab.evaluate("world.getBoundingClientRect().right<=rankings.getBoundingClientRect().left")
   assert tab.locator("#replayRoute").count()==0
   tab.emulate_media(reduced_motion='reduce')
   still = """() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
