@@ -2,6 +2,13 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 (Phase 4 exports) — Report and export integrity (Claude)
+
+Verified in a real browser against `site/data.json`: custom reports for FY2024, FY2025, Jan-Sep 2026, Q2 2025, one historical and the latest month show the selected range and exact sums; filtered CSV/JSON exports match the data, label projections (`status=model_projection` vs `published`) and parse without misaligned rows.
+- Added: UTC generation time in every report footer; `dataset_version` and `generated_utc` columns in every CSV/JSON export; `-with-projection` suffix in export filenames when projections are included (filename range alone hid the 2027 months).
+- Russia corridor note: the repo has no Russia H1 2023, H1 2024 or H1 2026 figure. Checked the CBU H1 2026 review (source K, p.3): its country chart covers Western and Asian countries only and does not list Russia, so this is a *source coverage* gap (not published in that bulletin), not an extraction error. Russia annual 2023/2024 exist. UI should not imply a missing H1 value is zero.
+- Sandbox test caveats: PDF-text assertion fails (font mapping) and some hover/timing tests flake locally; CI is the reference run.
+
 ## 2026-12-17 (monitor) — releases job hardening (Claude)
 
 Reproduced `python monitor.py` with network open: all 25 document/API sources `retrieved`, no revisions; only CBUSS unavailable (already exempt). The CI failures of 2026-12-16 were therefore not a persistent fault. Likely causes: timeouts on slow CBU/World Bank hosts (WB timed out on first request during verification) or a source-document revision, both of which previously exited 1. Exact CI cause remains unconfirmed (logs need authentication).
