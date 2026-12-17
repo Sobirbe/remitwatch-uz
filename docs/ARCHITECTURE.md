@@ -16,7 +16,6 @@ CBU / World Bank  ->  retrieval scripts (scripts/*.py, monitor.py)  ->  data/ , 
 | `scripts/update_data.py`, `cbu_watch.py`, `cbu_quarterly.py`, `cbu_outflow_countries.py`, `history_sync.py`, `ticker.py`, `fx_*.py`, `rub_sync.py` | Retrieval and extraction, with validation checks that stop on implausible input |
 | `scripts/audit.py`, `inventory.py`, `coverage_checks.py` | Observation ledger, manifest and checksums, coverage register, gap classification |
 | `scripts/forecast.py`, `country_forecast.py`, `early_warning.py`, `macro_indicators.py` | Analytical layers (deterministic given data) |
-| `scripts/open_data.py` | Catalogue, dictionary, workbook, citation metadata |
 | `.github/workflows/` | `site.yml` (test, build, browser test, deploy on push to `main`); `update-data.yml` (scheduled refresh jobs); `remit-etl.yml` (optional database pipeline, disabled) |
 | `backend/` | Optional database and API prototype (not used by the public site) |
 

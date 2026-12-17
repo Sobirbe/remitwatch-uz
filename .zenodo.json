@@ -11,12 +11,5 @@
   }
  ],
  "description": "Auditable remittance statistics for Uzbekistan (CBU, World Bank) with source links, revision ledger, early-warning and macro-context layers. Independent platform; not endorsed by any institution.",
- "related_identifiers": [
-  {
-   "identifier": "https://remitwatch-uz.fly.dev/open-data/",
-   "relation": "isDescribedBy",
-   "scheme": "url"
-  }
- ],
  "notes": "Metadata prepared for a Zenodo deposit; no DOI exists until the maintainer publishes the record."
 }

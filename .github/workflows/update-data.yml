@@ -48,7 +48,7 @@ jobs:
           python build.py
       - id: save
         run: |
-          git add received.json paid.json data/wb_macro.json data/macro_indicators.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates site/open-data CITATION.cff .zenodo.json data/audit_state.json
+          git add received.json paid.json data/wb_macro.json data/macro_indicators.json data/archive_2018.json site/flows.csv site/annual-coverage.csv data/macro_ticker.json data/fx_rates_latest.json data/fx_rates_history.csv data/rub_uzs_daily.csv data/fx_history data/metadata.json site/data.json site/index.html site/exchange-rates CITATION.cff .zenodo.json data/audit_state.json
           date -u >> "$GITHUB_STEP_SUMMARY"
           if git diff --cached --quiet; then
             echo "Unchanged" >> "$GITHUB_STEP_SUMMARY"

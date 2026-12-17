@@ -11,8 +11,8 @@ nav_ms = {}
 
 # Drift guards: nginx.conf knows every shell route; every #app child is owned by some route.
 nginx = Path('nginx.conf').read_text()
-# /open-data/ is the static release catalogue (not a portal route): the ^~ rule serves it and the route regex must not match it.
-assert 'location ^~ /open-data/' in nginx and 'open-data' not in re.search(r'location ~ \^/\(([^)]*)\)', nginx).group(1)
+# The Open data section no longer exists: nginx must not serve or route /open-data/.
+assert 'open-data' not in nginx
 for r in ROUTES['routes']:
     slug = r['path'].strip('/')
     if slug and not r.get('standalone'):

@@ -11,7 +11,6 @@ RemitWatch UZ is an independent research platform that tracks cross-border remit
 | Observations | Monthly CBU inflows (Jan 2019 to Sep 2026), annual and half-year flows by country in both directions, channel shares, official exchange rates (daily, 10 currencies) | main page, `site/*.csv`, `site/exchange-rates/` |
 | Provenance | Source link and page per value, revision ledger, coverage register, per-indicator inventory with a six-way gap classification, snapshot checksums | `site/audit/` |
 | Analysis | Monthly projection with backtested accuracy; annual and country projections; macro-context ratios; early-warning indicators | main page panels, `site/open-data/` |
-| Open data | Catalogue, data dictionary, Excel workbook, JSON endpoints, citation metadata | `site/open-data/`, `CITATION.cff` |
 | Reports | Period-accurate reports (month, quarter, year, custom range) in Uzbek (Latin and Cyrillic), Russian and English, as PDF and CSV/JSON exports | main page |
 
 ## Research applications

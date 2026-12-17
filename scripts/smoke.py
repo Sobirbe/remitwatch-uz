@@ -26,9 +26,6 @@ check(len(set(mods)) == 3, f'expected 3 module files in the shell, found {sorted
 for m in set(mods):
     s, body, h = get('/' + m); check(s == 200 and 'immutable' in (h.get('Cache-Control') or ''), f'{m}: {s} {h.get("Cache-Control")}')
 s, body, _ = get('/data.json'); data = json.loads(body) if s == 200 else {}; check(s == 200, 'data.json')
-s, body, _ = get('/open-data/'); check(s == 200 and b'<main id=app' not in body, 'GET /open-data/ serves the static catalogue, not the portal shell')
-s, body, _ = get('/open-data/index.html'); check(s == 200 and b'<main id=app' not in body and b'open data' in body.lower(), 'static release catalogue page /open-data/index.html')
-s, body, _ = get('/open-data/catalog.json'); check(s == 200 and json.loads(body).get('licence', {}).get('id'), 'open-data/catalog.json')
 s, body, _ = get('/exchange-rates/archive.json'); check(s == 200 and len(body) > 100000, 'FX archive.json')
 s, body, _ = get('/sitemap.xml'); check(s == 200 and all(r['path'].encode() in body for r in routes if r['path'] != '/'), 'sitemap lacks routes')
 if data:
