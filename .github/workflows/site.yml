@@ -22,7 +22,7 @@ jobs:
       - run: BUILD_SHA=$(git rev-parse HEAD) python build.py
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-      - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py && python scripts/test_router.py && python scripts/test_fx_page.py && python scripts/test_lazy.py && python scripts/test_regression_routed.py
+      - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py && python scripts/test_router.py && python scripts/test_fx_page.py && python scripts/test_lazy.py && python scripts/open_data.py && python scripts/test_regression_routed.py
       - run: python scripts/open_data.py && python scripts/test_open_data.py
       - if: always()
         uses: actions/upload-artifact@v4
