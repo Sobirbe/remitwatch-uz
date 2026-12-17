@@ -164,6 +164,7 @@ def run(months, start, today=None):
         if mi(f'{y}-12') > T + H or len(rows) + sum(1 for i in range(first, T + 1) if i // 12 == y) < 12:
             continue
         totals.append(dict(year=y, actual_months=12 - len(rows), median=known + sum(r['median'] for r in rows),
+                           lo50=known + sum(r['lo50'] for r in rows), hi50=known + sum(r['hi50'] for r in rows),
                            lo80=known + sum(r['lo80'] for r in rows), hi80=known + sum(r['hi80'] for r in rows)))
     return dict(made=(today or date.today()).isoformat(), last_actual=mp(T), regime_start=REGIME,
                 first_origin=FIRST_ORIGIN, origins=len(origins), design=dict(models=list(MODELS), weights='equal'),
