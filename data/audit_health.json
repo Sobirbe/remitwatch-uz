@@ -1,0 +1,126 @@
+{
+  "checks": {
+    "fx": {
+      "detail": {
+        "FX": "checked",
+        "data/archive_2018": "checked",
+        "inflation": "checked",
+        "paid": "checked",
+        "policy": "checked",
+        "ratio": "checked",
+        "received": "checked",
+        "reserves": "checked"
+      },
+      "job_result": "success",
+      "last_complete_check": "2026-12-17T11:11:36+00:00",
+      "recorded_at": "2026-12-17T11:11:36+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864",
+      "status": "checked"
+    },
+    "monthly": {
+      "detail": {
+        "discovery_ok": [
+          "https://cbu.uz/uz/press_center/news/rss/",
+          "https://cbu.uz/uz/press_center/releases/",
+          "https://cbu.uz/uz/press_center/releases/?PAGEN_1=2",
+          "https://cbu.uz/uz/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/uz/press_center/reviews/",
+          "https://cbu.uz/uz/press_center/presentations/",
+          "https://cbu.uz/ru/press_center/releases/",
+          "https://cbu.uz/ru/press_center/releases/?PAGEN_1=2",
+          "https://cbu.uz/ru/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/ru/press_center/reviews/",
+          "https://cbu.uz/ru/press_center/presentations/",
+          "https://cbu.uz/en/press_center/releases/",
+          "https://cbu.uz/en/press_center/releases/?PAGEN_1=2",
+          "https://cbu.uz/en/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/en/press_center/reviews/"
+        ],
+        "documents_retrieved": [
+          "https://cbu.uz/uz/press_center/news/5158872/",
+          "https://cbu.uz/upload/iblock/c3e/dwjg3k5jtwkcau5ae6ixrxbh1g3jji20/Inkubatsiya_dasturi_press_reliz-(2).pdf",
+          "https://cbu.uz/uz/press_center/news/5136910/",
+          "https://cbu.uz/uz/press_center/reviews/4633683/",
+          "https://cbu.uz/upload/iblock/eea/byt31227jtfblyu22kxqeqj4ogmzvy15/Mehnat-bozori-2026_2-_-lotin-_2_.pdf",
+          "https://cbu.uz/uz/press_center/presentations/3825722/",
+          "https://cbu.uz/upload/iblock/0b1/7d881x82hki5iys23qbx2y8f16v1l2g1/Matbuot-anjumani_taqdimot_29.04.2026.pdf",
+          "https://cbu.uz/uz/press_center/presentations/3376236/",
+          "https://cbu.uz/upload/iblock/173/ey85eridtaknozmgde1ua19j66gi6shc/Matbuot-anjumani-28.01.2026-final.pdf",
+          "https://cbu.uz/ru/press_center/releases/4514708/",
+          "https://cbu.uz/upload/medialibrary/94c/0kce32uiwtqkaxyoubek32resgj0vm4y/Strategiya_valyutnyh_operaciy_i_intervenciy_RU_v2.pdf",
+          "https://cbu.uz/en/press_center/reviews/4108526/",
+          "https://cbu.uz/upload/iblock/2cf/9yaq7tnvvjzjw48cux11o4rr24v6rr0e/Labor-market-Q1-of-2026.pdf"
+        ],
+        "failures": [
+          {
+            "error": "no RSS items returned",
+            "kind": "feed",
+            "url": "https://cbu.uz/ru/press_center/news/rss/"
+          },
+          {
+            "error": "<urlopen error timed out>",
+            "kind": "listing",
+            "url": "https://cbu.uz/en/press_center/presentations/"
+          },
+          {
+            "error": "<urlopen error timed out>",
+            "kind": "page",
+            "url": "https://cbu.uz/uz/press_center/reviews/4827447/"
+          },
+          {
+            "error": "<urlopen error timed out>",
+            "kind": "page",
+            "url": "https://cbu.uz/uz/press_center/reviews/4227079/"
+          },
+          {
+            "error": "<urlopen error timed out>",
+            "kind": "page",
+            "url": "https://cbu.uz/en/press_center/reviews/4652088/"
+          }
+        ],
+        "pending_review": false
+      },
+      "job_result": "failure",
+      "last_complete_check": null,
+      "recorded_at": "2026-12-17T11:11:36+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864",
+      "status": "source_unavailable"
+    },
+    "releases": {
+      "detail": {
+        "A": "retrieved",
+        "B": "retrieved",
+        "C": "retrieved",
+        "D": "retrieved",
+        "E": "retrieved",
+        "F": "retrieved",
+        "G": "retrieved",
+        "H": "retrieved",
+        "J": "retrieved",
+        "K": "retrieved",
+        "L": "retrieved",
+        "M": "retrieved",
+        "Q": "retrieved",
+        "S": "retrieved",
+        "T": "retrieved",
+        "U": "retrieved",
+        "V": "retrieved",
+        "W": "retrieved",
+        "X": "retrieved",
+        "Y": "retrieved",
+        "Z": "retrieved",
+        "bop": "retrieved",
+        "cbuss": "error CBUSS unavailable",
+        "fx": "retrieved",
+        "paid": "retrieved",
+        "received": "retrieved"
+      },
+      "job_result": "success",
+      "last_complete_check": null,
+      "recorded_at": "2026-12-17T11:11:36+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864",
+      "status": "checked_with_warning"
+    }
+  },
+  "schema_version": 1
+}

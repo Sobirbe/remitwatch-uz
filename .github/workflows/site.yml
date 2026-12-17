@@ -18,6 +18,7 @@ jobs:
       - run: python scripts/test_audit.py && python scripts/test_ticker.py
       - run: python scripts/test_cbu_outflow_countries.py
       - run: python scripts/test_country_forecast.py
+      - run: pip install numpy scipy && python scripts/test_forecast.py && python scripts/test_early_warning.py
       - run: pip install numpy scipy
       - run: BUILD_SHA=$(git rev-parse HEAD) python build.py
         env:
@@ -37,4 +38,7 @@ jobs:
         run: flyctl deploy --remote-only --ha=false --app remitwatch-uz
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - if: github.ref == 'refs/heads/main' && vars.FLY_ENABLED == 'true'
+        name: Post-deploy smoke test (fails the run if the live site is wrong; see PORTAL_UPGRADE_PROGRESS.md for rollback)
+        run: sleep 20 && python scripts/smoke.py https://remitwatch-uz.fly.dev
 

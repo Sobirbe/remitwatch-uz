@@ -139,8 +139,7 @@ data['history_csv']=(p/'annual-coverage.csv').read_text()
 # Model projection of monthly inflows (projection only). Recomputed when numpy/scipy are present, else the cached run is used.
 try:
  from scripts import forecast as _fc
- _usd,_rub,_days=_fc.inputs()
- data['forecast']=_fc.run(data['months'],data['start'],_usd,_rub,_days)
+ data['forecast']=_fc.run(data['months'],data['start'])
  Path('data/forecast.json').write_text(json.dumps(data['forecast'],ensure_ascii=False,indent=1)+'\n')
 except ImportError as e:
  print('forecast: using cached data/forecast.json (',e,')')
@@ -148,8 +147,15 @@ except ImportError as e:
 if data['forecast']['last_actual']!=f"{int(data['start'][:4])+(int(data['start'][5:])-1+len(data['months'])-1)//12}-{(int(data['start'][5:])-1+len(data['months'])-1)%12+1:02d}":
  print('forecast: cached projection is older than the latest month; hidden')
  data['forecast']=None
+try:
+ from scripts import early_warning as _ew
+ data['early_warning']=_ew.build(data['months'],data['start'])
+ Path('data/early_warning.json').write_text(json.dumps(data['early_warning'],ensure_ascii=False,indent=1)+'\n')
+except Exception as e:
+ print('early warning: using cached data/early_warning.json (',e,')')
+ data['early_warning']=json.loads(Path('data/early_warning.json').read_text())
 from scripts.country_forecast import generate as country_projections
-data['country_forecasts']=country_projections(research,m,data['coverage'])
+data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot

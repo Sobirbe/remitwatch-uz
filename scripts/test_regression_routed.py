@@ -82,6 +82,7 @@ with sync_playwright() as p:
             assert pg.locator('#reportbox[open] .brief-sheet').count() == count, (lang, fmt_)
             assert pg.locator('#reportbox .report-chart').count() > 0 and pg.locator('#reportbox .report-method').count() == count
             assert not any(x in pg.inner_text('#reportbox') for x in ('NaN', 'undefined', 'Infinity'))
+            assert re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d UTC', pg.inner_text('#reportbox')), (lang, fmt_, 'missing generation timestamp')
             if fmt_ == 'analytical' and lang == 'EN': verify_waterfall(pg, latest)
             suffix = '' if fmt_ == 'executive' else '-' + fmt_
             name = f'remitwatch-{latest}-{lang}{suffix}.pdf'
@@ -133,7 +134,7 @@ with sync_playwright() as p:
         tab.locator('#projInfo > summary').click(); assert 'For projection purposes only' in tab.inner_text('#projInfo'); tab.locator('#projInfo > summary').click()
         with tab.expect_download() as dl: tab.locator('#saveRows').click()
         rows = Path(dl.value.path()).read_text().splitlines()
-        assert rows[0].startswith('status,') and sum('model_projection' in r for r in rows) == len(_D['forecast']['path'])
+        assert rows[0].startswith('status,') and {'dataset_version', 'generated_utc'} <= set(rows[0].split(',')) and sum('model_projection' in r for r in rows) == len(_D['forecast']['path'])
         tab.locator('#showProj').uncheck(); assert tab.locator('#curve .projection').count() == 0; tab.locator('#showProj').check()
         tab.locator('#compareBtn').click(); choose_series(tab, 'half')
         for code in ('TR', 'US'): tab.locator('[data-remove=' + code + ']').click()
@@ -148,7 +149,8 @@ with sync_playwright() as p:
         assert fresh.input_value('#seriesPick') == 'half' and fresh.locator('[data-exp-scope=country]').get_attribute('aria-pressed') == 'true'
         assert fresh.input_value('#graphMode') == 'pp' and fresh.locator('#rangeFrom option:checked').inner_text() == '2020' and fresh.locator('#rangeTo option:checked').inner_text() == '2026'
         assert fresh.locator('#compareTools [data-remove]').evaluate_all('e=>e.map(x=>x.dataset.remove)') == ['KZ', 'KR']
-        for sel in ('#saveRows', '#saveJson'): assert fresh.get_attribute(sel, 'href') == tab.get_attribute(sel, 'href')
+        norm = lambda pg, sel: re.sub(r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d[:\d.]*Z?', 'T', unquote(pg.get_attribute(sel, 'href')))   # exports carry a generation time
+        for sel in ('#saveRows', '#saveJson'): assert norm(fresh, sel) == norm(tab, sel), sel
         assert fresh.evaluate('document.documentElement.scrollWidth') <= width
         fresh.goto(F + '?series=half&country=KR&from=2023&to=2026&metric=yoy&sort=value&order=asc&lang=EN'); fresh.wait_for_selector('#placePick')
         assert fresh.input_value('#placePick') == 'KR' and fresh.input_value('#seriesPick') == 'half' and fresh.input_value('#graphMode') == '3'
@@ -159,10 +161,10 @@ with sync_playwright() as p:
             proj = new(width=width); proj.goto(F + '?lang=EN'); proj.wait_for_selector('#explorer table', state='attached')
             choose_series(proj, 'annual'); proj.select_option('#placePick', 'US'); proj.locator('#showProj').check()
             export = lambda: json.loads(unquote(proj.get_attribute('#saveJson', 'href').split(',', 1)[1]))
-            assert len([r for r in export() if r.get('status') == 'model_projection']) == 5
-            proj.select_option('#horizonPick', '10'); fut = [r for r in export() if r.get('status') == 'model_projection']
-            assert len(fut) == 10 and all(r['country'] == 'US' and r['lo80'] <= r['value'] <= r['hi80'] for r in fut)
-            assert int(fut[-1]['period']) == int(_D['country_forecasts']['annual']['US']['last_actual']) + 10
+            assert proj.input_value('#horizonPick') == '3' and len([r for r in export() if r.get('status') == 'model_projection']) == 3
+            proj.select_option('#horizonPick', '2'); fut = [r for r in export() if r.get('status') == 'model_projection']
+            assert len(fut) == 2 and all(r['country'] == 'US' and r['lo80'] <= r['value'] <= r['hi80'] for r in fut)
+            assert int(fut[-1]['period']) == int(_D['country_forecasts']['annual']['US']['last_actual']) + 2
             proj.select_option('#rangeTo', '0'); assert proj.locator('#curve .projection').count() == 0 and 'latest published period' in proj.inner_text('#forecastStatus')
             proj.locator('#clearRange').click(); assert proj.locator('#curve .projection').count() == 1
             choose_series(proj, 'half_out'); assert proj.locator('#projToggle').is_hidden() and proj.locator('#forecastStatus').is_visible()

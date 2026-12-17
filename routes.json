@@ -8,7 +8,8 @@
    "sections": [
     "#overview",
     ".hero",
-    "#inflowAlerts"
+    "#inflowAlerts",
+    "#earlyWarning"
    ]
   },
   {
@@ -106,6 +107,7 @@
   "uncdf": "methodology",
   "dataChecks": "methodology",
   "auditLink": "open-data",
-  "datasets": "open-data"
+  "datasets": "open-data",
+  "earlyWarning": "overview"
  }
 }

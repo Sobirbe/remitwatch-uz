@@ -1,0 +1,12 @@
+# Production fingerprint before Phase 6 (2026-12-17T12:30:38Z)
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+server: Fly/617e1449 (2026-12-14)
+content-length: 612160
+last-modified: Thu, 17 Dec 2026 12:14:42 GMT
+etag: "6b23d232-95740"
+sha256 ecd6ed3f394d8525 bytes 612160
+audit_version 69aa6740175d 1924 93
+remittances/ 404
+open-data.json 404
+exchange-rates/ 200

@@ -1,19 +1,327 @@
 {
   "baseline_commit": "548cd1a0259f4476dc0bc13abfa85dcab2fec14f",
   "baseline_recorded_at": "2026-12-17T06:44:52+00:00",
-  "events": [],
-  "legacy_documented": [
+  "events": [
     {
-      "new_source": "G",
-      "new_source_url": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8",
-      "new_usd_million": 1337,
-      "old_source": "A",
-      "old_source_url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
-      "old_usd_million": 1335,
-      "period": "2026-03"
-    }
-  ],
-  "uncaptured_changes": [
+      "after": {
+        "detail": "",
+        "dimension": "EUR",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 13071.99
+      },
+      "before": {
+        "detail": "",
+        "dimension": "EUR",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 13107.08
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|EUR",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "",
+        "dimension": "GBP",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 15573.06
+      },
+      "before": {
+        "detail": "",
+        "dimension": "GBP",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 15655.95
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|GBP",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "",
+        "dimension": "KRW",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 9.02
+      },
+      "before": {
+        "detail": "",
+        "dimension": "KRW",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 9.1
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|KRW",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "",
+        "dimension": "KZT",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 26.19
+      },
+      "before": {
+        "detail": "",
+        "dimension": "KZT",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 26.14
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|KZT",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "",
+        "dimension": "RUB",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 146.04
+      },
+      "before": {
+        "detail": "",
+        "dimension": "RUB",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 147.66
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|RUB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "",
+        "dimension": "TRY",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 238.36
+      },
+      "before": {
+        "detail": "",
+        "dimension": "TRY",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 238.27
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|TRY",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "",
+        "dimension": "USD",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 12212.25
+      },
+      "before": {
+        "detail": "",
+        "dimension": "USD",
+        "indicator": "fx_latest",
+        "observation_updated_at": null,
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS per unit",
+        "value": 12213.08
+      },
+      "kind": "new_period",
+      "observation_id": "fx_latest|USD",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_EUR",
+        "observation_updated_at": "2026-12-17T11:00:32+00:00",
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS",
+        "value": 13071.99
+      },
+      "before": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_EUR",
+        "observation_updated_at": "2026-12-16T00:27:27+00:00",
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS",
+        "value": 13107.08
+      },
+      "kind": "new_period",
+      "observation_id": "ticker|EUR",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_RUB",
+        "observation_updated_at": "2026-12-17T11:00:32+00:00",
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS",
+        "value": 146.04
+      },
+      "before": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_RUB",
+        "observation_updated_at": "2026-12-16T00:27:27+00:00",
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS",
+        "value": 147.66
+      },
+      "kind": "new_period",
+      "observation_id": "ticker|RUB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_USD",
+        "observation_updated_at": "2026-12-17T11:00:32+00:00",
+        "period": "2026-12-17",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS",
+        "value": 12212.25
+      },
+      "before": {
+        "detail": "Source update timestamp is not the publication date.",
+        "dimension": "UZB",
+        "indicator": "ticker_USD",
+        "observation_updated_at": "2026-12-16T00:27:27+00:00",
+        "period": "2026-12-16",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
+        "status": "unspecified",
+        "unit": "UZS",
+        "value": 12213.08
+      },
+      "kind": "new_period",
+      "observation_id": "ticker|USD",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
     {
       "after": {
         "detail": "Source update timestamp is not the publication date. Reference period: headline CPI reference month.",
@@ -43,8 +351,8 @@
       },
       "kind": "new_period",
       "observation_id": "ticker|inflation",
-      "recorded_at": null,
-      "run": null
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
     },
     {
       "after": {
@@ -75,8 +383,244 @@
       },
       "kind": "new_period",
       "observation_id": "ticker|policy",
-      "recorded_at": null,
-      "run": null
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "Source update timestamp is not the publication date. Derived from CBU monthly sums and https://api.worldbank.org/v2/country/UZB/indicator/NY.GDP.MKTP.CD?format=json; source rows [\"https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43\"]",
+        "dimension": "UZB",
+        "indicator": "ticker_ratio",
+        "observation_updated_at": "2026-12-17T11:00:42+00:00",
+        "period": "2025",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
+        "status": "derived",
+        "unit": "percent",
+        "value": 11.2065
+      },
+      "before": {
+        "detail": "Source update timestamp is not the publication date. Derived from CBU monthly sums and https://api.worldbank.org/v2/country/UZB/indicator/NY.GDP.MKTP.CD?format=json; source rows [\"https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43\"]",
+        "dimension": "UZB",
+        "indicator": "ticker_ratio",
+        "observation_updated_at": "2026-12-14T17:18:30+00:00",
+        "period": "2025",
+        "release_date": null,
+        "source_id": null,
+        "source_url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
+        "status": "derived",
+        "unit": "percent",
+        "value": 12.8858
+      },
+      "kind": "revised",
+      "observation_id": "ticker|ratio",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-12-16",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2020",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 7164655945.13938
+      },
+      "before": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-11-11",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2020",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 7083725806.44577
+      },
+      "kind": "revised",
+      "observation_id": "wdi_BX|2020|UZB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-12-16",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2021",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 9515769093.0283
+      },
+      "before": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-11-11",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2021",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 9276845181.10841
+      },
+      "kind": "revised",
+      "observation_id": "wdi_BX|2021|UZB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-12-16",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2022",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 15771983149.946
+      },
+      "before": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-11-11",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2022",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 15512123643.7067
+      },
+      "kind": "revised",
+      "observation_id": "wdi_BX|2022|UZB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-12-16",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2023",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 14595462577.042
+      },
+      "before": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-11-11",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2023",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 14168883803.2474
+      },
+      "kind": "revised",
+      "observation_id": "wdi_BX|2023|UZB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-12-16",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2024",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 17169236419.3719
+      },
+      "before": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-11-11",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2024",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 16579258955.3401
+      },
+      "kind": "revised",
+      "observation_id": "wdi_BX|2024|UZB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
+    },
+    {
+      "after": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-12-16",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2025",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 21944160468.9303
+      },
+      "before": {
+        "detail": "World Bank personal remittances; different definition from CBU transfers. WDI lastupdated: 2026-11-11",
+        "dimension": "UZB",
+        "indicator": "wdi_BX",
+        "observation_updated_at": null,
+        "period": "2025",
+        "release_date": null,
+        "source_id": "BX.TRF.PWKR.CD.DT",
+        "source_url": "https://api.worldbank.org/v2/country/UZB/indicator/BX.TRF.PWKR.CD.DT?format=json",
+        "status": "unspecified",
+        "unit": "current USD",
+        "value": 21100902510.6854
+      },
+      "kind": "revised",
+      "observation_id": "wdi_BX|2025|UZB",
+      "recorded_at": "2026-12-17T11:00:53+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50037278864"
     }
-  ]
+  ],
+  "legacy_documented": [
+    {
+      "new_source": "G",
+      "new_source_url": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8",
+      "new_usd_million": 1337,
+      "old_source": "A",
+      "old_source_url": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
+      "old_usd_million": 1335,
+      "period": "2026-03"
+    }
+  ],
+  "uncaptured_changes": []
 }

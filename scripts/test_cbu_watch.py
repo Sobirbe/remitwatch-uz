@@ -91,3 +91,9 @@ print('CBU retrieval failure regression tests passed')
 other=chart.replace(' 1 900',' 1 950')
 _,accepted,report=decide(upto,two+[('https://cbu.uz/c.pdf','2026-12-01',other),('https://cbu.uz/d.pdf','2026-12-01',other)])
 assert accepted is None and set(report['conflicting_candidates'])=={1900,1950}
+
+# A complete RSS document with no items is an empty feed, not a retrieval failure; error pages are failures.
+from cbu_watch import feed_is_valid_empty
+empty='<?xml version="1.0"?><rss version="2.0"><channel><title>x</title></channel></rss>'
+assert feed_is_valid_empty(empty)
+assert not feed_is_valid_empty('<html>502 Bad Gateway</html>') and not feed_is_valid_empty(empty[:-6])

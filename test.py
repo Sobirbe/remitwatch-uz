@@ -1,4 +1,4 @@
-import json,csv
+import json,csv,re
 from decimal import Decimal
 from datetime import date,timedelta
 from playwright.sync_api import sync_playwright
@@ -333,6 +333,7 @@ with sync_playwright() as p:
    import json
    exported=lambda key:unquote(tab.get_attribute(key,'href').split(',',1)[1])
    assert len(exported('#saveRows').splitlines())==4
+   assert {'dataset_version','generated_utc'}<=set(exported('#saveRows').splitlines()[0].split(','))
    assert [x['value'] for x in json.loads(exported('#saveJson'))]==[1924,1817,2144]
    tab.click('#compareBtn')
    assert tab.locator('#curve path[stroke-dasharray]').count()==4
@@ -433,6 +434,7 @@ with sync_playwright() as p:
       assert removed[lang] not in first_sheet.inner_text()
       assert first_sheet.locator('.report-method').count()==1
      assert not any(x in report_tab.locator('#reportbox').inner_text() for x in ['NaN','undefined','Infinity'])
+     assert re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d UTC',report_tab.locator('#reportbox').inner_text()),(lang,report_format,'missing generation timestamp')
      suffix='' if report_format=='executive' else '-'+report_format
      Path('site/reports').mkdir(exist_ok=True)
      pdf_path=Path('site/reports')/f'remitwatch-{period}-{lang}{suffix}.pdf'
@@ -653,18 +655,18 @@ with sync_playwright() as p:
   proj_tab.select_option('#placePick','US')
   proj_tab.locator('#showProj').check()
   assert proj_tab.locator('#curve .projection').count()==1
-  assert proj_tab.locator('#horizonPick').input_value()=='5'
+  assert proj_tab.locator('#horizonPick').input_value()=='3'
   assert proj_tab.locator('#projInfo > summary').is_visible() and proj_tab.locator('#projInfo .proj-body').is_hidden()
   proj_tab.locator('#projInfo > summary').click()
   assert proj_tab.locator('#projInfo .forecast-summary').is_visible()
   proj_tab.locator('#projInfo > summary').click()
   from urllib.parse import unquote
   export=lambda: json.loads(unquote(proj_tab.get_attribute('#saveJson','href').split(',',1)[1]))
-  assert len([r for r in export() if r.get('status')=='model_projection'])==5
-  proj_tab.select_option('#horizonPick','10')
+  assert len([r for r in export() if r.get('status')=='model_projection'])==3
+  proj_tab.select_option('#horizonPick','2')
   future=[r for r in export() if r.get('status')=='model_projection']
-  assert len(future)==10 and all(r['country']=='US' and r['lo80']<=r['value']<=r['hi80'] for r in future)
-  assert int(future[-1]['period'])==int(_D['country_forecasts']['annual']['US']['last_actual'])+10
+  assert len(future)==2 and all(r['country']=='US' and r['lo80']<=r['value']<=r['hi80'] for r in future)
+  assert int(future[-1]['period'])==int(_D['country_forecasts']['annual']['US']['last_actual'])+2
   proj_tab.select_option('#rangeTo','0')
   assert proj_tab.locator('#curve .projection').count()==0
   assert 'latest published period' in proj_tab.locator('#forecastStatus').inner_text()

@@ -2,6 +2,60 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Phase 5: scheduled-refresh verification (partially complete)
+- Scheduled runs: 12-16 00:27 and 15:26 UTC failed in `releases` (monitor.py, pre-retry code); 12-17 11:00 UTC `releases`, `fx`, `audit` green, but `monthly` red at "Mark incomplete source check" (exit 30).
+- Cause of the red `monthly`: the Russian news RSS feed is valid but has had zero items since 2026-12-14; the watcher counted that as a retrieval failure, so every daily run reported `source_unavailable` for 2026-10. Reproduced locally. Fix: `feed_is_valid_empty()` accepts a complete channel with no items; truncated or error bodies still fail. Test added. Local status is now `review_needed` (exit 20, not red): a January press-conference PDF mentions 2026-10 without a figure.
+- Bot commits seen 12-17 11:01 (data refresh) and 11:11 (audit): one each, no duplicates.
+- Still unverified: first scheduled run after this fix and after the monitor.py retry change; October 2026 inflow is still undetermined (no published figure found).
+
+## 2026-12-17 — Phase 7: early-warning indicators (implemented, awaiting CI/operational verification)
+- New `scripts/early_warning.py` -> `data/early_warning.json`, built by `build.py`; collapsible panel `#earlyWarning` (UZ/CY/RU/EN); `scripts/test_early_warning.py` in CI.
+- Six indicators: abrupt decline (YoY <= -5% watch / -10% alert), persistent decline (2/3 months of negative 3-month YoY), surprise vs one-month projection (z <= -1.28 / -2, scale from past errors only), RUB and USD 30-day moves (5th/1st percentile of the adverse tail since 2018-02), Russia corridor share change (Q1 vs Q1; 75th percentile of annual changes 2014-21).
+- Evidence: 14 of 81 months breach watch, all inside 2020, March 2022 and 2023; none elsewhere. Only two downturn episodes exist, so thresholds are checked against history, not statistically calibrated. FX percentiles are in-sample.
+- Not computed (no reliable series): external disruption, labour-market conditions, latest-period HHI. Current status: all normal.
+- Limits: corridor threshold mixes annual changes with a Q1 comparison; UI unit labels are English-only.
+
+## 2026-12-17 (annual/country projections review) — Claude
+
+Backtest `scripts/annual_eval.py` (74 annual series, 333 rolling one-step forecasts, no look-ahead):
+- Blend of persistence + damped Theil-Sen trend is not measurably better than persistence (log RMSE 0.396 vs 0.398; trend-only 0.404). Kept for trend continuity, disclosed in UI and docstring.
+- Own-error 80% bands covered only 69% (n=112); at 2 and 3 steps 59% and 56%. Pooled `BAND_SCALE=1.5` added (one-step scale factor 1.44; unstable across halves 1.6 / 1.05, so treat as approximate).
+- National 2026 annual band had a lower bound (13.4 bn) below inflows already received Jan-Sep (15.2 bn) and ignored the monthly model. Now years covered by the monthly model take its totals (2026: 20.6 bn, 80% 20.0-21.4; 2027: 21.8, 18.4-25.8), marked `basis: monthly_model`; `totals` gained lo50/hi50.
+- Horizon cut 10 -> 3 years (only 1-3 steps testable; 2030 bands were 6-107 bn). Horizon picker now 2/3 years (default 3).
+- National series 2014-2025 checked: 2019-2021 values agree between historic_in and monthly sums, so no definition break. Pre-2019 vs later comparability otherwise unverified.
+- Not done: country half-year projections not separately backtested; no early-warning indicators.
+
+## 2026-12-17 (forecast redesign) — monthly projection simplified to two models (Claude)
+
+Causal rolling-origin evaluation (`scripts/forecast_eval.py`, 24 origins from 2024-09, expanding window, nothing fitted on future errors) found:
+- The previous "combined" accuracy was optimistic: inverse-MSE weights and bands used the same errors being scored. Causal version: RMSE 9.9/12.8/14.4/15.4% at 1/3/6/12 months vs the 9.5/10.3/11.0/15.0% displayed; equal weights beat inverse-MSE weights at every horizon.
+- No single model suffices: benchmark is biased low (-4.5 to -8.1%) and its 80% band covers only 40-62% at 3-6 months; state-space/level models are biased high (+1 to +16%).
+- The BVAR (RUB/USD cross rate) added nothing: every combination containing it was worse than the same set without it. MIDAS only nowcasts 1-3 months and cannot be backtested at longer horizons.
+- Chosen: equal-weight log average of benchmark + damped-trend state-space. RMSE 9.3/11.0/10.9/14.0%, MAE 115/140/139/181 USD m, bias -1.7/-0.1/+1.8/+4.2%, causal 80% coverage 0.85-0.90 (n=10-20 tests).
+- Caveat: choosing the pair from 15 subsets on 24 overlapping origins is itself data-dependent; benchmark+sa_naive and benchmark+statespace are indistinguishable (sum MAE 573 vs 575). Re-run `forecast_eval.py` as the sample grows.
+- Code: `scripts/forecast.py` rewritten (BVAR/MIDAS removed, `run(months,start)`); `data/forecast.json` now has `evaluation` (RMSE, MAE, MASE, bias, coverage by horizon) and `design`; UI table, notes in 4 languages, README updated; `scripts/test_forecast.py` (look-ahead, design, band ordering) added to CI. 2027 total moves 22.0 -> 21.8 bn USD (80%: 18.4-25.8).
+- Not changed: annual country forecasts (`country_forecast.py`), not evaluated here. No early-warning thresholds yet.
+
+## 2026-12-17 (Phase 4 exports) — Report and export integrity (Claude)
+
+Verified in a real browser against `site/data.json`: custom reports for FY2024, FY2025, Jan-Sep 2026, Q2 2025, one historical and the latest month show the selected range and exact sums; filtered CSV/JSON exports match the data, label projections (`status=model_projection` vs `published`) and parse without misaligned rows.
+- Added: UTC generation time in every report footer; `dataset_version` and `generated_utc` columns in every CSV/JSON export; `-with-projection` suffix in export filenames when projections are included (filename range alone hid the 2027 months).
+- Russia corridor note: the repo has no Russia H1 2023, H1 2024 or H1 2026 figure. Checked the CBU H1 2026 review (source K, p.3): its country chart covers Western and Asian countries only and does not list Russia, so this is a *source coverage* gap (not published in that bulletin), not an extraction error. Russia annual 2023/2024 exist. UI should not imply a missing H1 value is zero.
+- Sandbox test caveats: PDF-text assertion fails (font mapping) and some hover/timing tests flake locally; CI is the reference run.
+
+## 2026-12-17 (monitor) — releases job hardening (Claude)
+
+Reproduced `python monitor.py` with network open: all 25 document/API sources `retrieved`, no revisions; only CBUSS unavailable (already exempt). The CI failures of 2026-12-16 were therefore not a persistent fault. Likely causes: timeouts on slow CBU/World Bank hosts (WB timed out on first request during verification) or a source-document revision, both of which previously exited 1. Exact CI cause remains unconfirmed (logs need authentication).
+- `monitor.py`: 4 attempts with exponential backoff (2/4/8 s); `review PDF revision` now emits a warning and is staged in `review/` instead of failing the job; retrieval errors still fail it.
+- Verification pending: the next scheduled `RemitWatch data refresh` run must show `releases` green.
+
+## 2026-12-17 (WB check) — World Bank series verified (Claude)
+
+Queried WDI live (BX/BM.TRF.PWKR.CD.DT, Uzbekistan). Received (source updated 2026-11-11) and paid (source updated 2026-12-16) both match `received.json`/`paid.json` exactly: 0 differing years. Non-null 2005-2025 (21 years each).
+- 1995-2004 (and earlier): the API returns null for all years before 2005 -> *never published by the source* (class 3), not a retrieval failure.
+- 2026: null -> *not yet officially published* (class 2); annual data normally appear the following year.
+- The paid series was re-stamped 2026-12-16 with unchanged values; no revision. The WB API is slow (first request timed out, retry succeeded), so `monitor.py` needs a generous timeout/retry for these hosts.
+
 ## 2026-12-17 (later) — Phase 3: FX archive verification and lira repair (Claude)
 
 PR #1 (inventory) merged by owner as 91d76ce. CBU API became reachable; `api.worldbank.org` still timed out; `gh` token still invalid.
