@@ -12,7 +12,7 @@ main,nav{max-width:1120px;padding-inline:26px}nav{display:grid;grid-template-col
 a,button,select{color:var(--ink);border-radius:4px;background:#FBFCFE;border-color:var(--line);min-height:40px}
 a:hover,button:hover{background:#DEE6EE}.brand,.brand:hover,.tabs a{background:none;border:0}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;justify-content:safe center;gap:clamp(9px,1.6vw,28px);white-space:nowrap}
-.tabs::-webkit-scrollbar{display:none}#app>[hidden]{display:none!important}.periodBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule,#D6DAE0);padding:10px 0;margin:0 0 6px;font-size:14px}.periodBar .controls{margin:0}.periodBar>span{color:#526174;font-weight:600;letter-spacing:.02em;text-transform:uppercase;font-size:12px}
+.tabs::-webkit-scrollbar{display:none}#app>[hidden]{display:none!important}.pageTitle{flex:1 0 100%;font-size:clamp(24px,3.4vw,34px);letter-spacing:-.5px;margin:4px 0 6px}#history>.pageTitle{margin:0 0 6px}.periodBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule,#D6DAE0);padding:10px 0;margin:0 0 6px;font-size:14px}.periodBar .controls{margin:0}.periodBar>span{color:#526174;font-weight:600;letter-spacing:.02em;text-transform:uppercase;font-size:12px}
 #fxpage .latest{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;border-left:4px solid #5B9BD5;padding:10px 16px;margin:22px 0;background:#F5F7FA}#fxpage .latest strong{font-size:clamp(24px,4vw,36px);color:#192E53;font-weight:650;letter-spacing:-.02em}#fxpage .latest time{font-size:14px;color:#526174}
 #fxpage .filters{display:flex;align-items:end;flex-wrap:wrap;gap:10px}#fxpage .filters label{display:grid;gap:4px;font-size:14px}
 #fxpage .chart{border:1px solid #E1E5EB;border-radius:10px;padding:12px;margin:16px 0}#fxpage .chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}#fxpage .chart svg text{fill:#526174;font-size:11px}
@@ -1467,7 +1467,8 @@ const trendDelta=cmpYears.slice().sort((p,q)=>q-p).map(c=>{
 }).filter(Boolean).join('')
 const trendAddable=trendYears.filter(c=>c!==yr&&!cmpYears.includes(c))
 const controls=()=>`<div class=controls id=totals><div class=step><button id=prev title="${t('Oldingi oy|Олдинги ой|Предыдущий месяц|Previous month')}" ${i===0?'disabled':''}>‹</button><select aria-label=Period id=period>${m.map((_,k)=>'<option value='+k+(i==k?' selected':'')+'>'+date(k)+'</option>').reverse().join('')}</select><button id=nextMonth title="${t('Keyingi oy|Кейинги ой|Следующий месяц|Next month')}" ${i===m.length-1?'disabled':''}>›</button></div></div>`
-const periodBar=()=>`<div class=periodBar><span>${t('Hisobot davri|Ҳисобот даври|Отчётный период|Reporting period')}</span>${controls()}</div>`
+const pageTitle=()=>routed?'<h1 class=pageTitle>'+t(route.title)+'</h1>':''
+const periodBar=()=>`<div class=periodBar>${pageTitle()}<span>${t('Hisobot davri|Ҳисобот даври|Отчётный период|Reporting period')}</span>${controls()}</div>`
 const P=panels(date,unit)
 const frag={
 hero:()=>`<div id=overview></div>
@@ -1502,7 +1503,7 @@ const view={
 overview:()=>frag.hero()+P.alerts,
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>periodBar()+P.countries,
-forecasts:()=>`<section id=history><div id=explorer class=interactive></div></section>`,
+forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
 reports:()=>`${periodBar()}${P.reports}`,
 "open-data":()=>openDataPage(),
 methodology:()=>`<section id=methodology>${routed?'<a id=sources></a><h1>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}

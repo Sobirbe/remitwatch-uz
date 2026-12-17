@@ -3,7 +3,7 @@
 Goal: multi-page modular portal (Overview, Remittances, Corridors, Exchange Rates, Forecasts, Reports, Open Data, Methodology). Phases 1–6; stop after each.
 
 ## Status
-- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done**. Phase 3 page modules: **done**. Phase 4 lazy loading/caching: **done** (below). Phases 5–6: not started.
+- Phase 1 audit + baseline: **done**. Phase 2 shared layout + routing: **done**. Phase 3 page modules: **done**. Phase 4 lazy loading/caching: **done**. Phase 5 regression + integrity: **done** (below). Phase 6: not started.
 
 ## Architecture (verified, HEAD 4351623)
 - Static site. `build.py` (168 lines) string-replaces `__TOKEN__`s in `template.html` (1608 lines, ~188 KB, 82 KB CSS) and writes ONE `site/index.html` (614 KB decoded, 179 KB gzip). Injected inline: `data.json` (197 KB), flows CSV (18 KB), world.svg (80 KB), regions svg (11 KB), explorer.js (76 KB), analysis.js (21 KB), overview.js, motion.js, lab.js, ticker.
@@ -79,12 +79,23 @@ Page length (screens, desktop / mobile): was 7.4 / 10.1 for one page; now max 2.
 | load ms | – | 165 | 156 | – | 2017 | 1622 |
 Cold first-visit navigation (module fetch included), mobile 4× CPU: 30–176 ms; desktop 28–72 ms. Total bytes after the idle prefetch are about equal to Phase 3 (the 159 KB of module files arrive after load, at idle priority); the critical-path HTML is 32 % smaller than Phase 3 and 27 % smaller than baseline.
 
+## Phase 5 — routed-mode regression and data integrity (done)
+`scripts/test_regression_routed.py` (CI: after test_lazy) re-runs `test.py`'s browser flows against the portal routes (reusing its `verify_waterfall`/`choose_series` helpers) and adds integrity checks:
+- **Data integrity**: inline `d` in the page == `site/data.json`; all 159 files in `open-data.json` re-downloaded over HTTP, size + SHA-256 equal the manifest (version == `data.json` audit version).
+- **Reports follow the selected period**: all 93 months open on `/reports/?report=YYYY-MM`; monthly-inflow KPI equals `data.json` (rounded), year-on-year KPI within 0.06 pp of the value recomputed from `data.json`, month label correct, no NaN/undefined, PDF link only on the newest release and the file exists.
+- Latest month × 4 languages × formats (executive 2 / analytical 5 / forecast 4 sheets): routed print-to-PDF page counts match, shipped PDFs (written by `test.py`) have the same counts, analytical waterfall reconciles with `data.json`.
+- Custom-report deep links (`/forecasts/?…&report=custom`), historical reports with shock notes, shareable explorer link round trip at 360 and 1280 px (lands on `/forecasts/`), invalid-parameter fallbacks, projections (5/10-year horizon, bounds, export JSON/CSV).
+- Every route × 4 languages × 360/1280 px: exactly one `h1`, no horizontal overflow, no NaN/undefined/`[object`, no console or HTTP errors.
+- **Defect found and fixed**: Remittances, Corridors, Forecasts and Reports had no `h1` (a11y/SEO). A route title `h1` now sits in each (inside the period bar or the forecasts section; routed mode only, legacy file mode unchanged).
+- Local-only caveat: system Chrome embeds fonts without a text map, so PDF text is not extractable here (`pdf_text_unreadable: 12`; the same reason `test.py` stops at its PDF-text assertion locally). The audit-version-in-PDF assertion is enforced only when text is readable, i.e. in CI.
+- Not covered: `test.py`'s legacy-mode DOM assertions are unchanged (same code paths as routed, but not duplicated); no field/RUM data; no visual-regression screenshots.
+
 ## Known limitations → Phase 5+
 1. `data.json` (197 KB) is still inline: every route needs the series, so splitting would add a request to the critical path. Revisit only with evidence.
 2. All routes share one HTML (title/canonical set by JS; sitemap lists all routes). Per-route `<head>` at build is not done.
 3. Forecasts page = existing explorer; a dedicated forecast summary is not built. Reports = monthly archive only.
-4. `test.py` still runs the legacy file mode only; routed-mode regression is Phase 5.
+4. `test.py` still runs the legacy file mode only (kept as is; routed regression lives in `test_regression_routed.py`).
 5. Lab numbers only (no field data); production compression is applied by the platform edge as well as nginx (unverified for the new `gzip on`).
 
 ## Next action
-Phase 5: routed-mode regression (port the remaining `test.py` assertions), data-integrity checks against `data.json`/open-data hashes, report-period accuracy per month, then CI on the branch.
+Phase 6: deploy with rollback. Merge to `main` only with approval; record the current Fly release for rollback; post-deploy smoke checks.
