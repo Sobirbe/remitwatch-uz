@@ -118,7 +118,7 @@ nav{max-width:1280px;gap:15px}.tabs{gap:15px}.tabs a{font-size:13px}
 @media print{.brief .row button{display:none}footer .row a{font-size:9px}footer .row{gap:3px}footer p{font-size:10px}.brief a{font-size:12px}}
 @media print{
 body:not(:has(dialog[open])) #inflowAlerts,body:not(:has(dialog[open])) #countries,body:not(:has(dialog[open])) #channels{display:block!important}
-#inflowAlerts{break-before:page}#geoLinks,.subrow:has(select){display:none}.signal{padding:10px}.signal b{font-size:22px}.signal p{font-size:11px}.feature>div{padding:10px}#countries{break-before:page}#countries .rank{display:grid!important;min-height:0;font-size:12px;padding:4px;gap:3px}.ranking .rank:nth-child(n+9){display:none!important}#profile{padding:10px}#profile td{padding:2px}#history{break-before:page}#history td{font-size:11px}#sources{padding:0;margin-top:4px}#channels .channels{height:10px;margin-bottom:5px}.printonly{display:block}#trend .group small{font-size:11px}
+#inflowAlerts{break-before:page}.subrow:has(select){display:none}.signal{padding:10px}.signal b{font-size:22px}.signal p{font-size:11px}.feature>div{padding:10px}#countries{break-before:page}#countries .rank{display:grid!important;min-height:0;font-size:12px;padding:4px;gap:3px}.ranking .rank:nth-child(n+9){display:none!important}#profile{padding:10px}#profile td{padding:2px}#history{break-before:page}#history td{font-size:11px}#sources{padding:0;margin-top:4px}#channels .channels{height:10px;margin-bottom:5px}.printonly{display:block}#trend .group small{font-size:11px}
 }
 @media screen{.printonly{display:none}}
 @media print{body:has(dialog[open]) .printonly{display:none}#countries{break-before:page}#history{break-before:page}#channels{break-inside:avoid}}
@@ -273,15 +273,12 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #reportedGrowth:not(:empty){background:#E5EFF9;color:#1A446F;border-left:4px solid #307AC4;font-weight:600}
 #reportedGrowth:empty{display:none}
 #world path.journey{stroke-width:2;filter:drop-shadow(0 0 2px white)}
-#geoLinks a,#sources a{overflow-wrap:anywhere}
-#geoLinks{gap:8px 14px;justify-content:flex-end;align-items:center}
+#sources a{overflow-wrap:anywhere}
 #countries .sectionhead{margin-bottom:10px}
 #countries .geoBoard{margin-bottom:0}
-#geoLinks a{min-height:0;padding:3px 0;border:0;background:none;border-radius:0;color:#2F5DA8;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-#geoLinks a:hover{background:none;color:#192E53}
 #profile .profile-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px}
 #profile .profile-meta .kicker{margin:0}
-@media(max-width:600px){#geoLinks{justify-content:flex-start}#profile .profile-meta{gap:4px 10px}}
+@media(max-width:600px){#profile .profile-meta{gap:4px 10px}}
 @media(max-width:750px){.geoBoard{grid-template-areas:"map" "profile" "list"}#plot .group small{font-size:9px}}
 .monthlyLead,.context{text-align:center;background:#F0F3F7;border:1px solid #CFD7E4;border-left:4px solid #173058;border-radius:0 12px 12px 0;margin:14px 0 20px;padding:clamp(12px,2vw,22px)}
 .context{padding:clamp(16px,2.5vw,28px)}
@@ -983,7 +980,7 @@ function panels(date,unit){
  </div></div>
  <section id=countries class=interactive>
  <div class=sectionhead><h2>${t('Mamlakatlar bo‘yicha o‘tkazmalar|Мамлакатлар бўйича ўтказмалар|Переводы по странам|Transfers by country')}</h2>
- <div class=subrow id=geoLinks></div></div>
+ </div>
  <div class=geoControls>
   <div class=geoDirTabs role=group aria-label="${t('O‘tkazma yo‘nalishi|Ўтказма йўналиши|Направление переводов|Transfer direction')}">
    ${['in','out'].map(dir=>'<button type="button" id="geoDir'+(dir==='in'?'In':'Out')+'" data-geo-dir="'+dir+'" aria-pressed="'+(geoDirection(mode)===dir)+'">'+t(geoDirLabels[dir])+'</button>').join('')}
@@ -1329,9 +1326,6 @@ function wire(date,unit){
   const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
   profile.innerHTML='<div class=profile-meta><span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span></div><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
   fitProfileHistory()
-  const downloadFile=geoDirection(mode)==='out'?'country-outflows.csv':'country-inflows.csv'
-  const downloadLabel=geoDirection(mode)==='out'?t('Chiqim CSV|Чиқим CSV|Отток CSV|Outflows CSV'):t('Kirim CSV|Кирим CSV|Приток CSV|Inflows CSV')
-  geoLinks.innerHTML='<a download="'+downloadFile+'" href="'+downloadFile+'" title="'+t('Barcha mavjud yillik va yarim yillik summalar|Барча мавжуд йиллик ва ярим йиллик суммалар|Все доступные годовые и полугодовые суммы|All available annual and half-year amounts')+'">↓ '+downloadLabel+'</a>'
   rankings.querySelectorAll('button').forEach(el=>{
    el.onmouseenter=el.onfocus=()=>setCountryDownload(el.dataset.cc)
    el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})}

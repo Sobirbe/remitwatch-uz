@@ -117,6 +117,8 @@ with sync_playwright() as p:
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.goto((Path('site/index.html').resolve()).as_uri())
   assert tab.locator('#auditLink').get_attribute('href').startswith('audit/index.html?lang=')
+  gap=tab.evaluate("""()=>document.querySelector('#history .fx-archive h2').getBoundingClientRect().top-document.querySelector('#viewTable').getBoundingClientRect().bottom""")
+  assert 0<=gap<=28, gap
   if width==1280:
    audit_tab=b.new_page(viewport={'width':width,'height':850})
    audit_errors=[]
@@ -127,6 +129,13 @@ with sync_playwright() as p:
    assert audit_tab.locator('#coverage tbody tr').count()>=20
    assert audit_tab.locator('#health tbody tr').count()==4
    assert audit_tab.locator('#downloads a[href="snapshot.zip"]').count()==1
+   for filename in ('country-inflows.csv','country-outflows.csv'):
+    link=audit_tab.locator(f'#downloads a[href="../{filename}"]')
+    assert link.count()==1
+    with audit_tab.expect_download() as country_download:
+     link.click()
+    assert country_download.value.suggested_filename==filename
+    assert Path(country_download.value.path()).read_bytes()==Path('site',filename).read_bytes()
    audit_tab.select_option('#language','UZ')
    assert audit_tab.locator('#heading').inner_text()=='Ma’lumotlar auditi'
    assert not audit_errors,audit_errors
@@ -213,9 +222,7 @@ with sync_playwright() as p:
    source_link.wait_for(state='visible')
    tab.locator('#viewSources summary').click()
    source_link.wait_for(state='hidden')
-   assert tab.locator('#countries .sectionhead #geoLinks a[download="country-inflows.csv"]').count()==1
-   assert tab.locator('#geoLinks a').count()==1
-   assert tab.locator('#countries > #geoLinks').count()==0
+   assert tab.locator('#geoLinks').count()==0
    assert tab.locator('#growthLegend').is_visible()
    if lang=='EN':
     assert tab.locator('#profile .spark .solid-line').get_attribute('d').count('M')==2
@@ -508,12 +515,6 @@ with sync_playwright() as p:
   tab.select_option('#geoYear','2024')
   assert tab.locator('#rankings .rank').count()==5
   assert tab.locator('#geoNote').inner_text()
-  assert tab.locator('#geoLinks a').count()==1
-  assert tab.locator('#geoLinks a').get_attribute('href')=='country-outflows.csv'
-  with tab.expect_download() as country_download:
-   tab.locator('#geoLinks a').click()
-  assert country_download.value.suggested_filename=='country-outflows.csv'
-  assert Path(country_download.value.path()).read_bytes()==Path('site/country-outflows.csv').read_bytes()
   assert tab.locator('#world .journey').get_attribute('d').startswith('M610 110')
   available_out_year=tab.locator('#geoYear option').last.inner_text()
   tab.select_option('#geoYear',available_out_year)
@@ -526,11 +527,6 @@ with sync_playwright() as p:
   assert tab.input_value('#geoMode')=='annual_out'
   tab.locator('#geoDirIn').click()
   assert tab.input_value('#geoMode')=='annual'
-  assert tab.locator('#geoLinks a').get_attribute('href')=='country-inflows.csv'
-  with tab.expect_download() as country_download:
-   tab.locator('#geoLinks a').click()
-  assert country_download.value.suggested_filename=='country-inflows.csv'
-  assert Path(country_download.value.path()).read_bytes()==Path('site/country-inflows.csv').read_bytes()
   # Use a published year containing every tested corridor.
   map_year=max(y for y,values in _D['research']['annual'].items() if all(cc in values and values[cc] is not None for cc in ('RU','US','KZ','KR')))
   tab.select_option('#geoYear',map_year)
