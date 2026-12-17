@@ -139,8 +139,7 @@ data['history_csv']=(p/'annual-coverage.csv').read_text()
 # Model projection of monthly inflows (projection only). Recomputed when numpy/scipy are present, else the cached run is used.
 try:
  from scripts import forecast as _fc
- _usd,_rub,_days=_fc.inputs()
- data['forecast']=_fc.run(data['months'],data['start'],_usd,_rub,_days)
+ data['forecast']=_fc.run(data['months'],data['start'])
  Path('data/forecast.json').write_text(json.dumps(data['forecast'],ensure_ascii=False,indent=1)+'\n')
 except ImportError as e:
  print('forecast: using cached data/forecast.json (',e,')')
