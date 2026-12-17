@@ -13,7 +13,41 @@
   "affiliation": "Institute for Macroeconomic and Regional Studies, Uzbekistan"
  },
  "endorsement": "Independent research platform; not endorsed by the Central Bank of Uzbekistan or any other institution.",
- "code_licence": "not yet specified by the maintainer",
+ "licence": {
+  "id": "CC-BY-4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/",
+  "applies_to": "RemitWatch UZ own work: harmonised tables, derived indicators, forecasts, documentation and code. Does not relicense third-party source materials."
+ },
+ "terms": [
+  {
+   "title": "Primary data source",
+   "text": "Central Bank of the Republic of Uzbekistan (https://cbu.uz)."
+  },
+  {
+   "title": "Data reuse",
+   "text": "Officially designated open datasets are reused and redistributed in accordance with the applicable open-data regulations and source-specific terms of the Republic of Uzbekistan."
+  },
+  {
+   "title": "Data processing",
+   "text": "RemitWatch UZ collects, harmonizes, validates and transforms publicly available statistical information. Derived indicators, visualizations, forecasts and analytical interpretations are independently produced by RemitWatch UZ."
+  },
+  {
+   "title": "Attribution",
+   "text": "Users reproducing or redistributing datasets obtained through this platform should acknowledge both the original data provider and RemitWatch UZ where applicable."
+  },
+  {
+   "title": "Independence",
+   "text": "RemitWatch UZ is not an official publication of the Central Bank of the Republic of Uzbekistan. Its analytical findings and forecasts do not necessarily represent the views of the Central Bank."
+  },
+  {
+   "title": "Third-party rights",
+   "text": "Original source materials remain subject to their respective terms of use. Redistribution through RemitWatch UZ does not supersede those terms."
+  },
+  {
+   "title": "Disclaimer",
+   "text": "Data may be subject to revisions by the original providers. RemitWatch UZ does not guarantee the completeness or uninterrupted availability of third-party data."
+  }
+ ],
  "suggested_citation": "RemitWatch UZ (Shukurov, S.). Remittance observatory for Uzbekistan, dataset version 932115c86641. https://remitwatch-uz.fly.dev/ (accessed YYYY-MM-DD).",
  "data_dictionary": "https://remitwatch-uz.fly.dev/open-data/data-dictionary.json",
  "revision_history": "https://remitwatch-uz.fly.dev/audit/revisions.json",
@@ -25,7 +59,7 @@
    "title": "Monthly and annual cross-border flows",
    "description": "CBU monthly inflows and outflows with the World Bank annual series, one row per observation.",
    "creator": "CBU / World Bank",
-   "licence_statement": "Figures are reproduced from Central Bank of Uzbekistan publications with the source link in each row. The CBU redistribution terms were not located; confirm them before reusing the figures outside attribution and research use. World Bank rows: World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0. World Bank rows: World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).",
    "files": [
     {
      "path": "flows.csv",
@@ -51,7 +85,7 @@
    "title": "Annual coverage and reconciliation",
    "description": "Annual totals from each source side by side; definitions differ and are not summed.",
    "creator": "CBU / World Bank",
-   "licence_statement": "Figures are reproduced from Central Bank of Uzbekistan publications with the source link in each row. The CBU redistribution terms were not located; confirm them before reusing the figures outside attribution and research use. World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0. World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).",
    "files": [
     {
      "path": "annual-coverage.csv",
@@ -81,7 +115,7 @@
    "title": "Corridors by country",
    "description": "Inflows and outflows by counterpart country, annual and half-year, with source page per row.",
    "creator": "CBU",
-   "licence_statement": "Figures are reproduced from Central Bank of Uzbekistan publications with the source link in each row. The CBU redistribution terms were not located; confirm them before reusing the figures outside attribution and research use.",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0.",
    "files": [
     {
      "path": "country-inflows.csv",
@@ -210,7 +244,7 @@
    "title": "Official CBU exchange rates (daily and monthly)",
    "description": "Daily official rate with the effective fixing date, and monthly summaries, for USD, EUR, RUB, KZT, CNY, GBP, JPY, KRW, AED and TRY.",
    "creator": "CBU",
-   "licence_statement": "Figures are reproduced from Central Bank of Uzbekistan publications with the source link in each row. The CBU redistribution terms were not located; confirm them before reusing the figures outside attribution and research use.",
+   "licence_statement": "Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0.",
    "files": [
     {
      "path": "exchange-rates/aed_uzs_daily.csv",

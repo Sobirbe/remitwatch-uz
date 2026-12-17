@@ -3,6 +3,7 @@ message: "If you use this data, please cite it as below. No DOI has been registe
 title: "RemitWatch UZ: remittance observatory for Uzbekistan"
 version: "932115c86641"
 type: dataset
+license: CC-BY-4.0
 url: "https://remitwatch-uz.fly.dev/"
 repository-code: "https://github.com/Sobirbe/remitwatch-uz"
 authors:

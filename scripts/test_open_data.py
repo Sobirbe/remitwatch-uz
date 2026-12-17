@@ -8,6 +8,7 @@ site = od.ROOT / 'site'
 cat = json.loads((site / 'open-data/catalog.json').read_text())
 dd = json.loads((site / 'open-data/data-dictionary.json').read_text())
 assert cat['doi'] is None and 'not registered' in cat['doi_status'] and 'not endorsed' in cat['endorsement']
+assert cat['licence']['id'] == 'CC-BY-4.0' and [x['title'] for x in cat['terms']][:2] == ['Primary data source', 'Data reuse'] and 'not an official publication' in cat['terms'][4]['text']
 assert cat['version'] == json.loads((site / 'audit/manifest.json').read_text())['version']
 n = 0
 for d in cat['datasets']:

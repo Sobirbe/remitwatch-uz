@@ -11,8 +11,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = 'https://remitwatch-uz.fly.dev'
 REPO = 'https://github.com/Sobirbe/remitwatch-uz'
-CBU_NOTE = ('Figures are reproduced from Central Bank of Uzbekistan publications with the source link in each row. '
-            'The CBU redistribution terms were not located; confirm them before reusing the figures outside attribution and research use.')
+TERMS = [
+    ('Primary data source', 'Central Bank of the Republic of Uzbekistan (https://cbu.uz).'),
+    ('Data reuse', 'Officially designated open datasets are reused and redistributed in accordance with the applicable open-data regulations and source-specific terms of the Republic of Uzbekistan.'),
+    ('Data processing', 'RemitWatch UZ collects, harmonizes, validates and transforms publicly available statistical information. Derived indicators, visualizations, forecasts and analytical interpretations are independently produced by RemitWatch UZ.'),
+    ('Attribution', 'Users reproducing or redistributing datasets obtained through this platform should acknowledge both the original data provider and RemitWatch UZ where applicable.'),
+    ('Independence', 'RemitWatch UZ is not an official publication of the Central Bank of the Republic of Uzbekistan. Its analytical findings and forecasts do not necessarily represent the views of the Central Bank.'),
+    ('Third-party rights', 'Original source materials remain subject to their respective terms of use. Redistribution through RemitWatch UZ does not supersede those terms.'),
+    ('Disclaimer', 'Data may be subject to revisions by the original providers. RemitWatch UZ does not guarantee the completeness or uninterrupted availability of third-party data.'),
+]
+OWN_LICENCE = 'CC-BY-4.0'
+CBU_NOTE = ('Source figures: Central Bank of Uzbekistan, reused under the platform data terms (see terms in catalog.json); original source terms continue to apply. '
+            'RemitWatch UZ harmonisation, derived indicators and documentation: CC BY 4.0.')
 WDI_NOTE = 'World Bank World Development Indicators, CC BY 4.0 (attribute the World Bank).'
 
 COMMON = {
@@ -110,7 +120,8 @@ def build(site=ROOT / 'site', version=None, data_through=None, root=ROOT):
                    data_through=data_through, doi=None, doi_status='not registered; no DOI is claimed until a record exists',
                    creator=dict(name='Shukurov Sobir Mamasolievich', orcid='https://orcid.org/0000-0002-2561-3589', affiliation='Institute for Macroeconomic and Regional Studies, Uzbekistan'),
                    endorsement='Independent research platform; not endorsed by the Central Bank of Uzbekistan or any other institution.',
-                   code_licence='not yet specified by the maintainer', suggested_citation=cite, data_dictionary=f'{SITE_URL}/open-data/data-dictionary.json',
+                   licence=dict(id=OWN_LICENCE, url='https://creativecommons.org/licenses/by/4.0/', applies_to='RemitWatch UZ own work: harmonised tables, derived indicators, forecasts, documentation and code. Does not relicense third-party source materials.'),
+                   terms=[dict(title=t, text=x) for t, x in TERMS], suggested_citation=cite, data_dictionary=f'{SITE_URL}/open-data/data-dictionary.json',
                    revision_history=f'{SITE_URL}/audit/revisions.json', reproduce=f'{REPO}#readme', datasets=datasets)
     (out / 'catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + '\n')
     workbook(site, out, catalog, dd, macro)
@@ -133,11 +144,12 @@ def page(out, catalog):
     import html
     rows = ''.join(f"<tr><td><b>{html.escape(d['title'])}</b><br><small>{html.escape(d['description'])}</small><br><small>{html.escape(d['licence_statement'])}</small></td><td>"
                    + '<br>'.join(f"<a href='{html.escape('../' + f['path'])}'>{html.escape(f['path'])}</a> <small>{f.get('rows', '')} rows · sha256 {f['sha256'][:12]}</small>" for f in d['files']) + '</td></tr>' for d in catalog['datasets'])
+    terms = ''.join(f"<p><b>{html.escape(t['title'])}.</b> {html.escape(t['text'])}</p>" for t in catalog['terms'])
     (out / 'index.html').write_text(f'''<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>RemitWatch UZ open data</title>
 <style>body{{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px 4vw;color:#16233a}}table{{border-collapse:collapse;width:100%}}td{{border-top:1px solid #ccd;padding:10px;vertical-align:top}}small{{color:#4a566b}}code{{background:#eef;padding:1px 4px}}</style>
 <h1>RemitWatch UZ open data</h1><p>Version <code>{catalog['version_short']}</code> · data through {catalog['data_through']} · DOI: not registered. {html.escape(catalog['endorsement'])}</p>
 <p><a href='remitwatch-uz-data.xlsx'>Excel workbook (all tables)</a> · <a href='catalog.json'>catalog.json</a> · <a href='data-dictionary.json'>data dictionary</a> · <a href='../audit/revisions.json'>revision history</a> · <a href='../audit/'>audit</a></p>
-<p><b>Suggested citation:</b> {html.escape(catalog['suggested_citation'])}</p>
+<p><b>Licence:</b> RemitWatch UZ own work is released under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>; third-party source materials keep their own terms.</p>{terms}<p><b>Suggested citation:</b> {html.escape(catalog['suggested_citation'])}</p>
 <p><b>Definitions:</b> CBU cross-border transfers and World Bank balance-of-payments remittances differ and are never summed. A blank value means not published, not zero. Model outputs (early warning, forecast) are labelled as such.</p>
 <table>{rows}</table>''')
 
@@ -183,6 +195,7 @@ message: "If you use this data, please cite it as below. No DOI has been registe
 title: "RemitWatch UZ: remittance observatory for Uzbekistan"
 version: "{catalog['version_short']}"
 type: dataset
+license: CC-BY-4.0
 url: "{SITE_URL}/"
 repository-code: "{REPO}"
 authors:
@@ -192,7 +205,7 @@ authors:
     affiliation: "{c['affiliation']}"
 """)
     (root / '.zenodo.json').write_text(json.dumps(dict(
-        title='RemitWatch UZ: remittance observatory for Uzbekistan', upload_type='dataset', version=catalog['version_short'],
+        title='RemitWatch UZ: remittance observatory for Uzbekistan', upload_type='dataset', license='cc-by-4.0', version=catalog['version_short'],
         creators=[dict(name='Shukurov, Sobir Mamasolievich', affiliation=c['affiliation'], orcid='0000-0002-2561-3589')],
         description='Auditable remittance statistics for Uzbekistan (CBU, World Bank) with source links, revision ledger, early-warning and macro-context layers. Independent platform; not endorsed by any institution.',
         related_identifiers=[dict(identifier=SITE_URL + '/open-data/', relation='isDescribedBy', scheme='url')],

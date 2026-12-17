@@ -6,7 +6,7 @@ Resume-point for any developer or AI assistant. Newest entry first. Status terms
 - `scripts/open_data.py` runs inside `build.py` and writes `site/open-data/`: `catalog.json` (6 datasets, per-file sha256/rows/columns, version = audit manifest hash, identifier `rw-uz:<slug>@<version12>`), `data-dictionary.json` (every column of every CSV; the build fails on an undocumented column), an Excel workbook mirroring the CSVs plus macro indicators (fixed timestamps so identical data gives an identical file), JSON endpoints for early-warning, macro and forecast, an HTML catalogue page, and `CITATION.cff` / `.zenodo.json`.
 - nginx serves `/open-data/` with CORS enabled; panel "Open data and citation" in four languages. Revision history stays at `audit/revisions.json`. Tests: `scripts/test_open_data.py` (checksums, dictionary coverage, no DOI claimed, workbook equals CSV). CI and refresh jobs now install openpyxl.
 - No DOI is claimed (`doi: null`). Not endorsed by any institution (stated in catalog and page).
-- Open decisions for the maintainer: code/data licence is unspecified (`code_licence: not yet specified`); CBU redistribution terms were not found, so the catalogue says to confirm them; Zenodo deposit and DOI entry need the maintainer's account.
+- Licence decided by the maintainer: own work CC BY 4.0; CBU terms as supplied by the maintainer, recorded in `LICENSING.md` and the catalogue. Zenodo deposit and DOI entry still need the maintainer account.
 - Not done: methodology document (goes with Phase 9), stand-alone reproducibility guide beyond README.
 
 ## 2026-12-17 — Phase 6: macroeconomic indicators (implemented, awaiting CI)
