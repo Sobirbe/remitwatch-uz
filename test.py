@@ -158,6 +158,8 @@ with sync_playwright() as p:
    assert not guide.locator('.guide-body').is_visible()
    guide.locator('summary').click()
    assert guide.locator('.guide-body h3').count()==3 and guide.locator('.keyline').is_visible()
+   assert guide.locator('#uncdf a[href*="UNCDF-RRAS_reference-guide.pdf"]').is_visible()
+   assert tab.locator('#dataChecks').count()==0
    guide.locator('summary').click()
    assert not guide.locator('.keyline').is_visible()
    assert not tab.locator('#references .reports').is_visible()

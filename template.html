@@ -310,6 +310,8 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #sources #dataGuide>summary{position:static;background:none}
 #sources #dataGuide .guide-body{padding:0 0 8px}
 #sources #dataGuide p{font-size:15px;line-height:1.55;margin:4px 0 12px}
+#sources #dataGuide .method-reference{margin-bottom:0;color:#526174}
+#sources #dataGuide .method-reference a{display:inline;border:0;background:none;padding:0;min-height:0;color:#2F5DA8;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:600}
 #sources #dataGuide h3{font-size:17px;margin:12px 0 0}
 #sources #dataGuide h3:first-child{margin-top:4px}
 #sources h3{font-size:17px;margin:16px 0 0}
@@ -1389,19 +1391,12 @@ ${panels(date,unit)}
 <h3>${t('Raqamlarni qanday tushunish kerak?|Рақамларни қандай тушуниш керак?|Как читать цифры?|How do I read the figures?')}</h3>
 <p>${t('Masalan, martni tanlasangiz, jami tushum yanvar, fevral va mart oylarida kelgan pulni qamrab oladi. Grafikdagi mart ustuni esa faqat shu oydagi tushumni ko‘rsatadi.|Масалан, мартни танласангиз, жами тушум январь, февраль ва март ойларида келган пулни қамраб олади. Графикдаги март устуни эса фақат шу ойдаги тушумни кўрсатади.|Например, если выбрать март, итоговая сумма покажет поступления за январь, февраль и март вместе. Столбец за март на графике покажет поступления только за этот месяц.|Choose March and the total includes January, February and March. The March bar on the chart shows March alone.')}</p>
 <p class="keyline">${t('«—» Ma’lumot yo‘q. Bu nol degani emas. «≈» Taxminiy summa.|«—» Маълумот йўқ. Бу нол дегани эмас. «≈» Тахминий сумма.|«—» Данных нет. Это не означает ноль. «≈» Приблизительная сумма.|A dash (—) means the figure is unavailable. It does not mean zero. The ≈ sign marks an approximate amount.')}</p>
+<p id="uncdf" class="method-reference">${t('Ma’lumotlar sifatini tekshirish hamda o‘tkazmalar summasi, operatsiyalar va shaxslar sonini farqlashda quyidagi tavsiyalarga tayanamiz:|Маълумотлар сифатини текшириш ҳамда ўтказмалар суммаси, операциялар ва шахслар сонини фарқлашда қуйидаги тавсияларга таянамиз:|Для проверки качества данных и разграничения сумм, операций и числа людей используем рекомендации:|Data quality checks and the distinction between transfer amounts, transactions and people draw on:')} <a href="https://migrantmoney.uncdf.org/wp-content/uploads/2023/01/UNCDF-RRAS_reference-guide.pdf" target="_blank" rel="noopener noreferrer">UNCDF RRAS · ${t('15–17, 23-betlar|15–17, 23-бетлар|с. 15–17, 23|pp. 15–17, 23')} · PDF ↗</a></p>
 </div></details>
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
 <p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div><p>${t('O‘zbekiston hududlari xaritasi|Ўзбекистон ҳудудлари харитаси|Карта регионов Узбекистана|Uzbekistan regional map')} · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a></p>
 <details id="russiaMto"><summary>2008–09 · ${t('Rossiya bilan pul o‘tkazmalari|Россия билан пул ўтказмалари|Переводы между Россией и Узбекистаном|Russia–Uzbekistan transfers')} · MTO</summary>
  ${table([['','RU → UZ','UZ → RU'],...Object.entries(R.russia_mto).map(([year,v])=>[year,...v.map(fmt)])])}<p>Bank of Russia · ${unit} · ${source('O')} ${source('P')}</p></details></details>
-<details id=dataChecks><summary>${t('Ma’lumotlar qanday tekshiriladi?|Маълумотлар қандай текширилади?|Как мы проверяем данные|How we check the data')}</summary>
-<div id="uncdf" class="story" style="scroll-margin-top:130px">
-<strong>${t('Uslubiy manba|Услубий манба|Методическое руководство|Methodological reference')} · UNCDF</strong>
-<p>United Nations Capital Development Fund (UNCDF) · <a href="https://migrantmoney.uncdf.org/wp-content/uploads/2023/01/UNCDF-RRAS_reference-guide.pdf" target="_blank" rel="noopener noreferrer"><cite>Design and Implement a Remittance Reporting and Analysis System (RRAS)</cite> · PDF ↗</a></p>
-<p>${t('RemitWatch UZ pul o‘tkazmalari summasi, operatsiyalar soni va pul olgan yoki yuborgan shaxslar sonini alohida ko‘rsatishda hamda ma’lumotlar sifatini tekshirishda ushbu qo‘llanmaning 15–17 va 23-betlaridagi tavsiyalarga tayanadi.|RemitWatch UZ пул ўтказмалари суммаси, операциялар сони ва пул олган ёки юборган шахслар сонини алоҳида кўрсатишда ҳамда маълумотлар сифатини текширишда ушбу қўлланманинг 15–17 ва 23-бетларидаги тавсияларга таянади.|RemitWatch UZ опирается на рекомендации руководства (с. 15–17 и 23) при проверке качества данных и раздельном учёте суммы переводов, числа операций и количества отправителей или получателей.|RemitWatch UZ draws on pages 15–17 and 23 of this guide to check data quality and distinguish the value of transfers, the number of transactions and the number of people sending or receiving money.')}</p>
-</div>
-<p>${t('Qayta ko‘rib chiqilgan|Қайта кўриб чиқилган|Пересмотрено|Revised')} · 03/2026 · 1 335 (${source('A')}) → 1 337 (${source('G')}) · ${unit}</p>
-<p>${stamp(i)}</p></details>
 <div class=row><strong>${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Download data')}</strong><a id=csv download="flows.csv">↓ CSV</a><a id=jsonlink download="data.json">↓ JSON</a><a id=annualCoverage download="annual-coverage.csv" href="annual-coverage.csv">↓ ${t('Yillik qamrov|Йиллик қамров|Годовой охват|Annual coverage')} · CSV</a></div></footer>`
 wire(date,unit)
 arrange(date,unit)
@@ -1457,7 +1452,13 @@ function openResearchPanel(){
   document.getElementById('sources').scrollIntoView({behavior:'instant'})
   return
  }
- if(['#archive','#references'].includes(location.hash)){
+ if(location.hash==='#dataChecks')history.replaceState(null,'','#dataGuide')
+ if(location.hash==='#uncdf'){
+  document.getElementById('dataGuide').open=true
+  document.getElementById('uncdf').scrollIntoView({behavior:'instant'})
+  return
+ }
+ if(['#archive','#references','#dataGuide'].includes(location.hash)){
   const panel=document.getElementById(location.hash.slice(1))
   panel.open=true
   panel.scrollIntoView({behavior:'instant'})
