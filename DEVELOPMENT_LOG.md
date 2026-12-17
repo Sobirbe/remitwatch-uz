@@ -2,11 +2,19 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Dataset-level licensing metadata and clarification request
+- Every dataset in `catalog.json` now has `rights` (own work CC BY 4.0; per source material: provider, licence, basis, clarification flag) and an attribution line; only World Bank material claims an open licence (test enforced). Rights are also shown on the catalogue page, in the workbook README and, in four languages, in the main-page panel.
+- Report-derived CBU statistics are tracked separately. The written request is drafted in `docs/LICENSING_CLARIFICATION.md` and its state lives in `data/licensing_clarification.json` (`drafted_not_sent`); the build rejects `sent` without a date or `answered` without a date and summary. Nothing has been sent to CBU.
+- Automatic updates, interactive visualisations and downloadable datasets are unchanged, and recorded as a governance principle.
+
+## 2026-12-17 — Phase 9: institutional documentation (written, awaiting review)
+- `docs/OVERVIEW.md`, `METHODOLOGY.md`, `GOVERNANCE_AND_QA.md`, `ARCHITECTURE.md`; README links them. Every figure quoted comes from this log or the repository; no endorsement or DOI is claimed. Sustainability section names single-maintainer dependence as the main risk.
+
 ## 2026-12-17 — Phase 8: open data and research infrastructure (implemented, awaiting CI)
 - `scripts/open_data.py` runs inside `build.py` and writes `site/open-data/`: `catalog.json` (6 datasets, per-file sha256/rows/columns, version = audit manifest hash, identifier `rw-uz:<slug>@<version12>`), `data-dictionary.json` (every column of every CSV; the build fails on an undocumented column), an Excel workbook mirroring the CSVs plus macro indicators (fixed timestamps so identical data gives an identical file), JSON endpoints for early-warning, macro and forecast, an HTML catalogue page, and `CITATION.cff` / `.zenodo.json`.
 - nginx serves `/open-data/` with CORS enabled; panel "Open data and citation" in four languages. Revision history stays at `audit/revisions.json`. Tests: `scripts/test_open_data.py` (checksums, dictionary coverage, no DOI claimed, workbook equals CSV). CI and refresh jobs now install openpyxl.
 - No DOI is claimed (`doi: null`). Not endorsed by any institution (stated in catalog and page).
-- Open decisions for the maintainer: code/data licence is unspecified (`code_licence: not yet specified`); CBU redistribution terms were not found, so the catalogue says to confirm them; Zenodo deposit and DOI entry need the maintainer's account.
+- Licence decided by the maintainer: own work CC BY 4.0; CBU terms as supplied by the maintainer, recorded in `LICENSING.md` and the catalogue. Zenodo deposit and DOI entry still need the maintainer account.
 - Not done: methodology document (goes with Phase 9), stand-alone reproducibility guide beyond README.
 
 ## 2026-12-17 — Phase 6: macroeconomic indicators (implemented, awaiting CI)

@@ -2,6 +2,10 @@
 
 Open site/index.html locally. All data and interactive controls are embedded. Site exports include four September briefs and archived March 2026 briefs, a flow CSV, JSON and SQLite. Printed reports reflect the selected period. No unique sender estimates, HHI or forecasts are supported by the incomplete country data.
 
+## Documentation
+
+Institutional documentation is in `docs/`: [overview](docs/OVERVIEW.md), [methodology](docs/METHODOLOGY.md), [governance, QA and limitations](docs/GOVERNANCE_AND_QA.md), [architecture](docs/ARCHITECTURE.md). Licensing: [LICENSING.md](LICENSING.md). Open data: https://remitwatch-uz.fly.dev/open-data/
+
 ## Evidence
 
 See cbu.json for original links and fingerprints.json for SHA-256 checksums. CBU D chart 1 provides monthly 2023 data and the 2024 cross-check, C chart 1 supplies 2024 and confirms H1 2025, A figure 2.1.12 supplies 2025 and the original Q1 2026 vintage. B figure 2.1.9 lacks exact labels. Do not infer them from pixel heights. Rounded monthly figures need not sum to published annual totals. C page 2 and D page 3 contain rounded outward totals. The World Bank WDI API annual series in received.json and paid.json use current dollars converted to millions. Never splice these into the CBU series. Year-on-year and month-on-month growth use 100 × (current / previous − 1). Missing observations stay blank.

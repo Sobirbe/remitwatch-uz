@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this data, please cite it as below. No DOI has been registered yet."
 title: "RemitWatch UZ: remittance observatory for Uzbekistan"
-version: "932115c86641"
+version: "3091b433f9f9"
 type: dataset
+license: CC-BY-4.0
 url: "https://remitwatch-uz.fly.dev/"
 repository-code: "https://github.com/Sobirbe/remitwatch-uz"
 authors:

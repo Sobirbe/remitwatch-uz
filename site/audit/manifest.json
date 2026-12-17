@@ -20,6 +20,7 @@
     "data/fx_history_repair_evidence.json": "d405dee1dfd882fd1050ff5adde306d46257674e13bf6695a1b2d40450ffde51",
     "data/fx_rates_history.csv": "eb9d096f0bf9b4448c1730d28356bb9a45eeef0cb3337f1b7950eb2e1d5a960b",
     "data/fx_rates_latest.json": "35331685e115130cbc97958d4233b40c35b24ef93dcf1bf728d73657529ce8c5",
+    "data/licensing_clarification.json": "55e021eeba96e04f2185dcbb86c4cd6e0bb7a35a692570469be2ace41d949689",
     "data/macro_indicators.json": "dc5cb002409e1c8bb90cbc291bcab8430e89b3c02d2e4c1907a4ea43c02a6e89",
     "data/macro_ticker.json": "0d60cf7fa3c76ea9917a9a664ae48c774bb776c6a79f1c7d0b3329802eece01b",
     "data/macro_ticker.schema.json": "1346ab43d141343bff035b9e74338056e8027d57ea647c8a435505cf7e2a49e6",
@@ -36,5 +37,5 @@
     "research.json": "235ac1a01f8d4c2c744e5fc1225492a10a916b61034459416ca85f80c024a7fe"
   },
   "schema_version": 1,
-  "version": "932115c866413a78ead34d0bf9245435f70c363e4672db502aa87810e2c717a5"
+  "version": "3091b433f9f96751a06c728b0b901c5bfd4d9974e195753653f206fe32a55904"
 }

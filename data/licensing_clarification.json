@@ -1,0 +1,12 @@
+{
+ "subject": "Redistribution terms for statistics extracted from CBU reports and presentations",
+ "status": "drafted_not_sent",
+ "addressee": "Central Bank of the Republic of Uzbekistan (contact to be supplied by the maintainer)",
+ "sent_date": null,
+ "reference": null,
+ "response_date": null,
+ "response_summary": null,
+ "covers": "Remittance statistics that RemitWatch UZ extracts from CBU PDF reports, presentations and press materials (monthly inflows, country corridors, channel shares, nine-month and half-year totals)",
+ "request_text": "docs/LICENSING_CLARIFICATION.md",
+ "note": "Update this file when the request is sent and when a reply arrives; the catalogue shows the status exactly as recorded here. Until a written reply exists, redistribution of report-derived figures rests on the maintainer-stated terms in LICENSING.md and on source attribution."
+}

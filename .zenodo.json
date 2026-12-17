@@ -1,7 +1,8 @@
 {
  "title": "RemitWatch UZ: remittance observatory for Uzbekistan",
  "upload_type": "dataset",
- "version": "932115c86641",
+ "license": "cc-by-4.0",
+ "version": "3091b433f9f9",
  "creators": [
   {
    "name": "Shukurov, Sobir Mamasolievich",
