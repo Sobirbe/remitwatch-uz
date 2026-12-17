@@ -9,6 +9,8 @@ Updated 2026-12-17.
 | 3 Coverage | Partially complete: inventory + lira 2003-2009 + WB verified done; country outflows (end FY2024), Q1 corridor shares (end 2026-Q1) and Oct-2026 inflow undetermined, need new CBU bulletins |
 | 4 Reporting integrity | In progress: period propagation verified for FY2024, FY2025, 2026 YTD, quarter, month; generation timestamp added to report footer |
 | 7 Forecast (monthly) | Redesigned to equal-weight benchmark + state-space with causal evaluation; awaiting CI; annual/country forecasts reviewed (branch annual-forecast-review); early-warning indicators implemented (Phase 7), awaiting CI and first scheduled refresh |
-| 5,6,8,9 | Not started |
+| 5 Autonomous maintenance | Partially complete: empty-RSS false failure fixed (merged); first scheduled run after fixes pending (18 Dec 04:17 UTC) |
+| 6 Macro indicators | Implemented (claude/phase6-macro); awaiting CI. Six ratios + rolling 12m; five indicators omitted with reasons |
+| 8,9 | Not started |
 
 Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.
