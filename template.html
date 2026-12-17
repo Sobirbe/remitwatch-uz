@@ -32,8 +32,18 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{color:var(--red
 details[open]{max-height:54dvh;overflow:auto}details[open] summary{position:sticky;top:0;background:#FBFCFE;margin:0;padding:12px 0;z-index:1}
 td{border-color:#DAE0E5}tr:hover{background:#E9F2FA}aside{border-radius:2px;border-left:3px solid #2968A7;background:#DFEBF7;color:#264667}
 #countries{margin:42px 0 18px;border-top:1px solid var(--ink);padding-top:18px}#history h2{margin:0 0 15px}
-#history .data-links{justify-content:center;gap:8px 12px}
-#history .data-links a{font-size:clamp(16px,1.7vw,19px);text-align:center}
+#history .fx-archive{margin-top:26px;padding-top:20px;border-top:1px solid #E1E5EB;min-width:0}
+#history .fx-archive h2{margin:0 0 12px}
+.fx-currency-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(86px,1fr);gap:8px;width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 2px 9px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#acb8ca transparent}
+.fx-currency-strip .fx-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:94px;padding:10px 6px;border:1px solid #D8E1EC;border-radius:5px;background:#F7F9FC;color:#192E53;text-align:center;text-decoration:none;font-family:Inter,system-ui,sans-serif;scroll-snap-align:start;transition:background .15s,border-color .15s}
+.fx-currency-strip .fx-symbol{display:grid;place-items:center;width:52px;height:46px;border-radius:6px;background:#E7EEF8;color:#203F73;font:650 27px/1 system-ui,sans-serif;white-space:nowrap;unicode-bidi:isolate}
+.fx-currency-strip .fx-symbol[data-wide]{font-size:21px}
+.fx-currency-strip .fx-code{font:650 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em}
+.fx-currency-strip .fx-tile:hover,.fx-currency-strip .fx-tile:focus-visible{border-color:#537CB7;background:#EDF3FA}
+.fx-currency-strip .fx-tile:focus-visible{outline:2px solid #537CB7;outline-offset:-2px}
+.fx-currency-strip .fx-tile[aria-selected=true]{background:#192E53;color:#fff;border-color:#192E53}
+.fx-currency-strip .fx-tile[aria-selected=true] .fx-symbol{background:#365786;color:#fff}
+@media(max-width:680px){.fx-currency-strip{grid-auto-columns:minmax(82px,1fr);gap:6px}.fx-currency-strip .fx-tile{min-height:88px}}
 #history p,footer p,#trend p{font-size:14px;color:var(--muted)}input{accent-color:var(--red)}footer .row{justify-content:start;gap:8px}
 #up{position:fixed;right:16px;bottom:18px;background:var(--ink);color:white;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;z-index:7}
 :focus-visible{outline:3px solid #235D97;outline-offset:2px}
@@ -1355,7 +1365,8 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 ${panels(date,unit)}
 
 <section id=history><div id=explorer class=interactive></div>
-<div class="row data-links"><a href="exchange-rates/index.html?lang=${lang.value}">${t('Tarixiy valyuta kurslari|Тарихий валюта курслари|Исторические курсы валют|Historical exchange rates')} ↗</a></div></section><footer id=sources>
+<div class="fx-archive interactive"><h2 id="fxArchiveHeading">${t('Tarixiy valyuta kurslari|Тарихий валюта курслари|Исторические курсы валют|Historical exchange rates')}</h2>
+<div class="fx-currency-strip" aria-labelledby="fxArchiveHeading">${[["USD","$","AQSH dollari|АҚШ доллари|Доллар США|US dollar"],["EUR","€","Yevro|Евро|Евро|Euro"],["RUB","₽","Rossiya rubli|Россия рубли|Российский рубль|Russian ruble"],["GBP","£","Funt sterling|Фунт стерлинг|Фунт стерлингов|Pound sterling"],["JPY","¥","Yaponiya iyenasi|Япония иенаси|Японская иена|Japanese yen"],["KRW","₩","Koreya voni|Корея вони|Южнокорейская вона|South Korean won"],["KZT","₸","Qozog‘iston tengesi|Қозоғистон тенгеси|Казахстанский тенге|Kazakh tenge"],["CNY","CN¥","Xitoy yuani|Хитой юани|Китайский юань|Chinese yuan"],["TRY","₺","Turkiya lirasi|Туркия лираси|Турецкая лира|Turkish lira"],["AED","د.إ","BAA dirhami|БАА дирҳами|Дирхам ОАЭ|UAE dirham"],["SAR","ر.س","Saudiya riyoli|Саудия риёли|Саудовский риял|Saudi riyal"]].map(([code,symbol,name])=>`<a class="fx-tile" href="exchange-rates/index.html?lang=${lang.value}&cur=${code}" aria-label="${t(name)} (${code})" title="${t(name)}"><span class="fx-symbol" ${symbol.length>1?'data-wide':''} aria-hidden="true" dir="auto">${symbol}</span><span class="fx-code">${code}</span></a>`).join('')}</div></div></section><footer id=sources>
 <h2>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h2>
 <p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Uning yillik ko‘rsatkichlari yuklab olinadigan ma’lumotlarda alohida saqlanadi.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Унинг йиллик кўрсаткичлари юклаб олинадиган маълумотларда алоҳида сақланади.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому его годовые показатели хранятся отдельно в скачиваемых данных.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so its annual figures remain separate in the downloadable data.')}</p>
 <h3>${t('Nega sanalar farq qiladi?|Нега саналар фарқ қилади?|Почему даты различаются?|Why do the dates differ?')}</h3>

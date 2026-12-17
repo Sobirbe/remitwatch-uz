@@ -163,8 +163,14 @@ with sync_playwright() as p:
    assert tab.locator('#evidence,#channels .story').count()==0
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('#wdiPanel').count()==0
-   assert tab.locator('#history .data-links a').count()==1
-   assert tab.locator('#history .data-links a').get_attribute('href')==f'exchange-rates/index.html?lang={lang}'
+   fx_cards=tab.locator('#history .fx-currency-strip a')
+   assert fx_cards.count()==11
+   fx_codes=['USD','EUR','RUB','GBP','JPY','KRW','KZT','CNY','TRY','AED','SAR']
+   assert fx_cards.locator('.fx-code').all_text_contents()==fx_codes
+   assert fx_cards.locator('.fx-symbol').all_text_contents()==['$','€','₽','£','¥','₩','₸','CN¥','₺','د.إ','ر.س']
+   assert [fx_cards.nth(j).get_attribute('href') for j in range(11)]==[f'exchange-rates/index.html?lang={lang}&cur={code}' for code in fx_codes]
+   assert fx_cards.evaluate_all('(els)=>new Set(els.map(el=>el.offsetTop)).size')==1
+   assert tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('#trendTables > details').count()==2
    assert tab.locator('#trend > p').count()==0
    assert tab.locator('#historicalTotals').count()==0
@@ -501,6 +507,8 @@ with sync_playwright() as p:
   fx_tab=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
   fx_tab.goto(Path('site/exchange-rates/index.html').resolve().as_uri()+'?lang=EN')
   assert fx_tab.locator('h1').inner_text()=='Historical exchange rates'
+  assert fx_tab.locator('.cur .fx-symbol').all_text_contents()==['$','€','₽','£','¥','₩','₸','CN¥','₺','د.إ','ر.س']
+  assert fx_tab.locator('.cur .fx-tile').evaluate_all('(els)=>new Set(els.map(el=>el.offsetTop)).size')==1
   assert fx_tab.locator('#subtitle').inner_text()=='US dollar · USD/UZS' and fx_tab.locator('#rubFiles').is_visible()
   assert fx_tab.input_value('#fromDate')=='1994-07'
   assert fx_tab.input_value('#interval')=='monthly'

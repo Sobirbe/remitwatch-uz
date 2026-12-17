@@ -31,7 +31,17 @@ button:disabled{cursor:default;color:#748185}
 #reading{display:block;color:var(--green);font-weight:650;min-height:1.5em}
 #probe{min-height:28px;width:100%;margin:0;padding:0;accent-color:var(--green)}
 .notes{font-size:14px}
-.cur{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}.cur button{font-weight:650;padding:8px 13px;border-radius:5px;min-width:62px}.cur button small{display:block;font-size:11px;font-weight:500;opacity:.85}.cur button[aria-selected=true] small{color:#fff}.cur button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.cur{margin:18px 0 12px}
+.fx-currency-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(86px,1fr);gap:8px;width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 2px 9px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#acb8ca transparent}
+.fx-currency-strip .fx-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:94px;padding:10px 6px;border:1px solid #D8E1EC;border-radius:5px;background:#F7F9FC;color:#192E53;text-align:center;text-decoration:none;font-family:Inter,system-ui,sans-serif;scroll-snap-align:start;transition:background .15s,border-color .15s}
+.fx-currency-strip .fx-symbol{display:grid;place-items:center;width:52px;height:46px;border-radius:6px;background:#E7EEF8;color:#203F73;font:650 27px/1 system-ui,sans-serif;white-space:nowrap;unicode-bidi:isolate}
+.fx-currency-strip .fx-symbol[data-wide]{font-size:21px}
+.fx-currency-strip .fx-code{font:650 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em}
+.fx-currency-strip .fx-tile:hover,.fx-currency-strip .fx-tile:focus-visible{border-color:#537CB7;background:#EDF3FA}
+.fx-currency-strip .fx-tile:focus-visible{outline:2px solid #537CB7;outline-offset:-2px}
+.fx-currency-strip .fx-tile[aria-selected=true]{background:#192E53;color:#fff;border-color:#192E53}
+.fx-currency-strip .fx-tile[aria-selected=true] .fx-symbol{background:#365786;color:#fff}
+@media(max-width:680px){.fx-currency-strip{grid-auto-columns:minmax(82px,1fr);gap:6px}.fx-currency-strip .fx-tile{min-height:88px}}
 h2{font-size:clamp(20px,3vw,26px);margin:10px 0 0;color:#063c6c}
 .downloads{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 0;font-size:15px}.downloads[hidden]{display:none}
 .notes a{display:inline-block;margin-top:6px}
@@ -71,7 +81,7 @@ button,select,input{border-radius:3px}
 <header><nav><a id="home" href="../index.html">RemitWatch UZ</a><select id="language" aria-label="Language"><option value="UZ">O‘zbekcha</option><option value="CY">Ўзбекча</option><option value="RU">Русский</option><option value="EN">English</option></select></nav></header>
 <main>
 <h1 id="title"></h1><p id="purpose"></p>
-<div class="cur" role="tablist" aria-label="Currency"></div>
+<div class="cur fx-currency-strip" role="tablist" aria-label="Currency"></div>
 <h2 id="subtitle"></h2>
 <p class="downloads" id="rubFiles" hidden><span id="rubCredit"></span><a id="rubDaily" href="rub_uzs_daily.csv" download></a><a id="rubMonthly" href="rub_uzs_monthly.csv" download></a></p>
 <div class="latest"><strong id="latest"></strong><span id="units"></span><time id="published"></time></div>
@@ -99,8 +109,8 @@ const t=words=>words.split('|')[language.selectedIndex]
 const text=(id,words)=>{$(id).textContent=t(words)}
 const names={
  USD:'AQSH dollari|АҚШ доллари|Доллар США|US dollar',
- RUB:'Rossiya rubli|Россия рубли|Российский рубль|Russian ruble',
  EUR:'Yevro|Евро|Евро|Euro',
+ RUB:'Rossiya rubli|Россия рубли|Российский рубль|Russian ruble',
  GBP:'Funt sterling|Фунт стерлинг|Фунт стерлингов|Pound sterling',
  JPY:'Yaponiya iyenasi|Япония иенаси|Японская иена|Japanese yen',
  KRW:'Koreya voni|Корея вони|Южнокорейская вона|South Korean won',
@@ -110,13 +120,14 @@ const names={
  AED:'BAA dirhami|БАА дирҳами|Дирхам ОАЭ|UAE dirham',
  SAR:'Saudiya riyoli|Саудия риёли|Саудовский риял|Saudi riyal'
 }
+const symbols={"USD":"$","EUR":"€","RUB":"₽","GBP":"£","JPY":"¥","KRW":"₩","KZT":"₸","CNY":"CN¥","TRY":"₺","AED":"د.إ","SAR":"ر.س"}
 const requested=new URLSearchParams(location.search).get('cur')
 let selection=[],plotWidth=0,cur=Object.hasOwn(names,requested)?requested:'USD'
 const data=()=>archive[cur]
 const isMonthly=()=>interval.value!=='daily'
 for(const code of Object.keys(names)){
  const b=document.createElement('button')
- b.type='button';b.id='tab'+code;b.dataset.cur=code;b.setAttribute('role','tab')
+ b.type='button';b.className='fx-tile';b.id='tab'+code;b.dataset.cur=code;b.setAttribute('role','tab')
  document.querySelector('.cur').append(b)
 }
 const dateLabel=date=>date.length===7
@@ -132,8 +143,12 @@ function labels(){
  for(const b of document.querySelectorAll('.cur button')){
   b.setAttribute('aria-selected',b.dataset.cur===cur)
   const name=t(names[b.dataset.cur])
-  b.replaceChildren(document.createTextNode(b.dataset.cur))
-  const small=document.createElement('small');small.textContent=name;b.append(small)
+  b.title=name
+  b.setAttribute('aria-label',name+' ('+b.dataset.cur+')')
+  const symbol=document.createElement('span');symbol.className='fx-symbol';symbol.textContent=symbols[b.dataset.cur];symbol.dir='auto';symbol.setAttribute('aria-hidden','true')
+  if(symbol.textContent.length>1)symbol.dataset.wide=''
+  const code=document.createElement('span');code.className='fx-code';code.textContent=b.dataset.cur
+  b.replaceChildren(symbol,code)
  }
  $('subtitle').textContent=t(names[cur])+' · '+cur+'/UZS'
  document.title=$('subtitle').textContent+' · '+$('title').textContent+' · RemitWatch UZ'
@@ -274,6 +289,7 @@ for(const b of document.querySelectorAll('.cur button'))b.onclick=()=>{
  labels();setRange();draw()
 }
 labels()
+document.querySelector('.cur button[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
 setRange()
 draw()
 new ResizeObserver(()=>{
