@@ -32,7 +32,7 @@ function loadRelease(){
   box.innerHTML='<section class=dataset id=release><h2>'+t('Litsenziya, iqtibos va katalog|Лицензия, иқтибос ва каталог|Лицензия, цитирование и каталог|Licence, citation and catalogue')+'</h2>'+
    '<p>'+t('Litsenziya|Лицензия|Лицензия|Licence')+': <b>'+esc(c.licence.id)+'</b> — '+esc(c.licence.applies_to)+'</p>'+
    '<p>'+esc(c.suggested_citation)+'</p><p class=fine>DOI: '+esc(c.doi_status)+'. '+esc(c.endorsement)+'</p>'+
-   '<p>'+lk('open-data/','Open-data catalogue')+' · '+lk('open-data/catalog.json','catalog.json')+' · '+lk('open-data/data-dictionary.json',t('Lug‘at|Луғат|Словарь|Dictionary'))+' · '+lk('open-data/remitwatch-uz-data.xlsx','Excel')+' · '+lk('audit/revisions.json',t('Tuzatishlar tarixi|Тузатишлар тарихи|История ревизий|Revision history'))+'</p>'+
+   '<p>'+'<a href="open-data/index.html" target=_blank rel=noopener>'+t('To‘liq huquqlar jadvali|Тўлиқ ҳуқуқлар жадвали|Полная таблица прав|Full rights table')+'</a>'+' · '+lk('open-data/catalog.json','catalog.json')+' · '+lk('open-data/data-dictionary.json',t('Lug‘at|Луғат|Словарь|Dictionary'))+' · '+lk('open-data/remitwatch-uz-data.xlsx','Excel')+' · '+lk('audit/revisions.json',t('Tuzatishlar tarixi|Тузатишлар тарихи|История ревизий|Revision history'))+'</p>'+
    '<details><summary>'+t('Foydalanish shartlari|Фойдаланиш шартлари|Условия использования|Terms of use')+'</summary>'+c.terms.map(x=>'<p><b>'+esc(x.title)+'.</b> '+esc(x.text)+'</p>').join('')+'</details></section>'
  }).catch(()=>{})
 }

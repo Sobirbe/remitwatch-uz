@@ -11,6 +11,8 @@ nav_ms = {}
 
 # Drift guards: nginx.conf knows every shell route; every #app child is owned by some route.
 nginx = Path('nginx.conf').read_text()
+# /open-data/ must be matched exactly before the ^~ prefix that serves the release files, or the portal page is shadowed (seen in production).
+assert re.search(r'location = /open-data/ \{[^}]*try_files /index.html', nginx) and nginx.index('location = /open-data/') < nginx.index('location ^~ /open-data/')
 for r in ROUTES['routes']:
     slug = r['path'].strip('/')
     if slug and not r.get('standalone'):

@@ -34,6 +34,8 @@ for g in man.get('groups', []):
         s, body, _ = get('/' + f['path'])
         if s != 200 or len(body) != f['bytes'] or hashlib.sha256(body).hexdigest() != f['sha256']: bad += 1; print('FAIL file', f['path'], s)
 check(bad == 0, f'{bad} open-data files differ from the manifest')
+s, body, _ = get('/open-data/index.html'); check(s == 200 and b'<main id=app' not in body and b'open data' in body.lower(), 'static release catalogue page /open-data/index.html')
+s, body, _ = get('/open-data/catalog.json'); check(s == 200 and json.loads(body).get('licence', {}).get('id'), 'open-data/catalog.json')
 s, body, _ = get('/exchange-rates/archive.json'); check(s == 200 and len(body) > 100000, 'FX archive.json')
 s, body, _ = get('/sitemap.xml'); check(s == 200 and all(r['path'].encode() in body for r in routes if r['path'] != '/'), 'sitemap lacks routes')
 if data:
