@@ -2,6 +2,9 @@
 
 Resume-point for any developer or AI assistant. Newest entry first. Status terms: Verified complete / Implemented but awaiting operational verification / Partially complete / Blocked by external dependency / Not started.
 
+## 2026-12-17 — Phase 9: institutional documentation (written, awaiting review)
+- `docs/OVERVIEW.md`, `METHODOLOGY.md`, `GOVERNANCE_AND_QA.md`, `ARCHITECTURE.md`; README links them. Every figure quoted comes from this log or the repository; no endorsement or DOI is claimed. Sustainability section names single-maintainer dependence as the main risk.
+
 ## 2026-12-17 — Phase 8: open data and research infrastructure (implemented, awaiting CI)
 - `scripts/open_data.py` runs inside `build.py` and writes `site/open-data/`: `catalog.json` (6 datasets, per-file sha256/rows/columns, version = audit manifest hash, identifier `rw-uz:<slug>@<version12>`), `data-dictionary.json` (every column of every CSV; the build fails on an undocumented column), an Excel workbook mirroring the CSVs plus macro indicators (fixed timestamps so identical data gives an identical file), JSON endpoints for early-warning, macro and forecast, an HTML catalogue page, and `CITATION.cff` / `.zenodo.json`.
 - nginx serves `/open-data/` with CORS enabled; panel "Open data and citation" in four languages. Revision history stays at `audit/revisions.json`. Tests: `scripts/test_open_data.py` (checksums, dictionary coverage, no DOI claimed, workbook equals CSV). CI and refresh jobs now install openpyxl.

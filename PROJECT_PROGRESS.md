@@ -11,7 +11,7 @@ Updated 2026-12-17.
 | 7 Forecast (monthly) | Redesigned to equal-weight benchmark + state-space with causal evaluation; awaiting CI; annual/country forecasts reviewed (branch annual-forecast-review); early-warning indicators implemented (Phase 7), awaiting CI and first scheduled refresh |
 | 5 Autonomous maintenance | Partially complete: empty-RSS false failure fixed (merged); first scheduled run after fixes pending (18 Dec 04:17 UTC) |
 | 6 Macro indicators | Implemented (claude/phase6-macro); awaiting CI. Six ratios + rolling 12m; five indicators omitted with reasons |
-| 8 Open data | Implemented (claude/phase8-open-data); awaiting CI. licence set (CC BY 4.0, terms in LICENSING.md); Zenodo/DOI pending the maintainer |
-| 9 Institutional readiness | Not started |
+| 8 Open data | Merged; licence set (CC BY 4.0, terms in LICENSING.md); dataset-level rights metadata added (claude/dataset-licensing); Zenodo/DOI pending the maintainer |
+| 9 Institutional readiness | Documentation written (claude/phase9-institutional); awaiting maintainer review |
 
 Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.
