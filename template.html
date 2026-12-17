@@ -672,9 +672,10 @@ section p,section li{font-size:17px}
 #profileHistory:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
 @media print{#profileHistory{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto!important}}
 @media screen and (min-width:1020px){
-.geoBoard{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"map list" "map profile";align-items:start;gap:12px 18px}
+.geoBoard{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"map list" "map profile";align-items:start;gap:12px 18px}
 .geoBoard .geoMap{grid-area:map}
-.geoBoard #rankings{max-height:232px!important}
+.geoBoard #rankings{max-height:var(--board-rank,232px)!important}
+.geoBoard #profileHistory{max-height:var(--board-hist,none)!important}
 .geoBoard #profile{padding:12px 14px}
 .geoBoard #profile h3{font-size:19px}
 .geoBoard .rank{padding:4px 10px;min-height:0;gap:0 8px}
@@ -1080,7 +1081,24 @@ function fitProfileHistory(box=document.getElementById('profileHistory')){
  const height=Math.ceil(rows[count-1].getBoundingClientRect().bottom-rect.top+box.scrollTop-box.clientTop)
  if(height>0)box.style.setProperty('--history-window',height+'px')
 }
-function fitCountryWindows(){fitCountryRanks();fitProfileHistory()}
+// Wide screens: the list and the annual table share the map's height; both scroll inside it.
+function fitBoard(){
+ const b=document.querySelector('.geoBoard'),m=b&&b.querySelector('.geoMap'),r=document.getElementById('rankings'),p=document.getElementById('profile'),h=document.getElementById('profileHistory')
+ if(!b||!m||!r||!p)return
+ b.style.removeProperty('--board-rank');b.style.removeProperty('--board-hist')
+ if(!matchMedia('(min-width:1020px)').matches)return
+ const rk=r.querySelector('.rank'),tr=h&&h.querySelector('tr')
+ if(!rk)return
+ const rowH=rk.getBoundingClientRect().height+6,rankH=Math.round(rowH*3)
+ b.style.setProperty('--board-rank',rankH+'px')
+ if(!h||!tr)return
+ b.style.setProperty('--board-hist','none')
+ const mapH=m.getBoundingClientRect().height,nonHist=p.getBoundingClientRect().height-h.getBoundingClientRect().height
+ const hist=Math.max(Math.round(tr.getBoundingClientRect().height*3),Math.floor(mapH-rankH-12-nonHist))
+ b.style.setProperty('--board-hist',hist+'px')
+ h.tabIndex=0
+}
+function fitCountryWindows(){fitCountryRanks();fitProfileHistory();fitBoard()}
 let rankResizeFrame=0
 addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(fitCountryWindows)})
 if(document.fonts)document.fonts.ready.then(fitCountryWindows)
@@ -1383,7 +1401,7 @@ function wire(date,unit){
   const chart=timeline.length<2?'':spark(values,'#1B3867')
   const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
   profile.innerHTML='<div class=profile-meta><span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span></div><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
-  fitProfileHistory()
+  fitProfileHistory();fitBoard()
   rankings.querySelectorAll('button').forEach(el=>{
    el.onmouseenter=el.onfocus=()=>setCountryDownload(el.dataset.cc)
    el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
