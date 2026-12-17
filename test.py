@@ -613,7 +613,8 @@ with sync_playwright() as p:
   assert fresh.locator('#rangeTo option:checked').inner_text()=='2026'
   assert fresh.locator('#compareTools [data-remove]').evaluate_all('els=>els.map(el=>el.dataset.remove)')==['KZ','KR']
   for selector in ('#saveRows','#saveJson'):
-   assert fresh.get_attribute(selector,'href')==tab.get_attribute(selector,'href')
+   same_export=lambda page:re.sub(r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d[:\d.]*Z?','T',__import__('urllib.parse',fromlist=['unquote']).unquote(page.get_attribute(selector,'href')))   # exports carry a generation time (differs between page loads)
+   assert same_export(fresh)==same_export(tab)
   assert fresh.evaluate('document.documentElement.scrollWidth')<=width
 
   # Check the manual-copy fallback with a single-country view and a sparse range.
