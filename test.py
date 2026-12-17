@@ -67,8 +67,8 @@ for row in recovered:
  assert all(Decimal(original[k])==Decimal(row[k]) for k in ('nominal','quoted_rate','adjusted_rate'))
  assert row['source_url'].startswith('https://cbu.uz/uz/arkhiv-kursov-valyut/json/') and row['source_url'].endswith('/'+row['date']+'/')
 def choose_series(tab,key):
- scope='country' if key in ('annual','annual_out','half','half_out','q1_pct') else 'archive' if key.startswith('early') else 'national'
- direction='out' if key in ('ao','annual_out','half_out','earlyOut') else 'net' if key in ('net','earlyNet') else 'in'
+ scope='country' if key in ('annual','annual_out','half','half_out','q1_pct') else 'national'
+ direction='out' if key in ('ao','annual_out','half_out') else 'net' if key in ('net',) else 'in'
  tab.locator(f'[data-exp-scope="{scope}"]').click()
  tab.locator(f'[data-exp-dir="{direction}"]').click()
  tab.select_option('#seriesPick',key)
@@ -140,6 +140,7 @@ with sync_playwright() as p:
   assert tab.locator('[data-exp-dir=in]').get_attribute('aria-pressed')=='true'
   assert tab.locator('[data-exp-dir=out]').is_visible()
   assert tab.locator('[data-exp-scope=country]').is_visible()
+  assert tab.locator('[data-exp-scope]').count()==2
   assert tab.input_value('#seriesPick')=='monthly'
   assert tab.locator('#totals > button,.scope,#app .region-map').count()==0
   # The selector, headline, amount and change share the lead panel's horizontal centre.
@@ -314,10 +315,10 @@ with sync_playwright() as p:
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
-   for key,value in [('earlyIn',353.18),('earlyOut',68.15),('earlyNet',285.03)]:
-    choose_series(tab,key)
-    assert tab.locator('#explorer tbody tr').count()==4
-    assert str(value) in tab.locator('#saveJson').get_attribute('href')
+   assert tab.locator('[data-exp-scope=archive]').count()==0
+   assert tab.locator('[data-exp-scope]').count()==2
+   assert '2018' not in tab.locator('#seriesNote').inner_text()
+   assert _D['early']['months'][-1]['inflow']==353.18
    choose_series(tab,'q1_pct')
    tab.select_option('#placePick','RU')
    tab.select_option('#graphMode','3')
@@ -483,6 +484,12 @@ with sync_playwright() as p:
      report_tab.goto(base+'?lang=EN&series=monthly&from=2025-01&report=custom&format=forecast#history')
      assert report_tab.locator('.selection-report .brief-sheet').count()==2
      assert 'Scenario sensitivity' in report_tab.locator('.selection-report').inner_text()
+     assert report_tab.locator('.forecast-selection .outlook-band').count()==1
+     assert report_tab.locator('.forecast-totals tbody tr').count()==len(_D['forecast']['totals'])
+     assert 'Review trigger' in report_tab.locator('.selection-report').inner_text()
+     assert 'Combined' in report_tab.locator('.selection-report').inner_text()
+     assert _D['audit']['version'][:12] in report_tab.locator('.selection-report').inner_text()
+     assert not any(x in report_tab.locator('.selection-report').inner_text() for x in ['NaN','Infinity','undefined'])
      report_tab.pdf(path='review/remitwatch-custom-forecast.pdf',format='A4',print_background=True,prefer_css_page_size=True)
      assert len(PdfReader('review/remitwatch-custom-forecast.pdf').pages)==2, len(PdfReader('review/remitwatch-custom-forecast.pdf').pages)
      report_tab.goto(base+'?lang=EN&report=2022-06#archive')
