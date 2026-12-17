@@ -62,6 +62,13 @@ for cc in sorted({r[2] for r in monetary_rows}):
    writer.writerow(['year','period','country','net_usd_million','inflow_usd_million','outflow_usd_million','unit','inflow_source','inflow_source_url','outflow_source','outflow_source_url','is_aggregate'])
    writer.writerows(sorted(net_rows,key=lambda row:(row[0],row[1])))
  data['country_exports'][cc]=counts
+# Keep the Bank of Russia's older MTO-only observations separate from full bilateral transfers.
+with open(country_dir/'RU-MTO-2008-2009.csv','w',encoding='utf-8',newline='') as f:
+ writer=csv.writer(f,lineterminator="\n")
+ writer.writerow(['year','country','coverage','inflow_usd_million','outflow_usd_million','source','source_url'])
+ for year,(inflow,outflow) in sorted(research['russia_mto'].items()):
+  source={'2008':'O','2009':'P'}[year]
+  writer.writerow([year,'RU','money_transfer_operators_only',inflow,outflow,'Bank of Russia',source_urls[source]])
 data['countries_csv']=(p/'countries.csv').read_text()
 series=json.load(open('data/remittances_series.json'))
 data['series']=series

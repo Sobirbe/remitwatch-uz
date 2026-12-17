@@ -34,6 +34,10 @@ for cc,counts in _D['country_exports'].items():
   assert len(rows)==len(matched)
   assert all(row['country']==cc and row['inflow_source_url'] and row['outflow_source_url'] for row in rows)
   assert {(row['year'],row['period']):Decimal(row['net_usd_million']) for row in rows}==matched
+with open(Path('site/country')/'RU-MTO-2008-2009.csv',encoding='utf-8',newline='') as f:
+ mto=list(csv.DictReader(f))
+assert {r['year']:[float(r['inflow_usd_million']),float(r['outflow_usd_million'])] for r in mto}==_D['research']['russia_mto']
+assert all(r['country']=='RU' and r['coverage']=='money_transfer_operators_only' and r['source']=='Bank of Russia' and r['source_url'] for r in mto)
 _LAST=_D['series'][-1]
 LATEST_EN=['January','February','March','April','May','June','July','August','September','October','November','December'][int(_LAST['period'][5:])-1]+' '+_LAST['period'][:4]
 LATEST_URL=(_D['sources']|_D['research']['sources']).get(_LAST['source'],'')
@@ -196,9 +200,7 @@ with sync_playwright() as p:
    assert not tab.locator('#references .reports').is_visible()
    tab.locator('#references > summary').click()
    assert tab.locator('#references .reports a').count()>=24
-   tab.locator('#russiaMto > summary').click()
-   assert tab.locator('#russiaMto table').is_visible()
-   tab.locator('#russiaMto > summary').click()
+   assert tab.locator('#russiaMto').count()==0
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    tab.locator('#references > summary').click()
    assert tab.locator('#sources a[href="undefined"]').count()==0
@@ -220,7 +222,7 @@ with sync_playwright() as p:
    assert tab.locator('#trend > p').count()==0
    assert tab.locator('#historicalTotals').count()==0
    assert tab.locator('#annualCoverage').get_attribute('href')=='annual-coverage.csv'
-   assert tab.locator('#references #russiaMto').count()==1
+   assert tab.locator('#references #russiaMto').count()==0
    assert tab.locator('#earlyTransfers').count()==0
    for section in ('monthlyTable','quarterlyTable'):
     details=tab.locator('#'+section)
@@ -431,9 +433,13 @@ with sync_playwright() as p:
    tab.locator('#geoLinks a').click()
   assert country_download.value.suggested_filename=='country-inflows.csv'
   assert Path(country_download.value.path()).read_bytes()==Path('site/country-inflows.csv').read_bytes()
+  # The supplementary MTO download is available only for Russia.
+  tab.locator('#world [data-iso=RU]').evaluate("e=>e.onmouseenter()")
+  assert tab.locator('#countryLinks a[download="RU-MTO-2008-2009.csv"]').count()==1
   # Hovering the US maps the individual links to that country and leaves them reachable after mouseout.
   tab.locator('#world [data-iso=US]').evaluate("e=>e.onmouseenter()")
   assert tab.locator('#countryLinks').get_attribute('data-country')=='US'
+  assert tab.locator('#countryLinks a[download="RU-MTO-2008-2009.csv"]').count()==0
   tab.locator('#world').evaluate("e=>e.onmouseleave()")
   assert tab.locator('#countryLinks').get_attribute('data-country')=='US'
   for kind in ('inflows','outflows','net-flows'):
