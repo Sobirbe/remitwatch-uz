@@ -22,6 +22,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=exe, args=['--no-sandbox'])
     pg = b.new_page(viewport={'width': 1280, 'height': 800})
     errors = []
+    if os.getenv('SLOW_JS'):   # emulate slow module delivery (ms) to flush out timing races in the tests
+        def _slow(route): time.sleep(int(os.environ['SLOW_JS']) / 1000); route.continue_()
+        pg.route('**/js/*.js', _slow)
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     pg.on('response', lambda r: errors.append('%d %s' % (r.status, r.url)) if r.status >= 400 else None)
@@ -51,6 +54,7 @@ with sync_playwright() as p:
     for rid in ('remittances', 'corridors', 'exchange-rates', 'forecasts', 'reports', 'open-data', 'methodology'):
         t0 = time.time()
         pg.click('#tabs a[href^="%s"]' % R[rid]['path'])
+        pg.wait_for_function("!document.querySelector('#app[aria-busy]')")   # first visit may wait for the route's module
         pg.wait_for_selector('#app > ' + R[rid]['sections'][0])
         nav_ms[rid] = round((time.time() - t0) * 1000)
         assert path() == R[rid]['path'], (rid, path())
