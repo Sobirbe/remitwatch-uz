@@ -106,7 +106,7 @@ def rub_monthly(days):
         mom = 100 * (avg / prior[prev_m] - 1) if prev_m in prior else None
         yoy = 100 * (avg / prior[last_y] - 1) if last_y in prior else None
         out.append(dict(month=m, average=avg, month_end=rows[-1][2], month_end_effective=rows[-1][1],
-                        observations=len(rows), expected_days=expected, complete=len(rows) == expected, MoM_pct=mom, YoY_pct=yoy))
+                        observations=len(rows), expected_days=expected, complete=len(rows) == expected, last_observed=rows[-1][0], MoM_pct=mom, YoY_pct=yoy))
         prior[m] = avg
     return out
 
@@ -147,6 +147,27 @@ def rub_archive(output):
     }
 
 
+FX_MONTH_FIELDS = ['month','average','month_end','month_end_effective','observations','expected_days','complete']
+
+
+def publish_month(record, code, usd_reviewed, latest_day):
+    """An official calendar month-end observation is valid even if earlier daily coverage is incomplete."""
+    row = {k:record[k] for k in FX_MONTH_FIELDS}
+    if row['complete']:
+        return row
+    month = row['month']
+    row['average'] = None  # never estimate a complete-month average
+    month_end_day = f"{month}-{row['expected_days']:02d}"
+    provisional = month == latest_day[:7]
+    if code == 'USD' and month in usd_reviewed:
+        ref = usd_reviewed[month]
+        row['month_end'] = float(ref['uzs_per_usd'])
+        row['month_end_effective'] = ref['effective_date']
+    elif record['last_observed'] != month_end_day and not provisional:
+        row['month_end'] = row['month_end_effective'] = None
+    return row
+
+
 # Multi-currency archive: supplied calendar-day series, with the previously reviewed
 # USD month-end observations and the existing complete RUB calendar-day archive.
 def build_fx(directory):
@@ -168,23 +189,11 @@ def build_fx(directory):
             w.writerow(['date','effective_date',f'uzs_per_{code.lower()}'])
             w.writerows(days)
         monthly, averages = [], []
-        fields = ['month','average','month_end','month_end_effective','observations','expected_days','complete']
         with monthly_file.open('w',newline='') as f:
-            w = csv.DictWriter(f,fieldnames=fields,lineterminator='\n');w.writeheader()
+            w = csv.DictWriter(f,fieldnames=FX_MONTH_FIELDS,lineterminator='\n');w.writeheader()
             for record in months:
-                r = {k:record[k] for k in fields}
+                r = publish_month(record, code, usd_reviewed, days[-1][0])
                 month = r['month']
-                partial = month == days[-1][0][:7] and days[-1][0][-2:] != str(r['expected_days'])
-                if not r['complete']:
-                    # Historical incomplete monthly averages are omitted. A reviewed USD
-                    # month-end fixing can still be shown; the newest month is provisional.
-                    r['average'] = None
-                    if code == 'USD' and month in usd_reviewed:
-                        ref = usd_reviewed[month]
-                        r['month_end'] = float(ref['uzs_per_usd'])
-                        r['month_end_effective'] = ref['effective_date']
-                    elif not partial:
-                        r['month_end'] = r['month_end_effective'] = None
                 if r['average'] is not None:
                     averages.append([month,r['month_end_effective'],round(r['average'],8),round(r['month_end'],8)])
                 if r['month_end'] is not None:

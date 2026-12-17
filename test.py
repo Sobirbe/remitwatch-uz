@@ -1,5 +1,6 @@
 import json,csv
 from decimal import Decimal
+from datetime import date,timedelta
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import subprocess,sys,json as _json
@@ -42,6 +43,29 @@ _LAST=_D['series'][-1]
 LATEST_EN=['January','February','March','April','May','June','July','August','September','October','November','December'][int(_LAST['period'][5:])-1]+' '+_LAST['period'][:4]
 LATEST_URL=(_D['sources']|_D['research']['sources']).get(_LAST['source'],'')
 subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
+subprocess.run([sys.executable,'scripts/test_fx_history_sync.py'],check=True)
+# The six historical backfills must be continuous within each currency's actual coverage.
+backfill_codes=('EUR','GBP','JPY','KRW','CNY','AED')
+archives={}
+for code in backfill_codes:
+ with open(Path('data/fx_history')/f'{code}.csv',encoding='utf-8',newline='') as f:
+  rows=list(csv.DictReader(f))
+ days=[date.fromisoformat(row['date']) for row in rows]
+ assert all(b-a==timedelta(days=1) for a,b in zip(days,days[1:])),code
+ archives[code]={row['date']:row for row in rows}
+ with open(Path('site/exchange-rates')/f'{code.lower()}_uzs_monthly.csv',encoding='utf-8',newline='') as f:
+  months=list(csv.DictReader(f))
+ assert all(row['month_end'] for row in months),code
+ assert all(bool(row['average'])==(row['complete']=='True') for row in months),code
+ assert len(months)==(days[-1].year-days[0].year)*12+days[-1].month-days[0].month+1,code
+with open('data/fx_history_backfill.csv',encoding='utf-8',newline='') as f:
+ recovered=list(csv.DictReader(f))
+assert len(recovered)>=201 and len({(r['currency'],r['date']) for r in recovered})==len(recovered)
+for row in recovered:
+ original=archives[row['currency']][row['date']]
+ assert original['effective_date']==row['effective_date']
+ assert all(Decimal(original[k])==Decimal(row[k]) for k in ('nominal','quoted_rate','adjusted_rate'))
+ assert row['source_url'].startswith('https://cbu.uz/uz/arkhiv-kursov-valyut/json/') and row['source_url'].endswith('/'+row['date']+'/')
 def choose_series(tab,key):
  scope='country' if key in ('annual','annual_out','half','half_out','q1_pct') else 'archive' if key.startswith('early') else 'national'
  direction='out' if key in ('ao','annual_out','half_out','earlyOut') else 'net' if key in ('net','earlyNet') else 'in'

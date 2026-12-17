@@ -2,6 +2,7 @@
 import unittest
 from datetime import date,timedelta
 from fx_history_sync import CURRENCIES, parse, extend
+from fx_archive import rub_monthly, publish_month
 
 def payload(day, nominal=1):
     return [dict(Ccy=c,Date=day.strftime('%d.%m.%Y'),Nominal=str(nominal),Rate='100.00') for c in CURRENCIES]
@@ -16,6 +17,23 @@ class HistoryTest(unittest.TestCase):
         with self.assertRaises(ValueError): parse(payload(d)[:-1],d)
         with self.assertRaises(ValueError): parse(payload(d+timedelta(days=1)),d)
         with self.assertRaises(ValueError): parse(payload(d)+payload(d),d)
+
+    def test_month_end_with_incomplete_daily_history(self):
+        days=[['2005-05-01','2005-04-26',1400.0],['2005-05-31','2005-05-31',1382.54]]
+        record=rub_monthly(days)[0]
+        row=publish_month(record,'EUR',{},'2005-06-03')
+        self.assertFalse(row['complete'])
+        self.assertIsNone(row['average'])
+        self.assertEqual(row['month_end'],1382.54)
+        self.assertEqual(row['month_end_effective'],'2005-05-31')
+        missing_end=rub_monthly(days[:1])[0]
+        row=publish_month(missing_end,'EUR',{},'2005-06-03')
+        self.assertIsNone(row['month_end'])
+        self.assertIsNone(row['average'])
+        current=publish_month(missing_end,'EUR',{},'2005-05-01')
+        self.assertEqual(current['month_end'],1400.0)
+        usd=publish_month(missing_end,'USD',{'2005-05':{'uzs_per_usd':'1000','effective_date':'2005-05-31'}},'2005-06-03')
+        self.assertEqual(usd['month_end'],1000.0)
 
     def test_catchup_and_retry(self):
         d=date(2026,11,30); end=d+timedelta(days=3)
