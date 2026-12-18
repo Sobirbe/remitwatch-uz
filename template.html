@@ -162,7 +162,9 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #archive .sectionhead{justify-content:flex-start;gap:8px 12px;margin-bottom:10px}
 #archiveMonths{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px}
 #archiveMonths .issue{padding:12px 8px;gap:5px}
-#archiveMonths .issue small{font-size:14px;white-space:nowrap}
+#archiveMonths .issue small{font-size:17px;white-space:nowrap}
+#archiveMonths .issue{padding:24px 14px;gap:9px}#archiveMonths .issue b{font-size:32px;line-height:1.1}#archiveMonths .issue span{font-size:16px}
+.srOnly{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #archive>summary{list-style:none;cursor:default}#archive>summary::-webkit-details-marker{display:none}
 @media(max-width:760px){#archiveMonths{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){#archiveMonths{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1512,7 +1514,7 @@ overview:()=>frag.hero()+P.alerts,
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
-reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle()),
+reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle().replace('class=pageTitle','class="pageTitle srOnly"')),
 methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
 <h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
