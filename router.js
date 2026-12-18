@@ -56,7 +56,6 @@ function warm(r,withData){
  for(const n of needsOf(r))if(!hinted.has(n)){hinted.add(n);const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=RW_MODS[n];document.head.append(l)}
  if(withData){
   if(r.id==='exchange-rates')getJSON('exchange-rates/archive.json').catch(()=>{})
-  if(r.id==='open-data')getJSON('open-data.json').catch(()=>{})
  }
 }
 function modFailed(r){app.innerHTML='<section><h1>'+t(r.title)+'</h1><p role=alert>'+t('Sahifa yuklanmadi. Aloqani tekshirib, qayta urinib ko‘ring.|Саҳифа юкланмади. Алоқани текшириб, қайта уриниб кўринг.|Страница не загрузилась. Проверьте соединение и повторите попытку.|The page could not be loaded. Check your connection and try again.')+' <a href="'+hrefFor(r)+'" onclick="location.reload();return false">'+t('Qayta yuklash|Қайта юклаш|Повторить|Retry')+'</a></p></section>'}

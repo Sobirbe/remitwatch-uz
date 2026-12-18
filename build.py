@@ -164,8 +164,6 @@ except Exception as e:
 from scripts.country_forecast import generate as country_projections
 data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
-from scripts import open_data as _od
-_od.build(p,data['audit']['version'],f"{int(data['start'][:4])+(int(data['start'][5:])-1+len(data['months'])-1)//12}-{(int(data['start'][5:])-1+len(data['months'])-1)%12+1:02d}")
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
@@ -175,7 +173,7 @@ import hashlib,shutil as _sh
 _js=p/'js'
 _sh.rmtree(_js,ignore_errors=True);_js.mkdir()
 MODS={}
-for _n,_src in {'explorer':Path('explorer.js').read_text(),'fx':Path('fx.js').read_text(),'opendata':Path('opendata.js').read_text(),'world':'const WORLD_SVG='+json.dumps(Path('world.svg').read_text())+';'}.items():
+for _n,_src in {'explorer':Path('explorer.js').read_text(),'fx':Path('fx.js').read_text(),'world':'const WORLD_SVG='+json.dumps(Path('world.svg').read_text())+';'}.items():
     _h=hashlib.sha256(_src.encode()).hexdigest()[:10]
     (_js/f'{_n}.{_h}.js').write_text(_src)
     MODS[_n]=f'js/{_n}.{_h}.js'
@@ -191,5 +189,3 @@ shutil.copytree('static',p,dirs_exist_ok=True)
 routes=json.load(open('routes.json'))['routes']
 urls=[SITE_URL+'/',SITE_URL+'/?lang=RU',SITE_URL+'/?lang=EN',SITE_URL+'/?lang=CY']+[SITE_URL+r['path'] for r in routes if r['path']!='/' and not r.get('standalone')]+[SITE_URL+'/audit/index.html']
 (p/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+u.replace('&','&amp;')+'</loc></url>\n' for u in urls)+'</urlset>\n')
-from scripts.data_manifest import write_manifest
-write_manifest(p,data['audit']['version'])

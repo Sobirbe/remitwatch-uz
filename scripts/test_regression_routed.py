@@ -36,15 +36,6 @@ with sync_playwright() as p:
     # ---- 1. Data integrity ------------------------------------------------------------------------------------------
     pg = new(); pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#tabs a')
     assert json.loads(pg.evaluate('JSON.stringify(d)')) == _D, 'inline data differs from site/data.json'
-    man = json.loads(Path('site/open-data.json').read_text()); files = [f for g in man['groups'] for f in g['files']]
-    assert len(files) >= 150 and man['version'] == _D['audit']['version']
-    for f in files:   # bytes served over HTTP == manifest (size + SHA-256)
-        body = urllib.request.urlopen(base + '/' + f['path']).read()
-        assert len(body) == f['bytes'] and hashlib.sha256(body).hexdigest() == f['sha256'], f['path']
-    stats['served_files_verified'] = len(files)
-    pg.goto(base + '/open-data/?lang=EN'); pg.wait_for_selector('#release', timeout=8000)   # licence/citation/DOI status come from open-data/catalog.json
-    cat = json.loads(Path('site/open-data/catalog.json').read_text())
-    assert cat['licence']['id'] in pg.inner_text('#release') and cat['doi_status'] in pg.inner_text('#release') and pg.locator('#release a[href="open-data/catalog.json"]').count() == 1
     assert not pg.errors, pg.errors
 
     # ---- 2. Report accuracy for every published month (EN): value, YoY, period label, download file -----------------

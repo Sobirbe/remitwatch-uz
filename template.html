@@ -287,7 +287,7 @@ main h1,#app h1{font-size:clamp(25px,3vw,39px);line-height:1.13;margin:10px 0 14
 #profile .profile-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px}
 #profile .profile-meta .kicker{margin:0}
 @media(max-width:600px){#profile .profile-meta{gap:4px 10px}}
-@media(max-width:750px){.geoBoard{grid-template-areas:"map" "profile" "list"}#plot .group small{font-size:9px}}
+@media(max-width:750px){.geoBoard{grid-template-areas:"map" "list"}#plot .group small{font-size:9px}}
 .monthlyLead,.context{text-align:center;background:#F0F3F7;border:1px solid #CFD7E4;border-left:4px solid #173058;border-radius:0 12px 12px 0;margin:14px 0 20px;padding:clamp(12px,2vw,22px)}
 .context{padding:clamp(16px,2.5vw,28px)}
 .context .contextPeriod{font-weight:700;font-size:clamp(17px,2vw,22px)}
@@ -672,12 +672,9 @@ section p,section li{font-size:17px}
 #profileHistory:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
 @media print{#profileHistory{max-height:none!important;overflow:visible!important;scrollbar-gutter:auto!important}}
 @media screen and (min-width:1020px){
-.geoBoard{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"map list" "map profile";align-items:start;gap:12px 18px}
+.geoBoard{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"map list";align-items:start;gap:12px 18px}
 .geoBoard .geoMap{grid-area:map}
 .geoBoard #rankings{max-height:var(--board-rank,232px)!important}
-.geoBoard #profileHistory{max-height:var(--board-hist,none)!important}
-.geoBoard #profile{padding:12px 14px}
-.geoBoard #profile h3{font-size:19px}
 .geoBoard .rank{padding:4px 10px;min-height:0;gap:0 8px}
 .geoBoard .rank{grid-template-columns:minmax(0,1fr) auto auto}
 .geoBoard .rank span:first-child{grid-row:auto}
@@ -1046,7 +1043,7 @@ function panels(date,unit){
   </div>
   <div class=subrow><select id=geoMode aria-label="${t('Davr|Давр|Период|Period type')}">${geoOptions()}</select><select id=geoYear aria-label="${t('Yil|Йил|Год|Year')}"></select></div>
  </div>
- <small class=printonly id=printPeriod></small><p class=fine id=geoScope></p><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>${typeof WORLD_SVG==="undefined"?"":WORLD_SVG}</div><div id=mapTools><strong id=mapTip></strong><div id=countryLinks aria-live="polite"></div></div></div><div id=profile aria-live=polite></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=geoScope></p><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>${typeof WORLD_SVG==="undefined"?"":WORLD_SVG}</div><div id=mapTools><strong id=mapTip></strong><div id=countryLinks aria-live="polite"></div></div></div></div>
  </section>
   `,channels:`
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
@@ -1071,34 +1068,16 @@ function fitCountryRanks(list=document.getElementById('rankings')){
  const height=Math.ceil(last.getBoundingClientRect().bottom-rect.top+list.scrollTop-list.clientTop)
  if(height>0)list.style.setProperty('--rank-window',height+'px')
 }
-// Bound just the country history table to eight complete rows, even if a label wraps.
-function fitProfileHistory(box=document.getElementById('profileHistory')){
- if(!box)return
- const rows=box.querySelectorAll('tr'),count=8
- if(rows.length<=count){box.style.removeProperty('--history-window');box.removeAttribute('tabindex');return}
- box.tabIndex=0
- const rect=box.getBoundingClientRect()
- const height=Math.ceil(rows[count-1].getBoundingClientRect().bottom-rect.top+box.scrollTop-box.clientTop)
- if(height>0)box.style.setProperty('--history-window',height+'px')
-}
-// Wide screens: the list and the annual table share the map's height; both scroll inside it.
+// Wide screens: the country list matches the map's height and scrolls inside it.
 function fitBoard(){
- const b=document.querySelector('.geoBoard'),m=b&&b.querySelector('.geoMap'),r=document.getElementById('rankings'),p=document.getElementById('profile'),h=document.getElementById('profileHistory')
- if(!b||!m||!r||!p)return
- b.style.removeProperty('--board-rank');b.style.removeProperty('--board-hist')
+ const b=document.querySelector('.geoBoard'),m=b&&b.querySelector('.geoMap')
+ if(!b||!m)return
+ b.style.removeProperty('--board-rank')
  if(!matchMedia('(min-width:1020px)').matches)return
- const rk=r.querySelector('.rank'),tr=h&&h.querySelector('tr')
- if(!rk)return
- const rowH=rk.getBoundingClientRect().height+6,rankH=Math.round(rowH*3)
- b.style.setProperty('--board-rank',rankH+'px')
- if(!h||!tr)return
- b.style.setProperty('--board-hist','none')
- const mapH=m.getBoundingClientRect().height,nonHist=p.getBoundingClientRect().height-h.getBoundingClientRect().height
- const hist=Math.max(Math.round(tr.getBoundingClientRect().height*3),Math.floor(mapH-rankH-12-nonHist))
- b.style.setProperty('--board-hist',hist+'px')
- h.tabIndex=0
+ const h=Math.floor(m.getBoundingClientRect().height)
+ if(h>120)b.style.setProperty('--board-rank',h+'px')
 }
-function fitCountryWindows(){fitCountryRanks();fitProfileHistory();fitBoard()}
+function fitCountryWindows(){fitCountryRanks();fitBoard()}
 let rankResizeFrame=0
 addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeFrame=requestAnimationFrame(fitCountryWindows)})
 if(document.fonts)document.fonts.ready.then(fitCountryWindows)
@@ -1393,15 +1372,7 @@ function wire(date,unit){
   if(activeRow&&(activeRow.top<bounds.top||activeRow.bottom>bounds.bottom))
    rankings.scrollTop+=activeRow.top-bounds.top-(bounds.height-activeRow.height)/2
   if(lastRanks&&rankings.scrollTop===oldScroll)motion.rows(rankings,lastRanks)
-  profile.scrollTop=0
-  const timeline=years.slice().reverse().map(yr=>[yr,dataset[yr][selected]]).filter(v=>v[1]!=null)
-  const firstYear=Number(timeline[0]?.[0])
-  const lastYear=Number(timeline.at(-1)?.[0])
-  const values=timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>dataset[firstYear+j]?.[selected]??null):[]
-  const chart=timeline.length<2?'':spark(values,'#1B3867')
-  const gapNote=values.includes(null)?'<small class=gap-note>'+t('Uzuq chiziq — ma’lumot e’lon qilinmagan davr|Узуқ чизиқ — маълумот эълон қилинмаган давр|Пунктир — период без опубликованных данных|Dashed line: data not reported for intervening years')+'</small>':''
-  profile.innerHTML='<div class=profile-meta><span class=kicker>'+countryYear+' · '+geoPeriodLabel()+'</span></div><div class=profile-head><h3>'+origin(selected)+'</h3><div class=profile-value><b>'+fmt(now[selected])+(share?'%':'')+'</b><small>'+(share?'':unit)+'</small></div></div>'+chart+gapNote+'<div id=profileHistory role=region aria-label="'+t('Tarixiy ma’lumotlar|Тарихий маълумотлар|Исторические данные|Historical data')+'">'+table(timeline.length?Array.from({length:lastYear-firstYear+1},(_,j)=>{const yr=firstYear+j,n=dataset[yr]?.[selected];return n==null?[yr,'—',t('ma’lumot yo‘q|маълумот йўқ|нет данных|not reported')]:[yr,fmt(n),diff(n,dataset[yr-1]?.[selected])]}):[])+'</div><small>'+t('«—» — manbada e’lon qilinmagan yil|«—» — манбада эълон қилинмаган йил|«—» — год не опубликован в источнике|“—” means the year was not reported')+'</small>'
-  fitProfileHistory();fitBoard()
+  fitBoard()
   rankings.querySelectorAll('button').forEach(el=>{
    el.onmouseenter=el.onfocus=()=>setCountryDownload(el.dataset.cc)
    el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
@@ -1538,11 +1509,10 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 const view={
 overview:()=>frag.hero()+P.alerts,
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
-corridors:()=>periodBar()+P.countries,
+corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
 reports:()=>`${periodBar()}${P.reports}`,
-"open-data":()=>openDataPage(),
-methodology:()=>`<section id=methodology>${routed?'<a id=sources></a><h1>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}
+methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
 <h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
 <p>${t('Asosiy manba — O‘zbekiston Respublikasi Markaziy banki. Jahon banki ayrim mehnat daromadlarini ham hisobga oladi. Uning yillik ko‘rsatkichlari yuklab olinadigan ma’lumotlarda alohida saqlanadi.|Асосий манба — Ўзбекистон Республикаси Марказий банки. Жаҳон банки айрим меҳнат даромадларини ҳам ҳисобга олади. Унинг йиллик кўрсаткичлари юклаб олинадиган маълумотларда алоҳида сақланади.|Основной источник — Центральный банк Узбекистана. Всемирный банк также учитывает часть трудовых доходов, поэтому его годовые показатели хранятся отдельно в скачиваемых данных.|Most figures come from the Central Bank of Uzbekistan. The World Bank also counts some earnings from work abroad, so its annual figures remain separate in the downloadable data.')}</p>
@@ -1560,10 +1530,9 @@ methodology:()=>`<section id=methodology>${routed?'<a id=sources></a><h1>'+t('Me
 "exchange-rates":()=>fxPage()
 }
 // Legacy single-page mode (file: URLs, used by test.py): every section in the old order.
-const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${openDataPage()}${view.methodology()}</footer>`
+const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
 app.innerHTML=routed?view[route.id]():legacy()
 if(routed&&route.id==='exchange-rates')fxInit()
-if(routed&&route.id==='open-data'){loadDatasets();loadRelease()}
 wire(date,unit)
 arrange(date,unit)
 if(document.getElementById('explorer'))explorer(date,unit)

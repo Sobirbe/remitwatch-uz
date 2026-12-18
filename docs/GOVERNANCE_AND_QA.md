@@ -25,7 +25,6 @@ New CBU monthly or quarterly figures are published automatically only after extr
 - Offline test suites for ingestion, exchange-rate archives, coverage, audit ledger, forecasts, early warning, macro ratios and open-data release; a browser suite for reports, exports and interface behaviour.
 - Reports and exports are checked against the data for the selected period (ranges, sums, year-on-year).
 - Forecast tests include a no-look-ahead check (corrupting future data must not change a forecast).
-- The build fails when an open-data column is undocumented or a checksum mismatches.
 - Each phase of development is logged with evidence in `DEVELOPMENT_LOG.md`; current status is in `PROJECT_PROGRESS.md`.
 
 ## Known limitations
