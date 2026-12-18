@@ -19,7 +19,10 @@ for r in routes:
     if r['path'] == '/': shell = body.decode('utf-8', 'replace')
 for r in routes:
     if r['path'] != '/':
-        s, body, _ = get(r['path']); check(s == 200 and body == get('/')[1], f"{r['path']} is not the app shell")
+        s, body, _ = get(r['path'])
+        norm = lambda b: re.sub(rb'<title>[^<]*</title>|<link rel=canonical href="[^"]*">', b'', b)
+        check(s == 200 and norm(body) == norm(get('/')[1]), f"{r['path']} is not the app shell")
+        check(re.search(b'<link rel=canonical href="[^"]*' + re.escape(r['path'].encode()) + b'">', body) and b'<title>' + r['title'].split('|')[0].encode() in body, f"{r['path']} lacks its own title/canonical")
 s, _, h = get('/exchange-rates/index.html', follow=False); check(s == 301, f'/exchange-rates/index.html should redirect, got {s}')
 mods = re.findall(r'js/[a-z]+\.[0-9a-f]{10}\.js', shell or '')
 check(len(set(mods)) == 3, f'expected 3 module files in the shell, found {sorted(set(mods))}')
