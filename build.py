@@ -183,6 +183,16 @@ from scripts.fx_archive import build_fx
 
 build_fx(p)
 
+# Per-route heads: same shell, but title and canonical already name the page for crawlers and link previews.
+import html as _html,re as _re
+_shell=(p/'index.html').read_text()
+(p/'_r').mkdir(exist_ok=True)
+for _r in json.load(open('routes.json'))['routes']:
+    if _r['path']=='/' or _r.get('standalone'): continue
+    _h=_re.sub(r'<title>[^<]*</title>','<title>'+_html.escape(_r['title'].split('|')[0])+' · RemitWatch UZ</title>',_shell,1)
+    _h=_h.replace('<link rel=canonical href="'+SITE_URL+'/">','<link rel=canonical href="'+SITE_URL+_r['path']+'">',1)
+    assert _h!=_shell and SITE_URL+_r['path'] in _h
+    (p/'_r'/(_r['id']+'.html')).write_text(_h)
 import shutil
 shutil.copytree('static',p,dirs_exist_ok=True)
 (p/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+SITE_URL+'/sitemap.xml\n')

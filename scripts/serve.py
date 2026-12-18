@@ -14,7 +14,7 @@ class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         clean = path.split('?', 1)[0].split('#', 1)[0].strip('/')
         if ROUTE_RE.match(clean):
-            path = '/index.html'
+            path = '/_r/' + next(r['id'] for r in ROUTES if r['path'].strip('/') == clean.rstrip('/')) + '.html'
         return super().translate_path(path)
 
     def do_GET(self):
