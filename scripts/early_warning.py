@@ -75,14 +75,16 @@ def decline_indicators(months, start='2019-01'):
         runs.append(run)
     neg_months = [ids[i] for i, v in enumerate(yoy3) if v is not None and v < 0]
     last = len(months) - 1
+    mon_abrupt = {ids[i]: [round(v, 1), classify(v, WATCH_YOY, ALERT_YOY)] for i, v in enumerate(yoy) if v is not None}
+    mon_run = {ids[i]: [runs[i], classify(runs[i], WATCH_RUN, ALERT_RUN, below=False)] for i, v in enumerate(yoy3) if v is not None}
     return [
-        dict(id='abrupt_decline', label='Abrupt decline (single-month year-on-year)', unit='%',
+        dict(id='abrupt_decline', monthly=mon_abrupt, label='Abrupt decline (single-month year-on-year)', unit='%',
              value=round(yoy[last], 1) if yoy[last] is not None else None, as_of=ids[last],
              status=classify(yoy[last], WATCH_YOY, ALERT_YOY),
              thresholds=dict(watch=WATCH_YOY, alert=ALERT_YOY),
              basis=f'{len(watch_hits)} of {n} months breached watch and {len(alert_hits)} breached alert; all fall inside the 2020, March 2022 and 2023 episodes; none occur outside them.',
              history=dict(watch=episodes(watch_hits), alert=episodes(alert_hits))),
-        dict(id='persistent_decline', label='Persistent decline (months of negative 3-month year-on-year)', unit='months',
+        dict(id='persistent_decline', monthly=mon_run, label='Persistent decline (months of negative 3-month year-on-year)', unit='months',
              value=runs[last], as_of=ids[last],
              status=classify(runs[last], WATCH_RUN, ALERT_RUN, below=False),
              thresholds=dict(watch=WATCH_RUN, alert=ALERT_RUN),
@@ -108,7 +110,8 @@ def surprise_indicator(months, start, fc):
             zs.append((mid(t - first, start), e / math.sqrt(statistics.mean(x * x for x in past)), e))
     last = zs[-1]
     watch = [p for p, z, _ in zs if z <= WATCH_Z]; alert = [p for p, z, _ in zs if z <= ALERT_Z]
-    return dict(id='forecast_surprise', label='Surprise versus one-month-ahead projection', unit='z-score',
+    monthly = {p: [round(z, 2), classify(z, WATCH_Z, ALERT_Z)] for p, z, _ in zs}
+    return dict(id='forecast_surprise', monthly=monthly, label='Surprise versus one-month-ahead projection', unit='z-score',
                 value=round(last[1], 2), as_of=last[0], status=classify(last[1], WATCH_Z, ALERT_Z),
                 thresholds=dict(watch=WATCH_Z, alert=ALERT_Z),
                 basis=f'{len(watch)} of {len(zs)} backtest months at or below watch ({100 * len(watch) / len(zs):.0f}%; about 10% expected if calibrated), {len(alert)} at or below alert. Short sample: indicative only.',
@@ -136,7 +139,10 @@ def fx_indicators(root=ROOT):
         watch, alert = round(q(0.05), 1), round(q(0.01), 1)
         hits = [k[:7] for k, v in chg if v <= watch]
         last_date, last_val = chg[-1]
-        out.append(dict(id=id_, label=label, unit='% over 30 days', value=round(last_val, 1), as_of=last_date,
+        monthly = {}
+        for k, v in chg:
+            monthly[k[:7]] = [round(v, 1), classify(v, watch, alert), k]   # last daily reading of the month wins
+        out.append(dict(id=id_, monthly=monthly, label=label, unit='% over 30 days', value=round(last_val, 1), as_of=last_date,
                         status=classify(last_val, watch, alert), thresholds=dict(watch=watch, alert=alert),
                         basis=f'5th and 1st percentile of {len(chg)} daily 30-day changes since {FX_START[:7]} (in-sample).',
                         history=dict(months_at_or_below_watch=episodes(sorted(set(hits))))))
@@ -158,7 +164,7 @@ def concentration_indicator(m, root=ROOT):
     for y, row in r['annual'].items():
         if len(row) >= 30 and int(y) in nat:
             hhi[y] = round(sum((100 * v / nat[int(y)]) ** 2 for k, v in row.items() if v and k in r['names'] and k != 'EU'))
-    return dict(id='corridor_concentration', label=f'Russia corridor share, Q1 {b} vs Q1 {a}', unit='pp', value=delta,
+    return dict(id='corridor_concentration', available_from=f'{b}-03', label=f'Russia corridor share, Q1 {b} vs Q1 {a}', unit='pp', value=delta,
                 as_of=f'{b}-Q1', status=classify(delta, threshold, threshold * 1.5, below=False) if threshold else 'no_data',
                 thresholds=dict(watch=threshold, alert=round(threshold * 1.5, 1) if threshold else None),
                 basis=f'Watch when the share rises by more than the 75th percentile of {len(consecutive)} consecutive-year absolute changes in the annual Russia share (2014-2021); alert at 1.5 times that.',
