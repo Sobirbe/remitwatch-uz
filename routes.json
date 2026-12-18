@@ -62,7 +62,6 @@
    "path": "/reports/",
    "title": "Hisobotlar|Ҳисоботлар|Отчёты|Reports",
    "sections": [
-    ".periodBar",
     "#warnings"
    ]
   },
