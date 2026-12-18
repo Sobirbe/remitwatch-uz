@@ -163,7 +163,7 @@ h2,.story h2{font:650 clamp(22px,2.4vw,30px)/1.2 system-ui;letter-spacing:-.025e
 #archiveMonths{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px}
 #archiveMonths .issue{padding:12px 8px;gap:5px}
 #archiveMonths .issue small{font-size:14px;white-space:nowrap}
-@media(min-width:1200px){#archiveMonths{grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}}
+#archive>summary{list-style:none;cursor:default}#archive>summary::-webkit-details-marker{display:none}
 @media(max-width:760px){#archiveMonths{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){#archiveMonths{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.analysis-reports{grid-template-columns:1fr;gap:8px}}
@@ -1030,7 +1030,7 @@ function panels(date,unit){
   `,reports:`
   <div id="warnings">
  <div class=analysis-reports>
- <details class="interactive extra" id=archive><summary>${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select><small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small></div>
+ <details class="interactive extra" id=archive open><summary onclick="return false">${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</summary><div class=sectionhead><select id=yearPick aria-label="Report year">${options([...new Set(d.series.map(x=>+x.period.slice(0,4)))].reverse(),archiveYear)}</select><small>${unit} · ${t('Yillik o‘zgarish|Йиллик ўзгариш|Годовое изменение|Year-on-year change')}</small></div>
  <div id=archiveMonths></div></details>
  </div></div>
   `,countries:`
@@ -1511,7 +1511,7 @@ overview:()=>frag.hero()+P.alerts,
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
-reports:()=>`${periodBar()}${P.reports}`,
+reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle()),
 methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
 <h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
