@@ -9,12 +9,12 @@
         "uz_cyrl": "USD/UZS",
         "ru": "USD/UZS"
       },
-      "value": 12168.34,
+      "value": 12118.67,
       "unit": "UZS",
-      "delta": -0.35956,
-      "period": "2026-12-18",
+      "delta": -0.40819,
+      "period": "2026-12-19",
       "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
-      "updated_at": "2026-12-18T10:37:44+00:00"
+      "updated_at": "2026-12-19T10:07:01+00:00"
     },
     {
       "indicator_id": "RUB",
@@ -24,12 +24,12 @@
         "uz_cyrl": "RUB/UZS",
         "ru": "RUB/UZS"
       },
-      "value": 145.93,
+      "value": 145.74,
       "unit": "UZS",
-      "delta": -0.07532,
-      "period": "2026-12-18",
+      "delta": -0.1302,
+      "period": "2026-12-19",
       "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
-      "updated_at": "2026-12-18T10:37:44+00:00"
+      "updated_at": "2026-12-19T10:07:01+00:00"
     },
     {
       "indicator_id": "EUR",
@@ -39,12 +39,12 @@
         "uz_cyrl": "EUR/UZS",
         "ru": "EUR/UZS"
       },
-      "value": 13022.56,
+      "value": 12982.73,
       "unit": "UZS",
-      "delta": -0.37814,
-      "period": "2026-12-18",
+      "delta": -0.30585,
+      "period": "2026-12-19",
       "source_url": "https://cbu.uz/uz/arkhiv-kursov-valyut/json/",
-      "updated_at": "2026-12-18T10:37:44+00:00"
+      "updated_at": "2026-12-19T10:07:01+00:00"
     },
     {
       "indicator_id": "policy",
