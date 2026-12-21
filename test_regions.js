@@ -4,7 +4,8 @@ const slider={value:'10'},output={},impact={}
 const peers={},comparison={}
 const scenario={querySelector:key=>key==="[data-peers]"?peers:key==="[data-comparison]"?comparison:key==='input'?slider:key==='output'?output:impact}
 const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key==='select'?picker:chart}
-const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='macroContext'?{querySelector:()=>({after(){}})}:null}
+const receipt={value:'SA'},result={}
+const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='regions'?{append(){}}:key==='receiptRegion'?receipt:key==='receiptResult'?result:null}
 for(let lang=0;lang<4;lang++){
  new Function('document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(doc,s=>s.split('|')[lang],String)
  for(const i of [0,1,2]){
@@ -85,3 +86,13 @@ choosePeer('FA',false)
 assert.equal(comparison.textContent,'Select regions to compare.')
 for(const path of paths)choosePeer(path.dataset.area,true)
 assert.equal(exported().length,46)
+for(let lang=0;lang<4;lang++){
+ const [page,render,codes]=new Function('t',src.slice(src.indexOf('function regionalInputs'))+';return [regionalPage(""),regionalReceipt,regionalInputs().codes]')(s=>s.split('|')[lang])
+ assert.equal(page.match(/<option /g).length,14)
+ for(const code of codes){
+  const html=render(code)
+  assert.equal(html.includes('uza.uz'),code==='SA')
+  assert.equal(/745[.,]6/.test(html),code==='SA')
+  assert(html.includes('stat.uz')&&html.includes('2025')&&!html.includes('undefined'))
+ }
+}

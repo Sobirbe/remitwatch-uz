@@ -192,7 +192,7 @@ function mountEpisodes(){
 // National Statistics Committee, population income releases, regional tables.
 // Columns: FY 2024, FY 2025, Q1 2026. Each denominator is that region's total income.
 function mountRegionalIncome(){
- const parent=document.getElementById('macroContext')
+ const parent=document.getElementById('regions')
  if(!parent||document.getElementById('regionalIncome'))return
  const {rows,periods,nationalShares,sources,codes,palette,limits}=regionalInputs()
  const csv=['region_en,period,remittances_share_of_total_income_pct,national_share_pct,source_url',
@@ -202,7 +202,10 @@ function mountRegionalIncome(){
  section.innerHTML='<h3>'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
  '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label> · <a download="regional-income-shares.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a>'+
  '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
- parent.querySelector('summary').after(section)
+ parent.append(section)
+ const region=document.getElementById('receiptRegion')
+ region.onchange=()=>{document.getElementById('receiptResult').innerHTML=regionalReceipt(region.value)}
+ region.onchange()
  const picker=section.querySelector('select')
  const scenario=document.createElement('details')
  scenario.innerHTML='<summary>'+t('Pul o‘tkazmalari kamaysa, aholi daromadi qanday o‘zgaradi?|Пул ўтказмалари камайса, аҳоли даромади қандай ўзгаради?|Как снижение переводов повлияет на доходы населения?|How would lower remittances affect regional income?')+'</summary>'+
@@ -415,4 +418,28 @@ function regionalBrief({sheet,title,tab,wrap,period,ytd,prior}){
  tab([t('Signal|Сигнал|Сигнал|Signal'),'N',t('To‘g‘ri|Тўғри|Попадания|Hits'),t('Yolg‘on|Ёлғон|Ложные|False alarms'),t('O‘tkazib yuborilgan|Ўтказиб юборилган|Пропуски|Misses')],warnings.map(x=>[x.id==='abrupt_decline'?t('Keskin|Кескин|Резкий|Abrupt'):t('Davomli|Давомли|Затяжной|Persistent'),x.n,x.hits,x.falseAlarms,x.misses])):''),
  '<div class="report-method">CBU · '+t('Joriy ma’lumotlar asosidagi sinov. Har bir oy alohida hisoblandi.|Жорий маълумотлар асосидаги синов. Ҳар бир ой алоҳида ҳисобланди.|Проверка по текущим данным. Каждый месяц учитывается отдельно.|Retrospective test on current data. Each month counts separately, including ongoing declines.')+'</div>')
  return wrap([first,second])
+}
+
+// A bank payout is a channel-specific observation, never a regional total.
+function regionalReceipt(code){
+ const {rows,codes,sources}=regionalInputs()
+ const row=rows[codes.indexOf(code)]
+ if(!row)return ''
+ const decimal=v=>String(v).replace('.',t(',|,|,|.'))
+ const total=t('Barcha kanallar bo‘yicha jami tushum tasdiqlanmagan.|Барча каналлар бўйича жами тушум тасдиқланмаган.|Общая сумма по всем каналам не подтверждена.|We have no verified total across all channels.')
+ const payout=code==='SA'?'<p><strong style="font-size:1.6em">'+decimal(745.6)+' '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|million USD')+'</strong> · '+
+ t('2022-yil yanvar–iyun|2022 йил январь–июнь|Январь–июнь 2022|January–June 2022')+'</p><p>'+
+ t('Viloyatdagi tijorat banklari xalqaro pul o‘tkazmalari tizimlari orqali aholiga shu miqdorda pul to‘lagan.|Вилоятдаги тижорат банклари халқаро пул ўтказмалари тизимлари орқали аҳолига шу миқдорда пул тўлаган.|Столько коммерческие банки области выплатили населению через системы международных денежных переводов.|Commercial banks in the region paid this amount to residents through international money transfer systems.')+
+ ' <a href="https://www.uza.uz/oz/posts/bank-tizimi-prezident-qaror-va-topshiriqlari-ijroda_399327">O‘zA · '+t('Markaziy bank bilan suhbat|Марказий банк билан суҳбат|Интервью с ЦБ|Central Bank interview')+' ↗</a></p>':''
+ return '<h3>'+t(row[0])+'</h3>'+payout+'<p>'+total+(payout?'':' '+t('Bu tushum nol degani emas.|Бу тушум нол дегани эмас.|Это не означает нулевых поступлений.|Missing data does not mean zero receipts.'))+'</p>'+
+ '<hr><p>'+t('2025-yilda xorijdan pul o‘tkazmalarining aholi jami daromadidagi ulushi|2025 йилда хориждан пул ўтказмаларининг аҳоли жами даромадидаги улуши|Доля переводов из-за рубежа в совокупном доходе населения за 2025 год|Share of total household income from international remittances in 2025')+
+ ' · <strong>'+decimal(row[2])+'%</strong> · <a href="'+sources[1]+'">Stat.uz ↗</a></p>'
+}
+function regionalPage(title){
+ const {rows,codes}=regionalInputs()
+ return '<section id="regions">'+title+'<h2>'+t('Hududingizga xorijdan qancha pul kelgan?|Ҳудудингизга хориждан қанча пул келган?|Сколько денег поступило из-за рубежа в ваш регион?|How much did your region receive from abroad?')+'</h2>'+
+ '<label>'+t('Hududni tanlang|Ҳудудни танланг|Выберите регион|Choose a region')+' <select id="receiptRegion" style="max-width:100%;min-height:42px">'+
+ rows.map((r,j)=>[codes[j],t(r[0])]).sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>'<option value="'+code+'"'+(code==='SA'?' selected':'')+'>'+name+'</option>').join('')+
+ '</select></label><div id="receiptResult" aria-live="polite" style="padding:1rem;margin:1rem 0;border:1px solid #cadbe2;border-radius:10px"></div>'+
+ '<h2>'+t('Hududlar bo‘yicha tahlil|Ҳудудлар бўйича таҳлил|Региональные исследования|Regional studies')+'</h2></section>'
 }

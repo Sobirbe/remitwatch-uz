@@ -36,6 +36,14 @@
    ]
   },
   {
+   "id": "regions",
+   "path": "/regions/",
+   "title": "Hududlar|Ҳудудлар|Регионы|Regions",
+   "sections": [
+    "#regions"
+   ]
+  },
+  {
    "id": "exchange-rates",
    "path": "/exchange-rates/",
    "title": "Valyuta kurslari|Валюта курслари|Курсы валют|Exchange rates",
@@ -98,6 +106,8 @@
   "datasets": "methodology",
   "earlyWarning": "overview",
   "macroContext": "overview",
-  "openData": "methodology"
+  "openData": "methodology",
+  "regions": "regions",
+  "regionalIncome": "regions"
  }
 }

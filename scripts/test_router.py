@@ -37,7 +37,7 @@ with sync_playwright() as p:
 
     # 1. Overview shell: header/nav/ticker/lang persistent, 8 nav links, only this route's sections rendered.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#tabs a')
-    assert len(nav_hrefs()) == len(ROUTES['routes']) == 7, nav_hrefs()
+    assert len(nav_hrefs()) == len(ROUTES['routes']) == 8, nav_hrefs()
     assert pg.is_visible('#macroBar') and pg.is_visible('#langPicker') and pg.is_visible('.brand')
     assert pg.locator('#trend,#countries,#history,#methodology,#opendata,#fxpage').count() == 0 and pg.locator('.hero').count() == 1
 
@@ -53,7 +53,7 @@ with sync_playwright() as p:
 
     # 2. Client-side navigation: no document reload, persistent header node, pushState URL, only the target route is rendered.
     pg.evaluate("window.__marker=1;document.querySelector('header').__m=1")
-    for rid in ('remittances', 'corridors', 'exchange-rates', 'forecasts', 'reports', 'methodology'):
+    for rid in ('remittances', 'corridors', 'regions', 'exchange-rates', 'forecasts', 'reports', 'methodology'):
         t0 = time.time()
         pg.click('#tabs a[href^="%s"]' % R[rid]['path'])
         pg.wait_for_function("!document.querySelector('#app[aria-busy]')")   # first visit may wait for the route's module
@@ -66,6 +66,12 @@ with sync_playwright() as p:
         assert pg.evaluate("document.querySelector('link[rel=canonical]').href").endswith(R[rid]['path'])
         assert pg.locator('.hero').count() == 0, rid
         owned_ok(rid)
+        if rid == 'regions':
+            assert '745.6 million USD' in pg.inner_text('#receiptResult')
+            pg.select_option('#receiptRegion', 'FA')
+            result = pg.inner_text('#receiptResult')
+            assert '32.5%' in result and '745.6' not in result and 'no verified total' in result
+            assert pg.locator('#regionalIncome').count() == 1
         # shared period bar only where the reporting month matters
         assert (pg.locator('.periodBar #period').count() == 1) == ('.periodBar' in R[rid]['sections']), rid
     assert pg.evaluate("document.getElementById('dataGuide').open"), 'methodology guide closed'
