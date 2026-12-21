@@ -188,3 +188,42 @@ function mountEpisodes(){
  picker.onchange=render
  render()
 }
+
+// National Statistics Committee, population income releases, section VI.
+// Columns: FY 2025, Q1 2026. Each denominator is that region's total income.
+function mountRegionalIncome(){
+ const parent=document.getElementById('macroContext')
+ if(!parent||document.getElementById('regionalIncome'))return
+ const rows=[
+ ['Farg‘ona|Фарғона|Ферганская|Fergana',32.5,24],
+ ['Xorazm|Хоразм|Хорезмская|Khorezm',31.1,20.2],
+ ['Andijon|Андижон|Андижанская|Andijan',30,31.2],
+ ['Samarqand|Самарқанд|Самаркандская|Samarkand',28.8,25.9],
+ ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',26.7,21.2],
+ ['Buxoro|Бухоро|Бухарская|Bukhara',24.5,18.5],
+ ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',24.5,20.1],
+ ['Namangan|Наманган|Наманганская|Namangan',22.8,18.1],
+ ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',18.3,15.8],
+ ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',13.8,13],
+ ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',13.1,11.6],
+ ['Jizzax|Жиззах|Джизакская|Jizzakh',9.7,8.5],
+ ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',6.2,5.5],
+ ['Navoiy|Навоий|Навоийская|Navoi',5.3,4.5]]
+ const sources=['sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','sovokupnye-dokhody-naseleniya_rus_p35495']
+ const section=document.createElement('section')
+ section.id='regionalIncome'
+ section.innerHTML='<h3>'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
+ '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label>'+
+ '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
+ parent.querySelector('summary').after(section)
+ const picker=section.querySelector('select')
+ function render(){
+  const i=picker.selectedIndex,k=i+1,national=[21,17.5][i]
+  const pct=v=>fmt(v)+'%'
+  section.querySelector('div').innerHTML='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="https://stat.uz/img/news/'+sources[i]+'.pdf">stat.uz · VI ↗</a></p>'+
+   [...rows].sort((a,b)=>b[k]-a[k]).map(row=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1fr 4em;align-items:center;gap:8px;padding:5px 0"><span style="overflow-wrap:anywhere">'+t(row[0])+'</span><div aria-hidden="true" style="background:#e2e8ef;position:relative;height:9px"><div style="height:100%;width:'+row[k]*2.5+'%;background:#087a79"></div><i style="position:absolute;left:'+national*2.5+'%;top:-3px;height:15px;border-left:2px solid #172c54"></i></div><strong style="text-align:right">'+pct(row[k])+'</strong></div>').join('')+
+   '<p class="fine">0–40% · '+t('Chiziq — respublika ko‘rsatkichi|Чизиқ — республика кўрсаткичи|Черта — показатель по стране|Vertical line shows the national share')+'</p>'
+ }
+ picker.onchange=render
+ render()
+}
