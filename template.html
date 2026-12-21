@@ -1538,6 +1538,7 @@ const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels
 app.innerHTML=routed?view[route.id]():legacy()
 paintComparison()
 mountExposure()
+mountEpisodes()
 if(routed&&route.id==='exchange-rates')fxInit()
 wire(date,unit)
 arrange(date,unit)

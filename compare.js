@@ -129,3 +129,62 @@ function mountExposure(){
  year.onchange=slider.oninput=update
  update()
 }
+
+// A run starts below the same calendar month one year earlier.
+// Missing pairs interrupt the run and cannot confirm recovery.
+function inflowEpisodes(values){
+ const runs=[]
+ let active=null
+ for(let k=12;k<values.length;k++){
+  const a=values[k-12],b=values[k]
+  if(!Number.isFinite(a)||a<=0||!Number.isFinite(b)||b<0){
+   if(active)active.gap=true
+   active=null
+   continue
+  }
+  const point={k,a,b,rate:100*(b/a-1)}
+  if(b<a){
+   if(!active){
+    active={start:k,low:point,points:[],gap:false}
+    runs.push(active)
+   }
+   if(point.rate<active.low.rate)active.low=point
+   active.points.push(point)
+  }else if(active){
+   active.recovery=point
+   active=null
+  }
+ }
+ return runs.reverse()
+}
+function mountEpisodes(){
+ const host=document.getElementById('rwCompare')
+ if(!host||document.getElementById('rwEpisodes'))return
+ const runs=inflowEpisodes(m)
+ if(!runs.length)return
+ const box=document.createElement('details')
+ box.id='rwEpisodes'
+ box.className='interactive extra'
+ const heading=t('Tushumning pasayishi va tiklanishi|Тушумнинг пасайиши ва тикланиши|Спады и восстановление поступлений|Inflow declines and recovery')
+ box.innerHTML='<summary>'+heading+'</summary><p class="fine">'+
+ t('Har oy o‘tgan yilning shu oyi bilan solishtiriladi. Tiklanish — tushum shu darajaga yetgan yoki undan oshgan birinchi oy.|Ҳар ой ўтган йилнинг шу ойи билан солиштирилади. Тикланиш — тушум шу даражага етган ёки ундан ошган биринчи ой.|Сравнение с тем же месяцем прошлого года. Восстановление — первый месяц, когда поступления достигли или превысили этот уровень.|Each month is compared with the same month a year earlier. Recovery is the first month back at or above that benchmark.')+
+ '</p><label>'+t('Pasayish boshi|Пасайиш боши|Начало спада|Decline started')+' <select>'+
+ runs.map(r=>'<option>'+monthID(r.start)+'</option>').join('')+'</select></label><div aria-live="polite"></div>'
+ host.after(box)
+ const picker=box.querySelector('select')
+ function render(){
+  const r=runs[picker.selectedIndex],points=r.points.concat(r.recovery||[])
+  const scale=Math.max(...points.map(p=>Math.abs(p.rate)))
+  const status=r.recovery?monthID(r.recovery.k):r.gap?t('Ma’lumot yetishmaydi|Маълумот етишмайди|Пропуск данных|Data gap'):t('Hali kuzatilmadi|Ҳали кузатилмади|Пока не наблюдалось|Not yet observed')
+  const heads=[t('Oy|Ой|Месяц|Month'),t('Bir yil avval|Бир йил аввал|Год назад|Year earlier'),t('Tushum|Тушум|Поступления|Inflows'),'YoY %']
+  box.querySelector('div').innerHTML='<p>'+t('Pasayish oylari|Пасайиш ойлари|Месяцев спада|Months below benchmark')+' <b>'+r.points.length+'</b> · '+
+   t('Eng katta pasayish|Энг катта пасайиш|Максимальный спад|Deepest decline')+' <b>'+monthID(r.low.k)+' ('+percent(r.low.rate)+')</b> · '+
+   t('Tiklanish|Тикланиш|Восстановление|Recovery')+' <b>'+status+'</b></p><div class="tablewrap"><table style="width:100%"><caption>CBU · '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')+'</caption><thead><tr>'+
+   heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+points.map(p=>{
+    const w=50*Math.abs(p.rate)/scale
+    return '<tr><th scope="row">'+monthID(p.k)+'</th><td>'+fmt(p.a)+'</td><td>'+fmt(p.b)+'</td><td>'+percent(p.rate)+'<div aria-hidden="true" style="background:linear-gradient(90deg,transparent 49.5%,#888 49.5% 50.5%,transparent 50.5%)"><div style="height:7px;margin-left:'+(p.rate<0?50-w:50)+'%;width:'+w+'%;background:'+(p.rate<0?'#af4137':'#087a79')+'"></div></div></td></tr>'
+   }).join('')+'</tbody></table></div>'
+ }
+ picker.onchange=render
+ render()
+}

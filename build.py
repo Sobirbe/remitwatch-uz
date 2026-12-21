@@ -164,10 +164,10 @@ except Exception as e:
 from scripts.country_forecast import generate as country_projections
 data['country_forecasts']=country_projections(research,m,data['coverage'],(data['forecast'] or {}).get('totals'))
 data['audit']=publish_audit(p)
-(p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
 macro=validate_snapshot(json.load(open('data/macro_ticker.json')))
 data['powerCPI']=next((x for x in macro['indicators'] if x['indicator_id']=='inflation' and x['unit']=='percent' and x['labels']['en']=='Inflation, YoY'),None)
+(p/'data.json').write_text(json.dumps(data))
 ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(macro).replace('<',r'\u003c'))
 SITE_URL=(os.getenv('SITE_URL') or 'https://remitwatch-uz.fly.dev').rstrip('/')
 import hashlib,shutil as _sh
