@@ -31,3 +31,6 @@ Home → Macroeconomic context. WDI-only historical years and fixed-denominator 
 
 ## Historical inflow declines
 History & forecasts → Inflow declines and recovery. YoY monthly runs with explicit gaps, no causal attribution. Test with node test_episodes.js. CPI snapshot now precedes data.json serialization.
+
+## Regional income
+Home → Macroeconomic context. Stat.uz section VI, FY2025 and Q1 2026, 14 territories each. Preliminary income shares only. Run node test_regions.js.
