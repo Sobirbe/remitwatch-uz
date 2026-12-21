@@ -59,7 +59,7 @@ function warm(r,withData){
  }
 }
 function modFailed(r){app.innerHTML='<section><h1>'+t(r.title)+'</h1><p role=alert>'+t('Sahifa yuklanmadi. Aloqani tekshirib, qayta urinib ko‘ring.|Саҳифа юкланмади. Алоқани текшириб, қайта уриниб кўринг.|Страница не загрузилась. Проверьте соединение и повторите попытку.|The page could not be loaded. Check your connection and try again.')+' <a href="'+hrefFor(r)+'" onclick="location.reload();return false">'+t('Qayta yuklash|Қайта юклаш|Повторить|Retry')+'</a></p></section>'}
-function navHtml(){return ROUTES.map(r=>'<a href="'+hrefFor(r)+'"'+(r.id===route.id?' aria-current="page"':'')+'>'+t(r.title)+'</a>').join('')}
+function navHtml(){return ROUTES.filter(r=>!r.footer&&!r.parent).map(r=>'<a href="'+hrefFor(r)+'"'+(r.id===(route.parent||route.id)?' aria-current="page"':'')+'>'+t(r.title)+'</a>').join('')}
 function applyRoute(){
  if(!routed)return
  tabs.innerHTML=navHtml()

@@ -882,12 +882,24 @@ nav .rw-lang-btn:focus-visible{outline:2px solid #087e9c;outline-offset:2px}
 @media(max-width:360px){nav .rw-lang-btn{font-size:13.5px;gap:5px;padding:0 4px}}
 @media(prefers-reduced-motion:reduce){.rw-chev,.rw-lang-list,.rw-check,.rw-lang-list li,nav .rw-lang-btn{transition:none}}
 @media print{nav .rw-lang{display:none}}
+
+.rwSub{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;padding:12px 0}
+.rwSub a{color:var(--lapis);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.rwSub a[aria-current]{color:var(--ink);text-decoration-color:var(--turq);text-decoration-thickness:3px}
+.periodBar .rwSub{flex-basis:100%;grid-column:1/-1}
+#siteFoot{box-sizing:border-box;overflow-wrap:anywhere;max-width:1280px;margin:24px auto;padding:12px 4vw 36px;border-top:1px solid var(--rule)}
+#siteFoot summary,#rwMore summary{cursor:pointer}
+.hero.rwSimple .grid.stats article:last-child{grid-column:1/-1}
+.rwOrigins{font-size:16px;line-height:1.55;margin:14px 0}
+.rwOrigins span{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule)}
+#shareMap path:focus,.rwSimple .leadChart rect:focus{outline:2px solid var(--ink)}
+@media print{#siteFoot,.rwSub{display:none}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
 <span id=regionMapLabel hidden></span>
 __REGIONAL_MAP__
-<span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><div class=rw-lang id=langPicker translate=no><select id=lang aria-label=Language tabindex=-1 aria-hidden=true><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></div></nav><div id=progress></div></header><dialog id=reportbox></dialog><div id=routeStatus class=srOnly role=status aria-live=polite></div><main id=app></main><button hidden id=up>↑</button>
+<span>RemitWatch <em>UZ</em></span></a><div class=tabs id=tabs></div><div class=rw-lang id=langPicker translate=no><select id=lang aria-label=Language tabindex=-1 aria-hidden=true><option value=UZ>O‘zbekcha</option><option value=CY>Ўзбекча</option><option value=RU>Русский</option><option value=EN>English</option></select></div></nav><div id=progress></div></header><dialog id=reportbox></dialog><div id=routeStatus class=srOnly role=status aria-live=polite></div><main id=app></main><footer hidden id=siteFoot></footer><button hidden id=up>↑</button>
 <script>
 const d=__DATA__,m=d.months,fmt=n=>n==null?'—':n.toLocaleString(['ru-RU','ru-RU','ru-RU','en-US'][lang.selectedIndex],{maximumFractionDigits:1}),pct=(a,b)=>b?(a>b?'+':'')+fmt((a/b-1)*100)+'%':'—',sum=a=>a.reduce((x,y)=>x+y,0),t=s=>s.split('|')[lang.selectedIndex],card=(l,v,n)=>'<article><small>'+l+'</small><b>'+v+'</b>'+n+'</article>',table=rows=>'<table>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>'
 function auditReportStamp(){const at=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';return t('Joriy kesim|Жорий кесим|Текущая версия|Current snapshot')+' '+d.audit.version.slice(0,12)+(d.audit.code_commit?' · '+d.audit.code_commit.slice(0,8):'')+' · '+t('yaratilgan|яратилган|создан|generated')+' '+at}
@@ -1485,16 +1497,17 @@ const controls=()=>`<div class=controls id=totals><div class=step><button id=pre
 const pageTitle=()=>routed?'<h1 class=pageTitle>'+t(route.title)+'</h1>':''
 const periodBar=()=>`<div class=periodBar>${pageTitle()}<span>${t('Hisobot davri|Ҳисобот даври|Отчётный период|Reporting period')}</span>${controls()}</div>`
 const P=panels(date,unit)
-const frag={
-hero:()=>`<div id=overview></div>
-<div class=hero><div class=heroText><h1>${t('O‘zbekistonda xalqaro pul o‘tkazmalari|Ўзбекистонда халқаро пул ўтказмалари|Международные денежные переводы в Узбекистане|International money transfers in Uzbekistan')}</h1>
-<div class=welcome><p class=lede>${t('Pul o‘tkazmalari dinamikasi, geografiyasi va iqtisodiy ahamiyatini rasmiy ma’lumotlar asosida kuzating.|Пул ўтказмалари динамикаси, географияси ва иқтисодий аҳамиятини расмий маълумотлар асосида кузатинг.|Динамика, география и экономическое значение денежных переводов — по официальным данным.|Track the dynamics, geography and economic weight of remittances, based on official data.')}</p>
-<details><summary>${t('Platforma haqida|Платформа ҳақида|О платформе|About the platform')}</summary>
+const about=`<details id="rwAbout"><summary>${t('Platforma haqida|Платформа ҳақида|О платформе|About the platform')}</summary>
 <p>${t('O‘zbekistonga xorijdan qancha pul keladi va mamlakatimizdan chet elga qancha pul yuboriladi? RemitWatch UZ shu savollarga rasmiy ma’lumotlar asosida javob topishga yordam beradi. Quyida oyni tanlab, tushumlarni o‘tgan yilning shu oyi bilan taqqoslang. Interaktiv xaritada pul o‘tkazmalari yo‘nalishlarini ko‘rishingiz, jadvallardagi ma’lumotlarni esa o‘z tahlilingiz uchun yuklab olishingiz mumkin.|Ўзбекистонга хориждан қанча пул келади ва мамлакатимиздан чет элга қанча пул юборилади? RemitWatch UZ шу саволларга расмий маълумотлар асосида жавоб топишга ёрдам беради. Қуйида ойни танлаб, тушумларни ўтган йилнинг шу ойи билан таққосланг. Интерактив харитада пул ўтказмалари йўналишларини кўришингиз, жадваллардаги маълумотларни эса ўз таҳлилингиз учун юклаб олишингиз мумкин.|Сколько денег переводят в Узбекистан из-за рубежа и сколько отправляют за границу? На RemitWatch UZ мы собрали официальную статистику, чтобы помочь вам ответить на эти вопросы. Выберите месяц ниже и сравните поступления с тем же месяцем прошлого года. На интерактивной карте можно изучить направления переводов, а данные из таблиц — скачать для собственного анализа.|How much money do people send to and from Uzbekistan? RemitWatch UZ brings together official statistics to help you explore both flows. Choose a month below to compare inflows with the same month a year earlier. Explore transfer routes on the interactive map or download the data for your own analysis.')}</p>
 <p class="author-credit"><b>Sobir Shukurov</b> · <a href="https://imrs.uz/" target="_blank" rel="noopener">${t('Makroiqtisodiy va hududiy tadqiqotlar instituti|Макроиқтисодий ва ҳудудий тадқиқотлар институти|Институт макроэкономических и региональных исследований|Institute for Macroeconomic and Regional Studies')} (IMRS)</a></p>
 <p>${t('RemitWatch UZ mustaqil loyiha. Tahlillar muallifning shaxsiy fikrini aks ettiradi va IMRSning rasmiy pozitsiyasi emas.|RemitWatch UZ мустақил лойиҳа. Таҳлиллар муаллифнинг шахсий фикрини акс эттиради ва IMRSнинг расмий позицияси эмас.|RemitWatch UZ — независимый проект. Выводы отражают личное мнение автора и не являются официальной позицией IMRS.|RemitWatch UZ is an independent project. The analysis reflects the author’s own views, not IMRS’s official position.')}</p>
 <p>${t('O‘zbekiston Respublikasi Markaziy banki pul o‘tkazmalari haqidagi ma’lumotlarni turli sharh va byulletenlarda e’lon qiladi. Turli davrlarni taqqoslash uchun tadqiqotchilar va tahlilchilar ko‘pincha bir nechta PDF hujjatdagi jadvallarni qo‘lda birlashtirishiga to‘g‘ri keladi.|Ўзбекистон Республикаси Марказий банки пул ўтказмалари ҳақидаги маълумотларни турли шарҳ ва бюллетенларда эълон қилади. Турли даврларни таққослаш учун тадқиқотчилар ва таҳлилчилар кўпинча бир нечта PDF ҳужжатдаги жадвалларни қўлда бирлаштиришига тўғри келади.|Центральный банк Республики Узбекистан публикует статистику переводов в разных обзорах и бюллетенях. Чтобы сопоставить данные за несколько лет, исследователям и аналитикам часто приходится вручную сводить таблицы из нескольких PDF-документов.|The Central Bank of Uzbekistan publishes transfer statistics across periodic reviews and bulletins. To compare flows over time, researchers and policy analysts often have to extract and reconcile tables from several PDFs.')}</p>
-<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p><p class=featuresLead>${t('Portal imkoniyatlari:|Портал имкониятлари:|Возможности портала:|What you can do here:')}</p><ul class=features><li><a href="#analysis">${t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')}</a> — ${t('tanlangan oy bo‘yicha o‘sish, impuls, mavsumiylik va tuzilma|танланган ой бўйича ўсиш, импульс, мавсумийлик ва тузилма|рост, импульс, сезонность и структура за выбранный месяц|growth, momentum, seasonality and structure for the chosen month')}</li><li><a href="#trend">${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</a> — ${t('2019-yildan oylik va choraklik jadvallar, yillar bo‘yicha taqqoslash|2019 йилдан ойлик ва чораклик жадваллар, йиллар бўйича таққослаш|месячные и квартальные таблицы с 2019 г., сравнение по годам|monthly and quarterly tables from 2019, year comparisons')}</li><li><a href="#countries">${t('Mamlakatlar va kanallar|Мамлакатлар ва каналлар|Страны и каналы|Countries and channels')}</a> — ${t('interaktiv xarita, mamlakatlar reytingi, P2P, pul o‘tkazma tizimlari va SWIFT ulushlari|интерактив харита, мамлакатлар рейтинги, P2P, пул ўтказма тизимлари ва SWIFT улушлари|интерактивная карта, рейтинг стран, доли P2P, систем переводов и SWIFT|interactive map, country rankings, P2P, transfer-system and SWIFT shares')}</li><li><a href="#archive">${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</a> — ${t('2019-yildan har oy uchun chop etiladigan qisqa hisobot|2019 йилдан ҳар ой учун чоп этиладиган қисқа ҳисобот|короткий отчёт за каждый месяц с 2019 г., готовый к печати|a printable brief for every month since 2019')}</li><li><a href="#history">${t('Interaktiv statistika|Интерактив статистика|Интерактивная статистика|Interactive statistics')}</a> — ${t('istalgan davr, ko‘rsatkich va 5 tagacha mamlakatni taqqoslash; CSV va JSON|исталган давр, кўрсаткич ва 5 тагача мамлакатни таққослаш; CSV ва JSON|любой период и показатель, сравнение до 5 стран; CSV и JSON|any period or indicator, compare up to five countries; CSV and JSON')}</li><li><a href="#sources">${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Downloads')}</a> — ${t('tarixiy qatorlar CSV formatida (1995–2026), manbalar, tarixiy dollar va rubl kurslari (1994-yildan)|тарихий қаторлар CSV форматида (1995–2026), манбалар, тарихий доллар ва рубль курслари (1994 йилдан)|исторические ряды в CSV (1995–2026), источники, исторические курсы доллара и рубля (с 1994 г.)|historical series as CSV (1995–2026), sources, and historical dollar and ruble rates (since 1994)')}</li></ul></details></div>
+<p>${t('RemitWatch UZ ushbu ma’lumotlarni bir joyga jamlaydi. Bu yerda 2019-yildan buyon har oy O‘zbekistonga qancha mablag‘ kelib tushganini kuzatish mumkin. Chiqim, sof saldo, mamlakatlar va to‘lov kanallari bo‘yicha qamrov manbaga qarab farq qiladi. Natijalarni tekshirish uchun asl manbalar va XVJning to‘lov balansi metodologiyasi (BPM6) bo‘yicha izohlar berilgan.|RemitWatch UZ ушбу маълумотларни бир жойга жамлайди. Бу ерда 2019 йилдан буён ҳар ой Ўзбекистонга қанча маблағ келиб тушганини кузатиш мумкин. Чиқим, соф сальдо, мамлакатлар ва тўлов каналлари бўйича қамров манбага қараб фарқ қилади. Натижаларни текшириш учун асл манбалар ва ХВЖнинг тўлов баланси методологияси (BPM6) бўйича изоҳлар берилган.|RemitWatch UZ объединяет эти публикации и позволяет проследить ежемесячные поступления с 2019 года. Охват данных об исходящих переводах, сальдо, странах и платёжных каналах зависит от источника. Для проверки расчётов доступны первоисточники и пояснения к методологии платёжного баланса МВФ (РПБ6 / BPM6).|RemitWatch UZ brings these publications together so you can trace monthly inflows from 2019 to the latest release. Coverage of outflows, net balances, countries and payment channels varies by source. Links to the original publications and notes on the IMF’s balance of payments methodology (BPM6) help you check and reproduce comparisons.')}</p><p class=featuresLead>${t('Portal imkoniyatlari:|Портал имкониятлари:|Возможности портала:|What you can do here:')}</p><ul class=features><li><a href="#analysis">${t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')}</a> — ${t('tanlangan oy bo‘yicha o‘sish, impuls, mavsumiylik va tuzilma|танланган ой бўйича ўсиш, импульс, мавсумийлик ва тузилма|рост, импульс, сезонность и структура за выбранный месяц|growth, momentum, seasonality and structure for the chosen month')}</li><li><a href="#trend">${t('Oylik dinamika|Ойлик динамика|Динамика по месяцам|Monthly trend')}</a> — ${t('2019-yildan oylik va choraklik jadvallar, yillar bo‘yicha taqqoslash|2019 йилдан ойлик ва чораклик жадваллар, йиллар бўйича таққослаш|месячные и квартальные таблицы с 2019 г., сравнение по годам|monthly and quarterly tables from 2019, year comparisons')}</li><li><a href="#countries">${t('Mamlakatlar va kanallar|Мамлакатлар ва каналлар|Страны и каналы|Countries and channels')}</a> — ${t('interaktiv xarita, mamlakatlar reytingi, P2P, pul o‘tkazma tizimlari va SWIFT ulushlari|интерактив харита, мамлакатлар рейтинги, P2P, пул ўтказма тизимлари ва SWIFT улушлари|интерактивная карта, рейтинг стран, доли P2P, систем переводов и SWIFT|interactive map, country rankings, P2P, transfer-system and SWIFT shares')}</li><li><a href="#archive">${t('Oylik hisobotlar|Ойлик ҳисоботлар|Ежемесячные отчёты|Monthly reports')}</a> — ${t('2019-yildan har oy uchun chop etiladigan qisqa hisobot|2019 йилдан ҳар ой учун чоп этиладиган қисқа ҳисобот|короткий отчёт за каждый месяц с 2019 г., готовый к печати|a printable brief for every month since 2019')}</li><li><a href="#history">${t('Interaktiv statistika|Интерактив статистика|Интерактивная статистика|Interactive statistics')}</a> — ${t('istalgan davr, ko‘rsatkich va 5 tagacha mamlakatni taqqoslash; CSV va JSON|исталган давр, кўрсаткич ва 5 тагача мамлакатни таққослаш; CSV ва JSON|любой период и показатель, сравнение до 5 стран; CSV и JSON|any period or indicator, compare up to five countries; CSV and JSON')}</li><li><a href="#sources">${t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Downloads')}</a> — ${t('tarixiy qatorlar CSV formatida (1995–2026), manbalar, tarixiy dollar va rubl kurslari (1994-yildan)|тарихий қаторлар CSV форматида (1995–2026), манбалар, тарихий доллар ва рубль курслари (1994 йилдан)|исторические ряды в CSV (1995–2026), источники, исторические курсы доллара и рубля (с 1994 г.)|historical series as CSV (1995–2026), sources, and historical dollar and ruble rates (since 1994)')}</li></ul></details>`
+const frag={
+hero:()=>`<div id=overview></div>
+<div class=hero><div class=heroText><h1>${t('O‘zbekistonda xalqaro pul o‘tkazmalari|Ўзбекистонда халқаро пул ўтказмалари|Международные денежные переводы в Узбекистане|International money transfers in Uzbekistan')}</h1>
+<div class=welcome><p class=lede>${t('Pul o‘tkazmalari dinamikasi, geografiyasi va iqtisodiy ahamiyatini rasmiy ma’lumotlar asosida kuzating.|Пул ўтказмалари динамикаси, географияси ва иқтисодий аҳамиятини расмий маълумотлар асосида кузатинг.|Динамика, география и экономическое значение денежных переводов — по официальным данным.|Track the dynamics, geography and economic weight of remittances, based on official data.')}</p>
+${routed?"":about}</div>
 </div><div class=heroFigure>${controls()}
 ${headline(a,b,yr,months,date)}`,
 analysis:()=>`${analysis(date,months)}`,
@@ -1514,12 +1527,13 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 <div id=trendTables></div></section>
 `
 }
+const subnav=()=>'<div class="rwSub">'+['remittances','forecasts'].map(key=>'<a href="'+hrefFor(routeById[key])+'" '+(key===route.id?'aria-current="page"':'')+'>'+t(key==='remittances'?'Oylik dinamika|Ойлик динамика|По месяцам|Monthly trends':routeById[key].title)+'</a>').join('')+'</div>'
 const view={
-overview:()=>frag.hero()+P.alerts,
+overview:()=>frag.hero(),
 regions:()=>regionalPage(pageTitle()),
-remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
+remittances:()=>periodBar()+frag.trend()+frag.analysis()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
-forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div>${historyPanel()}</section>`,
+forecasts:()=>`<section id=history>${pageTitle()}${routed?subnav():""}<div id=explorer class=interactive></div>${historyPanel()}</section>`,
 reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle().replace('class=pageTitle','class="pageTitle srOnly"')),
 methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
@@ -1535,12 +1549,40 @@ methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodolog
 <details id="references"><summary>${t('Asl hisobotlarni ko‘rish|Асл ҳисоботларни кўриш|Открыть первоисточники|View original reports')}</summary>
 <p><a href="https://cbuss.cbu.uz/#home" target="_blank" rel="noopener noreferrer">CBUSS · ${t('Markaziy bank statistikasi|Марказий банк статистикаси|Статистика Центрального банка|Central Bank statistics')} ↗</a></p><div class=reports>${Object.keys({...d.sources,...R.sources}).map(code=>source(code)).join('')}<a href="${d.early.source_url}">CBU · 2018 I–IV · ${t('2-jadval|2-жадвал|Таблица 2|Table 2')} ↗</a><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.CD.DT?locations=UZ">${t('Jahon banki|Жаҳон банки|Всемирный банк|World Bank')} ↗</a></div><p>${t('O‘zbekiston hududlari xaritasi|Ўзбекистон ҳудудлари харитаси|Карта регионов Узбекистана|Uzbekistan regional map')} · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a></p>
 </details>
+${routed?'<section id="downloads"><h2>'+t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Data downloads')+'</h2><div class="rwSub"><a download href="flows.csv">'+t('Pul o‘tkazmalari|Пул ўтказмалари|Переводы|Transfers')+' · CSV</a><a download href="countries.csv">'+t(routeById.corridors.title)+' · CSV</a><a download href="regional-receipts.csv">'+t(routeById.regions.title)+' · CSV</a><a download href="data.sqlite">SQLite</a></div></section><div id="rwMethods"><h2>'+t('Tahlil vositalari|Таҳлил воситалари|Инструменты анализа|Research tools')+'</h2>'+controls()+P.alerts+'</div>':''}
 </section>`,
 "exchange-rates":()=>fxPage()
 }
 // Legacy single-page mode (file: URLs, used by test.py): every section in the old order.
 const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
 app.innerHTML=routed?view[route.id]():legacy()
+if(routed){
+ const foot=document.getElementById('siteFoot')
+ foot.hidden=false
+ foot.innerHTML='<div class="rwSub"><a href="'+hrefFor(routeById.methodology)+'">'+t(routeById.methodology.title)+'</a><a href="#downloads">'+t('Ma’lumotlarni yuklab olish|Маълумотларни юклаб олиш|Скачать данные|Data downloads')+'</a><a href="#references">'+t('Manbalar|Манбалар|Источники|Sources')+'</a></div>'+about
+ if(route.id==='remittances'){
+  app.querySelector('.periodBar').insertAdjacentHTML('beforeend',subnav())
+  const grid=app.querySelector('.analysisGrid')
+  if(grid){
+   const season=grid.children[2]
+   if(season){
+    const detail=document.createElement('details')
+    detail.id='rwSeason'
+    detail.innerHTML='<summary>'+season.querySelector('h3').textContent+'</summary>'
+    season.querySelector('h3').remove()
+    detail.append(season)
+    app.querySelector('#trendTables').append(detail)
+   }
+   const more=document.createElement('details')
+   more.id='rwMore'
+   more.innerHTML='<summary>'+t('Batafsil tahlil|Батафсил таҳлил|Подробный анализ|Detailed analysis')+'</summary><div class="analysisGrid"></div>'
+   more.lastChild.append(...Array.from(grid.children).slice(1))
+   more.lastChild.insertAdjacentHTML('beforeend',insight(date))
+   grid.after(more)
+  }
+ }
+ if(route.id==='overview')simplifyHome()
+}
 paintComparison()
 mountExposure()
 mountRegionalIncome()
@@ -1644,7 +1686,10 @@ function openResearchPanel(){
 addEventListener('hashchange',openResearchPanel)
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href="#archive"],a[href="#references"]')
- if(link)document.getElementById(link.hash.slice(1)).open=true
+ if(link){
+  const panel=document.getElementById(link.hash.slice(1))
+  if(panel)panel.open=true
+ }
 })
 if(!routed&&['received','paid'].includes(viewParams.get('series'))&&['','#history'].includes(location.hash)){
  history.replaceState(null,'','#sources')

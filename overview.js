@@ -30,8 +30,8 @@ function headline(a,b,yr,months,date){
  card(t('Kirim|Кирим|Поступления|Inflows'),value(a),bn)+
  card(t('Chiqim|Чиқим|Отправлено|Outflows'),out==null?'—':'≈'+value(out),out==null?note:bn+' · '+t('Markaziy bank yaxlitlagan|Марказий банк яхлитлаган|округлено ЦБ|rounded by the CBU'))+
  card('<abbr tabindex="0" title="'+t('Kirim va chiqim farqi|Кирим ва чиқим фарқи|Поступления минус выплаты|Inflows minus outflows')+'">'+balance+'</abbr>',out==null?'—':'≈'+value(Math.round((a-out)/100)*100),out==null?note:bn+' · '+t('kirim − chiqim|кирим − чиқим|приток − отток|inflows − outflows'))+
- card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same)+'</div>'+
- insight(date)+
+ (routed?'':card(t('Kirim o‘sishi|Кирим ўсиши|Динамика притока|Inflow growth'),percent(rate),same))+'</div>'+
+ (routed?'':insight(date))+
  '</div><div class="overviewActions"><a href="#analysis">'+t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')+'</a><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
  '<a href="#countries">'+t('Mamlakatlarni ko‘rish|Мамлакатларни кўриш|Переводы по странам|Explore countries')+'</a>'+
  '<a href="'+latestBrief+'">'+t('So‘nggi oylik hisobot|Сўнгги ойлик ҳисобот|Последний месячный отчёт|Read the latest brief')+'</a><a href="#history">'+t('Interaktiv statistika va prognoz|Интерактив статистика ва прогноз|Интерактивная статистика и прогноз|Interactive statistics and projection')+'</a></div></div>'
@@ -77,4 +77,40 @@ function arrange(date,unit){
  const tables=by('trendTables')
  if(tables)tables.innerHTML=disclosure('monthlyTable','Oylik jadval|Ойлик жадвал|Таблица по месяцам|Monthly table',date(0)+' – '+date(i),monthly)+
   disclosure('quarterlyTable','Choraklik tushumlar|Чораклик тушумлар|Поступления по кварталам|Quarterly inflows',unit,quarterly)
+}
+
+// Use the most recent published country breakdown within the selected window.
+function simplifyHome(){
+ const hero=app.querySelector('.hero')
+ hero.classList.add('rwSimple')
+ hero.querySelectorAll('a[href="#analysis"],a[href="#history"]').forEach(a=>a.remove())
+ const chart=hero.querySelector('.leadChart svg'),bars=chart.querySelectorAll('rect')
+ chart.setAttribute('role','group')
+ bars.forEach((bar,j)=>{
+  const k=i-bars.length+1+j
+  bar.setAttribute('role','button')
+  bar.setAttribute('tabindex','0')
+  bar.setAttribute('aria-label',bar.querySelector('title').textContent)
+  bar.style.cursor='pointer'
+  bar.onclick=()=>{
+   i=k;archiveYear=2019+Math.floor(i/12)
+   draw();syncUrl()
+   app.querySelector('.leadChart rect:last-of-type')?.focus({preventScroll:true})
+  }
+  bar.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bar.onclick()}}
+ })
+ const periods=['annual','half'].flatMap(key=>Object.keys(R[key]).map(year=>({
+  year,key,end:(Number(year)-2019)*12+(key==='annual'?11:5)
+ }))).filter(x=>x.end<=i).sort((a,b)=>b.end-a.end)
+ const geo=periods[0]
+ if(!geo)return
+ const values=R[geo.key][geo.year]
+ const names=Object.entries(values).filter(([cc,v])=>R.names[cc]&&!['EU','Europe','Other'].includes(cc)&&Number.isFinite(v)).sort((a,b)=>b[1]-a[1]).slice(0,3)
+ if(!names.length)return
+ const period=geo.year+(geo.key==='half'?' · 01–06':' · 01–12')
+ const heading=t('Tushumlar mamlakatlar bo‘yicha|Тушумлар мамлакатлар бўйича|Поступления по странам|Inflows by country')
+ const unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
+ hero.querySelector('.frontMid').insertAdjacentHTML('beforeend','<div class="rwOrigins"><strong>'+heading+'</strong><br>'+period+' · '+unit+
+ names.map(([cc,n])=>'<span>'+country(cc)+' <b>'+fmt(n)+'</b></span>').join('')+
+ (values.RU==null?'<small>'+t('Rossiya bo‘yicha summa yo‘q.|Россия бўйича сумма йўқ.|Нет суммы по России.|Russia amount unavailable.')+'</small>':'')+'</div>')
 }
