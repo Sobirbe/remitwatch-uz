@@ -118,6 +118,9 @@ with db:
  db.executemany('INSERT INTO countries VALUES(?,?,?,?,?,?)',country_rows)
  db.execute('create table if not exists metadata(id text primary key, payload text)')
  db.execute('replace into metadata values(?,?)',('CBU',json.dumps(data)))
+from scripts.regional_receipts import publish as publish_receipts
+with db:
+ data['regional_receipts']=publish_receipts(db,p)
 def flow_url(src):
  if src.startswith('http'):return src
  if '.TRF.PWKR.' in src:return 'https://api.worldbank.org/v2/country/UZB/indicator/'+src+'?format=json'
