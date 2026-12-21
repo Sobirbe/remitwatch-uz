@@ -80,3 +80,52 @@ function paintCorridors(current,previous,kind,year){
  const rest=showShare?'<p>'+t('Boshqa o‘zgarishlar va yaxlitlash|Бошқа ўзгаришлар ва яхлитлаш|Остальные изменения и округление|Remaining change including rounding')+' · '+signedValue(residual)+' '+unit+'</p><p class="fine">'+t('Ulushlar oylik tushumlar yig‘indisiga nisbatan hisoblangan.|Улушлар ойлик тушумлар йиғиндисига нисбатан ҳисобланган.|Доли рассчитаны от суммы ежемесячных поступлений.|Shares use the sum of national monthly inflows.')+'</p>':''
  el.innerHTML='<h3>'+title+'</h3><p class="fine">'+note+'</p><div tabindex="0" role="region" aria-label="'+label+'" style="overflow:auto"><table style="width:100%;min-width:460px"><caption>'+unit+'</caption><thead><tr>'+headers.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+rest
 }
+
+// Annual WDI ratios only. Never apply a CBU monthly total to WDI denominators.
+function exposureRows(indicators,year,shock){
+ if(!Number.isInteger(shock)||shock<0||shock>50)return []
+ return ['remit_gdp','remit_goods_exports','remit_reserves','remit_per_capita'].flatMap(id=>{
+  const series=indicators.find(x=>x.id===id)?.series
+  const value=series?.[year]
+  if(!Number.isFinite(value)||value<0)return []
+  const loss=value*shock/100
+  return [{id,value,loss,after:value-loss}]
+ })
+}
+function mountExposure(){
+ const panel=document.getElementById('macroContext')
+ if(!panel||panel.querySelector('[data-exposure]'))return
+ const indicators=d.macro.indicators
+ const years=Array.from(new Set(indicators.flatMap(x=>Object.keys(x.series||{}))))
+  .filter(y=>/^\d{4}$/.test(y)&&exposureRows(indicators,y,0).length).sort().reverse()
+ if(!years.length)return
+ const section=document.createElement('div')
+ section.dataset.exposure=''
+ section.innerHTML='<h3>'+t('Pul o‘tkazmalari kamayishi ssenariysi|Пул ўтказмалари камайиши сценарийси|Сценарий снижения переводов|Remittance decline scenario')+'</h3>'+
+ '<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center"><label>WDI · '+t('Yil|Йил|Год|Year')+
+ ' <select>'+options(years,years[0])+'</select></label><label>'+t('Kamayish|Камайиш|Снижение|Decline')+
+ ' <input type="range" min="0" max="50" value="10"> <output></output></label></div>'+
+ '<p class="fine">'+t('Faqat tushum o‘zgaradi. YaIM, tovar eksporti, zaxiralar va aholi soni o‘zgarmaydi. Bu YaIM prognozi emas.|Фақат тушум ўзгаради. ЯИМ, товар экспорти, захиралар ва аҳоли сони ўзгармайди. Бу ЯИМ прогнози эмас.|Меняются только поступления. ВВП, товарный экспорт, резервы и население фиксированы. Это не прогноз ВВП.|Only annual inflows change. GDP, goods exports, reserve stocks and population stay fixed. The results do not predict GDP losses.')+
+ '</p><div class="tablewrap" tabindex="0" data-values></div>'
+ panel.querySelector('summary').after(section)
+ const year=section.querySelector('select'),slider=section.querySelector('input')
+ const labels={
+  remit_gdp:t('YaIMga nisbatan|ЯИМга нисбатан|К ВВП|Relative to GDP'),
+  remit_goods_exports:t('Tovar eksportiga nisbatan|Товар экспортига нисбатан|К экспорту товаров|Relative to goods exports'),
+  remit_reserves:t('Zaxiralarga nisbatan|Захираларга нисбатан|К резервам|Relative to reserves'),
+  remit_per_capita:t('Aholi jon boshiga|Аҳоли жон бошига|На жителя|Per resident')
+ }
+ const format=new Intl.NumberFormat(['uz-Latn','uz-Cyrl','ru','en'][lang.selectedIndex],{maximumFractionDigits:2})
+ function update(){
+  const shock=Number(slider.value)
+  section.querySelector('output').textContent=shock+'%'
+  const heads=[t('Tushum|Тушум|Поступления|Inflows'),year.value,t('Kamayish|Камайиш|Снижение|Reduction'),t('Ssenariy|Сценарий|Сценарий|Scenario')]
+  section.querySelector('[data-values]').innerHTML='<table><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+   exposureRows(indicators,year.value,shock).map(r=>{
+    const cash=r.id==='remit_per_capita',unit=cash?' USD':'%',diff=cash?unit:t(' foiz bandi| фоиз банди| п.п.| pp')
+    return '<tr><th scope="row">'+labels[r.id]+'</th><td>'+format.format(r.value)+unit+'</td><td>'+format.format(r.loss)+diff+'</td><td><b>'+format.format(r.after)+unit+'</b></td></tr>'
+   }).join('')+'</tbody></table>'
+ }
+ year.onchange=slider.oninput=update
+ update()
+}

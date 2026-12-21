@@ -25,3 +25,6 @@ Matched previous-year changes for annual, first-half and Q1 publications. Inflow
 
 ## Purchasing power
 FX calculator uses reviewed month-end rates, matched annual CPI or an optional scenario. Run node test_power.js and scripts/test_router.py. No transfer costs included.
+
+## Annual exposure scenarios
+Home → Macroeconomic context. WDI-only historical years and fixed-denominator 0–50% decline. Test with node test_exposure.js.
