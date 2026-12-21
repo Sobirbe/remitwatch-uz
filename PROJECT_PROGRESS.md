@@ -16,3 +16,6 @@ Updated 2026-12-17.
 | Portal upgrade | Deployed to production (PR #7 merge a5407d4; nginx `/open-data/` hotfix PR #18; Overview open-data block removed, early-warning explainer, Corridors layout PRs #20, #21); post-deploy smoke test passes; details in PORTAL_UPGRADE_PROGRESS.md |
 
 Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.
+
+## Historical comparisons
+Matched national inflow windows and hypothetical decline calculator on /forecasts/. Monthly and cumulative growth shown separately. Source release checks remain separate from observation dates. Pending full deployment verification.

@@ -49,7 +49,7 @@
   {
    "id": "forecasts",
    "path": "/forecasts/",
-   "title": "Prognozlar|Прогнозлар|Прогнозы|Forecasts",
+   "title": "Tarix va prognoz|Тарих ва прогноз|История и прогноз|History & forecasts",
    "sections": [
     "#history"
    ],

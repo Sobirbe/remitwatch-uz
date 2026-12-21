@@ -993,9 +993,9 @@ function insight(date){
  const previous=sum(m.slice(Math.floor(i/12)*12-12,i-11))
  const ytd=100*(sum(m.slice(Math.floor(i/12)*12,i+1))/previous-1)
  const facts=t('yillik o‘sish|йиллик ўсиш|рост год к году|year on year')+' '+percent(diff)+', '+t('yil boshidan buyon|йил бошидан буён|с начала года|year to date')+' '+percent(ytd)+'. '
-const comparison=Math.abs(diff-ytd)<0.1?'':date(i)+': '+facts+(diff<ytd?
- t('O‘sish sekinlashgan.|Ўсиш секинлашган.|Рост замедлился.|Growth has slowed.'):
- t('O‘sish tezlashgan.|Ўсиш тезлашган.|Рост ускорился.|Growth has picked up.'))
+ const prior=i>12?growth(i-1):null
+ const previousYtd=i%12&&previous>m[i-12]?100*((sum(m.slice(i-i%12,i)))/(previous-m[i-12])-1):null
+ const comparison=date(i)+': '+facts+(prior==null?'':date(i-1)+': '+t('yillik o‘zgarish|йиллик ўзгариш|год к году|year on year')+' '+percent(prior)+(previousYtd==null?'':', '+t('yil boshidan buyon|йил бошидан буён|с начала года|year to date')+' '+percent(previousYtd))+'.')
  const period=t('So‘nggi 12 oy|Сўнгги 12 ой|За 12 месяцев|Trailing 12 months')+' ('+date(i-11)+' – '+date(i)+')'
  const unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
  return '<section class="context" aria-labelledby="trailingPeriod"><div class="contextPeriod" id="trailingPeriod">'+period+'</div>'+
@@ -1513,7 +1513,7 @@ const view={
 overview:()=>frag.hero()+P.alerts,
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
-forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div></section>`,
+forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div>${historyPanel()}</section>`,
 reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle().replace('class=pageTitle','class="pageTitle srOnly"')),
 methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
@@ -1535,6 +1535,7 @@ methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodolog
 // Legacy single-page mode (file: URLs, used by test.py): every section in the old order.
 const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
 app.innerHTML=routed?view[route.id]():legacy()
+paintComparison()
 if(routed&&route.id==='exchange-rates')fxInit()
 wire(date,unit)
 arrange(date,unit)
