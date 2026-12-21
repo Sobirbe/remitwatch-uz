@@ -1516,6 +1516,7 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 }
 const view={
 overview:()=>frag.hero()+P.alerts,
+regions:()=>regionalPage(pageTitle()),
 remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div>${historyPanel()}</section>`,

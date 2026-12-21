@@ -52,3 +52,6 @@ Latest Reports → Regional analysis. 10% illustrative shock, regional map and a
 
 ## Interactive regional comparison
 Regional scenario → Compare regions. Shared shock, national benchmark, FY 2024/2025 and separate Q1 2026 table. Selection CSV includes sources. Run node test_regions.js.
+
+## Regions
+/regions/ replaces the regional panel on Home. All 14 income shares, one verified channel-specific bank payout (Samarkand H1 2022, UzA). No all-channel totals inferred. Run node test_regions.js and python scripts/test_router.py.
