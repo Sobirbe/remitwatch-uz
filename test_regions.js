@@ -3,7 +3,7 @@ const src=fs.readFileSync('compare.js','utf8')
 const slider={value:'10'},output={},impact={}
 const scenario={querySelector:key=>key==='input'?slider:key==='output'?output:impact}
 const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key==='select'?picker:chart}
-const doc={createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='macroContext'?{querySelector:()=>({after(){}})}:null}
+const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='macroContext'?{querySelector:()=>({after(){}})}:null}
 for(let lang=0;lang<4;lang++){
  new Function('document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(doc,s=>s.split('|')[lang],String)
  for(const i of [0,1,2]){
@@ -36,4 +36,34 @@ for(let lang=0;lang<4;lang++){
   assert(html.includes(i===0?'16.5%':i===2?'17.5%':'21%'))
   assert(!/undefined|NaN/.test(html))
  }
+}
+
+// Exercise the site's own geometry, keyboard selection and period/slider updates.
+const svg=fs.readFileSync('uzbekistan-regions.svg','utf8')
+const paths=Array.from(svg.matchAll(/<path data-region="UZ-(\w+)" d="([^"]+)"/g),([,area,d])=>({
+ dataset:{area,region:'UZ-'+area},getAttribute:()=>d,setAttribute(k,v){this[k]=v}
+}))
+assert.equal(paths.length,14)
+const menu={value:'FA'},detail={}
+const heat={style:{},querySelector:key=>key==='select'?menu:detail,querySelectorAll:()=>paths}
+impact.before=el=>assert.equal(el,heat)
+doc.querySelectorAll=()=>paths
+doc.createElement=key=>key==='figure'?heat:key==='details'?scenario:panel
+picker.selectedIndex=1
+slider.value='20'
+new Function('document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(doc,s=>s.split('|')[3],String)
+assert(detail.textContent.includes('Fergana 6.5%'))
+const selectRegion=code=>paths.find(p=>p.dataset.area===code)
+selectRegion('TK').onkeydown({key:'Enter',preventDefault(){}})
+assert(detail.textContent.includes('Tashkent city 2.76%'))
+selectRegion('TO').onclick()
+assert(detail.textContent.includes('Tashkent region 1.24%'))
+picker.selectedIndex=2
+picker.onchange()
+assert(detail.textContent.includes('Tashkent region 1.1%'))
+for(const v of [0,10,50]){
+ slider.value=String(v)
+ slider.oninput()
+ assert.equal(paths.filter(p=>p['aria-pressed']==='true').length,1)
+ assert(paths.every(p=>p.fill&&p['aria-label'].includes('%')))
 }
