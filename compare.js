@@ -106,7 +106,7 @@ function mountExposure(){
  ' <select>'+options(years,years[0])+'</select></label><label>'+t('Kamayish|Камайиш|Снижение|Decline')+
  ' <input type="range" min="0" max="50" value="10"> <output></output></label></div>'+
  '<p class="fine">'+t('Faqat tushum o‘zgaradi. YaIM, tovar eksporti, zaxiralar va aholi soni o‘zgarmaydi. Bu YaIM prognozi emas.|Фақат тушум ўзгаради. ЯИМ, товар экспорти, захиралар ва аҳоли сони ўзгармайди. Бу ЯИМ прогнози эмас.|Меняются только поступления. ВВП, товарный экспорт, резервы и население фиксированы. Это не прогноз ВВП.|Only annual inflows change. GDP, goods exports, reserve stocks and population stay fixed. The results do not predict GDP losses.')+
- '</p><div class="tablewrap" tabindex="0" data-values></div>'
+ '</p><div class="tablewrap" style="overflow-x:auto;max-width:100%" tabindex="0" data-values></div>'
  panel.querySelector('summary').after(section)
  const year=section.querySelector('select'),slider=section.querySelector('input')
  const labels={
@@ -207,7 +207,7 @@ function mountRegionalIncome(){
  const scenario=document.createElement('details')
  scenario.innerHTML='<summary>'+t('Pul o‘tkazmalari kamaysa, aholi daromadi qanday o‘zgaradi?|Пул ўтказмалари камайса, аҳоли даромади қандай ўзгаради?|Как снижение переводов повлияет на доходы населения?|How would lower remittances affect regional income?')+'</summary>'+
  '<p class="fine">'+t('Barcha hududlarda pul o‘tkazmalari bir xil foizga kamayadi, boshqa daromadlar esa o‘zgarmaydi. Bu shartli hisob-kitob.|Барча ҳудудларда пул ўтказмалари бир хил фоизга камаяди, бошқа даромадлар эса ўзгармайди. Бу шартли ҳисоб-китоб.|Сценарий предполагает одинаковое процентное снижение переводов во всех регионах при неизменных прочих доходах.|This scenario assumes the same percentage decline in remittances across all regions and holds other income fixed.')+'</p>'+
- '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><div data-impact></div>'
+ '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><fieldset data-peers style="min-width:0;margin:16px 0;border:1px solid #ccd7df"></fieldset><div data-comparison></div><div data-impact></div>'
  section.append(scenario)
  const slider=scenario.querySelector('input')
  // Keep the map independent of the animated header and its CSS selectors.
@@ -248,10 +248,45 @@ function mountRegionalIncome(){
    redraw()
   }
  }
+ const chosen=new Set(['FA','TK'])
+ const peerBox=scenario.querySelector('[data-peers]')
+ peerBox.innerHTML='<legend>'+t('Hududlarni taqqoslash|Ҳудудларни таққослаш|Сравнение регионов|Compare regions')+'</legend>'+
+ '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:6px">'+
+ rows.map((r,j)=>'<label style="display:flex;align-items:center;gap:6px;min-height:32px"><input type="checkbox" style="width:auto" value="'+codes[j]+'" '+(chosen.has(codes[j])?'checked':'')+'>'+t(r[0])+'</label>').join('')+'</div>'
+ peerBox.onchange=({target})=>{
+  if(!codes.includes(target.value))return
+  if(target.checked)chosen.add(target.value)
+  else chosen.delete(target.value)
+  updateScenario()
+ }
+ function comparePeers(shock,loss,show){
+  const peers=rows.filter((_,j)=>chosen.has(codes[j]))
+  const result=scenario.querySelector('[data-comparison]')
+  if(!peers.length){
+   result.textContent=t('Hududlarni tanlang.|Ҳудудларни танланг.|Выберите регионы.|Select regions to compare.')
+   return
+  }
+  const group=[['O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan',...nationalShares],...peers]
+  const share=t('Pul o‘tkazmalarining jami daromaddagi ulushi|Пул ўтказмаларининг жами даромаддаги улуши|Доля переводов в совокупном доходе|Remittance share of total income')
+  const impact=t('Jami daromadning kamayishi|Жами даромаднинг камайиши|Снижение совокупного дохода|Total income loss')
+  const heading=t('Hudud|Ҳудуд|Регион|Region')
+  const table=(indices,label)=>'<div class="tablewrap" style="overflow-x:auto;max-width:100%" tabindex="0" role="region" aria-label="'+label+'"><table style="table-layout:fixed;min-width:'+(indices.length===2?680:440)+'px;white-space:normal;overflow-wrap:anywhere"><caption>'+label+'</caption><thead><tr><th scope="col">'+heading+'</th>'+
+   indices.map(i=>'<th scope="col">'+periods[i]+'<br>'+share+'</th><th scope="col">'+periods[i]+'<br>'+impact+'</th>').join('')+'</tr></thead><tbody>'+
+   group.map(r=>'<tr><th scope="row">'+t(r[0])+'</th>'+indices.map(i=>{
+    const v=r[i+1]
+    return [v,loss(v)].map((x,j)=>'<td>'+show(x)+'<div aria-hidden="true" style="height:5px;background:'+(j?'#ac4a38':'#14778a')+';width:'+x*(j?5:2.5)+'%"></div></td>').join('')
+   }).join('')+'</tr>').join('')+'</tbody></table></div>'
+  const csv=['region_en,period,share_pct,remittance_decline_pct,income_loss_pct,source_url',...group.flatMap(r=>periods.map((p,i)=>[r[0].split('|')[3],p,r[i+1],shock,loss(r[i+1]),sources[i]].join(',')))].join('\r\n')
+  result.innerHTML='<p>'+share+' · 0–40% &nbsp; '+impact+' · 0–20%</p>'+
+   table([0,1],t('Yillik ma’lumotlar|Йиллик маълумотлар|Годовые данные|Full years'))+
+   table([2],t('2026-yil yanvar–mart|2026 йил январь–март|Январь–март 2026|January–March 2026'))+
+   '<p><a download="regional-comparison-'+shock+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">'+t('Taqqoslash|Таққослаш|Сравнение|Comparison')+' · CSV ↓</a></p>'
+ }
  function updateScenario(){
   const shock=Number(slider.value),i=picker.selectedIndex,k=i+1
   const loss=share=>Math.round(share*10*shock)/1000
   const show=v=>v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'').replace('.',t(',|,|,|.'))+'%'
+  comparePeers(shock,loss,show)
   paintMap(i,loss,show)
   const benchmark=loss(nationalShares[i])
   const selected=[...rows].sort((a,b)=>b[k]-a[k])

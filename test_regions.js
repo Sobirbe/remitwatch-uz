@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const src=fs.readFileSync('compare.js','utf8')
 const slider={value:'10'},output={},impact={}
-const scenario={querySelector:key=>key==='input'?slider:key==='output'?output:impact}
+const peers={},comparison={}
+const scenario={querySelector:key=>key==="[data-peers]"?peers:key==="[data-comparison]"?comparison:key==='input'?slider:key==='output'?output:impact}
 const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key==='select'?picker:chart}
 const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='macroContext'?{querySelector:()=>({after(){}})}:null}
 for(let lang=0;lang<4;lang++){
@@ -67,3 +68,20 @@ for(const v of [0,10,50]){
  assert.equal(paths.filter(p=>p['aria-pressed']==='true').length,1)
  assert(paths.every(p=>p.fill&&p['aria-label'].includes('%')))
 }
+const choosePeer=(value,checked)=>peers.onchange({target:{value,checked}})
+const exported=()=>decodeURIComponent(comparison.innerHTML.match(/charset=utf-8,([^"]+)/)[1]).split('\r\n')
+assert.equal((peers.innerHTML.match(/type="checkbox"/g)||[]).length,14)
+assert.equal(exported().length,10)
+choosePeer('TK',false)
+choosePeer('TO',true)
+slider.value='10'
+slider.oninput()
+assert(exported().some(s=>s.startsWith('Fergana,2025-FY,32.5,10,3.25,')))
+assert(exported().some(s=>s.startsWith('Tashkent region,2026-Q1,5.5,10,0.55,')))
+assert(!comparison.innerHTML.includes('Tashkent city'))
+assert.equal((comparison.innerHTML.match(/<table\b/g)||[]).length,2)
+choosePeer('TO',false)
+choosePeer('FA',false)
+assert.equal(comparison.textContent,'Select regions to compare.')
+for(const path of paths)choosePeer(path.dataset.area,true)
+assert.equal(exported().length,46)

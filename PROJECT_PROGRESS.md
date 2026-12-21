@@ -49,3 +49,6 @@ Reuses the header geography with a fixed loss scale, region selector, keyboard c
 
 ## Regional brief
 Latest Reports → Regional analysis. 10% illustrative shock, regional map and annual comparisons, forecast and warning validation. Print to PDF. Run node test_regional_report.js.
+
+## Interactive regional comparison
+Regional scenario → Compare regions. Shared shock, national benchmark, FY 2024/2025 and separate Q1 2026 table. Selection CSV includes sources. Run node test_regions.js.
