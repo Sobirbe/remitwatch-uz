@@ -209,7 +209,7 @@ function mountRegionalIncome(){
  const picker=section.querySelector('select')
  const scenario=document.createElement('details')
  scenario.innerHTML='<summary>'+t('Pul o‘tkazmalari kamaysa, aholi daromadi qanday o‘zgaradi?|Пул ўтказмалари камайса, аҳоли даромади қандай ўзгаради?|Как снижение переводов повлияет на доходы населения?|How would lower remittances affect regional income?')+'</summary>'+
- '<p class="fine">'+t('Barcha hududlarda pul o‘tkazmalari bir xil foizga kamayadi, boshqa daromadlar esa o‘zgarmaydi. Bu shartli hisob-kitob.|Барча ҳудудларда пул ўтказмалари бир хил фоизга камаяди, бошқа даромадлар эса ўзгармайди. Бу шартли ҳисоб-китоб.|Сценарий предполагает одинаковое процентное снижение переводов во всех регионах при неизменных прочих доходах.|This scenario assumes the same percentage decline in remittances across all regions and holds other income fixed.')+'</p>'+
+ receiptBadge('remitwatch_calculation')+'<p class="fine">'+t('Barcha hududlarda pul o‘tkazmalari bir xil foizga kamayadi, boshqa daromadlar esa o‘zgarmaydi. Bu shartli hisob-kitob.|Барча ҳудудларда пул ўтказмалари бир хил фоизга камаяди, бошқа даромадлар эса ўзгармайди. Бу шартли ҳисоб-китоб.|Сценарий предполагает одинаковое процентное снижение переводов во всех регионах при неизменных прочих доходах.|This scenario assumes the same percentage decline in remittances across all regions and holds other income fixed.')+'</p>'+
  '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><fieldset data-peers style="min-width:0;margin:16px 0;border:1px solid #ccd7df"></fieldset><div data-comparison></div><div data-impact></div>'
  section.append(scenario)
  const slider=scenario.querySelector('input')
@@ -279,7 +279,7 @@ function mountRegionalIncome(){
     const v=r[i+1]
     return [v,loss(v)].map((x,j)=>'<td>'+show(x)+'<div aria-hidden="true" style="height:5px;background:'+(j?'#ac4a38':'#14778a')+';width:'+x*(j?5:2.5)+'%"></div></td>').join('')
    }).join('')+'</tr>').join('')+'</tbody></table></div>'
-  const csv=['region_en,period,share_pct,remittance_decline_pct,income_loss_pct,source_url',...group.flatMap(r=>periods.map((p,i)=>[r[0].split('|')[3],p,r[i+1],shock,loss(r[i+1]),sources[i]].join(',')))].join('\r\n')
+  const csv=['region_en,period,share_pct,remittance_decline_pct,income_loss_pct,source_url,share_source,loss_source_class',...group.flatMap(r=>periods.map((p,i)=>[r[0].split('|')[3],p,r[i+1],shock,loss(r[i+1]),sources[i],'stat.uz','remitwatch_calculation'].join(',')))].join('\r\n')
   result.innerHTML='<p>'+share+' · 0–40% &nbsp; '+impact+' · 0–20%</p>'+
    table([0,1],t('Yillik ma’lumotlar|Йиллик маълумотлар|Годовые данные|Full years'))+
    table([2],t('2026-yil yanvar–mart|2026 йил январь–март|Январь–март 2026|January–March 2026'))+
@@ -293,8 +293,8 @@ function mountRegionalIncome(){
   paintMap(i,loss,show)
   const benchmark=loss(nationalShares[i])
   const selected=[...rows].sort((a,b)=>b[k]-a[k])
-  const csv=['period,region_en,baseline_remittance_share_pct,assumed_remittance_decline_pct,total_income_loss_pct,national_income_loss_pct,source_url',
-   ...selected.map(r=>[periods[i],r[0].split('|')[3],r[k],shock,loss(r[k]),benchmark,sources[i]].join(','))].join('\r\n')
+  const csv=['period,region_en,baseline_remittance_share_pct,assumed_remittance_decline_pct,total_income_loss_pct,national_income_loss_pct,source_url,share_source,loss_source_class',
+   ...selected.map(r=>[periods[i],r[0].split('|')[3],r[k],shock,loss(r[k]),benchmark,sources[i],'stat.uz','remitwatch_calculation'].join(','))].join('\r\n')
   scenario.querySelector('output').textContent=shock+'%'
   const headers=[t('Hudud|Ҳудуд|Регион|Region'),t('Dastlabki ulush|Дастлабки улуш|Исходная доля|Initial share'),t('Jami daromadning kamayishi|Жами даромаднинг камайиши|Снижение общего дохода|Total income loss')]
   scenario.querySelector('[data-impact]').innerHTML='<p>'+periods[i]+' · '+t('Respublika bo‘yicha jami daromadning kamayishi|Республика бўйича жами даромаднинг камайиши|Снижение доходов по стране|National income loss')+' <b>'+show(benchmark)+'</b> · <a download="regional-scenario-'+periods[i]+'-'+shock+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a></p>'+
@@ -421,6 +421,23 @@ function regionalBrief({sheet,title,tab,wrap,period,ytd,prior}){
 }
 
 // A bank payout is a channel-specific observation, never a regional total.
+function receiptBadge(kind){
+ const [label,bg,ink]={
+  official_statistics:['Rasmiy statistika|Расмий статистика|Официальная статистика|Official statistics','#def4e8','#125132'],
+  official_statement:['Rasmiy bayonot yoki ma’muriy hisobot|Расмий баёнот ёки маъмурий ҳисобот|Официальное заявление или административный отчёт|Official statement or administrative report','#fff1ce','#714300'],
+  remitwatch_calculation:['RemitWatch hisob-kitobi|RemitWatch ҳисоб-китоби|Расчёт RemitWatch|RemitWatch calculation','#e3efff','#133f76']
+ }[kind]
+ return '<span data-source-class="'+kind+'" style="display:inline-block;padding:3px 8px;border-radius:5px;background:'+bg+';color:'+ink+';font-size:14px;font-weight:600">'+t(label)+'</span>'
+}
+function receiptGuide(){
+ const descriptions={
+  official_statistics:'Statistika nashrida manbasi, usuli va qamrovi tasdiqlangan.|Статистика нашрида манбаси, усули ва қамрови тасдиқланган.|Источник, методика и охват подтверждены статистической публикацией.|Source, method and coverage verified in a statistical release.',
+  official_statement:'Idora yoki mansabdor shaxs e’lon qilgan. Rasmiy statistika maqomi tasdiqlanmagan.|Идора ёки мансабдор шахс эълон қилган. Расмий статистика мақоми тасдиқланмаган.|Данные ведомства или должностного лица. Статус официальной статистики не подтверждён.|Reported by an agency or official. Formal statistical status is unconfirmed.',
+  remitwatch_calculation:'E’lon qilingan raqamlar asosida hisoblangan.|Эълон қилинган рақамлар асосида ҳисобланган.|Рассчитано по опубликованным данным.|Derived from published figures.'
+ }
+ return '<details><summary>'+t('Summalar manbasi va yozuvlar soni|Суммалар манбаси ва ёзувлар сони|Источники сумм и число записей|Sources and record counts for all regional amounts')+'</summary>'+
+ Object.entries(descriptions).map(([kind,description])=>'<p>'+receiptBadge(kind)+' × '+d.regional_receipts.filter(x=>x.source_class===kind).length+' · '+t(description)+'</p>').join('')+'</details>'
+}
 function regionalReceipt(code){
  const {rows,codes,sources}=regionalInputs()
  const row=rows[codes.indexOf(code)]
@@ -435,12 +452,11 @@ function regionalReceipt(code){
   const scope=bank?t('Tijorat banklari xalqaro pul o‘tkazmalari tizimlari orqali aholiga to‘lagan mablag‘|Тижорат банклари халқаро пул ўтказмалари тизимлари орқали аҳолига тўлаган маблағ|Выплаты населению через системы международных переводов в коммерческих банках|Commercial bank payouts through international transfer systems'):
    t('Mehnat migrantlari yuborgan pul. O‘tkazma usullari ko‘rsatilmagan.|Меҳнат мигрантлари юборган пул. Ўтказма усуллари кўрсатилмаган.|Переводы трудовых мигрантов. Каналы не указаны.|Migrant remittances. Transfer channels unspecified.')
   const part=records.find(y=>y.period===x.period&&y.measure===x.measure&&y.origin==='RU')
-  const included=part?'<p>'+t('Shundan Rossiyadan|Шундан Россиядан|В том числе из России|Of which from Russia')+' · '+decimal(part.usd_million)+' '+unit+'</p>':''
-  const derived=x.status==='derived'?'<strong>'+t('Hisoblangan|Ҳисобланган|Расчёт|Calculated')+'</strong> · ':''
+  const included=part?'<p>'+receiptBadge(part.source_class)+' '+t('Shundan Rossiyadan|Шундан Россиядан|В том числе из России|Of which from Russia')+' · '+decimal(part.usd_million)+' '+unit+'</p>':''
   const note=x.status==='derived'?decimal(745.6)+' − '+decimal(214.2):
    x.region==='NG'&&x.period==='2025-FY'?t('Manbada o‘sish 104,1 mln dollar. Yillik summalar farqi 104,0 mln dollar.|Манбада ўсиш 104,1 млн доллар. Йиллик суммалар фарқи 104,0 млн доллар.|В источнике рост составил 104,1 млн долларов. Разница годовых сумм составляет 104,0 млн.|The agency reports a USD 104.1 million increase. The published amounts differ by USD 104.0 million.'):''
   const source=bank?t('O‘zA · Markaziy bank bilan suhbat|ЎзА · Марказий банк билан суҳбат|УзА · Интервью с ЦБ|UzA · Central Bank interview'):t('Migratsiya agentligi|Миграция агентлиги|Агентство по миграции|Migration Agency')
-  return '<article><p>'+period+' · '+derived+'<strong style="font-size:'+(i?'1.1':'1.5')+'em">'+decimal(x.usd_million)+' '+unit+'</strong></p><p>'+scope+'</p>'+included+
+  return '<article>'+receiptBadge(x.source_class)+'<p>'+period+' · <strong style="font-size:'+(i?'1.1':'1.5')+'em">'+decimal(x.usd_million)+' '+unit+'</strong></p><p>'+scope+'</p>'+included+
    (note?'<p class="fine">'+note+'</p>':'')+'<a href="'+x.url+'">'+source+' · '+x.published+' ↗</a></article>'
  }).join('<hr>')
  return '<h3>'+t(row[0])+'</h3>'+payout+'<p>'+total+(payout?'':' '+t('Bu tushum nol degani emas.|Бу тушум нол дегани эмас.|Это не означает нулевых поступлений.|Missing data does not mean zero receipts.'))+'</p>'+
@@ -453,6 +469,6 @@ function regionalPage(title){
  '<label>'+t('Hududni tanlang|Ҳудудни танланг|Выберите регион|Choose a region')+' <select id="receiptRegion" style="max-width:100%;min-height:42px">'+
  rows.map((r,j)=>[codes[j],t(r[0])]).sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>'<option value="'+code+'"'+(code==='SA'?' selected':'')+'>'+name+'</option>').join('')+
  '</select></label><div id="receiptResult" aria-live="polite" style="padding:1rem;margin:1rem 0;border:1px solid #cadbe2;border-radius:10px"></div>'+
- '<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a> <small>regional_receipts</small></p>'+
+ receiptGuide()+'<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a> <small>regional_receipts</small></p>'+
  '<h2>'+t('Hududlar bo‘yicha tahlil|Ҳудудлар бўйича таҳлил|Региональные исследования|Regional studies')+'</h2></section>'
 }

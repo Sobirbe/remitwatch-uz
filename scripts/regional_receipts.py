@@ -6,7 +6,7 @@ import math
 import re
 from pathlib import Path
 
-FIELDS = 'region region_en period measure origin usd_million status note publisher published url'.split()
+FIELDS = 'region region_en period measure origin usd_million status note publisher published url source_class'.split()
 
 
 def publish(db, output):
@@ -21,7 +21,11 @@ def publish(db, output):
                 and re.fullmatch(r'20[0-9]{2}-(FY|H1)', period)
                 and measure in ('bank_mto_payouts', 'migrant_remittances')
                 and origin in ('ALL', 'RU') and math.isfinite(amount) and amount >= 0
-                and row['status'] in ('reported', 'derived') and row['note']
+                and row['note']
+                and (row['status'], row['source_class']) in {
+                    ('reported', 'official_statement'),
+                    ('derived', 'remitwatch_calculation'),
+                }
                 and re.fullmatch(r'https://(?:gov\.uz|www\.uza\.uz|cbu\.uz)/[a-zA-Z0-9_/-]+', row['url'])):
             raise ValueError(key)
         datetime.date.fromisoformat(row['published'])
