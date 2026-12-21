@@ -37,3 +37,6 @@ Home → Macroeconomic context. Stat.uz section VI, FY2025 and Q1 2026, 14 terri
 
 ## Regional history
 FY 2024 added from Stat.uz regional transfer table. FY 2025 shows percentage-point changes. Q1 2026 kept separate. CSV contains 42 regional records. 2023 needs visual confirmation of column pairing.
+
+## Retrospective performance
+History & forecasts. Combined MAE vs seasonal naive on matched origins, interval coverage and next-month YoY decline counts for two signals. Current vintage, no threshold tuning. Run node test_validation.js after build.

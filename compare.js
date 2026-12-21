@@ -233,3 +233,50 @@ function mountRegionalIncome(){
  picker.onchange=render
  render()
 }
+
+// A retrospective test on the current data vintage. Never score an unseen target.
+function validationStats(values,forecast,signals,period){
+ const horizons=[],warnings=[]
+ const end=period(values.length-1)
+ if(forecast?.last_actual===end){
+  const start=values.findIndex((_,i)=>period(i)===forecast.first_origin)
+  for(const h of [1,3,6,12]){
+   const e=forecast.evaluation?.combined?.[h]
+   if(start<0||!e||values.length-start-h!==e.origins||!Number.isFinite(e.mae_usd_million))continue
+   const errors=values.slice(start+h).map((v,i)=>Math.abs(v-values[start+h+i-12]))
+   if(!errors.length||!errors.every(Number.isFinite))continue
+   horizons.push({h,n:e.origins,model:e.mae_usd_million,naive:Math.round(errors.reduce((a,b)=>a+b,0)/errors.length),coverage:e.coverage80,tests:e.coverage_tests})
+  }
+ }
+ for(const id of ['abrupt_decline','persistent_decline']){
+  const series=signals?.indicators?.find(x=>x.id===id)?.monthly
+  if(!series?.[end])continue
+  let n=0,hits=0,falseAlarms=0,misses=0
+  for(let i=14;i+1<values.length;i++){
+   const status=series[period(i)]?.[1],target=values[i+1],prior=values[i-11]
+   if(!['normal','watch','alert'].includes(status)||!Number.isFinite(target)||!Number.isFinite(prior)||prior<=0)continue
+   n++
+   if(status!=='normal'){if(target<prior)hits++;else falseAlarms++}
+   else if(target<prior)misses++
+  }
+  if(n)warnings.push({id,n,hits,falseAlarms,misses})
+ }
+ return {horizons,warnings}
+}
+function mountValidation(){
+ const host=document.getElementById('rwCompare')
+ if(!host||document.getElementById('rwValidation'))return
+ const {horizons,warnings}=validationStats(m,d.forecast,d.early_warning,monthID)
+ if(!horizons.length&&!warnings.length)return
+ const box=document.createElement('details')
+ box.id='rwValidation'
+ box.className='interactive extra'
+ const table=(heads,rows)=>'<div class="tablewrap"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([name,...r])=>'<tr><th scope="row">'+name+'</th>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ box.innerHTML='<summary>'+t('Prognoz va signallarni tekshirish|Прогноз ва сигналларни текшириш|Проверка прогнозов и сигналов|Forecast and warning performance')+' · '+monthID(m.length-1)+'</summary>'
+ if(horizons.length)box.innerHTML+='<p>'+t('O‘rtacha mutlaq xato, mln AQSH dollari. Pastroq qiymat yaxshiroq.|Ўртача мутлақ хато, млн АҚШ доллари. Пастроқ қиймат яхшироқ.|Средняя абсолютная ошибка, млн долл. США. Чем меньше, тем лучше.|Mean absolute error, USD million. Lower is better.')+' · '+d.forecast.first_origin+' → '+monthID(m.length-1)+'</p>'+
+ table([t('Oy oldin|Ой олдин|Месяцев вперёд|Months ahead'),'N',t('Model|Модель|Модель|Model'),t('O‘tgan yilgi oy|Ўтган йилги ой|Тот же месяц год назад|Same month last year'),t('80% qamrov (N)|80% қамров (N)|Покрытие 80% (N)|80% interval coverage (N)')],horizons.map(r=>[r.h,r.n,fmt(r.model),fmt(r.naive),Number.isFinite(r.coverage)?fmt(100*r.coverage)+'% ('+r.tests+')':'—']))
+ if(warnings.length)box.innerHTML+='<p>'+t('Kuzatuv yoki ogohlantirishdan keyingi oyda tushum bir yil avvalgidan past bo‘ldimi?|Кузатув ёки огоҳлантиришдан кейинги ойда тушум бир йил аввалгидан паст бўлдими?|Были ли поступления в месяце после сигнала наблюдения или тревоги ниже, чем годом ранее?|After a Watch or Alert, were next month’s inflows lower than a year earlier?')+'</p>'+
+ table([t('Signal|Сигнал|Сигнал|Signal'),'N',t('To‘g‘ri|Тўғри|Попадания|Hits'),t('Yolg‘on signal|Ёлғон сигнал|Ложные сигналы|False alarms'),t('Aniqlanmagan|Аниқланмаган|Пропуски|Misses')],warnings.map(r=>[r.id==='abrupt_decline'?t('Keskin pasayish|Кескин пасайиш|Резкий спад|Abrupt decline'):t('Davomli pasayish|Давомли пасайиш|Затяжной спад|Persistent decline'),r.n,r.hits,r.falseAlarms,r.misses]))
+ box.innerHTML+='<p class="fine">'+t('Joriy ma’lumotlar asosidagi retrospektiv sinov. Har bir oy alohida hisoblanadi.|Жорий маълумотлар асосидаги ретроспектив синов. Ҳар бир ой алоҳида ҳисобланади.|Ретроспективная оценка по текущим данным. Каждый месяц учитывается отдельно.|Retrospective test using current data. Each month counts separately, including ongoing declines.')+'</p>'
+ host.after(box)
+}
