@@ -84,6 +84,73 @@
       "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50794884203",
       "status": "source_unavailable"
     },
+    "quarterly": {
+      "detail": {
+        "discovery_ok": [
+          "https://cbu.uz/uz/press_center/news/rss/",
+          "https://cbu.uz/ru/press_center/news/rss/",
+          "https://cbu.uz/uz/press_center/releases/",
+          "https://cbu.uz/uz/press_center/releases/?PAGEN_1=2",
+          "https://cbu.uz/uz/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/uz/press_center/reviews/",
+          "https://cbu.uz/uz/press_center/presentations/",
+          "https://cbu.uz/ru/press_center/releases/",
+          "https://cbu.uz/ru/press_center/releases/?PAGEN_1=2",
+          "https://cbu.uz/ru/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/ru/press_center/reviews/",
+          "https://cbu.uz/ru/press_center/presentations/",
+          "https://cbu.uz/en/press_center/releases/",
+          "https://cbu.uz/en/press_center/releases/?PAGEN_1=2",
+          "https://cbu.uz/en/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/en/press_center/reviews/"
+        ],
+        "documents_retrieved": [
+          "https://cbu.uz/uz/press_center/news/5158872/",
+          "https://cbu.uz/upload/iblock/c3e/dwjg3k5jtwkcau5ae6ixrxbh1g3jji20/Inkubatsiya_dasturi_press_reliz-(2).pdf",
+          "https://cbu.uz/uz/press_center/reviews/4827447/",
+          "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
+          "https://cbu.uz/uz/press_center/presentations/3825722/",
+          "https://cbu.uz/upload/iblock/0b1/7d881x82hki5iys23qbx2y8f16v1l2g1/Matbuot-anjumani_taqdimot_29.04.2026.pdf",
+          "https://cbu.uz/ru/press_center/releases/4514708/",
+          "https://cbu.uz/upload/medialibrary/94c/0kce32uiwtqkaxyoubek32resgj0vm4y/Strategiya_valyutnyh_operaciy_i_intervenciy_RU_v2.pdf",
+          "https://cbu.uz/en/press_center/reviews/4108526/",
+          "https://cbu.uz/upload/iblock/2cf/9yaq7tnvvjzjw48cux11o4rr24v6rr0e/Labor-market-Q1-of-2026.pdf"
+        ],
+        "failures": [
+          {
+            "error": "<urlopen error [Errno 111] Connection refused>",
+            "kind": "listing",
+            "url": "https://cbu.uz/en/press_center/presentations/"
+          },
+          {
+            "error": "<urlopen error [Errno 111] Connection refused>",
+            "kind": "document",
+            "url": "https://cbu.uz/uz/press_center/news/5136910/"
+          },
+          {
+            "error": "<urlopen error [Errno 111] Connection refused>",
+            "kind": "document",
+            "url": "https://cbu.uz/uz/press_center/reviews/4633683/"
+          },
+          {
+            "error": "<urlopen error [Errno 111] Connection refused>",
+            "kind": "document",
+            "url": "https://cbu.uz/uz/press_center/presentations/3376236/"
+          },
+          {
+            "error": "<urlopen error [Errno 111] Connection refused>",
+            "kind": "document",
+            "url": "https://cbu.uz/en/press_center/reviews/4652088/"
+          }
+        ],
+        "pending_review": true
+      },
+      "job_result": "failure",
+      "last_complete_check": null,
+      "recorded_at": "2026-12-21T12:36:43+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/50799724729",
+      "status": "source_unavailable"
+    },
     "releases": {
       "detail": {
         "A": "retrieved",
