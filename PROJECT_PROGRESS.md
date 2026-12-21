@@ -28,3 +28,6 @@ FX calculator uses reviewed month-end rates, matched annual CPI or an optional s
 
 ## Annual exposure scenarios
 Home → Macroeconomic context. WDI-only historical years and fixed-denominator 0–50% decline. Test with node test_exposure.js.
+
+## Historical inflow declines
+History & forecasts → Inflow declines and recovery. YoY monthly runs with explicit gaps, no causal attribution. Test with node test_episodes.js. CPI snapshot now precedes data.json serialization.
