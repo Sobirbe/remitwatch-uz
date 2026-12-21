@@ -1086,7 +1086,7 @@ addEventListener('resize',()=>{cancelAnimationFrame(rankResizeFrame);rankResizeF
 if(document.fonts)document.fonts.ready.then(fitCountryWindows)
 // Executive brief: period-specific actuals only, with a separate coverage page.
 function reportFormatLabel(format){
- const labels={executive:'Qisqa tahliliy hisobot|Қисқа таҳлилий ҳисобот|Краткий аналитический отчёт|Executive Brief',analytical:'Batafsil tahliliy hisobot|Батафсил таҳлилий ҳисобот|Расширенный аналитический отчёт|Analytical Report',forecast:'Prognoz va xatarlar|Прогноз ва хатарлар|Прогноз и риски|Forecast & Risk Outlook'}
+ const labels={regional:'Hududiy tahlil|Ҳудудий таҳлил|Региональный анализ|Regional analysis',executive:'Qisqa tahliliy hisobot|Қисқа таҳлилий ҳисобот|Краткий аналитический отчёт|Executive Brief',analytical:'Batafsil tahliliy hisobot|Батафсил таҳлилий ҳисобот|Расширенный аналитический отчёт|Analytical Report',forecast:'Prognoz va xatarlar|Прогноз ва хатарлар|Прогноз и риски|Forecast & Risk Outlook'}
  return t(labels[format]||labels.executive)
 }
 function executiveReport(k,date,unit,format="executive"){
@@ -1237,7 +1237,8 @@ function executiveReport(k,date,unit,format="executive"){
  const release=d.series[k]?.release_date
  const header=page=>'<div class=report-top><strong>RemitWatch <span>UZ</span></strong><span>'+label+' · '+month+'</span></div>'
  const pages=format==='analytical'?5:format==='forecast'?4:2
- const foot=page=>'<div class=report-foot><span>RemitWatch UZ · '+T('Markaziy bank ma’lumotlari','Марказий банк маълумотлари','Данные Центрального банка','Central Bank data')+' · '+auditReportStamp()+'</span><span>'+page+' / '+pages+'</span></div>'
+ if(format==='regional'&&k!==m.length-1)throw Error('Latest only')
+ const foot=page=>'<div class=report-foot><span>RemitWatch UZ · '+(format==='regional'?'Stat.uz / CBU':T('Markaziy bank ma’lumotlari','Марказий банк маълумотлари','Данные Центрального банка','Central Bank data'))+' · '+auditReportStamp()+'</span><span>'+page+' / '+pages+'</span></div>'
  const ytdText=ytdChange!=null?T('Yil boshidan '+rate(ytdChange)+' o‘zgarish.','Йил бошидан '+rate(ytdChange)+' ўзгариш.','С начала года '+rate(ytdChange)+'.','Year-to-date inflows were '+rate(ytdChange)+' versus the same period last year.'):T('O‘tgan yil bilan taqqoslash mavjud emas.','Ўтган йил билан таққослаш мавжуд эмас.','Сравнение с прошлым годом недоступно.','Prior-year comparison is unavailable.')
  const footerNotes=(extra='')=>'<div class=report-method><strong>'+T('Manba va metodika','Манба ва методика','Источник и методика','Source & methodology')+'</strong> · '+sourceName+'. '+definition+' '+extra+(release?' · '+release:'')+'<div class=report-refs>'+refs.join('')+'</div><div>'+cite+'</div></div>'
  const smallMethod=(extra='')=>'<div class=report-method>'+sourceName+' · '+extra+'</div>'
@@ -1245,6 +1246,7 @@ function executiveReport(k,date,unit,format="executive"){
  const title=(heading,sub='')=>'<h2 class=report-second-title>'+heading+'</h2>'+(sub?'<p class=report-deck>'+sub+'</p>':'')
  const noProjection=T('Prognoz faqat eng so‘nggi kuzatuvdan boshlab mavjud.','Прогноз фақат энг сўнгги кузатувдан бошлаб мавжуд.','Прогноз доступен только от последнего наблюдения.','The current model is available only from the latest observation.')
  const wrap=pages=>'<div class="brief executive-brief">'+pages.join('')+'</div>'
+ if(format==='regional')return regionalBrief({sheet,title,tab,wrap,period,ytd,prior})
  // The default brief contains two decision-oriented pages, not a dashboard screenshot.
  const p1=sheet(1,'<div class=report-date>'+month+'</div><h1 class=report-headline>'+headline+'</h1><p class=report-deck>'+ytdText+'</p>'+
   '<div class=report-kpis>'+card(T('Oylik kirim','Ойлик кирим','Приток за месяц','Monthly inflows'),value(m[k]),unit)+card(T('Yillik o‘zgarish','Йиллик ўзгариш','Год к году','Year on year'),rate(chg),absChange!=null?fmtSigned(absChange)+' '+unit:'—')+card(T('Yil boshidan','Йил бошидан','С начала года','Year to date'),value(ytd),unit+' · '+rate(ytdChange))+'</div>'+
@@ -1407,14 +1409,16 @@ function wire(date,unit){
  function brief(k,format='executive'){
   if(!Number.isInteger(k)||k<0||k>=m.length)return
   const forecastOK=k===m.length-1&&d.forecast?.last_actual===monthID(k)&&d.forecast?.path?.length
-  if(!['executive','analytical','forecast'].includes(format)||(format==='forecast'&&!forecastOK))format='executive'
+  const choices=['executive','analytical','forecast']
+  if(k===m.length-1)choices.push('regional')
+  if(!choices.includes(format)||(format==='forecast'&&!forecastOK))format='executive'
   const url=new URL(location.href)
   url.searchParams.set('report',monthID(k));url.searchParams.set('lang',lang.value);url.searchParams.set('format',format);url.hash='archive'
   if(format==='executive')url.searchParams.delete('format')
   window.history.replaceState(null,'',url)
-  const formats=['executive','analytical','forecast'].map(f=>'<option value="'+f+'"'+(f===format?' selected':'')+(f==='forecast'&&!forecastOK?' disabled title="'+t('Prognoz faqat eng so‘nggi davr uchun mavjud|Прогноз фақат энг сўнгги давр учун мавжуд|Прогноз доступен только для последнего периода|Forecasts are available only for the latest reported period')+'"':'')+'>'+reportFormatLabel(f)+'</option>').join('')
+  const formats=choices.map(f=>'<option value="'+f+'"'+(f===format?' selected':'')+(f==='forecast'&&!forecastOK?' disabled title="'+t('Prognoz faqat eng so‘nggi davr uchun mavjud|Прогноз фақат энг сўнгги давр учун мавжуд|Прогноз доступен только для последнего периода|Forecasts are available only for the latest reported period')+'"':'')+'>'+reportFormatLabel(f)+'</option>').join('')
   const suffix=format==='executive'?'':'-'+format
-  reportbox.innerHTML='<div class=dialogtools><label class=report-format>'+t('Hisobot turi|Ҳисобот тури|Тип отчёта|Report format')+'<select id=reportFormat>'+formats+'</select></label>'+(k===m.length-1?'<a id=briefDownload download href="reports/remitwatch-'+monthID(k)+'-'+lang.value+suffix+'.pdf">'+t('PDF yuklab olish|PDF юклаб олиш|Скачать PDF|Download PDF')+' ↓</a>':'')+'<button id=briefPrint>'+t('PDF saqlash|PDF сақлаш|Сохранить PDF|Save PDF')+'</button><button id=shareLink>'+t('Havola|Ҳавола|Ссылка|Link')+'</button><button id=dismiss>'+t('Yopish|Ёпиш|Закрыть|Close')+' ×</button></div>'+executiveReport(k,date,unit,format)
+  reportbox.innerHTML='<div class=dialogtools><label class=report-format>'+t('Hisobot turi|Ҳисобот тури|Тип отчёта|Report format')+'<select id=reportFormat>'+formats+'</select></label>'+(k===m.length-1&&format!=='regional'?'<a id=briefDownload download href="reports/remitwatch-'+monthID(k)+'-'+lang.value+suffix+'.pdf">'+t('PDF yuklab olish|PDF юклаб олиш|Скачать PDF|Download PDF')+' ↓</a>':'')+'<button id=briefPrint>'+t('PDF saqlash|PDF сақлаш|Сохранить PDF|Save PDF')+'</button><button id=shareLink>'+t('Havola|Ҳавола|Ссылка|Link')+'</button><button id=dismiss>'+t('Yopish|Ёпиш|Закрыть|Close')+' ×</button></div>'+executiveReport(k,date,unit,format)
   if(!reportbox.open)reportbox.showModal()
   reportbox.scrollTop=0
   document.title='RemitWatch UZ · '+monthID(k)+' · '+reportFormatLabel(format)

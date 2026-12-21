@@ -194,24 +194,7 @@ function mountEpisodes(){
 function mountRegionalIncome(){
  const parent=document.getElementById('macroContext')
  if(!parent||document.getElementById('regionalIncome'))return
- const rows=[
- ['Farg‘ona|Фарғона|Ферганская|Fergana',25.6,32.5,24],
- ['Xorazm|Хоразм|Хорезмская|Khorezm',22.8,31.1,20.2],
- ['Andijon|Андижон|Андижанская|Andijan',27.6,30,31.2],
- ['Samarqand|Самарқанд|Самаркандская|Samarkand',22.1,28.8,25.9],
- ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',20.5,26.7,21.2],
- ['Buxoro|Бухоро|Бухарская|Bukhara',17,24.5,18.5],
- ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',17.8,24.5,20.1],
- ['Namangan|Наманган|Наманганская|Namangan',17.4,22.8,18.1],
- ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',13.7,18.3,15.8],
- ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',12.8,13.8,13],
- ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',9.2,13.1,11.6],
- ['Jizzax|Жиззах|Джизакская|Jizzakh',7.5,9.7,8.5],
- ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',4.1,6.2,5.5],
- ['Navoiy|Навоий|Навоийская|Navoi',3.2,5.3,4.5]]
- const sources=['yanvar-dekabr-rus_p51499','news/sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','news/sovokupnye-dokhody-naseleniya_rus_p35495'].map(x=>'https://stat.uz/img/'+x+'.pdf')
- const nationalShares=[16.5,21,17.5]
- const periods=['2024-FY','2025-FY','2026-Q1']
+ const {rows,periods,nationalShares,sources,codes,palette,limits}=regionalInputs()
  const csv=['region_en,period,remittances_share_of_total_income_pct,national_share_pct,source_url',
   ...rows.flatMap(row=>periods.map((period,i)=>[row[0].split('|')[3],period,row[i+1],nationalShares[i],sources[i]].join(',')))].join('\r\n')
  const section=document.createElement('section')
@@ -228,13 +211,10 @@ function mountRegionalIncome(){
  section.append(scenario)
  const slider=scenario.querySelector('input')
  // Keep the map independent of the animated header and its CSS selectors.
- const codes='FA XO AN SA SU BU QA NG QR TK SI JI TO NW'.split(' ')
  const shapes=Array.from(document.querySelectorAll('.brand .region-shapes path'))
  const heat=document.createElement('figure')
  let paintMap=()=>{}
  if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
-  const palette=['#e5edf3','#bddfea','#77bbce','#36899f','#14566e','#092e4a']
-  const limits=[0,1,2,4,6,10]
   const title=t('Jami daromadning kamayishi|Жами даромаднинг камайиши|Снижение совокупного дохода|Loss of total income')
   heat.style.cssText='margin:16px auto;max-width:680px'
   heat.innerHTML='<figcaption><b>'+title+'</b></figcaption><svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
@@ -343,4 +323,61 @@ function mountValidation(){
  table([t('Signal|Сигнал|Сигнал|Signal'),'N',t('To‘g‘ri|Тўғри|Попадания|Hits'),t('Yolg‘on signal|Ёлғон сигнал|Ложные сигналы|False alarms'),t('Aniqlanmagan|Аниқланмаган|Пропуски|Misses')],warnings.map(r=>[r.id==='abrupt_decline'?t('Keskin pasayish|Кескин пасайиш|Резкий спад|Abrupt decline'):t('Davomli pasayish|Давомли пасайиш|Затяжной спад|Persistent decline'),r.n,r.hits,r.falseAlarms,r.misses]))
  box.innerHTML+='<p class="fine">'+t('Joriy ma’lumotlar asosidagi retrospektiv sinov. Har bir oy alohida hisoblanadi.|Жорий маълумотлар асосидаги ретроспектив синов. Ҳар бир ой алоҳида ҳисобланади.|Ретроспективная оценка по текущим данным. Каждый месяц учитывается отдельно.|Retrospective test using current data. Each month counts separately, including ongoing declines.')+'</p>'
  host.after(box)
+}
+
+function regionalInputs(){
+ const rows=[
+ ['Farg‘ona|Фарғона|Ферганская|Fergana',25.6,32.5,24],
+ ['Xorazm|Хоразм|Хорезмская|Khorezm',22.8,31.1,20.2],
+ ['Andijon|Андижон|Андижанская|Andijan',27.6,30,31.2],
+ ['Samarqand|Самарқанд|Самаркандская|Samarkand',22.1,28.8,25.9],
+ ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',20.5,26.7,21.2],
+ ['Buxoro|Бухоро|Бухарская|Bukhara',17,24.5,18.5],
+ ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',17.8,24.5,20.1],
+ ['Namangan|Наманган|Наманганская|Namangan',17.4,22.8,18.1],
+ ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',13.7,18.3,15.8],
+ ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',12.8,13.8,13],
+ ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',9.2,13.1,11.6],
+ ['Jizzax|Жиззах|Джизакская|Jizzakh',7.5,9.7,8.5],
+ ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',4.1,6.2,5.5],
+ ['Navoiy|Навоий|Навоийская|Navoi',3.2,5.3,4.5]]
+ const sources=['yanvar-dekabr-rus_p51499','news/sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','news/sovokupnye-dokhody-naseleniya_rus_p35495'].map(x=>'https://stat.uz/img/'+x+'.pdf')
+ const nationalShares=[16.5,21,17.5]
+ const periods=['2024-FY','2025-FY','2026-Q1']
+ const codes='FA XO AN SA SU BU QA NG QR TK SI JI TO NW'.split(' ')
+  const palette=['#e5edf3','#bddfea','#77bbce','#36899f','#14566e','#092e4a']
+  const limits=[0,1,2,4,6,10]
+ return {rows,periods,nationalShares,sources,codes,palette,limits}
+}
+
+function regionalBrief({sheet,title,tab,wrap,period,ytd,prior}){
+ const {rows,periods,nationalShares,sources,codes,palette,limits}=regionalInputs()
+ const shock=10,loss=v=>v*shock/100
+ const pct=v=>v.toFixed(2).replace('.',t(',|,|,|.'))+'%'
+ const region=t('Hudud|Ҳудуд|Регион|Region')
+ const decline=t('Daromad kamayishi|Даромад камайиши|Потеря дохода|Income loss')
+ const shapes=Array.from(document.querySelectorAll('.brand .region-shapes path'))
+ const paths=shapes.map(p=>{
+  const row=rows[codes.indexOf(p.dataset.region.slice(3))]
+  if(!row)return ''
+  const v=loss(row[2])
+  return '<path fill="'+palette[limits.filter(n=>v>=n).length-1]+'" stroke="#71879b" stroke-width=".55" fill-rule="evenodd" d="'+p.getAttribute('d')+'"><title>'+t(row[0])+' '+pct(v)+'</title></path>'
+ })
+ const map=paths.length===14&&paths.every(Boolean)?'<svg role="img" aria-label="'+decline+' 2025" viewBox="0 0 320 216.9" style="width:100%;height:180px;display:block">'+paths.join('')+'</svg><div style="text-align:center;font-size:11px">'+limits.slice(0,4).map((v,j)=>'<span style="padding:0 6px"><i style="display:inline-block;width:12px;height:10px;background:'+palette[j]+'"></i> '+v+'–&lt;'+limits[j+1]+'%</span>').join('')+' · © OpenStreetMap / geoBoundaries · ODbL</div>':''
+ const links=sources.map((s,j)=>'<a href="'+s+'">'+periods[j]+'</a>').join(' · ')
+ const first=sheet(1,title(t('Hududlar daromadi va pul o‘tkazmalari|Ҳудудлар даромади ва пул ўтказмалари|Доходы регионов и переводы|Regional income and remittances'),
+ t('2025-yilda pul o‘tkazmalari 10% kam bo‘lganida, boshqa daromadlar o‘zgarmasa, jami daromad qancha kamaygan bo‘lardi?|2025 йилда пул ўтказмалари 10% кам бўлганида, бошқа даромадлар ўзгармаса, жами даромад қанча камайган бўларди?|На сколько сократились бы доходы в 2025 году при снижении переводов на 10% и неизменных прочих доходах?|How much lower would total income have been in 2025 if remittances fell 10% and other income stayed fixed?'))+map+
+ '<p>'+t('Jami daromaddagi ulush|Жами даромаддаги улуш|Доля в совокупном доходе|Share of total income')+' · '+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' 2025 · '+pct(nationalShares[1])+' · '+decline+' '+pct(loss(nationalShares[1]))+'</p>'+
+ tab([region,'2024','2025','2026 Q1',decline+' 2025'],[...rows].sort((a,b)=>b[2]-a[2]).map(r=>[t(r[0]),...r.slice(1).map(pct),pct(loss(r[2]))])),
+ '<div class="report-method">Stat.uz · '+links+' · '+t('I chorak alohida berilgan.|I чорак алоҳида берилган.|Первый квартал показан отдельно.|Q1 is a separate partial period.')+'</div>')
+ const {horizons,warnings}=validationStats(m,d.forecast,d.early_warning,monthID)
+ const second=sheet(2,title(t('Milliy ko‘rsatkichlar|Миллий кўрсаткичлар|Национальные показатели|National inflows'),period+' · '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million'))+
+ tab([t('O‘tgan yilning shu davri|Ўтган йилнинг шу даври|Годом ранее|Same period last year'),period,'YoY','−10%'],[[fmt(prior),fmt(ytd),prior?percent(100*(ytd/prior-1)):'—',fmt(ytd*.9)]])+
+ '<p>'+t('Oxirgi ustunda tushum 10% kamaygan holat ko‘rsatilgan.|Охирги устунда тушум 10% камайган ҳолат кўрсатилган.|В последнем столбце показан сценарий снижения поступлений на 10%.|The last column shows hypothetical inflows after a 10% decline.')+'</p>'+
+ title(t('Prognoz xatosi|Прогноз хатоси|Ошибка прогноза|Forecast accuracy'),t('O‘rtacha mutlaq xato, mln dollar|Ўртача мутлақ хато, млн доллар|Средняя абсолютная ошибка, млн долл.|Mean absolute error in USD million. Lower is better.'))+
+ (horizons.length?tab([t('Oy oldin|Ой олдин|Горизонт, мес.|Months ahead'),'N',t('Model|Модель|Модель|Model'),t('O‘tgan yilgi oy|Ўтган йилги ой|Тот же месяц год назад|Same month last year')],horizons.map(x=>[x.h,x.n,x.model,x.naive])):'—')+
+ (warnings.length?title(t('Keyingi oyda yillik pasayish|Кейинги ойда йиллик пасайиш|Годовой спад в следующем месяце|Next-month year-on-year declines'))+
+ tab([t('Signal|Сигнал|Сигнал|Signal'),'N',t('To‘g‘ri|Тўғри|Попадания|Hits'),t('Yolg‘on|Ёлғон|Ложные|False alarms'),t('O‘tkazib yuborilgan|Ўтказиб юборилган|Пропуски|Misses')],warnings.map(x=>[x.id==='abrupt_decline'?t('Keskin|Кескин|Резкий|Abrupt'):t('Davomli|Давомли|Затяжной|Persistent'),x.n,x.hits,x.falseAlarms,x.misses])):''),
+ '<div class="report-method">CBU · '+t('Joriy ma’lumotlar asosidagi sinov. Har bir oy alohida hisoblandi.|Жорий маълумотлар асосидаги синов. Ҳар бир ой алоҳида ҳисобланди.|Проверка по текущим данным. Каждый месяц учитывается отдельно.|Retrospective test on current data. Each month counts separately, including ongoing declines.')+'</div>')
+ return wrap([first,second])
 }
