@@ -46,3 +46,6 @@ Home → Macroeconomic context → regional shares. Same 0–50% decline across 
 
 ## Regional scenario map
 Reuses the header geography with a fixed loss scale, region selector, keyboard controls and FY comparison. Run node test_regions.js.
+
+## Regional brief
+Latest Reports → Regional analysis. 10% illustrative shock, regional map and annual comparisons, forecast and warning validation. Print to PDF. Run node test_regional_report.js.
