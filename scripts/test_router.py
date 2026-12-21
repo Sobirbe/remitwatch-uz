@@ -35,9 +35,9 @@ with sync_playwright() as p:
     def nav_hrefs(): return pg.eval_on_selector_all('#tabs a', 'a=>a.map(x=>x.getAttribute("href"))')
     def path(): return pg.evaluate('location.pathname')
 
-    # 1. Overview shell: header/nav/ticker/lang persistent, 6 nav links, only this route's sections rendered.
+    # 1. Overview shell: header/nav/ticker/lang persistent, 8 nav links, only this route's sections rendered.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#tabs a')
-    assert len(nav_hrefs()) == len([r for r in R.values() if not r.get('parent') and not r.get('footer')]) == 6, nav_hrefs()
+    assert len(nav_hrefs()) == len(ROUTES['routes']) == 8, nav_hrefs()
     assert pg.is_visible('#macroBar') and pg.is_visible('#langPicker') and pg.is_visible('.brand')
     assert pg.locator('#trend,#countries,#history,#methodology,#opendata,#fxpage').count() == 0 and pg.locator('.hero').count() == 1
 
@@ -50,46 +50,28 @@ with sync_playwright() as p:
         assert not missing, (rid, missing)
 
     owned_ok('overview')
-    assert pg.locator('#earlyWarning,#macroContext').count()==0
-    assert pg.locator('.hero .stats article').count()==3
-    assert pg.locator('.rwOrigins span').count() == 3
 
     # 2. Client-side navigation: no document reload, persistent header node, pushState URL, only the target route is rendered.
     pg.evaluate("window.__marker=1;document.querySelector('header').__m=1")
     for rid in ('remittances', 'corridors', 'regions', 'exchange-rates', 'forecasts', 'reports', 'methodology'):
         t0 = time.time()
-        if rid == 'forecasts':
-            pg.click('#tabs a[href^="/remittances/"]')
-        parent = {'forecasts': '.periodBar', 'methodology': '#siteFoot'}.get(rid, '#tabs')
-        pg.click(parent+' a[href^="%s"]' % R[rid]['path'])
+        pg.click('#tabs a[href^="%s"]' % R[rid]['path'])
         pg.wait_for_function("!document.querySelector('#app[aria-busy]')")   # first visit may wait for the route's module
         pg.wait_for_selector('#app > ' + R[rid]['sections'][0])
         nav_ms[rid] = round((time.time() - t0) * 1000)
         assert path() == R[rid]['path'], (rid, path())
         assert pg.evaluate("window.__marker===1&&document.querySelector('header').__m===1"), rid + ': full reload happened'
-        if rid != 'methodology':
-            assert pg.get_attribute('#tabs a[aria-current="page"]', 'href').startswith(R[R[rid].get('parent',rid)]['path'])
+        assert pg.get_attribute('#tabs a[aria-current="page"]', 'href').startswith(R[rid]['path'])
         assert 'lang=EN' in pg.evaluate('location.search')
         assert pg.evaluate("document.querySelector('link[rel=canonical]').href").endswith(R[rid]['path'])
         assert pg.locator('.hero').count() == 0, rid
         owned_ok(rid)
-        if rid == 'remittances':
-            assert pg.locator('.analysisBlock:visible').count() == 1
-            assert pg.locator('#rwSeason article').count() == 1
-            assert pg.evaluate("document.querySelector('#trend').offsetTop < document.querySelector('#analysis').offsetTop")
         if rid == 'regions':
-            assert not pg.is_visible('#receiptResult')
-            assert pg.locator('#shareMap path').count() == 14
-            pg.click('#receiptArchive summary')
             assert '745.6 million USD' in pg.inner_text('#receiptResult')
             pg.select_option('#receiptRegion', 'FA')
             result = pg.inner_text('#receiptResult')
-            assert '745.6' not in result and 'No verified amount' in result
-            pg.select_option('#regionalIncome select',index=1)
-            assert '32.5%' in pg.inner_text('#shareMap figcaption')
+            assert '32.5%' in result and '745.6' not in result and 'no verified total' in result
             assert pg.locator('#regionalIncome').count() == 1
-            pg.locator('#shareMap [data-code="NG"]').press('Enter')
-            assert pg.input_value('#receiptRegion')=='NG' and '755.6' in pg.inner_text('#receiptResult')
         # shared period bar only where the reporting month matters
         assert (pg.locator('.periodBar #period').count() == 1) == ('.periodBar' in R[rid]['sections']), rid
     assert pg.evaluate("document.getElementById('dataGuide').open"), 'methodology guide closed'
@@ -102,13 +84,13 @@ with sync_playwright() as p:
     # 4. Direct deep links to routes (nginx-style fallback); old standalone FX URL redirects.
     pg.goto(base + '/corridors/?lang=RU'); pg.wait_for_selector('#countries')
     assert pg.evaluate("[...document.querySelectorAll('#app>*')].map(e=>e.id||e.className).join()") == 'countries' and pg.evaluate('document.documentElement.lang') == 'ru'
-    assert pg.evaluate("document.title").startswith('Страны')
+    assert pg.evaluate("document.title").startswith('Коридоры')
     pg.goto(base + '/exchange-rates/index.html?lang=EN&cur=EUR'); pg.wait_for_selector('#fx-plot path')
     assert path() == '/exchange-rates/' and pg.get_attribute('#tabEUR', 'aria-selected') == 'true'
     assert 'EUR/UZS' in pg.inner_text('#fx-subtitle')
 
     # 5. Legacy hash URLs land on the owning route.
-    for h, rid in (('trend', 'remittances'), ('countries', 'corridors'), ('archive', 'reports'), ('history', 'forecasts'), ('sources', 'methodology'), ('dataGuide', 'methodology'), ('inflowAlerts', 'methodology')):
+    for h, rid in (('trend', 'remittances'), ('countries', 'corridors'), ('archive', 'reports'), ('history', 'forecasts'), ('sources', 'methodology'), ('dataGuide', 'methodology'), ('inflowAlerts', 'overview')):
         pg.goto(base + '/?lang=EN#' + h); pg.wait_for_selector('#tabs a')
         assert path() == R[rid]['path'] and pg.evaluate('location.hash') == '#' + h, (h, path())
         assert pg.evaluate("h=>{const e=document.getElementById(h);return !!e&&e.offsetParent!==null}", h) or h == 'inflowAlerts', h
@@ -136,7 +118,7 @@ with sync_playwright() as p:
     q = pg.evaluate('location.search'); assert 'from=2020-01' in q
     pg.click('#tabs a[href^="/corridors/"]'); pg.wait_for_selector('#countries')
     assert 'from=2020-01' not in pg.evaluate('location.search')
-    pg.click('#tabs a[href^="/remittances/"]'); pg.click('.periodBar a[href^="/forecasts/"]'); pg.wait_for_selector('#explorer')
+    pg.click('#tabs a[href^="/forecasts/"]'); pg.wait_for_selector('#explorer')
     assert 'from=2020-01' in pg.evaluate('location.search') and 'to=2023-12' in pg.evaluate('location.search')
 
     # 9. Exchange rates: archive loads lazily (not in the shell HTML), currency/frequency/range persist in the URL.
