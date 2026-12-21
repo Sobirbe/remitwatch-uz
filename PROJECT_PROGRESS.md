@@ -43,3 +43,6 @@ History & forecasts. Combined MAE vs seasonal naive on matched origins, interval
 
 ## Regional income scenarios
 Home → Macroeconomic context → regional shares. Same 0–50% decline across regions, other income fixed. Separate scenario CSV. Run node test_regions.js.
+
+## Regional scenario map
+Reuses the header geography with a fixed loss scale, region selector, keyboard controls and FY comparison. Run node test_regions.js.

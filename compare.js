@@ -227,10 +227,52 @@ function mountRegionalIncome(){
  '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><div data-impact></div>'
  section.append(scenario)
  const slider=scenario.querySelector('input')
+ // Keep the map independent of the animated header and its CSS selectors.
+ const codes='FA XO AN SA SU BU QA NG QR TK SI JI TO NW'.split(' ')
+ const shapes=Array.from(document.querySelectorAll('.brand .region-shapes path'))
+ const heat=document.createElement('figure')
+ let paintMap=()=>{}
+ if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
+  const palette=['#e5edf3','#bddfea','#77bbce','#36899f','#14566e','#092e4a']
+  const limits=[0,1,2,4,6,10]
+  const title=t('Jami daromadning kamayishi|Жами даромаднинг камайиши|Снижение совокупного дохода|Loss of total income')
+  heat.style.cssText='margin:16px auto;max-width:680px'
+  heat.innerHTML='<figcaption><b>'+title+'</b></figcaption><svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
+   shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+
+   '</svg><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">'+limits.map((v,j)=>'<span><i style="display:inline-block;background:'+palette[j]+';width:14px;height:12px"></i> '+(j===5?'≥10':v+'–<'+limits[j+1])+'%</span>').join('')+'</div>'+
+   '<label>'+t('Hudud|Ҳудуд|Регион|Region')+' <select>'+rows.map((r,j)=>'<option value="'+codes[j]+'">'+t(r[0])+'</option>').join('')+'</select></label><p aria-live="polite"></p>'+
+   '<small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a> · ODbL</small>'
+  scenario.querySelector('[data-impact]').before(heat)
+  const menu=heat.querySelector('select'),paths=heat.querySelectorAll('path')
+  let redraw=()=>{}
+  for(const path of paths){
+   const choose=()=>{menu.value=path.dataset.area;redraw()}
+   path.onclick=choose
+   path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}}
+  }
+  menu.onchange=()=>redraw()
+  paintMap=(i,loss,show)=>{
+   redraw=()=>{
+    for(const path of paths){
+     const code=path.dataset.area,r=rows[codes.indexOf(code)],v=loss(r[i+1]),active=menu.value===code
+     path.setAttribute('fill',palette[limits.filter(n=>v>=n).length-1])
+     path.setAttribute('stroke',active?'#c34622':'#8195a4')
+     path.setAttribute('stroke-width',active?'1.7':'0.45')
+     path.setAttribute('aria-pressed',String(active))
+     path.setAttribute('aria-label',t(r[0])+' '+show(v))
+    }
+    const row=rows[codes.indexOf(menu.value)]
+    heat.querySelector('p').textContent=periods[i]+' · '+t(row[0])+' '+show(loss(row[i+1]))+' · '+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' '+show(loss(nationalShares[i]))+
+     ' — '+t('Yillik taqqoslash|Йиллик таққослаш|Сравнение за год|Full years')+' · 2024 '+show(loss(row[1]))+' → 2025 '+show(loss(row[2]))
+   }
+   redraw()
+  }
+ }
  function updateScenario(){
   const shock=Number(slider.value),i=picker.selectedIndex,k=i+1
   const loss=share=>Math.round(share*10*shock)/1000
   const show=v=>v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'').replace('.',t(',|,|,|.'))+'%'
+  paintMap(i,loss,show)
   const benchmark=loss(nationalShares[i])
   const selected=[...rows].sort((a,b)=>b[k]-a[k])
   const csv=['period,region_en,baseline_remittance_share_pct,assumed_remittance_decline_pct,total_income_loss_pct,national_income_loss_pct,source_url',
