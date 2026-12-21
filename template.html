@@ -1571,7 +1571,7 @@ if(routed){
     detail.innerHTML='<summary>'+season.querySelector('h3').textContent+'</summary>'
     season.querySelector('h3').remove()
     detail.append(season)
-    app.querySelector('#trendTables').append(detail)
+    app.querySelector('#trendTables').after(detail)
    }
    const more=document.createElement('details')
    more.id='rwMore'
