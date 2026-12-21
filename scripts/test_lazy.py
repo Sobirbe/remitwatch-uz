@@ -31,11 +31,11 @@ with sync_playwright() as p:
     assert count(pg, '/archive.json') == 0, 'data is fetched on intent only'
 
     # 2. First visit loads the module (one script), renders it; revisits add no requests.
-    pg.click('#tabs a[href*="forecasts"]'); pg.wait_for_selector('#explorer table', state='attached', timeout=8000)
+    pg.click('#tabs a[href*="remittances"]'); pg.click('.periodBar a[href*="forecasts"]'); pg.wait_for_selector('#explorer table', state='attached', timeout=8000)
     assert scripts(pg) == 1 and pg.evaluate('typeof explorer')=='function'
     n = len(pg.reqs)
-    pg.click('#tabs a[href*="methodology"]'); pg.wait_for_selector('#methodology')
-    t0 = time.time(); pg.click('#tabs a[href*="forecasts"]'); pg.wait_for_selector('#explorer table', state='attached'); timing['revisit'] = round((time.time() - t0) * 1000)
+    pg.click('#siteFoot a[href*="methodology"]'); pg.wait_for_selector('#methodology')
+    pg.click('#tabs a[href*="remittances"]'); t0 = time.time(); pg.click('.periodBar a[href*="forecasts"]'); pg.wait_for_selector('#explorer table', state='attached'); timing['revisit'] = round((time.time() - t0) * 1000)
     assert not [u for u in pg.reqs[n:] if '/js/' in u], pg.reqs[n:]
     assert timing['revisit'] <= 300, timing
     # corridors needs the map module; it must draw the map paths
@@ -56,9 +56,9 @@ with sync_playwright() as p:
 
     # 5. A failing module shows a retry message, keeps URL and navigation state; reload recovers.
     pg = page(); pg.route('**/js/explorer.*.js', lambda r: r.abort())
-    pg.goto(base + '/'); pg.wait_for_selector('#tabs a'); pg.click('#tabs a[href*="forecasts"]')
+    pg.goto(base + '/'); pg.wait_for_selector('#tabs a'); pg.click('#tabs a[href*="remittances"]'); pg.click('.periodBar a[href*="forecasts"]')
     pg.wait_for_selector('#app [role=alert]', timeout=8000)
-    assert pg.evaluate('location.pathname').endswith('/forecasts/') and pg.get_attribute('#tabs a[aria-current=page]', 'href').find('forecasts') >= 0
+    assert pg.evaluate('location.pathname').endswith('/forecasts/') and pg.get_attribute('#tabs a[aria-current=page]', 'href').find('remittances') >= 0
     pg.unroute('**/js/explorer.*.js'); pg.click('#app [role=alert] a'); pg.wait_for_selector('#explorer table', state='attached', timeout=8000)
 
     # 6. Stale navigation: leaving a route before its module arrives never renders the old route.
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     def slow(r): time.sleep(1.2); r.continue_()
     pg.route('**/js/explorer.*.js', slow)
     pg.goto(base + '/'); pg.wait_for_selector('#tabs a')
-    pg.click('#tabs a[href*="forecasts"]'); pg.click('#tabs a[href*="methodology"]')
+    pg.click('#tabs a[href*="remittances"]'); pg.click('.periodBar a[href*="forecasts"]'); pg.click('#siteFoot a[href*="methodology"]')
     pg.wait_for_selector('#methodology'); pg.wait_for_timeout(2500)
     assert pg.locator('#explorer').count() == 0 and pg.evaluate('location.pathname').endswith('/methodology/') and not pg.errors, pg.errors
     assert pg.get_attribute('#app', 'aria-busy') is None

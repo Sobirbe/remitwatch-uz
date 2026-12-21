@@ -202,16 +202,17 @@ function mountRegionalIncome(){
  section.innerHTML='<h3>'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
  '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label> · <a download="regional-income-shares.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a>'+
  '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
- parent.append(section)
+ document.getElementById('sharePanel').append(section)
  const region=document.getElementById('receiptRegion')
- region.onchange=()=>{document.getElementById('receiptResult').innerHTML=regionalReceipt(region.value)}
- region.onchange()
+ region.onchange=()=>{document.getElementById('receiptResult').innerHTML=regionalReceipt(region.value);paintShareMap(picker.selectedIndex,region,shapes)}
  const picker=section.querySelector('select')
+ const ranking=section.querySelector('div')
+ ranking.before(document.getElementById('shareMap'))
  const scenario=document.createElement('details')
  scenario.innerHTML='<summary>'+t('Pul o‘tkazmalari kamaysa, aholi daromadi qanday o‘zgaradi?|Пул ўтказмалари камайса, аҳоли даромади қандай ўзгаради?|Как снижение переводов повлияет на доходы населения?|How would lower remittances affect regional income?')+'</summary>'+
  receiptBadge('remitwatch_calculation')+'<p class="fine">'+t('Barcha hududlarda pul o‘tkazmalari bir xil foizga kamayadi, boshqa daromadlar esa o‘zgarmaydi. Bu shartli hisob-kitob.|Барча ҳудудларда пул ўтказмалари бир хил фоизга камаяди, бошқа даромадлар эса ўзгармайди. Бу шартли ҳисоб-китоб.|Сценарий предполагает одинаковое процентное снижение переводов во всех регионах при неизменных прочих доходах.|This scenario assumes the same percentage decline in remittances across all regions and holds other income fixed.')+'</p>'+
  '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><fieldset data-peers style="min-width:0;margin:16px 0;border:1px solid #ccd7df"></fieldset><div data-comparison></div><div data-impact></div>'
- section.append(scenario)
+ parent.append(scenario)
  const slider=scenario.querySelector('input')
  // Keep the map independent of the animated header and its CSS selectors.
  const shapes=Array.from(document.querySelectorAll('.brand .region-shapes path'))
@@ -303,12 +304,13 @@ function mountRegionalIncome(){
  }
  slider.oninput=updateScenario
  function render(){
+  region.onchange()
   updateScenario()
   const i=picker.selectedIndex,k=i+1,national=nationalShares[i]
   const delta=(x,y)=>{const v=Math.round((x-y)*10)/10;return (v>0?'+':'')+fmt(v)}
   const changes=i===1?'<p>'+t('2024-yilga nisbatan, foiz bandi|2024 йилга нисбатан, фоиз банди|Изменение к 2024 году, п.п.|Change from 2024, percentage points')+' · '+t('Respublika|Республика|По стране|National')+' '+delta(national,nationalShares[0])+'</p>':''
   const pct=v=>fmt(v)+'%'
-  section.querySelector('div').innerHTML='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a></p>'+changes+
+  ranking.innerHTML='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a></p>'+changes+
    [...rows].sort((a,b)=>b[k]-a[k]).map(row=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1fr 4em;align-items:center;gap:8px;padding:5px 0"><span style="overflow-wrap:anywhere">'+t(row[0])+'</span><div aria-hidden="true" style="background:#e2e8ef;position:relative;height:9px"><div style="height:100%;width:'+row[k]*2.5+'%;background:#087a79"></div><i style="position:absolute;left:'+national*2.5+'%;top:-3px;height:15px;border-left:2px solid #172c54"></i></div><strong style="text-align:right">'+pct(row[k])+'</strong>'+(i===1?'<span style="grid-column:3;text-align:right;font-size:0.85em">'+delta(row[2],row[1])+'</span>':'')+'</div>').join('')+
    '<p class="fine">0–40% · '+t('Chiziq — respublika ko‘rsatkichi|Чизиқ — республика кўрсаткичи|Черта — показатель по стране|Vertical line shows the national share')+'</p>'
  }
@@ -346,7 +348,7 @@ function validationStats(values,forecast,signals,period){
  return {horizons,warnings}
 }
 function mountValidation(){
- const host=document.getElementById('rwCompare')
+ const host=document.getElementById('rwMethods')||(!routed&&document.getElementById('rwCompare'))
  if(!host||document.getElementById('rwValidation'))return
  const {horizons,warnings}=validationStats(m,d.forecast,d.early_warning,monthID)
  if(!horizons.length&&!warnings.length)return
@@ -429,17 +431,8 @@ function receiptBadge(kind){
  }[kind]
  return '<span data-source-class="'+kind+'" style="display:inline-block;padding:3px 8px;border-radius:5px;background:'+bg+';color:'+ink+';font-size:14px;font-weight:600">'+t(label)+'</span>'
 }
-function receiptGuide(){
- const descriptions={
-  official_statistics:'Statistika nashrida manbasi, usuli va qamrovi tasdiqlangan.|Статистика нашрида манбаси, усули ва қамрови тасдиқланган.|Источник, методика и охват подтверждены статистической публикацией.|Source, method and coverage verified in a statistical release.',
-  official_statement:'Idora yoki mansabdor shaxs e’lon qilgan. Rasmiy statistika maqomi tasdiqlanmagan.|Идора ёки мансабдор шахс эълон қилган. Расмий статистика мақоми тасдиқланмаган.|Данные ведомства или должностного лица. Статус официальной статистики не подтверждён.|Reported by an agency or official. Formal statistical status is unconfirmed.',
-  remitwatch_calculation:'E’lon qilingan raqamlar asosida hisoblangan.|Эълон қилинган рақамлар асосида ҳисобланган.|Рассчитано по опубликованным данным.|Derived from published figures.'
- }
- return '<details><summary>'+t('Summalar manbasi va yozuvlar soni|Суммалар манбаси ва ёзувлар сони|Источники сумм и число записей|Sources and record counts for all regional amounts')+'</summary>'+
- Object.entries(descriptions).map(([kind,description])=>'<p>'+receiptBadge(kind)+' × '+d.regional_receipts.filter(x=>x.source_class===kind).length+' · '+t(description)+'</p>').join('')+'</details>'
-}
 function regionalReceipt(code){
- const {rows,codes,sources}=regionalInputs()
+ const {rows,codes}=regionalInputs()
  const row=rows[codes.indexOf(code)]
  if(!row)return ''
  const decimal=v=>String(v).replace('.',t(',|,|,|.'))
@@ -459,16 +452,30 @@ function regionalReceipt(code){
   return '<article>'+receiptBadge(x.source_class)+'<p>'+period+' · <strong style="font-size:'+(i?'1.1':'1.5')+'em">'+decimal(x.usd_million)+' '+unit+'</strong></p><p>'+scope+'</p>'+included+
    (note?'<p class="fine">'+note+'</p>':'')+'<a href="'+x.url+'">'+source+' · '+x.published+' ↗</a></article>'
  }).join('<hr>')
- return '<h3>'+t(row[0])+'</h3>'+payout+'<p>'+total+(payout?'':' '+t('Bu tushum nol degani emas.|Бу тушум нол дегани эмас.|Это не означает нулевых поступлений.|Missing data does not mean zero receipts.'))+'</p>'+
- '<hr><p>'+t('2025-yilda xorijdan pul o‘tkazmalarining aholi jami daromadidagi ulushi|2025 йилда хориждан пул ўтказмаларининг аҳоли жами даромадидаги улуши|Доля переводов из-за рубежа в совокупном доходе населения за 2025 год|Share of total household income from international remittances in 2025')+
- ' · <strong>'+decimal(row[2])+'%</strong> · <a href="'+sources[1]+'">Stat.uz ↗</a></p>'
+ return '<h3>'+t(row[0])+'</h3>'+payout + (payout?'<p>'+total+'</p>':'<p>'+t('Bu hudud uchun ishonchli summa topilmadi. Bu tushum nol degani emas.|Бу ҳудуд учун ишончли сумма топилмади. Бу тушум нол дегани эмас.|Подтверждённой суммы нет. Это не означает нулевых поступлений.|No verified amount is available for this region. Missing data does not mean zero receipts.')+'</p>')
 }
 function regionalPage(title){
  const {rows,codes}=regionalInputs()
- return '<section id="regions">'+title+'<h2>'+t('Hududingizga xorijdan qancha pul kelgan?|Ҳудудингизга хориждан қанча пул келган?|Сколько денег поступило из-за рубежа в ваш регион?|How much did your region receive from abroad?')+'</h2>'+
+ return '<section id="regions">'+title+
  '<label>'+t('Hududni tanlang|Ҳудудни танланг|Выберите регион|Choose a region')+' <select id="receiptRegion" style="max-width:100%;min-height:42px">'+
  rows.map((r,j)=>[codes[j],t(r[0])]).sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>'<option value="'+code+'"'+(code==='SA'?' selected':'')+'>'+name+'</option>').join('')+
- '</select></label><div id="receiptResult" aria-live="polite" style="padding:1rem;margin:1rem 0;border:1px solid #cadbe2;border-radius:10px"></div>'+
- receiptGuide()+'<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a> <small>regional_receipts</small></p>'+
- '<h2>'+t('Hududlar bo‘yicha tahlil|Ҳудудлар бўйича таҳлил|Региональные исследования|Regional studies')+'</h2></section>'
+ '</select></label><div id="sharePanel"></div><figure id="shareMap" style="max-width:600px;margin:1em auto"></figure>'+
+ '<details id="receiptArchive" class="interactive extra"><summary>'+t('Manbalarda e’lon qilingan summalar|Манбаларда эълон қилинган суммалар|Суммы по опубликованным источникам|Reported amounts and calculations')+'</summary><div id="receiptResult" aria-live="polite"></div><a download href="regional-receipts.csv">CSV ↓</a></details></section>'
+}
+function paintShareMap(index,region,shapes){
+ const host=document.getElementById('shareMap')
+ if(!host||shapes.length!==14)return
+ const {codes,rows,periods,palette}=regionalInputs()
+ const selected=rows[codes.indexOf(region.value)]
+ const value=r=>fmt(r[index+1])+'%'
+ const label=r=>t(r[0])+' · '+value(r)
+ host.innerHTML='<figcaption aria-live="polite">'+periods[index]+' · <b>'+label(selected)+'</b></figcaption>'+
+ '<svg viewBox="0 0 320 216.9" style="display:block;width:100%;max-height:300px" role="group" aria-label="'+t('Hududlar|Ҳудудлар|Регионы|Regions')+'">'+shapes.map(p=>{
+  const code=p.dataset.region.slice(3),r=rows[codes.indexOf(code)],active=region.value===code
+  return '<path data-code="'+code+'" tabindex="0" role="button" aria-pressed="'+active+'" aria-label="'+label(r)+'" style="cursor:pointer" fill="'+palette[Math.min(3,Math.floor(r[index+1]/10))]+'" fill-rule="evenodd" stroke="'+(active?'#a93816':'#637c8f')+'" stroke-width="'+(active?1.6:.5)+'" d="'+p.getAttribute('d')+'"><title>'+label(r)+'</title></path>'
+ }).join('')+'</svg><div style="display:flex;flex-wrap:wrap;gap:12px">'+[0,10,20,30].map((v,j)=>'<span><i style="display:inline-block;width:14px;height:12px;background:'+palette[j]+'"></i> ≥ '+v+'%</span>').join('')+'</div><small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · geoBoundaries · ODbL</small>'
+ for(const path of host.querySelectorAll('path')){
+  path.onclick=()=>{region.value=path.dataset.code;region.onchange()}
+  path.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();path.onclick();host.querySelector('[data-code="'+region.value+'"]').focus()}}
+ }
 }

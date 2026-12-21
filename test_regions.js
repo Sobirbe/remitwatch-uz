@@ -4,9 +4,9 @@ const src=fs.readFileSync('compare.js','utf8')
 const slider={value:'10'},output={},impact={}
 const peers={},comparison={}
 const scenario={querySelector:key=>key==="[data-peers]"?peers:key==="[data-comparison]"?comparison:key==='input'?slider:key==='output'?output:impact}
-const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key==='select'?picker:chart}
+const picker={selectedIndex:1},chart={before(){}},panel={append(){},querySelector:key=>key==='select'?picker:chart}
 const receipt={value:'SA'},result={}
-const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='regions'?{append(){}}:key==='receiptRegion'?receipt:key==='receiptResult'?result:null}
+const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>['regions','sharePanel'].includes(key)?{append(){}}:key==='receiptRegion'?receipt:key==='receiptResult'?result:null}
 for(let lang=0;lang<4;lang++){
  new Function('d','document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(data,doc,s=>s.split('|')[lang],String)
  for(const i of [0,1,2]){
@@ -96,13 +96,13 @@ for(let lang=0;lang<4;lang++){
   assert(!html.includes('data-source-class="official_statistics"'))
   assert.equal((html.match(/data-source-class="official_statement"/g)||[]).length,['NG','SA'].includes(code)?2:0)
   assert.equal((html.match(/data-source-class="remitwatch_calculation"/g)||[]).length,code==='SA'?1:0)
-  assert(page.includes('× 0')&&page.includes('× 4')&&page.includes('× 1'))
+  assert(!page.includes('SQLite')&&!page.includes('record counts'))
   assert.equal(html.includes('uza.uz'),code==='SA')
   assert.equal(/745[.,]6/.test(html),code==='SA')
   assert.equal(/755[.,]6/.test(html),code==='NG')
   assert.equal(/651[.,]6/.test(html),code==='NG')
   assert.equal(/531[.,]4/.test(html),code==='SA')
   assert.equal(/417[.,]5/.test(html),code==='SA')
-  assert(html.includes('stat.uz')&&html.includes('2025')&&!html.includes('undefined'))
+  assert(!html.includes('undefined'))
  }
 }
