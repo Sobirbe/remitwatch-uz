@@ -34,3 +34,49 @@ function paintComparison(){
  out.textContent=s+'% · '+t('Yo‘qotish|Йўқотиш|Потери|Loss')+' '+fmt(r.loss)+' · '+t('Qoladi|Қолади|Остаток|Remaining')+' '+fmt(r.left)+' '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
 }
 document.addEventListener('input',e=>{if(e.target.closest('#rwCompare'))paintComparison()})
+
+// Only use consecutive, like-for-like publications. Groups can overlap countries.
+function corridorChanges(current,previous,kind,year,monthly){
+ const shares=kind==='q1_pct'
+ const length=kind==='annual'?12:kind==='half'?6:0
+ function total(y){
+  const start=(y-2019)*12
+  if(!length||start<0||start+length>monthly.length)return null
+  const values=monthly.slice(start,start+length)
+  if(!Array.from(values).every(v=>Number.isFinite(v)&&v>=0))return null
+  return values.reduce((a,b)=>a+b,0)||null
+ }
+ const base=total(year-1),end=total(year)
+ const rows=Object.keys(current).filter(code=>!['Other','EU','Europe'].includes(code)&&
+  Number.isFinite(current[code])&&Number.isFinite(previous[code])).map(code=>{
+   const a=previous[code],b=current[code],delta=b-a
+   return {code,a,b,delta,shareChange:shares?delta:base&&end?100*(b/end-a/base):null}
+ }).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))
+ const residual=base&&end?end-base-rows.reduce((n,r)=>n+r.delta,0):null
+ return {rows,residual,shares}
+}
+
+function paintCorridors(current,previous,kind,year){
+ const el=document.getElementById('corridorChanges')
+ if(!el)return
+ const {rows,residual,shares}=corridorChanges(current,previous,kind,year,m)
+ const label=t('Bir xil davrlar taqqoslanishi|Бир хил даврлар таққосланиши|Сопоставимые периоды|Matched periods')
+ const unit=shares?'%':t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|USD million')
+ const pp=t('foiz bandi|фоиз банди|п.п.|pp')
+ const title=label+' · '+geoPeriodLabel()+' · '+(year-1)+' → '+year
+ if(!rows.length){
+  el.textContent=title+' — '+t('Taqqoslash uchun ma’lumot yetarli emas|Таққослаш учун маълумот етарли эмас|Недостаточно сопоставимых данных|No matching country observations')
+  return
+ }
+ const showShare=residual!==null
+ const scale=Math.max(1,...rows.map(r=>Math.abs(r.delta)))
+ const headers=[t('Mamlakat|Мамлакат|Страна|Country'),year-1,year,t('Farq|Фарқ|Изменение|Change')+(shares?' ('+pp+')':'')]
+ if(showShare)headers.push(t('Ulush farqi|Улуш фарқи|Изменение доли|Share change')+' ('+pp+')')
+ const signedValue=n=>signed(Math.round(n*1e8)/1e8)
+ const body=rows.map(r=>'<tr><th scope="row">'+country(r.code)+'</th><td>'+fmt(r.a)+'</td><td>'+fmt(r.b)+'</td><td>'+signedValue(r.delta)+
+ '<div aria-hidden="true" style="height:4px;border-radius:2px;background:'+(r.delta<0?'#ad4839':'#087a79')+';width:'+100*Math.abs(r.delta)/scale+'%"></div></td>'+
+ (showShare?'<td>'+signedValue(r.shareChange)+'</td>':'')+'</tr>').join('')
+ const note=t('Faqat ikkala davrda ham ko‘rsatilgan mamlakatlar. Guruhlar kiritilmagan.|Фақат иккала даврда ҳам кўрсатилган мамлакатлар. Гуруҳлар киритилмаган.|Только страны с данными за оба периода. Группы исключены.|Only countries reported in both periods. Groups excluded.')
+ const rest=showShare?'<p>'+t('Boshqa o‘zgarishlar va yaxlitlash|Бошқа ўзгаришлар ва яхлитлаш|Остальные изменения и округление|Remaining change including rounding')+' · '+signedValue(residual)+' '+unit+'</p><p class="fine">'+t('Ulushlar oylik tushumlar yig‘indisiga nisbatan hisoblangan.|Улушлар ойлик тушумлар йиғиндисига нисбатан ҳисобланган.|Доли рассчитаны от суммы ежемесячных поступлений.|Shares use the sum of national monthly inflows.')+'</p>':''
+ el.innerHTML='<h3>'+title+'</h3><p class="fine">'+note+'</p><div tabindex="0" role="region" aria-label="'+label+'" style="overflow:auto"><table style="width:100%;min-width:460px"><caption>'+unit+'</caption><thead><tr>'+headers.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+rest
+}
