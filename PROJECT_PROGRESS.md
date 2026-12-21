@@ -40,3 +40,6 @@ FY 2024 added from Stat.uz regional transfer table. FY 2025 shows percentage-poi
 
 ## Retrospective performance
 History & forecasts. Combined MAE vs seasonal naive on matched origins, interval coverage and next-month YoY decline counts for two signals. Current vintage, no threshold tuning. Run node test_validation.js after build.
+
+## Regional income scenarios
+Home → Macroeconomic context → regional shares. Same 0–50% decline across regions, other income fixed. Separate scenario CSV. Run node test_regions.js.

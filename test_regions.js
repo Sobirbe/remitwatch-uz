@@ -1,12 +1,30 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const src=fs.readFileSync('compare.js','utf8')
-const picker={selectedIndex:1},chart={},panel={querySelector:key=>key==='select'?picker:chart}
-const doc={createElement:()=>panel,getElementById:key=>key==='macroContext'?{querySelector:()=>({after(){}})}:null}
+const slider={value:'10'},output={},impact={}
+const scenario={querySelector:key=>key==='input'?slider:key==='output'?output:impact}
+const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key==='select'?picker:chart}
+const doc={createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='macroContext'?{querySelector:()=>({after(){}})}:null}
 for(let lang=0;lang<4;lang++){
  new Function('document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(doc,s=>s.split('|')[lang],String)
  for(const i of [0,1,2]){
   picker.selectedIndex=i
   picker.onchange()
+  for(const shock of [0,1,10,25,50]){
+   slider.value=String(shock)
+   slider.oninput()
+   assert.equal(output.textContent,shock+'%')
+   const csv=decodeURIComponent(impact.innerHTML.match(/charset=utf-8,([^"]+)/)[1]).split('\r\n')
+   assert.equal(csv.length,15)
+   for(const line of csv.slice(1)){
+    const [period,name,share,decline,loss,national,url]=line.split(',')
+    assert.equal(period,['2024-FY','2025-FY','2026-Q1'][i])
+    assert.equal(+decline,shock)
+    assert(Math.abs(+loss-share*shock/100)<1e-9)
+    assert(Math.abs(+national-[16.5,21,17.5][i]*shock/100)<1e-9)
+    assert(url.startsWith('https://stat.uz/'))
+   }
+   if(i===1&&shock===10)assert(csv[1].startsWith('2025-FY,Fergana,32.5,10,3.25,2.1,'))
+  }
   const html=chart.innerHTML
   assert.equal(html.includes("+4.5"),i===1)
   assert.equal(html.includes("+8.3"),i===1)
