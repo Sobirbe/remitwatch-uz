@@ -7,7 +7,10 @@
    "title": "Bosh sahifa|Бош саҳифа|Главная|Home",
    "sections": [
     "#overview",
-    ".hero"
+    ".hero",
+    "#inflowAlerts",
+    "#earlyWarning",
+    "#macroContext"
    ]
   },
   {
@@ -24,7 +27,7 @@
   {
    "id": "corridors",
    "path": "/corridors/",
-   "title": "Mamlakatlar|Мамлакатлар|Страны|Countries",
+   "title": "Yo‘nalishlar|Йўналишлар|Коридоры|Corridors",
    "sections": [
     "#countries"
    ],
@@ -60,8 +63,7 @@
    ],
    "needs": [
     "explorer"
-   ],
-   "parent": "remittances"
+   ]
   },
   {
    "id": "reports",
@@ -77,13 +79,12 @@
    "title": "Metodologiya|Методология|Методология|Methodology",
    "sections": [
     "#methodology"
-   ],
-   "footer": true
+   ]
   }
  ],
  "anchors": {
   "overview": "overview",
-  "inflowAlerts": "methodology",
+  "inflowAlerts": "overview",
   "analysis": "remittances",
   "trend": "remittances",
   "channels": "remittances",
@@ -103,12 +104,10 @@
   "dataChecks": "methodology",
   "auditLink": "methodology",
   "datasets": "methodology",
-  "earlyWarning": "methodology",
-  "macroContext": "methodology",
+  "earlyWarning": "overview",
+  "macroContext": "overview",
   "openData": "methodology",
   "regions": "regions",
-  "regionalIncome": "regions",
-  "rwValidation": "methodology",
-  "downloads": "methodology"
+  "regionalIncome": "regions"
  }
 }

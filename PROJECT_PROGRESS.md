@@ -61,6 +61,3 @@ Regions → data/regional_receipts.json → regional-receipts.csv and data.sqlit
 
 ## Regional source labels
 Regions and exports distinguish source_class from reported/derived status. Four statement records, one calculation, no verified statistical release for amounts. Require explicit review before enabling official_statistics in ingestion. Test with python test_regional_receipts.py and node test_regions.js.
-
-## Simplified portal
-Six primary tabs. History & forecasts nests under Remittances. Methodology, downloads, sources and About are in the footer. Research tools retain period controls. The Regions share map leads, followed by rankings, a collapsed receipts archive and scenarios. All eight HTTP routes preserved. Test scripts/test_router.py, scripts/test_lazy.py and scripts/test_early_warning_period.py after build.
