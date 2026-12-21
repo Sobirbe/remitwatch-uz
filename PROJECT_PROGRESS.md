@@ -19,3 +19,6 @@ Known environment note: in the sandbox `test.py` fails at the PDF version-text a
 
 ## Historical comparisons
 Matched national inflow windows and hypothetical decline calculator on /forecasts/. Monthly and cumulative growth shown separately. Source release checks remain separate from observation dates. Pending full deployment verification.
+
+## Corridor comparisons
+Matched previous-year changes for annual, first-half and Q1 publications. Inflow shares use complete national monthly windows only. Run python test_corridors.py after build.py.

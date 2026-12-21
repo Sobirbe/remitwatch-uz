@@ -1046,7 +1046,7 @@ function panels(date,unit){
   </div>
   <div class=subrow><select id=geoMode aria-label="${t('Davr|Давр|Период|Period type')}">${geoOptions()}</select><select id=geoYear aria-label="${t('Yil|Йил|Год|Year')}"></select></div>
  </div>
- <small class=printonly id=printPeriod></small><p class=fine id=geoScope></p><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>${typeof WORLD_SVG==="undefined"?"":WORLD_SVG}</div><div id=mapTools><strong id=mapTip></strong><div id=countryLinks aria-live="polite"></div></div></div></div>
+ <small class=printonly id=printPeriod></small><p class=fine id=geoScope></p><p class=fine id=reportedGrowth></p><p id=geoNote class=fine></p><div class="geoBoard split"><div id=rankings class=ranking tabindex=0 role=region aria-label="${t('Mamlakatlar reytingi|Мамлакатлар рейтинги|Рейтинг стран|Country rankings')}"></div><div class=geoMap><div class=fine id=geoLegend><span>${t('Ko‘k — ma’lumot bor · To‘q ko‘k — tanlangan · Kulrang — ma’lumot yo‘q|Кўк — маълумот бор · Тўқ кўк — танланган · Кулранг — маълумот йўқ|Синий — есть данные · Тёмно-синий — выбор · Серый — нет данных|Blue — reported · Navy — selected · Grey — unavailable')}</span><span id=growthLegend>${t('Och ko‘k — o‘sish foizi bor, summa yo‘q|Оч кўк — ўсиш фоизи бор, сумма йўқ|Голубой — известен рост, сумма неизвестна|Light blue — growth reported, amount unavailable')}</span></div><div id=world>${typeof WORLD_SVG==="undefined"?"":WORLD_SVG}</div><div id=mapTools><strong id=mapTip></strong><div id=countryLinks aria-live="polite"></div></div></div></div><div id="corridorChanges" style="margin-top:24px"></div>
  </section>
   `,channels:`
  <section id=channels class=interactive><h2>${t('O‘tkazma kanallari|Ўтказма каналлари|Каналы переводов|Transfer channels')}</h2>
@@ -1345,6 +1345,7 @@ function wire(date,unit){
    scope.textContent=end>i?t('Mamlakatlar kesimi mustaqil tanlangan; davr tanlangan hisobot oyidan keyin tugaydi.|Мамлакатлар кесими мустақил танланган; давр танланган ҳисобот ойидан кейин тугайди.|Период стран выбран отдельно и заканчивается позже отчётного месяца.|Country period is selected independently and ends after the selected report month.'):'';scope.hidden=end<=i}
 
   let now=dataset[countryYear],before=dataset[countryYear-1]||{},entries=Object.entries(now).sort((a,b)=>b[1]-a[1])
+  paintCorridors(now,before,mode,+countryYear)
   if(now[selected]==null)selected=entries[0][0]
   const pp=t(' foiz band| фоиз банд| п.п.| pp')
   const diff=(x,prev)=>prev==null?'—':share?signed(x-prev)+pp:pct(x,prev)
