@@ -189,39 +189,45 @@ function mountEpisodes(){
  render()
 }
 
-// National Statistics Committee, population income releases, section VI.
-// Columns: FY 2025, Q1 2026. Each denominator is that region's total income.
+// National Statistics Committee, population income releases, regional tables.
+// Columns: FY 2024, FY 2025, Q1 2026. Each denominator is that region's total income.
 function mountRegionalIncome(){
  const parent=document.getElementById('macroContext')
  if(!parent||document.getElementById('regionalIncome'))return
  const rows=[
- ['Farg‘ona|Фарғона|Ферганская|Fergana',32.5,24],
- ['Xorazm|Хоразм|Хорезмская|Khorezm',31.1,20.2],
- ['Andijon|Андижон|Андижанская|Andijan',30,31.2],
- ['Samarqand|Самарқанд|Самаркандская|Samarkand',28.8,25.9],
- ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',26.7,21.2],
- ['Buxoro|Бухоро|Бухарская|Bukhara',24.5,18.5],
- ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',24.5,20.1],
- ['Namangan|Наманган|Наманганская|Namangan',22.8,18.1],
- ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',18.3,15.8],
- ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',13.8,13],
- ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',13.1,11.6],
- ['Jizzax|Жиззах|Джизакская|Jizzakh',9.7,8.5],
- ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',6.2,5.5],
- ['Navoiy|Навоий|Навоийская|Navoi',5.3,4.5]]
- const sources=['sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','sovokupnye-dokhody-naseleniya_rus_p35495']
+ ['Farg‘ona|Фарғона|Ферганская|Fergana',25.6,32.5,24],
+ ['Xorazm|Хоразм|Хорезмская|Khorezm',22.8,31.1,20.2],
+ ['Andijon|Андижон|Андижанская|Andijan',27.6,30,31.2],
+ ['Samarqand|Самарқанд|Самаркандская|Samarkand',22.1,28.8,25.9],
+ ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',20.5,26.7,21.2],
+ ['Buxoro|Бухоро|Бухарская|Bukhara',17,24.5,18.5],
+ ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',17.8,24.5,20.1],
+ ['Namangan|Наманган|Наманганская|Namangan',17.4,22.8,18.1],
+ ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',13.7,18.3,15.8],
+ ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',12.8,13.8,13],
+ ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',9.2,13.1,11.6],
+ ['Jizzax|Жиззах|Джизакская|Jizzakh',7.5,9.7,8.5],
+ ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',4.1,6.2,5.5],
+ ['Navoiy|Навоий|Навоийская|Navoi',3.2,5.3,4.5]]
+ const sources=['yanvar-dekabr-rus_p51499','news/sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','news/sovokupnye-dokhody-naseleniya_rus_p35495'].map(x=>'https://stat.uz/img/'+x+'.pdf')
+ const nationalShares=[16.5,21,17.5]
+ const periods=['2024-FY','2025-FY','2026-Q1']
+ const csv=['region_en,period,remittances_share_of_total_income_pct,national_share_pct,source_url',
+  ...rows.flatMap(row=>periods.map((period,i)=>[row[0].split('|')[3],period,row[i+1],nationalShares[i],sources[i]].join(',')))].join('\r\n')
  const section=document.createElement('section')
  section.id='regionalIncome'
  section.innerHTML='<h3>'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
- '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label>'+
+ '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label> · <a download="regional-income-shares.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a>'+
  '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
  parent.querySelector('summary').after(section)
  const picker=section.querySelector('select')
  function render(){
-  const i=picker.selectedIndex,k=i+1,national=[21,17.5][i]
+  const i=picker.selectedIndex,k=i+1,national=nationalShares[i]
+  const delta=(x,y)=>{const v=Math.round((x-y)*10)/10;return (v>0?'+':'')+fmt(v)}
+  const changes=i===1?'<p>'+t('2024-yilga nisbatan, foiz bandi|2024 йилга нисбатан, фоиз банди|Изменение к 2024 году, п.п.|Change from 2024, percentage points')+' · '+t('Respublika|Республика|По стране|National')+' '+delta(national,nationalShares[0])+'</p>':''
   const pct=v=>fmt(v)+'%'
-  section.querySelector('div').innerHTML='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="https://stat.uz/img/news/'+sources[i]+'.pdf">stat.uz · VI ↗</a></p>'+
-   [...rows].sort((a,b)=>b[k]-a[k]).map(row=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1fr 4em;align-items:center;gap:8px;padding:5px 0"><span style="overflow-wrap:anywhere">'+t(row[0])+'</span><div aria-hidden="true" style="background:#e2e8ef;position:relative;height:9px"><div style="height:100%;width:'+row[k]*2.5+'%;background:#087a79"></div><i style="position:absolute;left:'+national*2.5+'%;top:-3px;height:15px;border-left:2px solid #172c54"></i></div><strong style="text-align:right">'+pct(row[k])+'</strong></div>').join('')+
+  section.querySelector('div').innerHTML='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a></p>'+changes+
+   [...rows].sort((a,b)=>b[k]-a[k]).map(row=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1fr 4em;align-items:center;gap:8px;padding:5px 0"><span style="overflow-wrap:anywhere">'+t(row[0])+'</span><div aria-hidden="true" style="background:#e2e8ef;position:relative;height:9px"><div style="height:100%;width:'+row[k]*2.5+'%;background:#087a79"></div><i style="position:absolute;left:'+national*2.5+'%;top:-3px;height:15px;border-left:2px solid #172c54"></i></div><strong style="text-align:right">'+pct(row[k])+'</strong>'+(i===1?'<span style="grid-column:3;text-align:right;font-size:0.85em">'+delta(row[2],row[1])+'</span>':'')+'</div>').join('')+
    '<p class="fine">0–40% · '+t('Chiziq — respublika ko‘rsatkichi|Чизиқ — республика кўрсаткичи|Черта — показатель по стране|Vertical line shows the national share')+'</p>'
  }
  picker.onchange=render

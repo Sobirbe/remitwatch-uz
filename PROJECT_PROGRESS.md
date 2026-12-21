@@ -34,3 +34,6 @@ History & forecasts → Inflow declines and recovery. YoY monthly runs with expl
 
 ## Regional income
 Home → Macroeconomic context. Stat.uz section VI, FY2025 and Q1 2026, 14 territories each. Preliminary income shares only. Run node test_regions.js.
+
+## Regional history
+FY 2024 added from Stat.uz regional transfer table. FY 2025 shows percentage-point changes. Q1 2026 kept separate. CSV contains 42 regional records. 2023 needs visual confirmation of column pairing.
