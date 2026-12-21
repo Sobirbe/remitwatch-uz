@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
+const data={regional_receipts:require('./data/regional_receipts.json')}
 const src=fs.readFileSync('compare.js','utf8')
 const slider={value:'10'},output={},impact={}
 const peers={},comparison={}
@@ -7,7 +8,7 @@ const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key
 const receipt={value:'SA'},result={}
 const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='regions'?{append(){}}:key==='receiptRegion'?receipt:key==='receiptResult'?result:null}
 for(let lang=0;lang<4;lang++){
- new Function('document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(doc,s=>s.split('|')[lang],String)
+ new Function('d','document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(data,doc,s=>s.split('|')[lang],String)
  for(const i of [0,1,2]){
   picker.selectedIndex=i
   picker.onchange()
@@ -53,7 +54,7 @@ doc.querySelectorAll=()=>paths
 doc.createElement=key=>key==='figure'?heat:key==='details'?scenario:panel
 picker.selectedIndex=1
 slider.value='20'
-new Function('document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(doc,s=>s.split('|')[3],String)
+new Function('d','document','t','fmt',src.slice(src.indexOf('function mountRegionalIncome'))+';mountRegionalIncome()')(data,doc,s=>s.split('|')[3],String)
 assert(detail.textContent.includes('Fergana 6.5%'))
 const selectRegion=code=>paths.find(p=>p.dataset.area===code)
 selectRegion('TK').onkeydown({key:'Enter',preventDefault(){}})
@@ -87,12 +88,16 @@ assert.equal(comparison.textContent,'Select regions to compare.')
 for(const path of paths)choosePeer(path.dataset.area,true)
 assert.equal(exported().length,46)
 for(let lang=0;lang<4;lang++){
- const [page,render,codes]=new Function('t',src.slice(src.indexOf('function regionalInputs'))+';return [regionalPage(""),regionalReceipt,regionalInputs().codes]')(s=>s.split('|')[lang])
+ const [page,render,codes]=new Function('d','t',src.slice(src.indexOf('function regionalInputs'))+';return [regionalPage(""),regionalReceipt,regionalInputs().codes]')(data,s=>s.split('|')[lang])
  assert.equal(page.match(/<option /g).length,14)
  for(const code of codes){
   const html=render(code)
   assert.equal(html.includes('uza.uz'),code==='SA')
   assert.equal(/745[.,]6/.test(html),code==='SA')
+  assert.equal(/755[.,]6/.test(html),code==='NG')
+  assert.equal(/651[.,]6/.test(html),code==='NG')
+  assert.equal(/531[.,]4/.test(html),code==='SA')
+  assert.equal(/417[.,]5/.test(html),code==='SA')
   assert(html.includes('stat.uz')&&html.includes('2025')&&!html.includes('undefined'))
  }
 }

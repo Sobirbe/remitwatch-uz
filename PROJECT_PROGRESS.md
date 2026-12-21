@@ -55,3 +55,6 @@ Regional scenario → Compare regions. Shared shock, national benchmark, FY 2024
 
 ## Regions
 /regions/ replaces the regional panel on Home. All 14 income shares, one verified channel-specific bank payout (Samarkand H1 2022, UzA). No all-channel totals inferred. Run node test_regions.js and python scripts/test_router.py.
+
+## Historical receipts
+Regions → data/regional_receipts.json → regional-receipts.csv and data.sqlite (regional_receipts). Namangan migrant transfers FY 2024–25 and Samarkand bank payouts H1 2021–22. 2021 calculated. RU is included in ALL, which covers origins within the specified measure only. Namangan published change differs by USD 0.1m from displayed levels. Other regions lack verified amounts. Run python test_regional_receipts.py and node test_regions.js.

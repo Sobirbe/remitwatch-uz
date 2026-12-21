@@ -427,10 +427,22 @@ function regionalReceipt(code){
  if(!row)return ''
  const decimal=v=>String(v).replace('.',t(',|,|,|.'))
  const total=t('Barcha kanallar bo‘yicha jami tushum tasdiqlanmagan.|Барча каналлар бўйича жами тушум тасдиқланмаган.|Общая сумма по всем каналам не подтверждена.|We have no verified total across all channels.')
- const payout=code==='SA'?'<p><strong style="font-size:1.6em">'+decimal(745.6)+' '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|million USD')+'</strong> · '+
- t('2022-yil yanvar–iyun|2022 йил январь–июнь|Январь–июнь 2022|January–June 2022')+'</p><p>'+
- t('Viloyatdagi tijorat banklari xalqaro pul o‘tkazmalari tizimlari orqali aholiga shu miqdorda pul to‘lagan.|Вилоятдаги тижорат банклари халқаро пул ўтказмалари тизимлари орқали аҳолига шу миқдорда пул тўлаган.|Столько коммерческие банки области выплатили населению через системы международных денежных переводов.|Commercial banks in the region paid this amount to residents through international money transfer systems.')+
- ' <a href="https://www.uza.uz/oz/posts/bank-tizimi-prezident-qaror-va-topshiriqlari-ijroda_399327">O‘zA · '+t('Markaziy bank bilan suhbat|Марказий банк билан суҳбат|Интервью с ЦБ|Central Bank interview')+' ↗</a></p>':''
+ const records=d.regional_receipts.filter(x=>x.region===code)
+ const unit=t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|million USD')
+ const payout=records.filter(x=>x.origin==='ALL').sort((a,b)=>b.period.localeCompare(a.period)).map((x,i)=>{
+  const bank=x.measure==='bank_mto_payouts'
+  const period=x.period.slice(0,4)+(x.period.endsWith('H1')?t(' · yanvar–iyun| · январь–июнь| · январь–июнь| · January–June'):t(' · yanvar–dekabr| · январь–декабрь| · январь–декабрь| · January–December'))
+  const scope=bank?t('Tijorat banklari xalqaro pul o‘tkazmalari tizimlari orqali aholiga to‘lagan mablag‘|Тижорат банклари халқаро пул ўтказмалари тизимлари орқали аҳолига тўлаган маблағ|Выплаты населению через системы международных переводов в коммерческих банках|Commercial bank payouts through international transfer systems'):
+   t('Mehnat migrantlari yuborgan pul. O‘tkazma usullari ko‘rsatilmagan.|Меҳнат мигрантлари юборган пул. Ўтказма усуллари кўрсатилмаган.|Переводы трудовых мигрантов. Каналы не указаны.|Migrant remittances. Transfer channels unspecified.')
+  const part=records.find(y=>y.period===x.period&&y.measure===x.measure&&y.origin==='RU')
+  const included=part?'<p>'+t('Shundan Rossiyadan|Шундан Россиядан|В том числе из России|Of which from Russia')+' · '+decimal(part.usd_million)+' '+unit+'</p>':''
+  const derived=x.status==='derived'?'<strong>'+t('Hisoblangan|Ҳисобланган|Расчёт|Calculated')+'</strong> · ':''
+  const note=x.status==='derived'?decimal(745.6)+' − '+decimal(214.2):
+   x.region==='NG'&&x.period==='2025-FY'?t('Manbada o‘sish 104,1 mln dollar. Yillik summalar farqi 104,0 mln dollar.|Манбада ўсиш 104,1 млн доллар. Йиллик суммалар фарқи 104,0 млн доллар.|В источнике рост составил 104,1 млн долларов. Разница годовых сумм составляет 104,0 млн.|The agency reports a USD 104.1 million increase. The published amounts differ by USD 104.0 million.'):''
+  const source=bank?t('O‘zA · Markaziy bank bilan suhbat|ЎзА · Марказий банк билан суҳбат|УзА · Интервью с ЦБ|UzA · Central Bank interview'):t('Migratsiya agentligi|Миграция агентлиги|Агентство по миграции|Migration Agency')
+  return '<article><p>'+period+' · '+derived+'<strong style="font-size:'+(i?'1.1':'1.5')+'em">'+decimal(x.usd_million)+' '+unit+'</strong></p><p>'+scope+'</p>'+included+
+   (note?'<p class="fine">'+note+'</p>':'')+'<a href="'+x.url+'">'+source+' · '+x.published+' ↗</a></article>'
+ }).join('<hr>')
  return '<h3>'+t(row[0])+'</h3>'+payout+'<p>'+total+(payout?'':' '+t('Bu tushum nol degani emas.|Бу тушум нол дегани эмас.|Это не означает нулевых поступлений.|Missing data does not mean zero receipts.'))+'</p>'+
  '<hr><p>'+t('2025-yilda xorijdan pul o‘tkazmalarining aholi jami daromadidagi ulushi|2025 йилда хориждан пул ўтказмаларининг аҳоли жами даромадидаги улуши|Доля переводов из-за рубежа в совокупном доходе населения за 2025 год|Share of total household income from international remittances in 2025')+
  ' · <strong>'+decimal(row[2])+'%</strong> · <a href="'+sources[1]+'">Stat.uz ↗</a></p>'
@@ -441,5 +453,6 @@ function regionalPage(title){
  '<label>'+t('Hududni tanlang|Ҳудудни танланг|Выберите регион|Choose a region')+' <select id="receiptRegion" style="max-width:100%;min-height:42px">'+
  rows.map((r,j)=>[codes[j],t(r[0])]).sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>'<option value="'+code+'"'+(code==='SA'?' selected':'')+'>'+name+'</option>').join('')+
  '</select></label><div id="receiptResult" aria-live="polite" style="padding:1rem;margin:1rem 0;border:1px solid #cadbe2;border-radius:10px"></div>'+
+ '<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a> <small>regional_receipts</small></p>'+
  '<h2>'+t('Hududlar bo‘yicha tahlil|Ҳудудлар бўйича таҳлил|Региональные исследования|Regional studies')+'</h2></section>'
 }
