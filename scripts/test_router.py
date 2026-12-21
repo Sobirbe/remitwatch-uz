@@ -118,6 +118,16 @@ with sync_playwright() as p:
     # 9. Exchange rates: archive loads lazily (not in the shell HTML), currency/frequency/range persist in the URL.
     pg.goto(base + '/exchange-rates/?lang=EN'); pg.wait_for_selector('#fx-plot path')
     assert pg.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('exchange-rates/archive.json'))")
+    pg.wait_for_selector("#pwAmt")
+    pg.fill("#pwAmt","0")
+    assert "Check amount" in pg.inner_text("#pwOut")
+    pg.fill("#pwAmt","1000")
+    assert "UZS" in pg.inner_text("#pwOut")
+    pg.select_option("#pwA","2023-01")
+    pg.select_option("#pwB","2024-01")
+    assert "starting-month" not in pg.inner_text("#pwOut")
+    pg.fill("#pwCpi","8")
+    assert "starting-month" in pg.inner_text("#pwOut")
     pg.click('#tabEUR'); pg.select_option('#fx-interval', 'daily'); pg.wait_for_function("location.search.includes('fxint=daily')")
     pg.fill('#fx-fromDate', '2024-01-01'); pg.dispatch_event('#fx-fromDate', 'change')
     q = pg.evaluate('location.search'); assert 'cur=EUR' in q and 'fxfrom=2024-01-01' in q, q

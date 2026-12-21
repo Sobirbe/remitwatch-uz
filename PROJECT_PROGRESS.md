@@ -22,3 +22,6 @@ Matched national inflow windows and hypothetical decline calculator on /forecast
 
 ## Corridor comparisons
 Matched previous-year changes for annual, first-half and Q1 publications. Inflow shares use complete national monthly windows only. Run python test_corridors.py after build.py.
+
+## Purchasing power
+FX calculator uses reviewed month-end rates, matched annual CPI or an optional scenario. Run node test_power.js and scripts/test_router.py. No transfer costs included.

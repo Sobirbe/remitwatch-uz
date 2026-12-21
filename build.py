@@ -166,7 +166,9 @@ data['country_forecasts']=country_projections(research,m,data['coverage'],(data[
 data['audit']=publish_audit(p)
 (p/'data.json').write_text(json.dumps(data))
 from scripts.ticker import validate_snapshot
-ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(validate_snapshot(json.load(open('data/macro_ticker.json')))).replace('<',r'\u003c'))
+macro=validate_snapshot(json.load(open('data/macro_ticker.json')))
+data['powerCPI']=next((x for x in macro['indicators'] if x['indicator_id']=='inflation' and x['unit']=='percent' and x['labels']['en']=='Inflation, YoY'),None)
+ticker=Path('ticker.html').read_text().replace('__MACRO__',json.dumps(macro).replace('<',r'\u003c'))
 SITE_URL=(os.getenv('SITE_URL') or 'https://remitwatch-uz.fly.dev').rstrip('/')
 import hashlib,shutil as _sh
 # Route modules: content-hashed files under js/ (immutable cache), loaded by the router when a route needs them.

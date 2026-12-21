@@ -36,6 +36,7 @@ const fxModule=(()=>{
 <svg id="fx-plot" role="img" aria-labelledby="fx-title"></svg>
 <input id="fx-probe" type="range" min="0" step="1" aria-labelledby="fx-reading">
 </div>
+<div id="fx-power" class="chart" hidden></div>
 <div class="notes"><p id="fx-method"></p><a id="fx-source" href="https://cbu.uz/en/arkhiv-kursov-valyut/"></a></div>
 <p id=fx-loading class=fine role=status>${t('Yuklanmoqda…|Юкланмоқда…|Загрузка…|Loading…')}</p></section>`
  function dispose(){if(ro){ro.disconnect();ro=null}}
@@ -52,6 +53,55 @@ const fxModule=(()=>{
  function start(){
  let selection=[],plotWidth=0,cur=Object.hasOwn(names,requested)?requested:'USD'
  const data=()=>archive[cur]
+ function powerValues(amount,a,b,cpi){
+  if(![amount,a,b].every(v=>Number.isFinite(v)&&v>0)||!Number.isFinite(amount*Math.max(a,b)))return null
+  const real=Number.isFinite(cpi)&&cpi> -100?amount*b/(1+cpi/100):null
+  return {first:amount*a,last:amount*b,change:100*(b/a-1),real,realPct:real===null?null:100*(real/(amount*a)-1)}
+ }
+ function powerPanel(){
+  const box=$('fx-power'),cpi=d.powerCPI
+  const rates=new Map(data().monthly.filter(([month,,v])=>month<new Date().toISOString().slice(0,7)&&v>0).map(([month,,v])=>[month,v]))
+  const dates=[...rates.keys()]
+  box.hidden=dates.length<2
+  if(box.hidden)return
+  const prior=s=>String(+s.slice(0,4)-1)+s.slice(4)
+  const last=rates.has(cpi?.period)&&rates.has(prior(cpi.period))?cpi.period:dates.at(-1)
+  const first=rates.has(prior(last))?prior(last):dates[0]
+  const field=(name,html)=>'<label>'+t(name)+html+'</label>'
+  const menu=(id,v)=>'<select id="'+id+'">'+dates.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+  box.innerHTML='<h2>'+t('Pul o‘tkazmasining xarid qobiliyati|Пул ўтказмасининг харид қобилияти|Покупательная способность перевода|Remittance purchasing power')+'</h2><div class="filters">'+
+   field('Summa|Сумма|Сумма|Amount','<span>'+cur+' <input id="pwAmt" type="number" min="0" step="any" style="width:9em" value="1000"></span>')+
+   field('Boshlanish|Бошланиш|Начало|From',menu('pwA',first))+field('Oxiri|Охири|Конец|To',menu('pwB',last))+
+   field('Davrdagi inflyatsiya, %|Даврдаги инфляция, %|Инфляция за период, %|Cumulative inflation, %','<input id="pwCpi" type="number" step="any" style="width:9em">')+
+   '</div><p id="pwBasis" class="fine"></p><div id="pwOut" aria-live="polite"></div><p class="fine">'+
+   t('Oy oxiridagi kurslar. Komissiya va kurs marjasi hisobga olinmagan.|Ой охиридаги курслар. Комиссия ва курс маржаси ҳисобга олинмаган.|Курсы на конец месяца без комиссий и курсовой маржи.|Month-end rates, excluding fees and exchange margins.')+'</p>'
+  const a=$('pwA'),b=$('pwB'),infl=$('pwCpi'),out=$('pwOut'),basis=$('pwBasis')
+  function calculate(){
+   const v=powerValues($('pwAmt').valueAsNumber,rates.get(a.value),rates.get(b.value),infl.valueAsNumber)
+   if(!v||a.value>=b.value||infl.validity.badInput||(infl.value!==''&&v.real===null)){
+    out.textContent=t('Summa, sanalar va inflyatsiyani tekshiring.|Сумма, саналар ва инфляцияни текширинг.|Проверьте сумму, даты и инфляцию.|Check amount, date order and inflation.')
+    return
+   }
+   out.innerHTML='<p><b>'+fmt(v.first)+' → '+fmt(v.last)+' UZS</b> ('+fmt(v.change)+'%)</p>'+
+    (v.real===null?'':'<p>'+t('Boshlang‘ich oy narxlarida|Бошланғич ой нархларида|В ценах начального месяца|At starting-month prices')+' · <b>'+fmt(v.real)+' UZS</b> ('+fmt(v.realPct)+'%)</p>')
+  }
+  function reset(){
+   const official=cpi?.period===b.value&&prior(b.value)===a.value&&Number.isFinite(cpi.value)
+   infl.readOnly=official
+   infl.value=official?cpi.value:''
+   basis.textContent=official?t('Yillik inflyatsiya|Йиллик инфляция|Годовая инфляция|Annual inflation')+' · ':t('Ixtiyoriy taxmin. Bo‘sh bo‘lsa, faqat nominal qiymat.|Ихтиёрий тахмин. Бўш бўлса, фақат номинал қиймат.|Ваш сценарий. Без ввода показаны только номинальные суммы.|Optional user estimate. Leave blank for nominal values only.')
+   if(official){
+    const link=document.createElement('a')
+    link.href=cpi.source_url
+    link.textContent='CBU · '+cpi.period
+    basis.append(link)
+   }
+   calculate()
+  }
+  a.onchange=b.onchange=reset
+  $('pwAmt').oninput=infl.oninput=calculate
+  reset()
+ }
  const isMonthly=()=>interval.value!=='daily'
  for(const code of Object.keys(names)){
   const b=document.createElement('button')
@@ -206,10 +256,12 @@ const fxModule=(()=>{
  }
  for(const b of document.querySelectorAll('#fxpage .cur button'))b.onclick=()=>{
   cur=b.dataset.cur
+  powerPanel()
   labels();setRange();draw();persist()
  }
  labels()
  document.querySelector('#fxpage .cur button[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ powerPanel()
  setRange()
  const saved=new URLSearchParams(location.search)
  if(['monthly','average','daily'].includes(saved.get('fxint'))){interval.value=saved.get('fxint');setRange(isMonthly())}
@@ -227,3 +279,4 @@ const fxModule=(()=>{
  return {page,init,dispose}
 })()
 const fxPage=fxModule.page,fxInit=fxModule.init
+
