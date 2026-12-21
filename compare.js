@@ -221,7 +221,29 @@ function mountRegionalIncome(){
  '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
  parent.querySelector('summary').after(section)
  const picker=section.querySelector('select')
+ const scenario=document.createElement('details')
+ scenario.innerHTML='<summary>'+t('Pul o‘tkazmalari kamaysa, aholi daromadi qanday o‘zgaradi?|Пул ўтказмалари камайса, аҳоли даромади қандай ўзгаради?|Как снижение переводов повлияет на доходы населения?|How would lower remittances affect regional income?')+'</summary>'+
+ '<p class="fine">'+t('Barcha hududlarda pul o‘tkazmalari bir xil foizga kamayadi, boshqa daromadlar esa o‘zgarmaydi. Bu shartli hisob-kitob.|Барча ҳудудларда пул ўтказмалари бир хил фоизга камаяди, бошқа даромадлар эса ўзгармайди. Бу шартли ҳисоб-китоб.|Сценарий предполагает одинаковое процентное снижение переводов во всех регионах при неизменных прочих доходах.|This scenario assumes the same percentage decline in remittances across all regions and holds other income fixed.')+'</p>'+
+ '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><div data-impact></div>'
+ section.append(scenario)
+ const slider=scenario.querySelector('input')
+ function updateScenario(){
+  const shock=Number(slider.value),i=picker.selectedIndex,k=i+1
+  const loss=share=>Math.round(share*10*shock)/1000
+  const show=v=>v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'').replace('.',t(',|,|,|.'))+'%'
+  const benchmark=loss(nationalShares[i])
+  const selected=[...rows].sort((a,b)=>b[k]-a[k])
+  const csv=['period,region_en,baseline_remittance_share_pct,assumed_remittance_decline_pct,total_income_loss_pct,national_income_loss_pct,source_url',
+   ...selected.map(r=>[periods[i],r[0].split('|')[3],r[k],shock,loss(r[k]),benchmark,sources[i]].join(','))].join('\r\n')
+  scenario.querySelector('output').textContent=shock+'%'
+  const headers=[t('Hudud|Ҳудуд|Регион|Region'),t('Dastlabki ulush|Дастлабки улуш|Исходная доля|Initial share'),t('Jami daromadning kamayishi|Жами даромаднинг камайиши|Снижение общего дохода|Total income loss')]
+  scenario.querySelector('[data-impact]').innerHTML='<p>'+periods[i]+' · '+t('Respublika bo‘yicha jami daromadning kamayishi|Республика бўйича жами даромаднинг камайиши|Снижение доходов по стране|National income loss')+' <b>'+show(benchmark)+'</b> · <a download="regional-scenario-'+periods[i]+'-'+shock+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a></p>'+
+   '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+   selected.map(r=>'<tr><th scope="row">'+t(r[0])+'</th><td>'+show(r[k])+'</td><td>'+show(loss(r[k]))+'<div aria-hidden="true" style="height:5px;background:#ac4a38;width:'+5*loss(r[k])+'%"></div></td></tr>').join('')+'</tbody></table></div>'
+ }
+ slider.oninput=updateScenario
  function render(){
+  updateScenario()
   const i=picker.selectedIndex,k=i+1,national=nationalShares[i]
   const delta=(x,y)=>{const v=Math.round((x-y)*10)/10;return (v>0?'+':'')+fmt(v)}
   const changes=i===1?'<p>'+t('2024-yilga nisbatan, foiz bandi|2024 йилга нисбатан, фоиз банди|Изменение к 2024 году, п.п.|Change from 2024, percentage points')+' · '+t('Respublika|Республика|По стране|National')+' '+delta(national,nationalShares[0])+'</p>':''
