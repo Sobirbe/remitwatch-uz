@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "made": "2026-12-20",
+ "made": "2026-12-21",
  "wb_last_updated": "2026-12-16",
  "definition_note": "Ratios use the World Bank balance-of-payments remittance series, not the CBU transfer series shown in the main charts; the two differ in coverage and are never combined.",
  "indicators": [
