@@ -24,6 +24,7 @@ for(let lang=0;lang<4;lang++){
     assert.equal(+decline,shock)
     assert(Math.abs(+loss-share*shock/100)<1e-9)
     assert(Math.abs(+national-[16.5,21,17.5][i]*shock/100)<1e-9)
+    assert(line.endsWith(',stat.uz,remitwatch_calculation'))
     assert(url.startsWith('https://stat.uz/'))
    }
    if(i===1&&shock===10)assert(csv[1].startsWith('2025-FY,Fergana,32.5,10,3.25,2.1,'))
@@ -92,6 +93,10 @@ for(let lang=0;lang<4;lang++){
  assert.equal(page.match(/<option /g).length,14)
  for(const code of codes){
   const html=render(code)
+  assert(!html.includes('data-source-class="official_statistics"'))
+  assert.equal((html.match(/data-source-class="official_statement"/g)||[]).length,['NG','SA'].includes(code)?2:0)
+  assert.equal((html.match(/data-source-class="remitwatch_calculation"/g)||[]).length,code==='SA'?1:0)
+  assert(page.includes('× 0')&&page.includes('× 4')&&page.includes('× 1'))
   assert.equal(html.includes('uza.uz'),code==='SA')
   assert.equal(/745[.,]6/.test(html),code==='SA')
   assert.equal(/755[.,]6/.test(html),code==='NG')

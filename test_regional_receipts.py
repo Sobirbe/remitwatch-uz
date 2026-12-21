@@ -17,3 +17,17 @@ with tempfile.TemporaryDirectory() as tmp, sqlite3.connect(':memory:') as db:
     assert amounts['SA','2022-H1','ALL'] - Decimal('214.2') == amounts['SA','2021-H1','ALL']
     assert amounts['SA','2022-H1','RU'] == Decimal('417.5')
     assert amounts['NG','2025-FY','ALL'] - amounts['NG','2024-FY','ALL'] == Decimal('104.0')
+    assert sum(r['source_class']=='official_statement' for r in rows) == 4
+    assert sum(r['source_class']=='remitwatch_calculation' for r in rows) == 1
+    from unittest.mock import patch
+    import json
+    for record in records:
+        changed = [dict(r) for r in records]
+        changed[records.index(record)]['source_class'] = 'official_statistics'
+        with patch.object(Path, 'read_text', return_value=json.dumps(changed)):
+            try:
+                publish(db, Path(tmp))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('Unverified statistical designation accepted')
