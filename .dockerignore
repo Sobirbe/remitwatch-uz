@@ -3,3 +3,4 @@
 !site/**
 !Dockerfile
 !nginx.conf
+!nginx-security-headers.conf
