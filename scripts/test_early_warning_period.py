@@ -12,7 +12,7 @@ with sync_playwright() as p:
     exe = os.getenv('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
     b = p.chromium.launch(executable_path=exe, args=['--no-sandbox'])
     pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#earlyWarning')
+    pg.goto(base + '/reports/?lang=EN'); pg.wait_for_selector('#earlyWarning')
     summ = lambda: pg.evaluate("document.querySelector('#earlyWarning summary').textContent")
     rows = lambda: pg.evaluate("[...document.querySelectorAll('#earlyWarning .signal')].map(s=>s.textContent)")
     assert 'September 2026' in summ()
