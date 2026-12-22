@@ -227,8 +227,8 @@ const fxModule=(()=>{
   show(selection.length-1)
  }
  function changeRange(){
-  if(!from.value)from.value=from.min
-  if(!to.value)to.value=to.max
+  if(!from.value)from.value=from.options[0].value
+  if(!to.value)to.value=to.options[to.options.length-1].value
   if(from.value>to.value){if(this===from)to.value=from.value;else from.value=to.value}
   draw()
  }
@@ -236,8 +236,8 @@ const fxModule=(()=>{
   const url=new URL(location.href),q=url.searchParams
   cur!=='USD'?q.set('cur',cur):q.delete('cur')
   interval.value!=='monthly'?q.set('fxint',interval.value):q.delete('fxint')
-  from.value&&from.value!==from.min?q.set('fxfrom',from.value):q.delete('fxfrom')
-  to.value&&to.value!==to.max?q.set('fxto',to.value):q.delete('fxto')
+  from.value&&from.value!==from.options[0].value?q.set('fxfrom',from.value):q.delete('fxfrom')
+  to.value&&to.value!==to.options[to.options.length-1].value?q.set('fxto',to.value):q.delete('fxto')
   try{history.replaceState(history.state,'',url)}catch{}
  }
  from.onchange=to.onchange=function(){changeRange.call(this);persist()}
@@ -266,8 +266,8 @@ const fxModule=(()=>{
  const saved=new URLSearchParams(location.search)
  if(['monthly','average','daily'].includes(saved.get('fxint'))){interval.value=saved.get('fxint');setRange(isMonthly())}
  const clamp=(v,lo,hi)=>v&&v>=lo&&v<=hi?v:null
- from.value=clamp(saved.get('fxfrom'),from.min,from.max)||from.value
- to.value=clamp(saved.get('fxto'),to.min,to.max)||to.value
+ from.value=clamp((saved.get('fxfrom')||'').slice(0,7),from.options[0].value,to.options[to.options.length-1].value)||from.value
+ to.value=clamp((saved.get('fxto')||'').slice(0,7),from.options[0].value,to.options[to.options.length-1].value)||to.value
  if(from.value>to.value)from.value=to.value
  draw()
  ro=new ResizeObserver(()=>{
