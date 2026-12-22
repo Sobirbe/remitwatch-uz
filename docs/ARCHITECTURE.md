@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Static site, generated.** `build.py` combines `template.html`, `explorer.js`, `overview.js`, `analysis.js` and the data files into `site/` (HTML, `data.json`, SQLite, CSV, PDF reports, audit and open-data folders). The site is served by nginx in a container on Fly.io (region fra, one machine minimum, HTTPS enforced). There is no runtime database or server-side code for the public site.
+**Static site, generated.** `build.py` combines `template.html`, `explorer.js`, `overview.js`, `analysis.js` and the data files into `site/` (HTML, `data.json`, SQLite, CSV and PDF reports, plus the audit and exchange-rate sections). The site is served by nginx in a container on Fly.io (region fra, one machine minimum, HTTPS enforced). There is no runtime database or server-side code for the public site.
 
 ```
 CBU / World Bank  ->  retrieval scripts (scripts/*.py, monitor.py)  ->  data/ , cbu.json, research.json

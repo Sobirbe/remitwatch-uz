@@ -4,7 +4,7 @@ Open site/index.html locally. All data and interactive controls are embedded. Si
 
 ## Documentation
 
-Institutional documentation is in `docs/`: [overview](docs/OVERVIEW.md), [methodology](docs/METHODOLOGY.md), [governance, QA and limitations](docs/GOVERNANCE_AND_QA.md), [architecture](docs/ARCHITECTURE.md). Licensing: [LICENSING.md](LICENSING.md). Open data: https://remitwatch-uz.fly.dev/open-data/
+Institutional documentation is in `docs/`: [overview](docs/OVERVIEW.md), [methodology](docs/METHODOLOGY.md), [governance, QA and limitations](docs/GOVERNANCE_AND_QA.md), [architecture](docs/ARCHITECTURE.md). Licensing: [LICENSING.md](LICENSING.md). Downloads are the CSV, JSON and SQLite exports linked from the site; provenance and source-check status are at https://remitwatch-uz.fly.dev/audit/
 
 ## Evidence
 
@@ -16,7 +16,7 @@ Python 3.11+ runs build.py with the standard library. Install playwright with pi
 
 ## Publish
 
-Use an empty GitHub repository named remitwatch-uz. The included git bundle preserves the local commit if needed. On Windows with flyctl installed, run .\\deploy.ps1 from this extracted folder for first setup. It stops if the app name is already taken. Confirm organization and billing in Fly. For later releases run fly deploy --remote-only --ha=false from the app directory. Frankfurt is a provisional region. One shared CPU, 256 MB and zero minimum running machines, no volume. Charges may apply. GitHub Actions requires an app-scoped FLY_API_TOKEN secret and FLY_ENABLED variable set to true. Never commit credentials. No other app is targeted.
+Production deploys from `main` through GitHub Actions when the repository variable `FLY_ENABLED` is `true` and an app-scoped `FLY_API_TOKEN` secret is set; the workflow builds, tests, deploys to the Fly.io app `remitwatch-uz` and runs a post-deploy smoke test. For a manual release, run `fly deploy --remote-only --ha=false` from the app directory. The app runs in Frankfurt (`fra`) on one shared CPU with 256 MB of memory, one minimum running machine and no volume, as configured in `fly.toml`. Charges may apply. Never commit credentials. No other app is targeted.
 
 ## Historical extension
 

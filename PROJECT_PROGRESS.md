@@ -1,19 +1,19 @@
 # Project progress (current state only; full history in DEVELOPMENT_LOG.md)
 
-Updated 2026-12-17.
+Updated 2026-12-22.
 
 | Phase | Status |
 |---|---|
-| 1 Data integrity / automation | Implemented; tests pass; scheduled `releases` fix (monitor.py retries) awaiting operational verification |
-| 2 Auditability | Implemented and exercised by tests; baseline record count not independently re-verified |
-| 3 Coverage | Partially complete: inventory + lira 2003-2009 + WB verified done; country outflows (end FY2024), Q1 corridor shares (end 2026-Q1) and Oct-2026 inflow undetermined, need new CBU bulletins |
+| 1 Data integrity / automation | Implemented and running on schedule; FX and release checks recorded as checked on 2026-12-21, while monthly and quarterly CBU retrieval were incomplete (source timeouts; see open issues #29, #30, #31 and #50) |
+| 2 Auditability | Implemented; audit register, coverage inventory and snapshot checksums are published under `site/audit/`; baseline record count not independently re-verified |
+| 3 Coverage | Partially complete: inventory + lira 2003-2009 + WB verified done; latest monthly inflow is Sep 2026, country outflows end FY2024 and Q1 corridor shares end 2026-Q1; Oct-2026 inflow undetermined, needs a retrieved CBU bulletin |
 | 4 Reporting integrity | In progress: period propagation verified for FY2024, FY2025, 2026 YTD, quarter, month; generation timestamp added to report footer |
-| 7 Forecast (monthly) | Redesigned to equal-weight benchmark + state-space with causal evaluation; awaiting CI; annual/country forecasts reviewed (branch annual-forecast-review); early-warning indicators implemented (Phase 7), awaiting CI and first scheduled refresh |
-| 5 Autonomous maintenance | Partially complete: empty-RSS false failure fixed (merged); first scheduled run after fixes pending (18 Dec 04:17 UTC) |
-| 6 Macro indicators | Implemented (claude/phase6-macro); awaiting CI. Six ratios + rolling 12m; five indicators omitted with reasons |
-| 8 Open data | Merged; licence set (CC BY 4.0, terms in LICENSING.md); dataset-level rights metadata added (claude/dataset-licensing); Zenodo/DOI pending the maintainer |
-| 9 Institutional readiness | Documentation written (claude/phase9-institutional); awaiting maintainer review |
-| Portal upgrade | Deployed to production (PR #7 merge a5407d4; nginx `/open-data/` hotfix PR #18; Overview open-data block removed, early-warning explainer, Corridors layout PRs #20, #21); post-deploy smoke test passes; details in PORTAL_UPGRADE_PROGRESS.md |
+| 7 Forecast (monthly) | Equal-weight benchmark + state-space model with causal evaluation is in production, with annual/country projections and early-warning indicators; accuracy figures remain indicative (24 rolling origins) |
+| 5 Autonomous maintenance | Scheduled refresh is operational and records degraded source checks instead of publishing unverified values; sustained CBU retrieval reliability is the open problem (issues #29, #30, #50) |
+| 6 Macro indicators | Implemented and visible in the production ticker; six ratios + rolling 12m; five indicators omitted with reasons |
+| 8 Downloads and licensing | CSV, JSON and SQLite exports and the audit register are published from the site (the former standalone open-data section was removed; `/open-data/` is not served). Licence set (CC BY 4.0, terms in LICENSING.md); Zenodo/DOI pending the maintainer |
+| 9 Institutional readiness | Documentation is in `docs/`; second maintainer, institutional host and CBU licensing clarification remain outstanding |
+| Portal upgrade | Deployed to production; routed pages, early-warning explainer and Corridors layout are live, and the post-deploy smoke test runs in CI; details in PORTAL_UPGRADE_PROGRESS.md |
 
 Known environment note: in the sandbox `test.py` fails at the PDF version-text assertion because local PDF fonts lack text mapping; CI passes it.
 
