@@ -203,13 +203,11 @@ function mountRegionalIncome(){
  '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label> · <a download="regional-income-shares.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a>'+
  '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
  parent.append(section)
- const region=document.getElementById('receiptRegion')
- region.onchange=()=>{document.getElementById('receiptResult').innerHTML=regionalReceipt(region.value)}
- region.onchange()
+ const region=document.getElementById('receiptRegion')||{value:'SA',onchange(){}}
  const picker=section.querySelector('select')
  const scenario=document.createElement('details')
  scenario.innerHTML='<summary>'+t('Pul o‘tkazmalari kamaysa, aholi daromadi qanday o‘zgaradi?|Пул ўтказмалари камайса, аҳоли даромади қандай ўзгаради?|Как снижение переводов повлияет на доходы населения?|How would lower remittances affect regional income?')+'</summary>'+
- receiptBadge('remitwatch_calculation')+'<p class="fine">'+t('Barcha hududlarda pul o‘tkazmalari bir xil foizga kamayadi, boshqa daromadlar esa o‘zgarmaydi. Bu shartli hisob-kitob.|Барча ҳудудларда пул ўтказмалари бир хил фоизга камаяди, бошқа даромадлар эса ўзгармайди. Бу шартли ҳисоб-китоб.|Сценарий предполагает одинаковое процентное снижение переводов во всех регионах при неизменных прочих доходах.|This scenario assumes the same percentage decline in remittances across all regions and holds other income fixed.')+'</p>'+
+ receiptBadge('remitwatch_calculation')+'<p class="fine">'+t('Bu shartli hisob-kitob: agar pul o‘tkazmalari tanlangan foizga kamaysa va boshqa daromadlar o‘zgarmasa, hududning jami daromadi qancha kamayadi? Hisob: daromad yo‘qotishi (%) = pul o‘tkazmalarining daromaddagi ulushi (%) × kamayish (%). Masalan, ulush 20% va kamayish 10% bo‘lsa, jami daromad 2% ga kamayadi.|Бу шартли ҳисоб-китоб: агар пул ўтказмалари танланган фоизга камайса ва бошқа даромадлар ўзгармаса, ҳудуднинг жами даромади қанча камаяди? Ҳисоб: даромад йўқотиши (%) = пул ўтказмаларининг даромаддаги улуши (%) × камайиш (%). Масалан, улуш 20% ва камайиш 10% бўлса, жами даромад 2% га камаяди.|Это условный расчёт: если переводы сократятся на выбранный процент, а прочие доходы не изменятся, насколько упадёт совокупный доход региона? Формула: потеря дохода (%) = доля переводов в доходе (%) × сокращение (%). Например, при доле 20% и сокращении 10% совокупный доход снизится на 2%.|A conditional calculation: if remittances fall by the chosen percentage and other income is unchanged, how much does the region total income fall? Formula: income loss (%) = remittance share of income (%) × decline (%). For example, a 20% share and a 10% decline mean total income falls by 2%.')+'</p>'+
  '<label>'+t('Pul o‘tkazmalarining kamayishi|Пул ўтказмаларининг камайиши|Снижение переводов|Remittance decline')+' <input type="range" min="0" max="50" step="1" value="10"> <output></output></label><details data-peers style="margin:16px 0"></details><div data-comparison></div><div data-impact></div>'
  section.append(scenario)
  const slider=scenario.querySelector('input')
@@ -224,7 +222,7 @@ function mountRegionalIncome(){
    shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+
    '</svg><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">'+limits.map((v,j)=>'<span><i style="display:inline-block;background:'+palette[j]+';width:14px;height:12px"></i> '+(j===5?'≥10':v+'–<'+limits[j+1])+'%</span>').join('')+'</div>'+
    '<label>'+t('Hudud|Ҳудуд|Регион|Region')+' <select>'+rows.map((r,j)=>'<option value="'+codes[j]+'">'+t(r[0])+'</option>').join('')+'</select></label><p aria-live="polite"></p>'+
-   '<small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a> · ODbL</small>'
+''
   scenario.querySelector('[data-impact]').before(heat)
   const menu=heat.querySelector('select'),paths=heat.querySelectorAll('path')
   let redraw=()=>{}
@@ -319,7 +317,7 @@ function mountRegionalIncome(){
     '<svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
     shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+'</svg>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">'+bins.map((v,j)=>'<span><i style="display:inline-block;background:'+colors[j]+';width:14px;height:12px"></i> '+(j===bins.length-1?'≥'+v:v+'–<'+bins[j+1])+'%</span>').join('')+'</div>'+
-    '<p aria-live="polite"></p><small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a> · ODbL · '+
+    '<p aria-live="polite"></p><small>'+
     t('Hududni tanlash uchun xaritani bosing|Ҳудудни танлаш учун харитани босинг|Нажмите на регион на карте|Click a region on the map')+'</small></figure>'
    const detail=box.querySelector('p[aria-live]'),paths=box.querySelectorAll('path')
    const paint=()=>{
@@ -503,11 +501,7 @@ function regionalReceipt(code){
  ' · <strong>'+decimal(row[2])+'%</strong> · <a href="'+sources[1]+'">Stat.uz ↗</a></p>'
 }
 function regionalPage(title){
- const {rows,codes}=regionalInputs()
- return '<section id="regions">'+title+'<h2>'+t('Hududingizga xorijdan qancha pul kelgan?|Ҳудудингизга хориждан қанча пул келган?|Сколько денег поступило из-за рубежа в ваш регион?|How much did your region receive from abroad?')+'</h2>'+
- '<label>'+t('Hududni tanlang|Ҳудудни танланг|Выберите регион|Choose a region')+' <select id="receiptRegion" style="max-width:100%;min-height:42px">'+
- rows.map((r,j)=>[codes[j],t(r[0])]).sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>'<option value="'+code+'"'+(code==='SA'?' selected':'')+'>'+name+'</option>').join('')+
- '</select></label><div id="receiptResult" aria-live="polite" style="padding:1rem;margin:1rem 0;border:1px solid #cadbe2;border-radius:10px"></div>'+
- receiptGuide()+'<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a></p>'+
+ return '<section id="regions">'+title+
+ '<p class="fine" style="line-height:1.6">'+t('Ma’lumotlar mavjudligi to‘g‘risida. Hududlar kesimida pul o‘tkazmalari summalari rasmiy statistikada to‘liq e’lon qilinmaydi: Markaziy bank summalarni yuboruvchi mamlakatlar kesimida, Statistika agentligi esa hududlar kesimida ularning aholi jami daromadidagi ulushini e’lon qiladi. Qabul qiluvchi hududlar kesimida summalar barcha 14 hudud bo‘yicha hech bir idora tomonidan e’lon qilinmagan; alohida hududlar bo‘yicha ayrim summalar rasmiy bayonotlarda uchraydi. Shu sababli quyida hududlar bo‘yicha ulushlar keltiriladi, summalar esa mavjud bo‘lgan hollardagina ko‘rsatiladi.|Маълумотлар мавжудлиги тўғрисида. Ҳудудлар кесимида пул ўтказмалари суммалари расмий статистикада тўлиқ эълон қилинмайди: Марказий банк суммаларни юборувчи мамлакатлар кесимида, Статистика агентлиги эса ҳудудлар кесимида уларнинг аҳоли жами даромадидаги улушини эълон қилади. Қабул қилувчи ҳудудлар кесимида суммалар барча 14 ҳудуд бўйича ҳеч бир идора томонидан эълон қилинмаган; алоҳида ҳудудлар бўйича айрим суммалар расмий баёнотларда учрайди. Шу сабабли қуйида ҳудудлар бўйича улушлар келтирилади, суммалар эса мавжуд бўлган ҳоллардагина кўрсатилади.|О доступности данных. Суммы переводов в разрезе регионов в официальной статистике полностью не публикуются: Центральный банк публикует суммы по странам отправления, а Агентство статистики — долю переводов в совокупном доходе населения по регионам. Суммы по принимающим регионам для всех 14 регионов ни одним ведомством не опубликованы; отдельные суммы по некоторым регионам встречаются в официальных заявлениях. Поэтому ниже приводятся региональные доли, а суммы показываются только там, где они доступны.|On data availability. Remittance amounts by receiving region are not published in full in official statistics: the Central Bank publishes amounts by sending country, while the Statistics Agency publishes the share of remittances in total household income by region. No agency publishes amounts by receiving region for all 14 regions; individual amounts for some regions appear in official statements. The analysis below therefore presents regional shares, with amounts shown only where available.')+'</p>'+
  '<h2>'+t('Hududlar bo‘yicha tahlil|Ҳудудлар бўйича таҳлил|Региональные исследования|Regional studies')+'</h2></section>'
 }

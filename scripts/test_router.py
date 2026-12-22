@@ -67,10 +67,8 @@ with sync_playwright() as p:
         assert pg.locator('.hero').count() == 0, rid
         owned_ok(rid)
         if rid == 'regions':
-            assert '745.6 million USD' in pg.inner_text('#receiptResult')
-            pg.select_option('#receiptRegion', 'FA')
-            result = pg.inner_text('#receiptResult')
-            assert '32.5%' in result and '745.6' not in result and 'no verified total' in result
+            assert pg.locator('#receiptRegion').count() == 0
+            assert 'On data availability' in pg.inner_text('#regions')
             assert pg.locator('#regionalIncome').count() == 1
         # shared period bar only where the reporting month matters
         assert (pg.locator('.periodBar #period').count() == 1) == ('.periodBar' in R[rid]['sections']), rid
