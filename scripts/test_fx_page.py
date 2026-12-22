@@ -21,23 +21,23 @@ with sync_playwright() as p:
   assert fx_tab.locator('#fx-published').get_attribute('datetime')>= '2026-12-15'
   assert fx_tab.locator('#fx-plot path').count()==1
   assert fx_tab.evaluate('document.documentElement.scrollWidth')<=width
-  fx_tab.locator('#fx-fromDate').fill('1994-08')
-  fx_tab.locator('#fx-toDate').fill('1994-09')
+  fx_tab.select_option('#fx-fromDate','1994-08')
+  fx_tab.select_option('#fx-toDate','1994-09')
   with fx_tab.expect_download() as download:
    fx_tab.locator('#fx-download').click()
   rows=Path(download.value.path()).read_text().splitlines()
   assert rows[0]=='period,effective_date,uzs_per_usd_month_end,uzs_per_usd_average'
   assert [row.split(',')[0] for row in rows[1:]]==['1994-08','1994-09']
   fx_tab.select_option('#fx-interval','daily')
-  assert fx_tab.locator('#fx-fromDate').get_attribute('type')=='date'
-  assert fx_tab.locator('#fx-probe').get_attribute('max')=='24'
+  assert 'July 1994' in fx_tab.locator('#fx-fromDate option').first.inner_text()
+  assert int(fx_tab.locator('#fx-probe').get_attribute('max'))>=24
   fx_tab.locator('#tabRUB').click()
   assert 'cur=RUB' in fx_tab.url and fx_tab.locator('#fx-subtitle').inner_text()=='Russian ruble · RUB/UZS'
   assert fx_tab.locator('#fx-rubFiles').is_visible() and fx_tab.locator('#fx-plot path').count()==1
   fx_tab.select_option('#fx-interval','monthly')
   assert fx_tab.input_value('#fx-fromDate')=='1994-07'
-  fx_tab.locator('#fx-fromDate').fill('1997-12')
-  fx_tab.locator('#fx-toDate').fill('1998-01')
+  fx_tab.select_option('#fx-fromDate','1997-12')
+  fx_tab.select_option('#fx-toDate','1998-01')
   with fx_tab.expect_download() as download:
    fx_tab.locator('#fx-download').click()
   rows=Path(download.value.path()).read_text().splitlines()

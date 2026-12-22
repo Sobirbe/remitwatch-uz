@@ -26,8 +26,8 @@ const fxModule=(()=>{
 <div class="latest"><strong id="fx-latest"></strong><span id="fx-units"></span><time id="fx-published"></time></div>
 <div class="filters">
 <label><span id="fx-periodLabel"></span><select id="fx-interval"><option value="monthly"></option><option value="average"></option><option value="daily"></option></select></label>
-<label><span id="fx-fromLabel"></span><input id="fx-fromDate" type="month"></label>
-<label><span id="fx-toLabel"></span><input id="fx-toDate" type="month"></label>
+<label><span id="fx-fromLabel"></span><select id="fx-fromDate"></select></label>
+<label><span id="fx-toLabel"></span><select id="fx-toDate"></select></label>
 <button id="fx-reset" type="button"></button>
 <button id="fx-download" type="button"></button>
 </div>
@@ -152,11 +152,11 @@ const fxModule=(()=>{
  }
  function setRange(full=true){
   const rows=data()[interval.value]
-  from.type=to.type=isMonthly()?'month':'date'
-  from.min=to.min=rows[0][0]
-  from.max=to.max=rows.at(-1)[0]
-  from.value=full?from.min:rows.at(-Math.min(25,rows.length))[0]
-  to.value=to.max
+  const months=[...new Set(rows.map(r=>r[0].slice(0,7)))]
+  const options=months.map(mn=>'<option value="'+mn+'">'+dateLabel(mn)+'</option>').join('')
+  from.innerHTML=to.innerHTML=options
+  from.value=full?months[0]:rows.at(-Math.min(25,rows.length))[0].slice(0,7)
+  to.value=months.at(-1)
  }
  function svg(tag,attrs,value){
   const element=document.createElementNS('http://www.w3.org/2000/svg',tag)
@@ -173,7 +173,7 @@ const fxModule=(()=>{
   'Oy oxirida amal qilgan rasmiy kurs ko‘rsatiladi; joriy oy uchun oxirgi mavjud kurs olinadi. Oyning ayrim kunlari yetishmasa ham, oy oxiridagi tasdiqlangan kurs saqlanadi.|Ой охирида амал қилган расмий курс кўрсатилади; жорий ой учун охирги мавжуд курс олинади. Ойнинг айрим кунлари етишмаса ҳам, ой охиридаги тасдиқланган курс сақланади.|Официальный курс на конец месяца; за текущий месяц — последний доступный курс. Подтверждённый курс на конец месяца сохраняется даже при пропусках отдельных дней.|Official month-end rate; the current month is provisional. Verified month-end observations are retained even when individual days are missing.'
   :'Rasmiy kurs belgilangan kunlar; yuklanadigan CSV barcha mavjud kalendar kunlarini o‘z ichiga oladi.|Расмий курс белгиланган кунлар; юкланадиган CSV барча мавжуд календарь кунларини ўз ичига олади.|Дни установления курса; CSV содержит все доступные календарные дни.|Published fixing dates; the full daily CSV includes all available calendar days.'
   $('fx-method').textContent=t(message)+' '+t('Manba: O‘zbekiston Respublikasi Markaziy banki. Kurslar 1 valyuta birligiga keltirilgan; arxivdagi bo‘shliqlar to‘ldirilmagan.|Манба: Ўзбекистон Республикаси Марказий банки. Курслар 1 валюта бирлигига келтирилган; архивдаги бўшлиқлар тўлдирилмаган.|Источник: ЦБ Республики Узбекистан. Курсы за 1 единицу валюты; пропуски не заполняются.|Source: Central Bank of the Republic of Uzbekistan. Rates are normalized to one currency unit; missing records are not imputed.')+(cur==='RUB'?' '+t('1998-yilgacha 1000 eski rubl = 1 yangi rubl.|1998 йилгача 1000 эски рубль = 1 янги рубль.|До 1998 г. 1000 старых рублей = 1 новый рубль.|Before 1998, 1,000 old rubles = 1 new ruble.'):'')
-  selection=data()[interval.value].filter(([period])=>(!from.value||period>=from.value)&&(!to.value||period<=to.value))
+  selection=data()[interval.value].filter(([period])=>(!from.value||period.slice(0,7)>=from.value)&&(!to.value||period.slice(0,7)<=to.value))
   chart.replaceChildren()
   $('fx-download').disabled=probe.disabled=!selection.length
   if(!selection.length){
