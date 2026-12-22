@@ -294,7 +294,7 @@ function mountRegionalIncome(){
   const csv=['period,region_en,baseline_remittance_share_pct,assumed_remittance_decline_pct,total_income_loss_pct,national_income_loss_pct,source_url,share_source,loss_source_class',
    ...selected.map(r=>[periods[i],r[0].split('|')[3],r[k],shock,loss(r[k]),benchmark,sources[i],'stat.uz','remitwatch_calculation'].join(','))].join('\r\n')
   scenario.querySelector('output').textContent=shock+'%'
-  scenario.querySelector('[data-impact]').innerHTML='<p>'+periods[i]+' · '+t('Respublika bo‘yicha jami daromadning kamayishi|Республика бўйича жами даромаднинг камайиши|Снижение доходов по стране|National income loss')+' <b>'+show(benchmark)+'</b> · <a download="regional-scenario-'+periods[i]+'-'+shock+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a></p>'
+  scenario.querySelector('[data-impact]').innerHTML='<p style="text-align:center">'+periods[i]+' · '+t('Respublika bo‘yicha jami daromadning kamayishi|Республика бўйича жами даромаднинг камайиши|Снижение доходов по стране|National income loss')+' <b>'+show(benchmark)+'</b> · <a download="regional-scenario-'+periods[i]+'-'+shock+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a></p>'
  }
  slider.oninput=updateScenario
  function render(){
@@ -307,7 +307,7 @@ function mountRegionalIncome(){
   const amountFor=code=>{const rec=(d.regional_receipts||[]).filter(x=>x.region===code&&x.origin==='ALL'&&x.period===periods[i]).sort((a,b)=>b.published.localeCompare(a.published))[0];return rec?rec.usd_million:null}
   const periodCsv=['region_en,period,remittances_share_of_total_income_pct,amount_usd_million,source_url',
    ...rows.map((r,j)=>[r[0].split('|')[3],periods[i],r[k],amountFor(codes[j])??'',sources[i]].join(','))].join('\r\n')
-  const head='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">'+t('Manba|Манба|Источник|Source')+' ↗</a> · <a download="regions-'+periods[i]+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(periodCsv)+'">'+periods[i]+' CSV ↓</a></p>'+changes
+  const head='<p><a target="_blank" rel="noopener" href="'+sources[i]+'">'+t('Manba|Манба|Источник|Source')+' ↗</a> · <a download="regions-'+periods[i]+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(periodCsv)+'">'+periods[i]+' CSV ↓</a></p>'+changes
   // Clickable choropleth instead of a ranked table: colour = share of household
   // income, click (or keyboard) selects the region everywhere on the page.
   if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
