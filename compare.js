@@ -316,9 +316,8 @@ function mountRegionalIncome(){
    box.innerHTML=head+'<figure style="margin:12px auto;max-width:680px"><figcaption><b>'+title+'</b> · '+periods[i]+'</figcaption>'+
     '<svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
     shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+'</svg>'+
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">'+bins.map((v,j)=>'<span><i style="display:inline-block;background:'+colors[j]+';width:14px;height:12px"></i> '+(j===bins.length-1?'≥'+v:v+'–<'+bins[j+1])+'%</span>').join('')+'</div>'+
-    '<p aria-live="polite"></p><small>'+
-    t('Hududni tanlash uchun xaritani bosing|Ҳудудни танлаш учун харитани босинг|Нажмите на регион на карте|Click a region on the map')+'</small></figure>'
+    '<div style="display:flex;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;margin:8px 0;font-size:13px">'+bins.map((v,j)=>'<span><i style="display:inline-block;background:'+colors[j]+';width:14px;height:12px"></i> '+(j===bins.length-1?'≥'+v:v+'–<'+bins[j+1])+'%</span>').join('')+'</div>'+
+    '<p aria-live="polite"></p></figure>'
    const detail=box.querySelector('p[aria-live]'),paths=box.querySelectorAll('path')
    const paint=()=>{
     const active=region.value
@@ -332,7 +331,7 @@ function mountRegionalIncome(){
     }
     const row=rows[codes.indexOf(active)]
     const amt=amountFor(active)
-    if(row)detail.innerHTML='<strong>'+t(row[0])+' · '+pct(row[k])+'</strong>'+(amt!=null?' · <strong>'+fmt(amt)+' '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|million USD')+'</strong>':' · '+t('summa e’lon qilinmagan|сумма эълон қилинмаган|сумма не опубликована|amount not published'))+' · '+t('Respublika|Республика|По стране|National')+' '+pct(national)+
+    if(row)detail.innerHTML='<strong>'+t(row[0])+' · '+pct(row[k])+'</strong>'+(amt!=null?' · <strong>'+fmt(amt)+' '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|million USD')+'</strong>':'')+' · '+t('Respublika bo‘yicha o‘rtacha|Республика бўйича ўртача|Среднее по республике|National average')+' — '+pct(national)+
      (i===1?' · '+t('2024-yilga nisbatan|2024 йилга нисбатан|к 2024 году|vs 2024')+' '+delta(row[2],row[1])+' '+t('f.b.|ф.б.|п.п.|pp'):'')
    }
    for(const path of paths){
