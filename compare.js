@@ -200,7 +200,7 @@ function mountRegionalIncome(){
  const section=document.createElement('section')
  section.id='regionalIncome'
  section.innerHTML='<h3>'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
- '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option selected>2026 · 01–03</option></select></label> · <a download="regional-income-shares.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a>'+
+ '<label>'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option>2026 · 01–03</option><option selected>2026 · 01–09</option></select></label> · <a download="regional-income-shares.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a>'+
  '<p class="fine">'+t('Dastlabki ma’lumotlar. Yillik va choraklik ulushlarni bevosita solishtirmang.|Дастлабки маълумотлар. Йиллик ва чораклик улушларни бевосита солиштирманг.|Предварительные данные. Годовые и квартальные доли напрямую не сопоставимы.|Preliminary figures. Annual and quarterly shares are not directly comparable.')+'</p><div aria-live="polite"></div>'
  parent.append(section)
  const region=document.getElementById('receiptRegion')||{value:'SA',onchange(){}}
@@ -307,7 +307,7 @@ function mountRegionalIncome(){
   const amountFor=code=>{const rec=(d.regional_receipts||[]).filter(x=>x.region===code&&x.origin==='ALL'&&x.period===periods[i]).sort((a,b)=>b.published.localeCompare(a.published))[0];return rec?rec.usd_million:null}
   const periodCsv=['region_en,period,remittances_share_of_total_income_pct,amount_usd_million,source_url',
    ...rows.map((r,j)=>[r[0].split('|')[3],periods[i],r[k],amountFor(codes[j])??'',sources[i]].join(','))].join('\r\n')
-  const head='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a> · <a download="regions-'+periods[i]+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(periodCsv)+'">'+periods[i]+' CSV ↓</a></p>'+changes
+  const head='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">'+t('Manba|Манба|Источник|Source')+' ↗</a> · <a download="regions-'+periods[i]+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(periodCsv)+'">'+periods[i]+' CSV ↓</a></p>'+changes
   // Clickable choropleth instead of a ranked table: colour = share of household
   // income, click (or keyboard) selects the region everywhere on the page.
   if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
@@ -402,23 +402,23 @@ function mountValidation(){
 
 function regionalInputs(){
  const rows=[
- ['Farg‘ona|Фарғона|Ферганская|Fergana',25.6,32.5,24],
- ['Xorazm|Хоразм|Хорезмская|Khorezm',22.8,31.1,20.2],
- ['Andijon|Андижон|Андижанская|Andijan',27.6,30,31.2],
- ['Samarqand|Самарқанд|Самаркандская|Samarkand',22.1,28.8,25.9],
- ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',20.5,26.7,21.2],
- ['Buxoro|Бухоро|Бухарская|Bukhara',17,24.5,18.5],
- ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',17.8,24.5,20.1],
- ['Namangan|Наманган|Наманганская|Namangan',17.4,22.8,18.1],
- ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',13.7,18.3,15.8],
- ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',12.8,13.8,13],
- ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',9.2,13.1,11.6],
- ['Jizzax|Жиззах|Джизакская|Jizzakh',7.5,9.7,8.5],
- ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',4.1,6.2,5.5],
- ['Navoiy|Навоий|Навоийская|Navoi',3.2,5.3,4.5]]
- const sources=['yanvar-dekabr-rus_p51499','news/sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','news/sovokupnye-dokhody-naseleniya_rus_p35495'].map(x=>'https://stat.uz/img/'+x+'.pdf')
- const nationalShares=[16.5,21,17.5]
- const periods=['2024-FY','2025-FY','2026-Q1']
+ ['Farg‘ona|Фарғона|Ферганская|Fergana',25.6,32.5,24,24.6],
+ ['Xorazm|Хоразм|Хорезмская|Khorezm',22.8,31.1,20.2,26.9],
+ ['Andijon|Андижон|Андижанская|Andijan',27.6,30,31.2,27.2],
+ ['Samarqand|Самарқанд|Самаркандская|Samarkand',22.1,28.8,25.9,24.8],
+ ['Surxondaryo|Сурхондарё|Сурхандарьинская|Surkhandarya',20.5,26.7,21.2,20.8],
+ ['Buxoro|Бухоро|Бухарская|Bukhara',17,24.5,18.5,22.0],
+ ['Qashqadaryo|Қашқадарё|Кашкадарьинская|Kashkadarya',17.8,24.5,20.1,20.2],
+ ['Namangan|Наманган|Наманганская|Namangan',17.4,22.8,18.1,19.7],
+ ['Qoraqalpog‘iston|Қорақалпоғистон|Каракалпакстан|Karakalpakstan',13.7,18.3,15.8,15.6],
+ ['Toshkent shahri|Тошкент шаҳри|г. Ташкент|Tashkent city',12.8,13.8,13,13.1],
+ ['Sirdaryo|Сирдарё|Сырдарьинская|Syrdarya',9.2,13.1,11.6,11.9],
+ ['Jizzax|Жиззах|Джизакская|Jizzakh',7.5,9.7,8.5,7.5],
+ ['Toshkent viloyati|Тошкент вилояти|Ташкентская область|Tashkent region',4.1,6.2,5.5,4.7],
+ ['Navoiy|Навоий|Навоийская|Navoi',3.2,5.3,4.5,4.6]]
+ const sources=[...['yanvar-dekabr-rus_p51499','news/sovokupnye-dokhody-naseleniya_rus--24_01_2025_p73483','news/sovokupnye-dokhody-naseleniya_rus_p35495'].map(x=>'https://stat.uz/img/'+x+'.pdf'),'https://www.uzdaily.uz/en/uzbekistans-real-household-incomes-rise-81-in-2026/']
+ const nationalShares=[16.5,21,17.5,17.8]
+ const periods=['2024-FY','2025-FY','2026-Q1','2026-Q3']
  const codes='FA XO AN SA SU BU QA NG QR TK SI JI TO NW'.split(' ')
   const palette=['#e5edf3','#bddfea','#77bbce','#36899f','#14566e','#092e4a']
   const limits=[0,1,2,4,6,10]
