@@ -60,7 +60,7 @@ jobs:
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fx-audit
           path: |
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: python monitor.py
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-review
           path: review/
@@ -155,7 +155,7 @@ jobs:
             gh issue create --title "$title" --body-file /tmp/body.md
           fi
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cbu-watch
           path: review/
@@ -181,7 +181,7 @@ jobs:
       - name: Live discovery (no publishing)
         run: python scripts/cbu_watch.py --dry-run
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cbu-watch-test
           path: review/
@@ -256,7 +256,7 @@ jobs:
             gh issue create --title "$title" --body-file /tmp/body.md
           fi
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cbu-quarterly
           path: review/
