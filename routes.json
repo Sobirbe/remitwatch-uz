@@ -75,7 +75,7 @@
    "path": "/reports/",
    "title": "Tadqiqot va hisobotlar|Тадқиқот ва ҳисоботлар|Исследования и отчёты|Research and Reports",
    "sections": [
-    ".pageTitle",
+    ".periodBar",
     "#earlyWarning",
     "#macroContext",
     "#warnings",

@@ -133,11 +133,11 @@ with sync_playwright() as p:
     pg.fill("#pwCpi","8")
     assert "starting-month" in pg.inner_text("#pwOut")
     pg.click('#tabEUR'); pg.select_option('#fx-interval', 'daily'); pg.wait_for_function("location.search.includes('fxint=daily')")
-    pg.fill('#fx-fromDate', '2024-01-01'); pg.dispatch_event('#fx-fromDate', 'change')
-    q = pg.evaluate('location.search'); assert 'cur=EUR' in q and 'fxfrom=2024-01-01' in q, q
+    pg.select_option('#fx-fromDate', '2024-01')
+    q = pg.evaluate('location.search'); assert 'cur=EUR' in q and 'fxfrom=2024-01' in q, q
     pg.click('#tabs a[href^="/corridors/"]'); pg.wait_for_selector('#countries')
     pg.click('#tabs a[href^="/exchange-rates/"]'); pg.wait_for_selector('#fx-plot path')
-    assert 'cur=EUR' in pg.evaluate('location.search') and pg.input_value('#fx-interval') == 'daily' and pg.input_value('#fx-fromDate') == '2024-01-01'
+    assert 'cur=EUR' in pg.evaluate('location.search') and pg.input_value('#fx-interval') == 'daily' and pg.input_value('#fx-fromDate') == '2024-01'
 
     # 11. Reports follow the selected period: the current-period brief and the archive both open that month.
     pg.goto(base + '/?lang=EN'); pg.wait_for_selector('#period')
