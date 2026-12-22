@@ -7,4 +7,4 @@ psycopg[binary]==3.3.10
 python-multipart==0.0.32
 uvicorn==0.52.1
 pypdf==6.21.4
-defusedxml
+defusedxml==0.7.1

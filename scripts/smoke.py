@@ -16,6 +16,12 @@ def check(ok, msg):
 shell = None
 for r in routes:
     s, body, h = get(r['path'] + '?lang=EN'); check(s == 200 and b'<main id=app' in body, f"route {r['path']} -> {s}")
+    if r['path'] == '/':
+        csp = h.get('Content-Security-Policy') or ''
+        check("default-src 'self'" in csp and "object-src 'none'" in csp and "frame-ancestors 'none'" in csp, f'weak or missing CSP: {csp!r}')
+        check(h.get('X-Content-Type-Options') == 'nosniff', 'missing X-Content-Type-Options: nosniff')
+        check(h.get('Referrer-Policy') == 'strict-origin-when-cross-origin', 'missing Referrer-Policy')
+        check('max-age=' in (h.get('Strict-Transport-Security') or ''), 'missing Strict-Transport-Security')
     if r['path'] == '/': shell = body.decode('utf-8', 'replace')
 for r in routes:
     if r['path'] != '/':
@@ -28,6 +34,7 @@ mods = re.findall(r'js/[a-z]+\.[0-9a-f]{10}\.js', shell or '')
 check(len(set(mods)) == 3, f'expected 3 module files in the shell, found {sorted(set(mods))}')
 for m in set(mods):
     s, body, h = get('/' + m); check(s == 200 and 'immutable' in (h.get('Cache-Control') or ''), f'{m}: {s} {h.get("Cache-Control")}')
+    check(h.get('X-Content-Type-Options') == 'nosniff', f'{m}: security headers missing on cached modules')
 s, body, _ = get('/data.json'); data = json.loads(body) if s == 200 else {}; check(s == 200, 'data.json')
 s, body, _ = get('/exchange-rates/archive.json'); check(s == 200 and len(body) > 100000, 'FX archive.json')
 s, body, _ = get('/sitemap.xml'); check(s == 200 and all(r['path'].encode() in body for r in routes if r['path'] != '/'), 'sitemap lacks routes')
