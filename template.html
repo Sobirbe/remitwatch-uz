@@ -1527,7 +1527,7 @@ remittances:()=>periodBar()+'<div class="grid stats">'+
  card(t('Yil boshidan kirim|Йил бошидан кирим|Поступления с начала года|Inflows year to date'),fmt(a),unit+' · '+yr)+
  card(t('Yil boshidan o‘sish|Йил бошидан ўсиш|Рост с начала года|Year-to-date growth'),b?percent(100*(a/b-1)):'—',t('o‘tgan yilning shu davriga nisbatan|ўтган йилнинг шу даврига нисбатан|к тому же периоду прошлого года|same period last year'))+'</div>'+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
-forecasts:()=>`<section id=history>${pageTitle()}${forecastIntro()}<div id=explorer class=interactive></div>${historyPanel()}</section>`,
+forecasts:()=>`<section id=history>${pageTitle()}${forecastIntro()}<div id=explorer class=interactive></div></section>`,
 reports:()=>pageTitle()+P.research+P.reports,
 methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
@@ -1553,8 +1553,6 @@ app.innerHTML=routed?view[route.id]()+(route.id==='methodology'?'':sourceFooter)
 paintComparison()
 mountExposure()
 mountRegionalIncome()
-mountEpisodes()
-mountValidation()
 if(routed&&route.id==='exchange-rates')fxInit()
 wire(date,unit)
 arrange(date,unit)
