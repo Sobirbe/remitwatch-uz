@@ -1380,7 +1380,7 @@ function wire(date,unit){
   if(lastRanks&&rankings.scrollTop===oldScroll)motion.rows(rankings,lastRanks)
   fitBoard()
   rankings.querySelectorAll('button').forEach(el=>{
-   el.onmouseenter=el.onfocus=()=>setCountryDownload(el.dataset.cc)
+      el.onmouseenter=el.onfocus=()=>setCountryDownload(el.dataset.cc)
    el.onclick=()=>{selected=el.dataset.cc;geo();rankings.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
   })
  }
@@ -1517,7 +1517,11 @@ ${trendDelta?'<div class=trend-delta>'+trendDelta+'</div>':''}
 const view={
 overview:()=>frag.hero()+P.alerts,
 regions:()=>regionalPage(pageTitle()),
-remittances:()=>periodBar()+frag.analysis()+frag.trend()+P.channels,
+remittances:()=>periodBar()+'<div class="grid stats">'+
+ card(t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i),fmt(m[i]),unit)+
+ card(t('Yillik o‘zgarish|Йиллик ўзгариш|Изменение за год|Year-on-year change'),percent(growth(i)),t('o‘tgan yilning shu oyiga nisbatan|ўтган йилнинг шу ойига нисбатан|к тому же месяцу прошлого года|same month last year'))+
+ card(t('Yil boshidan kirim|Йил бошидан кирим|Поступления с начала года|Inflows year to date'),fmt(a),unit+' · '+yr)+
+ card(t('Yil boshidan o‘sish|Йил бошидан ўсиш|Рост с начала года|Year-to-date growth'),b?percent(100*(a/b-1)):'—',t('o‘tgan yilning shu davriga nisbatan|ўтган йилнинг шу даврига нисбатан|к тому же периоду прошлого года|same period last year'))+'</div>'+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}<div id=explorer class=interactive></div>${historyPanel()}</section>`,
 reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle().replace('class=pageTitle','class="pageTitle srOnly"')),
@@ -1540,7 +1544,8 @@ methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodolog
 }
 // Legacy single-page mode (file: URLs, used by test.py): every section in the old order.
 const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
-app.innerHTML=routed?view[route.id]():legacy()
+const sourceFooter='<footer class=sourceFooter><p>'+t('Manba: O‘zbekiston Respublikasi Markaziy banki va Statistika agentligi. So‘nggi oylik davr|Манба: Ўзбекистон Республикаси Марказий банки ва Статистика агентлиги. Сўнгги ойлик давр|Источник: Центральный банк и Агентство статистики Узбекистана. Последний месячный период|Source: Central Bank and Statistics Agency of Uzbekistan. Latest monthly period')+': '+date(m.length-1)+'.</p><p><a href="audit/index.html?lang='+lang.value+'">'+t('Ma’lumotlar auditi|Маълумотлар аудити|Аудит данных|Data audit')+'</a> · <a href="data.json" download>data.json ↓</a> · <a href="flows.csv" download>CSV ↓</a> · RemitWatch UZ · Sobir Shukurov</p></footer>'
+app.innerHTML=routed?view[route.id]()+(route.id==='methodology'?'':sourceFooter):legacy()
 paintComparison()
 mountExposure()
 mountRegionalIncome()
