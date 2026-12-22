@@ -1532,7 +1532,7 @@ const forecastIntro=()=>'<p class="forecastIntro" style="border:1px solid #cadbe
  t('Model o‘tgan tushumlarning mavsumiyligi va o‘sish sur’atidan kelajakni baholaydi: uzilgan chiziq — kutilgan qiymat, rangli sohalar — noaniqlik oralig‘i. Bu rasmiy prognoz emas, faqat o‘tgan ma’lumotlarga asoslangan hisob.|Модель ўтган тушумларнинг мавсумийлиги ва ўсиш суръатидан келажакни баҳолайди: узилган чизиқ — кутилган қиймат, рангли соҳалар — ноаниқлик оралиғи. Бу расмий прогноз эмас, фақат ўтган маълумотларга асосланган ҳисоб.|Модель оценивает будущее по сезонности и темпу роста прошлых поступлений: пунктирная линия — ожидаемое значение, цветные области — диапазон неопределённости. Это не официальный прогноз, а расчёт только по прошлым данным.|The model estimates the future from the seasonality and growth of past inflows: the dashed line is the expected value, the shaded bands are the uncertainty range. It is not an official forecast, just a calculation from past data.')+'</p>'
 const view={
 overview:()=>frag.hero()+P.alerts,
-regions:()=>regionalPage(''),
+regions:()=>regionalPage(routed?'<h1 class=srOnly>'+t(route.title)+'</h1>':''),
 remittances:()=>periodBar()+'<div class="grid stats">'+
  card(t('Oylik tushum|Ойлик тушум|Поступления за месяц|Monthly inflows')+' · '+date(i),fmt(m[i]),unit)+
  card(t('Yillik o‘zgarish|Йиллик ўзгариш|Изменение за год|Year-on-year change'),percent(growth(i)),t('o‘tgan yilning shu oyiga nisbatan|ўтган йилнинг шу ойига нисбатан|к тому же месяцу прошлого года|same month last year'))+
