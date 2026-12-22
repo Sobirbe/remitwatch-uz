@@ -306,7 +306,10 @@ function mountRegionalIncome(){
   const changes=i===1?'<p>'+t('2024-yilga nisbatan, foiz bandi|2024 йилга нисбатан, фоиз банди|Изменение к 2024 году, п.п.|Change from 2024, percentage points')+' · '+t('Respublika|Республика|По стране|National')+' '+delta(national,nationalShares[0])+'</p>':''
   const pct=v=>fmt(v)+'%'
   const box=section.querySelector('div')
-  const head='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a></p>'+changes
+  const amountFor=code=>{const rec=(d.regional_receipts||[]).filter(x=>x.region===code&&x.origin==='ALL'&&x.period===periods[i]).sort((a,b)=>b.published.localeCompare(a.published))[0];return rec?rec.usd_million:null}
+  const periodCsv=['region_en,period,remittances_share_of_total_income_pct,amount_usd_million,source_url',
+   ...rows.map((r,j)=>[r[0].split('|')[3],periods[i],r[k],amountFor(codes[j])??'',sources[i]].join(','))].join('\r\n')
+  const head='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a> · <a download="regions-'+periods[i]+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(periodCsv)+'">'+periods[i]+' CSV ↓</a></p>'+changes
   // Clickable choropleth instead of a ranked table: colour = share of household
   // income, click (or keyboard) selects the region everywhere on the page.
   if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
@@ -330,7 +333,8 @@ function mountRegionalIncome(){
      path.setAttribute('aria-label',t(row[0])+' · '+pct(v))
     }
     const row=rows[codes.indexOf(active)]
-    if(row)detail.innerHTML='<strong>'+t(row[0])+' · '+pct(row[k])+'</strong> · '+t('Respublika|Республика|По стране|National')+' '+pct(national)+
+    const amt=amountFor(active)
+    if(row)detail.innerHTML='<strong>'+t(row[0])+' · '+pct(row[k])+'</strong>'+(amt!=null?' · <strong>'+fmt(amt)+' '+t('mln AQSH dollari|млн АҚШ доллари|млн долл. США|million USD')+'</strong>':' · '+t('summa e’lon qilinmagan|сумма эълон қилинмаган|сумма не опубликована|amount not published'))+' · '+t('Respublika|Республика|По стране|National')+' '+pct(national)+
      (i===1?' · '+t('2024-yilga nisbatan|2024 йилга нисбатан|к 2024 году|vs 2024')+' '+delta(row[2],row[1])+' '+t('f.b.|ф.б.|п.п.|pp'):'')
    }
    for(const path of paths){
