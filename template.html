@@ -882,6 +882,22 @@ nav .rw-lang-btn:focus-visible{outline:2px solid #087e9c;outline-offset:2px}
 @media(max-width:360px){nav .rw-lang-btn{font-size:13.5px;gap:5px;padding:0 4px}}
 @media(prefers-reduced-motion:reduce){.rw-chev,.rw-lang-list,.rw-check,.rw-lang-list li,nav .rw-lang-btn{transition:none}}
 @media print{nav .rw-lang{display:none}}
+
+/* ---- EC-style reading comfort: generous spacing, larger headings, narrower text ---- */
+body{font-size:17px;line-height:1.65}
+main p,main li{max-width:72ch}
+main p{margin:0 0 1em}
+main li{margin-bottom:.45em}
+h2{font-size:clamp(28px,3vw,38px);line-height:1.15;margin:0 0 18px}
+h3{font-size:clamp(20px,2vw,24px);line-height:1.25;margin:28px 0 12px}
+main>section,#explorer,#trend,#countries,#channels,#analysis{padding:36px 0 40px;margin-top:40px}
+summary{padding:14px 0;font-size:18px}
+details{margin:18px 0}
+.fine{font-size:14.5px;line-height:1.6}
+table th,table td{padding:10px 12px}
+.hero .welcome{font-size:19px;line-height:1.6}
+.tabs a{font-size:16px;padding-block:14px}
+select,button,input{font-size:16px}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
