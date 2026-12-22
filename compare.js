@@ -101,7 +101,7 @@ function mountExposure(){
  if(!years.length)return
  const section=document.createElement('div')
  section.dataset.exposure=''
- section.innerHTML='<h3>'+t('Pul o‘tkazmalari kamayishi ssenariysi|Пул ўтказмалари камайиши сценарийси|Сценарий снижения переводов|Remittance decline scenario')+'</h3>'+
+ section.innerHTML='<h3 style="text-align:center">'+t('Pul o‘tkazmalari kamayishi ssenariysi|Пул ўтказмалари камайиши сценарийси|Сценарий снижения переводов|Remittance decline scenario')+'</h3>'+
  '<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center"><label>WDI · '+t('Yil|Йил|Год|Year')+
  ' <select>'+options(years,years[0])+'</select></label><label>'+t('Kamayish|Камайиш|Снижение|Decline')+
  ' <input type="range" min="0" max="50" value="10"> <output></output></label></div>'+
@@ -199,7 +199,7 @@ function mountRegionalIncome(){
   ...rows.flatMap(row=>periods.map((period,i)=>[row[0].split('|')[3],period,row[i+1],nationalShares[i],sources[i]].join(',')))].join('\r\n')
  const section=document.createElement('section')
  section.id='regionalIncome'
- section.innerHTML='<h3>'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
+ section.innerHTML='<h3 style="text-align:center">'+t('Hududlar aholisining jami daromadida xorijdan pul o‘tkazmalari ulushi|Ҳудудлар аҳолисининг жами даромадида хориждан пул ўтказмалари улуши|Доля переводов из-за рубежа в совокупном доходе населения регионов|Remittances from abroad as a share of regional household income')+'</h3>'+
  '<label id="periodPicker">'+t('Davr|Давр|Период|Period')+' <select><option>2024 · 01–12</option><option>2025 · 01–12</option><option>2026 · 01–03</option><option selected>2026 · 01–09</option></select></label><div aria-live="polite"></div>'
  parent.append(section)
  const region=document.getElementById('receiptRegion')||{value:'SA',onchange(){}}
