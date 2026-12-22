@@ -25,7 +25,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
       - run: pip install playwright pypdf && python -m playwright install --with-deps chromium && python test.py && python scripts/test_router.py && python scripts/test_fx_page.py && python scripts/test_lazy.py && python scripts/test_early_warning_period.py && python scripts/test_regression_routed.py
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: remitwatch
           path: |
