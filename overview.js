@@ -34,7 +34,7 @@ function headline(a,b,yr,months,date){
  insight(date)+
  '</div><div class="overviewActions"><a href="#analysis">'+t('Mustaqil tahlil|Мустақил таҳлил|Независимый анализ|Independent analysis')+'</a><a href="#trend">'+t('Oylik dinamikani ko‘rish|Ойлик динамикани кўриш|Динамика по месяцам|View monthly trends')+'</a>'+
  '<a href="#countries">'+t('Mamlakatlarni ko‘rish|Мамлакатларни кўриш|Переводы по странам|Explore countries')+'</a>'+
- '<a href="'+latestBrief+'">'+t('So‘nggi oylik hisobot|Сўнгги ойлик ҳисобот|Последний месячный отчёт|Read the latest brief')+'</a><a href="#history">'+t('Interaktiv statistika va prognoz|Интерактив статистика ва прогноз|Интерактивная статистика и прогноз|Interactive statistics and projection')+'</a></div></div>'
+ '<a href="'+latestBrief+'">'+t('So‘nggi oylik hisobot|Сўнгги ойлик ҳисобот|Последний месячный отчёт|Read the latest brief')+'</a><a href="#history">'+t('Interaktiv statistika va prognoz|Интерактив статистика ва прогноз|Интерактивная статистика и прогноз|Interactive statistics and projection')+'</a><a href="#regions">'+t('Hududlar xaritasi|Ҳудудлар харитаси|Карта регионов|Regional map')+'</a><a href="#fxArchiveHeading">'+t('Valyuta kurslari arxivi|Валюта курслари архиви|Архив курсов валют|Exchange rate archive')+'</a><a href="#warnings">'+t('Tadqiqot va hisobotlar|Тадқиқот ва ҳисоботлар|Исследования и отчёты|Research and reports')+'</a></div></div>'
 
 }
 function worldView(now,share,unit,geo){
