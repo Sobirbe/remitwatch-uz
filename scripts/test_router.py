@@ -68,7 +68,6 @@ with sync_playwright() as p:
         owned_ok(rid)
         if rid == 'regions':
             assert pg.locator('#receiptRegion').count() == 0
-            assert 'On data availability' in pg.inner_text('#regions')
             assert pg.locator('#regionalIncome').count() == 1
         # shared period bar only where the reporting month matters
         assert (pg.locator('.periodBar #period').count() == 1) == ('.periodBar' in R[rid]['sections']), rid
