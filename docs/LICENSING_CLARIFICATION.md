@@ -1,6 +1,6 @@
 # Request for written clarification: report-derived remittance statistics
 
-**Status:** drafted, not sent (tracked in `data/licensing_clarification.json`; the open-data catalogue displays that status). To be sent by the maintainer to the Central Bank of the Republic of Uzbekistan. Contact details to be supplied by the maintainer.
+**Status:** drafted, not sent (tracked in `data/licensing_clarification.json`). To be sent by the maintainer to the Central Bank of the Republic of Uzbekistan. Contact details to be supplied by the maintainer.
 
 ## Draft
 

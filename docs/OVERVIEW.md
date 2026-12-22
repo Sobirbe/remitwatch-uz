@@ -8,9 +8,9 @@ RemitWatch UZ is an independent research platform that tracks cross-border remit
 
 | Layer | Content | Where |
 |---|---|---|
-| Observations | Monthly CBU inflows (Jan 2019 to Sep 2026), annual and half-year flows by country in both directions, channel shares, official exchange rates (daily, 10 currencies) | main page, `site/*.csv`, `site/exchange-rates/` |
+| Observations | Monthly CBU inflows (Jan 2019 to Sep 2026), annual and half-year flows by country in both directions, channel shares, official exchange rates (daily, 11 currencies) | main page, `site/*.csv`, `site/exchange-rates/` |
 | Provenance | Source link and page per value, revision ledger, coverage register, per-indicator inventory with a six-way gap classification, snapshot checksums | `site/audit/` |
-| Analysis | Monthly projection with backtested accuracy; annual and country projections; macro-context ratios; early-warning indicators | main page panels, `site/open-data/` |
+| Analysis | Monthly projection with backtested accuracy; annual and country projections; macro-context ratios; early-warning indicators | main page panels, `site/data.json`, CSV exports |
 | Reports | Period-accurate reports (month, quarter, year, custom range) in Uzbek (Latin and Cyrillic), Russian and English, as PDF and CSV/JSON exports | main page |
 
 ## Research applications
@@ -27,6 +27,6 @@ RemitWatch UZ is an independent research platform that tracks cross-border remit
 
 ## What it does not do
 
-It does not forecast beyond three years, claim causes for movements, estimate exchange-rate elasticities, or fill missing observations. Where a figure is not published it says so and why.
+Its monthly projection runs to the end of next year; separate annual and country projections offer five- and ten-year illustrative horizons with wider uncertainty ranges. It does not claim causes for movements, estimate exchange-rate elasticities, or fill missing observations. Where a figure is not published it says so and why.
 
 See also: [METHODOLOGY](METHODOLOGY.md) · [GOVERNANCE_AND_QA](GOVERNANCE_AND_QA.md) · [ARCHITECTURE](ARCHITECTURE.md) · [LICENSING](../LICENSING.md)
