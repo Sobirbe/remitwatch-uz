@@ -59,9 +59,9 @@ new Function('d','document','t','fmt',src.slice(src.indexOf('function mountRegio
 assert(detail.textContent.includes('Fergana 6.5%'))
 const selectRegion=code=>paths.find(p=>p.dataset.area===code)
 selectRegion('TK').onkeydown({key:'Enter',preventDefault(){}})
-assert(detail.textContent.includes('Tashkent city 2.76%'))
+assert(detail.textContent.includes('Tashkent city 2.8%'))
 selectRegion('TO').onclick()
-assert(detail.textContent.includes('Tashkent region 1.24%'))
+assert(detail.textContent.includes('Tashkent region 1.2%'))
 picker.selectedIndex=2
 picker.onchange()
 assert(detail.textContent.includes('Tashkent region 1.1%'))

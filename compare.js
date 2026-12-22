@@ -221,7 +221,7 @@ function mountRegionalIncome(){
   heat.innerHTML='<figcaption><b>'+title+'</b></figcaption><svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
    shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+
    '</svg><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">'+limits.map((v,j)=>'<span><i style="display:inline-block;background:'+palette[j]+';width:14px;height:12px"></i> '+(j===5?'≥10':v+'–<'+limits[j+1])+'%</span>').join('')+'</div>'+
-   '<label>'+t('Hudud|Ҳудуд|Регион|Region')+' <select>'+rows.map((r,j)=>'<option value="'+codes[j]+'">'+t(r[0])+'</option>').join('')+'</select></label><p aria-live="polite"></p>'+
+   '<select hidden>'+rows.map((r,j)=>'<option value="'+codes[j]+'">'+t(r[0])+'</option>').join('')+'</select><p aria-live="polite"></p>'+
 ''
   scenario.querySelector('[data-impact]').before(heat)
   const menu=heat.querySelector('select'),paths=heat.querySelectorAll('path')
@@ -286,7 +286,7 @@ function mountRegionalIncome(){
  function updateScenario(){
   const shock=Number(slider.value),i=picker.selectedIndex,k=i+1
   const loss=share=>Math.round(share*10*shock)/1000
-  const show=v=>v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'').replace('.',t(',|,|,|.'))+'%'
+  const show=v=>v.toFixed(1).replace('.',t(',|,|,|.'))+'%'
   comparePeers(shock,loss,show)
   paintMap(i,loss,show)
   const benchmark=loss(nationalShares[i])
