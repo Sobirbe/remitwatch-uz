@@ -16,18 +16,6 @@ for(let lang=0;lang<4;lang++){
    slider.value=String(shock)
    slider.oninput()
    assert.equal(output.textContent,shock+'%')
-   const csv=decodeURIComponent(impact.innerHTML.match(/charset=utf-8,([^"]+)/)[1]).split('\r\n')
-   assert.equal(csv.length,15)
-   for(const line of csv.slice(1)){
-    const [period,name,share,decline,loss,national,url]=line.split(',')
-    assert.equal(period,['2024-FY','2025-FY','2026-Q1'][i])
-    assert.equal(+decline,shock)
-    assert(Math.abs(+loss-share*shock/100)<1e-9)
-    assert(Math.abs(+national-[16.5,21,17.5][i]*shock/100)<1e-9)
-    assert(line.endsWith(',stat.uz,remitwatch_calculation'))
-    assert(url.startsWith('https://stat.uz/'))
-   }
-   if(i===1&&shock===10)assert(csv[1].startsWith('2025-FY,Fergana,32.5,10,3.25,2.1,'))
   }
   const html=chart.innerHTML
   assert.equal(html.includes("+4.5"),i===1)

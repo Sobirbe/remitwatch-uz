@@ -243,7 +243,7 @@ function mountRegionalIncome(){
      path.setAttribute('aria-label',t(r[0])+' '+show(v))
     }
     const row=rows[codes.indexOf(menu.value)]
-    heat.querySelector('p').textContent=periods[i]+' · '+t(row[0])+' '+show(loss(row[i+1]))+' · '+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' '+show(loss(nationalShares[i]))+
+    heat.querySelector('p').textContent=periods[i]+' · '+t(row[0])+' '+show(loss(row[i+1]))+
      ' — '+t('Yillik taqqoslash|Йиллик таққослаш|Сравнение за год|Full years')+' · 2024 '+show(loss(row[1]))+' → 2025 '+show(loss(row[2]))
    }
    redraw()
@@ -294,7 +294,7 @@ function mountRegionalIncome(){
   const csv=['period,region_en,baseline_remittance_share_pct,assumed_remittance_decline_pct,total_income_loss_pct,national_income_loss_pct,source_url,share_source,loss_source_class',
    ...selected.map(r=>[periods[i],r[0].split('|')[3],r[k],shock,loss(r[k]),benchmark,sources[i],'stat.uz','remitwatch_calculation'].join(','))].join('\r\n')
   scenario.querySelector('output').textContent=shock+'%'
-  scenario.querySelector('[data-impact]').innerHTML='<p style="text-align:center">'+periods[i]+' · '+t('Respublika bo‘yicha jami daromadning kamayishi|Республика бўйича жами даромаднинг камайиши|Снижение доходов по стране|National income loss')+' <b>'+show(benchmark)+'</b> · <a download="regional-scenario-'+periods[i]+'-'+shock+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">CSV ↓</a></p>'
+  scenario.querySelector('[data-impact]').innerHTML='<p style="text-align:center">'+periods[i]+' · '+t('Respublika bo‘yicha jami daromadning kamayishi|Республика бўйича жами даромаднинг камайиши|Снижение доходов по стране|National income loss')+' <b>'+show(benchmark)+'</b></p>'
  }
  slider.oninput=updateScenario
  function render(){
