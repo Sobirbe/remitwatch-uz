@@ -4,7 +4,7 @@ const src=fs.readFileSync('compare.js','utf8')
 const slider={value:'10'},output={},impact={}
 const peers={},comparison={}
 const scenario={querySelector:key=>key==="[data-peers]"?peers:key==="[data-comparison]"?comparison:key==='input'?slider:key==='output'?output:impact}
-const picker={selectedIndex:1},chart={},panel={append(){},querySelector:key=>key==='select'?picker:chart}
+const picker={selectedIndex:1},chart={querySelector:()=>({}),querySelectorAll:()=>[]},panel={append(){},querySelector:key=>key==='select'?picker:chart}
 const receipt={value:'SA'},result={}
 const doc={querySelectorAll:()=>[],createElement:key=>key==='details'?scenario:panel,getElementById:key=>key==='regions'?{append(){}}:key==='receiptRegion'?receipt:key==='receiptResult'?result:null}
 for(let lang=0;lang<4;lang++){
@@ -82,7 +82,7 @@ slider.oninput()
 assert(exported().some(s=>s.startsWith('Fergana,2025-FY,32.5,10,3.25,')))
 assert(exported().some(s=>s.startsWith('Tashkent region,2026-Q1,5.5,10,0.55,')))
 assert(!comparison.innerHTML.includes('Tashkent city'))
-assert.equal((comparison.innerHTML.match(/<table\b/g)||[]).length,2)
+assert.equal((comparison.innerHTML.match(/<table\b/g)||[]).length,1)
 choosePeer('TO',false)
 choosePeer('FA',false)
 assert.equal(comparison.textContent,'Select regions to compare.')
