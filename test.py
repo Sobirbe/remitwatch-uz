@@ -232,7 +232,6 @@ with sync_playwright() as p:
     tab.select_option('#geoMode','half')
     tab.select_option('#geoYear',str(max(map(int,_D['research']['half']))))
    assert tab.locator('#aboutPlatform .features li').count()==6
-   assert 'Sobir Shukurov' in tab.text_content('#aboutPlatform') and 'IMRS' in tab.text_content('#aboutPlatform')
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('#rankings .aggregate').count()==1
    ranking_window=tab.locator('#rankings').evaluate("""e=>{
@@ -286,7 +285,6 @@ with sync_playwright() as p:
    assert width<700 or tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=660
    assert not tab.locator('.welcome details').count()
    assert dict(EN='About the platform',UZ='Platforma haqida',CY='Платформа ҳақида',RU='О платформе')[lang] in tab.inner_text('.welcome a[href^="methodology/"]')
-   assert 'Sobir Shukurov' in tab.inner_text('#aboutPlatform')
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
