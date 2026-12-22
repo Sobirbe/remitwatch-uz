@@ -9,8 +9,6 @@
     "#overview",
     ".hero",
     "#inflowAlerts",
-    "#earlyWarning",
-    "#macroContext",
     ".sourceFooter"
    ]
   },
@@ -75,8 +73,11 @@
   {
    "id": "reports",
    "path": "/reports/",
-   "title": "Hisobotlar|Ҳисоботлар|Отчёты|Reports",
+   "title": "Tadqiqot va hisobotlar|Тадқиқот ва ҳисоботлар|Исследования и отчёты|Research and Reports",
    "sections": [
+    ".pageTitle",
+    "#earlyWarning",
+    "#macroContext",
     "#warnings",
     ".sourceFooter"
    ]
@@ -112,8 +113,8 @@
   "dataChecks": "methodology",
   "auditLink": "methodology",
   "datasets": "methodology",
-  "earlyWarning": "overview",
-  "macroContext": "overview",
+  "earlyWarning": "reports",
+  "macroContext": "reports",
   "openData": "methodology",
   "regions": "regions",
   "regionalIncome": "regions"

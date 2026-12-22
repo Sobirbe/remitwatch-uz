@@ -1023,6 +1023,7 @@ function panels(date,unit){
  <h2>${t('Tushum bo‘yicha ogohlantirishlar|Тушум бўйича огоҳлантиришлар|Сигналы снижения поступлений|Inflow alerts')}</h2>
  <div class=signals>${alerts.map(([value,period,label])=>'<div class=signal><span class="tag '+(value< -10?'high':'warn')+'">'+declineStatus(value)+'</span><strong>'+label+'</strong><b>'+percent(value)+'</b><p>'+period+' · '+comparison+'</p></div>').join('')}</div>
  </section>` : ''}
+`,research:`
  ${d.early_warning?(()=>{const E=d.early_warning,st={alert:t('Ogohlantirish|Огоҳлантириш|Тревога|Alert'),watch:t('Kuzatuv|Кузатув|Внимание|Watch'),normal:t('Me’yorda|Меъёрда|В норме|Normal'),no_data:t('Ma’lumot yo‘q|Маълумот йўқ|Нет данных|No data')},
   nm={abrupt_decline:t('Keskin pasayish (oylik, yil/yil)|Кескин пасайиш (ойлик, йил/йил)|Резкое снижение (месяц к месяцу года ранее)|Abrupt decline (monthly, year on year)'),persistent_decline:t('Davomli pasayish|Давомли пасайиш|Устойчивое снижение|Persistent decline'),forecast_surprise:t('Prognozdan chetlanish|Прогнозидан четлашиш|Отклонение от прогноза|Surprise vs projection'),rub_depreciation:t('Rubl kursi pasayishi (30 kun)|Рубль курси пасайиши (30 кун)|Ослабление рубля (30 дней)|Ruble weakening (30 days)'),uzs_appreciation:t('So‘m mustahkamlanishi (30 kun)|Сўм мустаҳкамланиши (30 кун)|Укрепление сума (30 дней)|Soum strengthening (30 days)'),corridor_concentration:t('Rossiya ulushi o‘zgarishi|Россия улуши ўзгариши|Изменение доли России|Russia share change')}
   const key=monthID(i),rank={no_data:0,normal:1,watch:2,alert:3},rows=E.indicators.map(x=>{if(x.monthly){const r=x.monthly[key];return r?Object.assign({},x,{value:r[0],status:r[1],as_of:r[2]||key}):Object.assign({},x,{value:null,status:'no_data',as_of:key})}return x.available_from&&key<x.available_from?null:x}).filter(Boolean),overall=rows.reduce((a,x)=>rank[x.status]>rank[a]?x.status:a,'no_data')
@@ -1527,7 +1528,7 @@ remittances:()=>periodBar()+'<div class="grid stats">'+
  card(t('Yil boshidan o‘sish|Йил бошидан ўсиш|Рост с начала года|Year-to-date growth'),b?percent(100*(a/b-1)):'—',t('o‘tgan yilning shu davriga nisbatan|ўтган йилнинг шу даврига нисбатан|к тому же периоду прошлого года|same period last year'))+'</div>'+frag.analysis()+frag.trend()+P.channels,
 corridors:()=>P.countries.replace('<div class=sectionhead>',pageTitle()+'<div class=sectionhead>'),
 forecasts:()=>`<section id=history>${pageTitle()}${forecastIntro()}<div id=explorer class=interactive></div>${historyPanel()}</section>`,
-reports:()=>P.reports.replace('<div id="warnings">','<div id="warnings">'+pageTitle().replace('class=pageTitle','class="pageTitle srOnly"')),
+reports:()=>pageTitle()+P.research+P.reports,
 methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodologiya va manbalar|Методология ва манбалар|Методология и источники|Methodology and sources')+'</h1>':''}<p><a id=auditLink href="audit/index.html?lang=${lang.value}">${t('Ma’lumotlar auditi va yangilanish holati|Маълумотлар аудити ва янгиланиш ҳолати|Аудит данных и статус обновления|Data audit and update status')}</a></p>
 <details id="dataGuide"${routed?' open':''}><summary>${t('Ma’lumotlar manbalari va talqini|Маълумотлар манбалари ва талқини|Источники и интерпретация данных|Data sources and how to read the figures')}</summary><div class="guide-body">
 <h3>${t('Ma’lumotlar qayerdan olinadi?|Маълумотлар қаердан олинади?|Откуда берутся данные?|Where do the figures come from?')}</h3>
@@ -1546,7 +1547,7 @@ methodology:()=>`<section id=methodology>${routed?'<h1 id=sources>'+t('Metodolog
 "exchange-rates":()=>fxPage()
 }
 // Legacy single-page mode (file: URLs, used by test.py): every section in the old order.
-const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
+const legacy=()=>frag.hero()+frag.analysis()+frag.trend()+P.countries+P.channels+P.alerts+P.research+P.reports+view.forecasts()+`<footer id=sources>${view.methodology()}</footer>`
 const sourceFooter='<footer class=sourceFooter><p>'+t('Manba: O‘zbekiston Respublikasi Markaziy banki va Statistika agentligi. So‘nggi oylik davr|Манба: Ўзбекистон Республикаси Марказий банки ва Статистика агентлиги. Сўнгги ойлик давр|Источник: Центральный банк и Агентство статистики Узбекистана. Последний месячный период|Source: Central Bank and Statistics Agency of Uzbekistan. Latest monthly period')+': '+date(m.length-1)+'.</p><p><a href="audit/index.html?lang='+lang.value+'">'+t('Ma’lumotlar auditi|Маълумотлар аудити|Аудит данных|Data audit')+'</a> · <a href="data.json" download>data.json ↓</a> · <a href="flows.csv" download>CSV ↓</a> · RemitWatch UZ · Sobir Shukurov</p></footer>'
 app.innerHTML=routed?view[route.id]()+(route.id==='methodology'?'':sourceFooter):legacy()
 paintComparison()
