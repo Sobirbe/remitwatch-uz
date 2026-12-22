@@ -208,7 +208,7 @@ with sync_playwright() as p:
    assert {'EN':'Policy rate','RU':'Ключевая ставка','CY':'Асосий ставка','UZ':'Asosiy stavka'}[lang] in tab.inner_text('#macroTape')
    assert tab.title().endswith({'EN':'International money transfers in Uzbekistan','RU':'Международные денежные переводы в Узбекистане','CY':'Ўзбекистонда халқаро пул ўтказмалари','UZ':'O‘zbekistonda xalqaro pul o‘tkazmalari'}[lang])
    assert tab.locator('.welcome').count()==1
-   assert tab.locator('.hero .overviewActions a').count()==5 and tab.locator('.hero .leadChart rect').count()==12
+   assert tab.locator('.hero .overviewActions a').count()==8 and tab.locator('.hero .leadChart rect').count()==12
    if width>=1280: assert tab.evaluate("document.querySelector('.hero').getBoundingClientRect().bottom")<=820  # front grid fits one screen
    assert tab.locator('.monthlyLead a[href*="cbu.uz"]').count()==0
    assert '↑ 4.8%' in tab.inner_text('.monthlyLead').replace(',','.') and tab.locator('.monthlyLead b.up').count()==1
@@ -231,12 +231,9 @@ with sync_playwright() as p:
     tab.locator('#rankings [data-cc=KZ]').click()
     tab.select_option('#geoMode','half')
     tab.select_option('#geoYear',str(max(map(int,_D['research']['half']))))
-   tab.locator('.welcome details summary').click()
-   assert tab.locator('.welcome .features li').count()==6
-   assert tab.evaluate('''[...document.querySelectorAll(".welcome .features a")].every(a=>a.innerText.length>3 && document.querySelector(a.hash))''')
+   assert tab.locator('#aboutPlatform .features li').count()==6
+   assert 'Sobir Shukurov' in tab.text_content('#aboutPlatform') and 'IMRS' in tab.text_content('#aboutPlatform')
    assert tab.evaluate('document.documentElement.scrollWidth')<=width
-   tab.locator('.welcome details summary').click()
-   assert 'Sobir Shukurov' in tab.text_content('.welcome') and 'IMRS' in tab.text_content('.welcome')
    assert tab.locator('#rankings .aggregate').count()==1
    ranking_window=tab.locator('#rankings').evaluate("""e=>{
     const old=e.scrollTop;e.scrollTop=0;
@@ -287,11 +284,9 @@ with sync_playwright() as p:
     details.locator('summary').click()
    assert tab.locator('.welcome > p.lede').is_visible() and tab.locator('.welcome > strong').count()==0
    assert width<700 or tab.evaluate("document.querySelector('.hero').getBoundingClientRect().height")<=660
-   assert not tab.locator('.welcome details[open]').count()
-   tab.locator('.welcome summary').click()
-   assert 'Sobir Shukurov' in tab.inner_text('.welcome')
-   assert dict(EN='About the platform',UZ='Platforma haqida',CY='Платформа ҳақида',RU='О платформе')[lang] in tab.inner_text('.welcome summary')
-   tab.locator('.welcome summary').click()
+   assert not tab.locator('.welcome details').count()
+   assert dict(EN='About the platform',UZ='Platforma haqida',CY='Платформа ҳақида',RU='О платформе')[lang] in tab.inner_text('.welcome a[href^="methodology/"]')
+   assert 'Sobir Shukurov' in tab.inner_text('#aboutPlatform')
    print(width,lang,errors,tab.evaluate('document.documentElement.scrollWidth'))
    assert not errors and tab.evaluate('document.documentElement.scrollWidth')<=width
    assert tab.locator('[data-k]').count()>=1
