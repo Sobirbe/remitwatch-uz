@@ -10,7 +10,8 @@
     ".hero",
     "#inflowAlerts",
     "#earlyWarning",
-    "#macroContext"
+    "#macroContext",
+    ".sourceFooter"
    ]
   },
   {
@@ -19,9 +20,11 @@
    "title": "Pul o‘tkazmalari|Пул ўтказмалари|Переводы|Remittances",
    "sections": [
     ".periodBar",
+    ".grid.stats",
     "#analysis",
     "#trend",
-    "#channels"
+    "#channels",
+    ".sourceFooter"
    ]
   },
   {
@@ -29,7 +32,8 @@
    "path": "/corridors/",
    "title": "Yo‘nalishlar|Йўналишлар|Коридоры|Corridors",
    "sections": [
-    "#countries"
+    "#countries",
+    ".sourceFooter"
    ],
    "needs": [
     "world"
@@ -40,7 +44,8 @@
    "path": "/regions/",
    "title": "Hududlar|Ҳудудлар|Регионы|Regions",
    "sections": [
-    "#regions"
+    "#regions",
+    ".sourceFooter"
    ]
   },
   {
@@ -48,7 +53,8 @@
    "path": "/exchange-rates/",
    "title": "Valyuta kurslari|Валюта курслари|Курсы валют|Exchange rates",
    "sections": [
-    "#fxpage"
+    "#fxpage",
+    ".sourceFooter"
    ],
    "needs": [
     "fx"
@@ -59,7 +65,8 @@
    "path": "/forecasts/",
    "title": "Tarix va prognoz|Тарих ва прогноз|История и прогноз|History & forecasts",
    "sections": [
-    "#history"
+    "#history",
+    ".sourceFooter"
    ],
    "needs": [
     "explorer"
@@ -70,7 +77,8 @@
    "path": "/reports/",
    "title": "Hisobotlar|Ҳисоботлар|Отчёты|Reports",
    "sections": [
-    "#warnings"
+    "#warnings",
+    ".sourceFooter"
    ]
   },
   {

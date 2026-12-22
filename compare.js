@@ -308,7 +308,45 @@ function mountRegionalIncome(){
   const delta=(x,y)=>{const v=Math.round((x-y)*10)/10;return (v>0?'+':'')+fmt(v)}
   const changes=i===1?'<p>'+t('2024-yilga nisbatan, foiz bandi|2024 йилга нисбатан, фоиз банди|Изменение к 2024 году, п.п.|Change from 2024, percentage points')+' · '+t('Respublika|Республика|По стране|National')+' '+delta(national,nationalShares[0])+'</p>':''
   const pct=v=>fmt(v)+'%'
-  section.querySelector('div').innerHTML='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a></p>'+changes+
+  const box=section.querySelector('div')
+  const head='<p><strong>'+t('O‘zbekiston|Ўзбекистон|Узбекистан|Uzbekistan')+' · '+pct(national)+'</strong> · <a target="_blank" rel="noopener" href="'+sources[i]+'">stat.uz ↗</a></p>'+changes
+  // Clickable choropleth instead of a ranked table: colour = share of household
+  // income, click (or keyboard) selects the region everywhere on the page.
+  if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
+   const bins=[0,5,10,15,20,25,30],colors=['#eef4f4','#d7e8e6','#b3d4d1','#7fb5b2','#4b918f','#24706f','#0d4f52']
+   const title=t('Hududlar xaritasi — ulush bo‘yicha|Ҳудудлар харитаси — улуш бўйича|Карта регионов по доле|Regional map by share')
+   box.innerHTML=head+'<figure style="margin:12px auto;max-width:680px"><figcaption><b>'+title+'</b> · '+periods[i]+'</figcaption>'+
+    '<svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
+    shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+'</svg>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">'+bins.map((v,j)=>'<span><i style="display:inline-block;background:'+colors[j]+';width:14px;height:12px"></i> '+(j===bins.length-1?'≥'+v:v+'–<'+bins[j+1])+'%</span>').join('')+'</div>'+
+    '<p aria-live="polite"></p><small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a> · ODbL · '+
+    t('Hududni tanlash uchun xaritani bosing|Ҳудудни танлаш учун харитани босинг|Нажмите на регион на карте|Click a region on the map')+'</small></figure>'
+   const detail=box.querySelector('p[aria-live]'),paths=box.querySelectorAll('path')
+   const paint=()=>{
+    const active=region.value
+    for(const path of paths){
+     const code=path.dataset.area,row=rows[codes.indexOf(code)],v=row[k]
+     path.setAttribute('fill',colors[bins.filter(n=>v>=n).length-1])
+     path.setAttribute('stroke',code===active?'#c34622':'#8195a4')
+     path.setAttribute('stroke-width',code===active?'1.7':'0.45')
+     path.setAttribute('aria-pressed',String(code===active))
+     path.setAttribute('aria-label',t(row[0])+' · '+pct(v))
+    }
+    const row=rows[codes.indexOf(active)]
+    if(row)detail.innerHTML='<strong>'+t(row[0])+' · '+pct(row[k])+'</strong> · '+t('Respublika|Республика|По стране|National')+' '+pct(national)+
+     (i===1?' · '+t('2024-yilga nisbatan|2024 йилга нисбатан|к 2024 году|vs 2024')+' '+delta(row[2],row[1])+' '+t('f.b.|ф.б.|п.п.|pp'):'')
+   }
+   for(const path of paths){
+    const choose=()=>{region.value=path.dataset.area;region.onchange();paint()}
+    path.onclick=choose
+    path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}}
+   }
+   region._mapPaint=paint
+   if(!region._mapWired){region._mapWired=true;const prev=region.onchange;region.onchange=()=>{prev();region._mapPaint&&region._mapPaint()}}
+   paint()
+   return
+  }
+  box.innerHTML=head+
    [...rows].sort((a,b)=>b[k]-a[k]).map(row=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1fr 4em;align-items:center;gap:8px;padding:5px 0"><span style="overflow-wrap:anywhere">'+t(row[0])+'</span><div aria-hidden="true" style="background:#e2e8ef;position:relative;height:9px"><div style="height:100%;width:'+row[k]*2.5+'%;background:#087a79"></div><i style="position:absolute;left:'+national*2.5+'%;top:-3px;height:15px;border-left:2px solid #172c54"></i></div><strong style="text-align:right">'+pct(row[k])+'</strong>'+(i===1?'<span style="grid-column:3;text-align:right;font-size:0.85em">'+delta(row[2],row[1])+'</span>':'')+'</div>').join('')+
    '<p class="fine">0–40% · '+t('Chiziq — respublika ko‘rsatkichi|Чизиқ — республика кўрсаткичи|Черта — показатель по стране|Vertical line shows the national share')+'</p>'
  }
@@ -469,6 +507,6 @@ function regionalPage(title){
  '<label>'+t('Hududni tanlang|Ҳудудни танланг|Выберите регион|Choose a region')+' <select id="receiptRegion" style="max-width:100%;min-height:42px">'+
  rows.map((r,j)=>[codes[j],t(r[0])]).sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>'<option value="'+code+'"'+(code==='SA'?' selected':'')+'>'+name+'</option>').join('')+
  '</select></label><div id="receiptResult" aria-live="polite" style="padding:1rem;margin:1rem 0;border:1px solid #cadbe2;border-radius:10px"></div>'+
- receiptGuide()+'<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a> <small>regional_receipts</small></p>'+
+ receiptGuide()+'<p>'+t('Barcha hududlar bo‘yicha mavjud summalarni yuklab olish|Барча ҳудудлар бўйича мавжуд суммаларни юклаб олиш|Скачать доступные суммы по всем регионам|Download available regional amounts')+' · <a download href="regional-receipts.csv">CSV ↓</a> · <a download href="data.sqlite">SQLite ↓</a></p>'+
  '<h2>'+t('Hududlar bo‘yicha tahlil|Ҳудудлар бўйича таҳлил|Региональные исследования|Regional studies')+'</h2></section>'
 }
