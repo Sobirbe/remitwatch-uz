@@ -76,9 +76,9 @@
    "title": "Tadqiqot va hisobotlar|Тадқиқот ва ҳисоботлар|Исследования и отчёты|Research and Reports",
    "sections": [
     ".periodBar",
+    "#warnings",
     "#earlyWarning",
     "#macroContext",
-    "#warnings",
     ".sourceFooter"
    ]
   },
