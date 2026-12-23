@@ -46,7 +46,7 @@ def set_fetch_budget(seconds):
     global _DEADLINE
     _DEADLINE = time.monotonic()+seconds
 
-def fetch(url, tries=3):
+def fetch(url, tries=5):
     for attempt in range(tries):
         remaining = (_DEADLINE-time.monotonic()) if _DEADLINE is not None else 60
         if remaining < 3:
@@ -58,7 +58,7 @@ def fetch(url, tries=3):
         except Exception:
             if attempt == tries - 1:
                 raise
-            time.sleep(min(3 * 2 ** attempt,max(0,remaining-3)))
+            time.sleep(min(15 * 2 ** attempt,max(0,remaining-3)))  # cbu.uz refusals come in bursts lasting minutes, not seconds
 
 
 def pdf_text(raw):
