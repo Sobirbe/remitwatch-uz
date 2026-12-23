@@ -12,9 +12,9 @@
         "reserves": "checked"
       },
       "job_result": "success",
-      "last_complete_check": "2026-12-22T11:53:27+00:00",
-      "recorded_at": "2026-12-22T11:53:27+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51048462880",
+      "last_complete_check": "2026-12-23T11:52:48+00:00",
+      "recorded_at": "2026-12-23T11:52:48+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51321888637",
       "status": "checked"
     },
     "monthly": {
@@ -35,50 +35,45 @@
           "https://cbu.uz/en/press_center/releases/",
           "https://cbu.uz/en/press_center/releases/?PAGEN_1=2",
           "https://cbu.uz/en/press_center/releases/?PAGEN_1=3",
+          "https://cbu.uz/en/press_center/reviews/",
           "https://cbu.uz/en/press_center/presentations/"
         ],
         "documents_retrieved": [
           "https://cbu.uz/uz/press_center/news/5158872/",
+          "https://cbu.uz/upload/iblock/c3e/dwjg3k5jtwkcau5ae6ixrxbh1g3jji20/Inkubatsiya_dasturi_press_reliz-(2).pdf",
           "https://cbu.uz/uz/press_center/news/5136910/",
           "https://cbu.uz/uz/press_center/reviews/4827447/",
+          "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
           "https://cbu.uz/uz/press_center/reviews/4633683/",
           "https://cbu.uz/upload/iblock/eea/byt31227jtfblyu22kxqeqj4ogmzvy15/Mehnat-bozori-2026_2-_-lotin-_2_.pdf",
+          "https://cbu.uz/uz/press_center/presentations/3825722/",
+          "https://cbu.uz/upload/iblock/0b1/7d881x82hki5iys23qbx2y8f16v1l2g1/Matbuot-anjumani_taqdimot_29.04.2026.pdf",
           "https://cbu.uz/uz/press_center/presentations/3376236/",
           "https://cbu.uz/upload/iblock/173/ey85eridtaknozmgde1ua19j66gi6shc/Matbuot-anjumani-28.01.2026-final.pdf"
         ],
         "failures": [
           {
-            "error": "<urlopen error [Errno 111] Connection refused>",
-            "kind": "listing",
-            "url": "https://cbu.uz/en/press_center/reviews/"
-          },
-          {
-            "error": "<urlopen error [Errno 111] Connection refused>",
-            "kind": "pdf",
-            "url": "https://cbu.uz/upload/iblock/c3e/dwjg3k5jtwkcau5ae6ixrxbh1g3jji20/Inkubatsiya_dasturi_press_reliz-(2).pdf"
-          },
-          {
-            "error": "<urlopen error [Errno 111] Connection refused>",
-            "kind": "pdf",
-            "url": "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf"
-          },
-          {
-            "error": "<urlopen error [Errno 111] Connection refused>",
-            "kind": "page",
-            "url": "https://cbu.uz/uz/press_center/presentations/3825722/"
-          },
-          {
-            "error": "<urlopen error [Errno 111] Connection refused>",
+            "error": "source discovery time budget exhausted",
             "kind": "page",
             "url": "https://cbu.uz/ru/press_center/releases/4514708/"
+          },
+          {
+            "error": "source discovery time budget exhausted",
+            "kind": "page",
+            "url": "https://cbu.uz/en/press_center/reviews/4652088/"
+          },
+          {
+            "error": "source discovery time budget exhausted",
+            "kind": "page",
+            "url": "https://cbu.uz/en/press_center/reviews/4108526/"
           }
         ],
         "pending_review": false
       },
       "job_result": "failure",
       "last_complete_check": null,
-      "recorded_at": "2026-12-22T11:53:27+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51048462880",
+      "recorded_at": "2026-12-23T11:52:48+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51321888637",
       "status": "source_unavailable"
     },
     "quarterly": {
@@ -179,8 +174,8 @@
       },
       "job_result": "success",
       "last_complete_check": null,
-      "recorded_at": "2026-12-22T11:53:27+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51048462880",
+      "recorded_at": "2026-12-23T11:52:48+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51321888637",
       "status": "checked_with_warning"
     }
   },
