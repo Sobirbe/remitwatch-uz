@@ -312,10 +312,10 @@ function mountRegionalIncome(){
   if(shapes.length===14&&codes.every(code=>shapes.some(p=>p.dataset.region==='UZ-'+code))){
    const bins=[0,5,10,15,20,25,30],colors=['#eef4f4','#d7e8e6','#b3d4d1','#7fb5b2','#4b918f','#24706f','#0d4f52']
    const title=t('Hududlar xaritasi — ulush bo‘yicha|Ҳудудлар харитаси — улуш бўйича|Карта регионов по доле|Regional map by share')
-   box.innerHTML=changes+'<figure style="margin:12px auto;max-width:920px;position:relative"><div style="position:absolute;top:10px;right:10px;z-index:2;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.88);padding:6px 10px;border-radius:8px" data-map-controls></div>'+
+   box.innerHTML=changes+'<figure style="margin:12px auto;max-width:920px;min-width:0;position:relative"><div class="mapControls" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.88);padding:6px 10px;border-radius:8px" data-map-controls></div>'+
     '<svg viewBox="0 0 320 216.9" role="group" aria-label="'+title+'" style="display:block;width:100%;background:#f7fafc;border-radius:12px">'+
     shapes.map(p=>'<path data-area="'+p.dataset.region.slice(3)+'" d="'+p.getAttribute('d')+'" fill-rule="evenodd" stroke-linejoin="round" role="button" tabindex="0" style="cursor:pointer"/>').join('')+'</svg>'+
-    '<div style="display:flex;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;margin:8px 0;font-size:13px">'+bins.map((v,j)=>'<span><i style="display:inline-block;background:'+colors[j]+';width:14px;height:12px"></i> '+(j===bins.length-1?'≥'+v:v+'–<'+bins[j+1])+'%</span>').join('')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:13px">'+bins.map((v,j)=>'<span><i style="display:inline-block;background:'+colors[j]+';width:14px;height:12px"></i> '+(j===bins.length-1?'≥'+v:v+'–<'+bins[j+1])+'%</span>').join('')+'</div>'+
     '<p aria-live="polite"></p></figure>'
    const detail=box.querySelector('p[aria-live]'),paths=box.querySelectorAll('path')
    const controls=box.querySelector('[data-map-controls]'),pickerLabel=document.getElementById('periodPicker')
@@ -501,5 +501,8 @@ function regionalReceipt(code){
  ' · <strong>'+decimal(row[2])+'%</strong> · <a href="'+sources[1]+'">Stat.uz ↗</a></p>'
 }
 function regionalPage(title){
- return '<section id="regions">'+title+'</section>'
+ const rows=[['AQSH|АҚШ|США|United States',10.7,915],['Janubiy Koreya|Жанубий Корея|Южная Корея|South Korea',9.39,800],['Polsha|Польша|Польша|Poland',6,510],['Turkiya|Туркия|Турция|Turkey',5.052,430],['Rossiya|Россия|Россия|Russia',4.66,400],['Qozog‘iston|Қозоғистон|Казахстан|Kazakhstan',3.99,340]]
+ const src='https://documents1.worldbank.org/curated/en/099063025094039630/pdf/P500986-a328fa19-2be7-43c9-b51b-4f3cecd5e6f2.pdf'
+ const block='<div class="destAvg"><h2>'+t('Bir migrantdan o‘rtacha o‘tkazma|Бир мигрантдан ўртача ўтказма|Средний перевод одного мигранта|Average remittance per migrant')+'</h2><p>'+t('So‘nggi 3 oy, uy xo‘jaliklari so‘rovi, 2023|Сўнгги 3 ой, уй хўжаликлари сўрови, 2023|За 3 месяца, обследование домохозяйств, 2023|Last 3 months, household budget survey, 2023')+'</p><table><thead><tr><th>'+t('Mamlakat|Мамлакат|Страна|Country')+'</th><th></th><th>'+t('mln so‘m|млн сўм|млн сумов|million soum')+'</th><th>≈ USD</th></tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+t(r[0])+'</th><td class="dbar"><i style="width:'+r[1]/10.7*100+'%"></i></td><td>'+r[1].toFixed(1).replace('.',t(',|,|,|.'))+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table><p><small>'+t('AQSH dollari taxminiy kursda (1 dollar ≈ 11 700 so‘m) RemitWatch hisobi.|АҚШ доллари тахминий курсда (1 доллар ≈ 11 700 сўм) RemitWatch ҳисоби.|Доллары — расчёт RemitWatch по приблизительному курсу (1 доллар ≈ 11 700 сумов).|USD is a RemitWatch conversion at about 11,700 soum per dollar.')+' <a href="'+src+'" target="_blank" rel="noopener">World Bank, 2025 ↗</a></small></p></div>'
+ return '<section id="regions">'+title+block+'</section>'
 }

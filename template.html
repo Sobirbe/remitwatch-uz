@@ -899,6 +899,12 @@ nav{max-width:1500px;padding-inline:clamp(12px,1.6vw,28px)}
 .forecastIntro{width:100%;max-width:none!important}
 
 select,button,input{font-size:16px}
+#countries>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main>section#regions::before,main>section#countries::before{display:none}
+#regions{display:flex;flex-direction:column}#regions>.destAvg{order:9;margin-top:28px}
+.destAvg table{width:100%;border-collapse:collapse}.destAvg th,.destAvg td{padding:10px 8px;border-bottom:1px solid #d9dfe8;text-align:right;white-space:nowrap}.destAvg th:first-child{text-align:left;white-space:normal}.destAvg .dbar{width:60%}.destAvg .dbar i{display:block;height:10px;background:#2f5da8}
+.rankNote{padding:8px 10px;display:flex;justify-content:space-between;gap:8px;border:1px dashed #8195a4}
+@media(max-width:680px){#regions .mapControls{position:static!important;justify-content:center}.destAvg .dbar{display:none}.destAvg thead th:nth-child(2){display:none}}
 </style>
 __TICKER__
 <header><nav><a href="#overview" class=brand aria-label="RemitWatch UZ">
@@ -1389,7 +1395,7 @@ function wire(date,unit){
   const group=([cc])=>['EU','Europe','Other'].includes(cc)
   const row=([cc,n])=>'<button class=rank data-cc="'+cc+'" aria-pressed="'+(selected===cc)+'"><span>'+origin(cc)+'</span><strong>'+fmt(n)+(share?'%':'')+'</strong><span>'+diff(n,before[cc])+'</span><div class=rail><i style="width:'+n/entries[0][1]*100+'%"></i></div></button>'
   const groups=entries.filter(group)
-  rankings.innerHTML=entries.filter(e=>!group(e)).map(row).join('')+(groups.length?'<div class="aggregate">'+t('Hududlar va boshqa toifalar|Ҳудудлар ва бошқа тоифалар|Регионы и прочие категории|Regions and other categories')+'</div>'+groups.map(row).join(''):'')
+  rankings.innerHTML=(ruLead?'<div class="rankNote"><span>'+country('RU')+' · '+ruYear+' Q1</span><strong>'+fmt(ruShare)+'%</strong></div>':'')+entries.filter(e=>!group(e)).map(row).join('')+(groups.length?'<div class="aggregate">'+t('Hududlar va boshqa toifalar|Ҳудудлар ва бошқа тоифалар|Регионы и прочие категории|Regions and other categories')+'</div>'+groups.map(row).join(''):'')
   fitCountryRanks(rankings)
   rankings.scrollTop=oldScroll
   const activeRow=rankings.querySelector('[aria-pressed=true]')?.getBoundingClientRect(),bounds=rankings.getBoundingClientRect()
