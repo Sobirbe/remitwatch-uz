@@ -150,7 +150,7 @@ def extract(text):
 
 
 def pages_of(url):
-    raw = fetch(url.split('#')[0])
+    raw = fetch(url.split('#')[0], tries=3, pause=5, timeout=20)
     if raw.startswith(b'%PDF'):
         from pypdf import PdfReader
         return [(n + 1, p.extract_text() or '') for n, p in enumerate(PdfReader(io.BytesIO(raw)).pages)]
@@ -177,14 +177,14 @@ def gather(urls=None, health=None):
         raw=None
         if not url.lower().endswith('.pdf'):
             try:
-                raw=fetch(url).decode('utf-8','replace')
+                raw=fetch(url, tries=3, pause=5, timeout=20).decode('utf-8','replace')
                 day=published_date(raw,day)
             except Exception as e:
                 record_failure(health,'publication date',url,e)
         docs += [(url, day, n, t) for n, t in pages]
         if not urls and not url.lower().endswith('.pdf'):
             try:
-                raw = raw if raw is not None else fetch(url).decode('utf-8', 'replace')
+                raw = raw if raw is not None else fetch(url, tries=3, pause=5, timeout=20).decode('utf-8', 'replace')
             except Exception as e:
                 record_failure(health, 'PDF discovery', url, e)
                 continue

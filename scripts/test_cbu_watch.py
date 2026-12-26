@@ -97,3 +97,20 @@ from cbu_watch import feed_is_valid_empty
 empty='<?xml version="1.0"?><rss version="2.0"><channel><title>x</title></channel></rss>'
 assert feed_is_valid_empty(empty)
 assert not feed_is_valid_empty('<html>502 Bad Gateway</html>') and not feed_is_valid_empty(empty[:-6])
+
+# A transient timeout that succeeds on the second pass is not a failure:
+# cbu.uz refusals are intermittent, and run #19 (26 Dec 2026) failed on four
+# timeouts while 15/17 listings and 9 documents loaded.
+calls={}
+def flaky(url, **kw):
+    calls[url]=calls.get(url,0)+1
+    if calls[url]==1:
+        raise OSError('timed out')
+    if url in watcher.FEEDS:
+        return b'<rss><channel></channel></rss>'
+    return b'<a href="/uz/press_center/releases/1/">pul otkazmalari</a>'
+health=watcher.source_health()
+with patch.object(watcher,'fetch',side_effect=flaky):
+    pages=watcher.discover_pages(health)
+assert health['failures']==[] and len(health['discovery_ok'])==len(watcher.FEEDS)+len(watcher.LISTS), health
+print('second-pass retry tests passed')
