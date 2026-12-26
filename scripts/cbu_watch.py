@@ -199,7 +199,7 @@ def candidates(pretend_last=None, health=None):
     docs = []
     for url, day in pages.items():
         try:
-            raw = fetch(url)
+            raw = fetch(url, tries=3, pause=5, timeout=20)
         except Exception as e:
             record_failure(health, 'page', url, e)
             continue
@@ -217,7 +217,7 @@ def candidates(pretend_last=None, health=None):
             if not pdf.startswith('https://cbu.uz/'):
                 continue
             try:
-                extracted = pdf_text(fetch(pdf))
+                extracted = pdf_text(fetch(pdf, tries=3, pause=5, timeout=20))
                 if not extracted.strip():
                     raise ValueError('PDF has no extractable text')
                 docs.append((pdf, day, extracted))
@@ -269,7 +269,7 @@ def main():
     ap.add_argument('--pretend-last', help='treat this YYYY-MM as the latest known month (testing)')
     ap.add_argument('--url', action='append', help='check these document URLs instead of discovering')
     a = ap.parse_args()
-    set_fetch_budget(10*60 if a.dry_run else 18*60)
+    set_fetch_budget(10*60 if a.dry_run else 24*60)
     series = json.loads((ROOT / 'data/remittances_series.json').read_text())
     health = source_health()
     if a.url:
