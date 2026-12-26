@@ -46,19 +46,19 @@ def set_fetch_budget(seconds):
     global _DEADLINE
     _DEADLINE = time.monotonic()+seconds
 
-def fetch(url, tries=5):
+def fetch(url, tries=5, pause=15, timeout=25):
     for attempt in range(tries):
         remaining = (_DEADLINE-time.monotonic()) if _DEADLINE is not None else 60
         if remaining < 3:
             raise TimeoutError("source discovery time budget exhausted")
         time.sleep(0.8)  # be gentle with cbu.uz; it refuses bursts
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=min(25,remaining-1)) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=min(timeout,remaining-1)) as r:
                 return r.read()
         except Exception:
             if attempt == tries - 1:
                 raise
-            time.sleep(min(15 * 2 ** attempt,max(0,remaining-3)))  # cbu.uz refusals come in bursts lasting minutes, not seconds
+            time.sleep(min(pause * 2 ** attempt,max(0,remaining-3)))  # cbu.uz refusals come in bursts lasting minutes, not seconds
 
 
 def pdf_text(raw):
@@ -157,7 +157,7 @@ def discover_pages(health=None):
     pages = {}
     for feed in FEEDS:
         try:
-            raw = fetch(feed).decode('utf-8', 'replace')
+            raw = fetch(feed, tries=2, pause=5, timeout=10).decode('utf-8', 'replace')
             items = re.findall(r'(?s)<item(?:\s[^>]*)?>(.*?)</item>', raw)
             if not items and not feed_is_valid_empty(raw):
                 raise ValueError('no RSS items returned')
@@ -177,7 +177,7 @@ def discover_pages(health=None):
                 pages[link] = day
     for listing in LISTS:
         try:
-            raw = fetch(listing).decode('utf-8', 'replace')
+            raw = fetch(listing, tries=2, pause=5, timeout=10).decode('utf-8', 'replace')
             links = re.findall(r'<a\b[^>]*href=["\'](?:https://cbu\.uz)?(/(?:uz|ru|en)/press_center/(?:releases|reviews|presentations)/\d+/)["\'][^>]*>(.*?)</a>', raw,re.S|re.I)
             if not links:
                 raise ValueError('no publication links returned')
