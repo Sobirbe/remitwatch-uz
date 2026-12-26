@@ -152,19 +152,20 @@ def feed_is_valid_empty(raw):
 
 
 def discover_pages(health=None):
-    """{url: published date} for recent CBU feed items and press releases."""
+    """{url: published date} for recent CBU feed items and press releases.
+
+    cbu.uz timeouts are intermittent (a page that timed out in one run loaded
+    minutes later in the next), so failed feeds/listings get one second pass
+    after the rest of discovery. A failure is recorded only if the retry also
+    fails, keeping the strict source_unavailable semantics intact."""
     health = health if health is not None else source_health()
     pages = {}
-    for feed in FEEDS:
-        try:
-            raw = fetch(feed, tries=2, pause=5, timeout=10).decode('utf-8', 'replace')
-            items = re.findall(r'(?s)<item(?:\s[^>]*)?>(.*?)</item>', raw)
-            if not items and not feed_is_valid_empty(raw):
-                raise ValueError('no RSS items returned')
-            health['discovery_ok'].append(feed)
-        except Exception as e:
-            record_failure(health, 'feed', feed, e)
-            continue
+    def feed(feed):
+        raw = fetch(feed, tries=2, pause=5, timeout=10).decode('utf-8', 'replace')
+        items = re.findall(r'(?s)<item(?:\s[^>]*)?>(.*?)</item>', raw)
+        if not items and not feed_is_valid_empty(raw):
+            raise ValueError('no RSS items returned')
+        health['discovery_ok'].append(feed)
         for item in items[:40]:
             title = html.unescape(re.sub(r'<[^>]+>', '', (re.search(r'(?s)<title>(.*?)</title>', item) or [None, ''])[1]))
             link = (re.search(r'(?s)<link>(.*?)</link>', item) or [None, ''])[1].strip()
@@ -175,57 +176,71 @@ def discover_pages(health=None):
                 except Exception:
                     day = None
                 pages[link] = day
-    for listing in LISTS:
-        try:
-            raw = fetch(listing, tries=2, pause=5, timeout=10).decode('utf-8', 'replace')
-            links = re.findall(r'<a\b[^>]*href=["\'](?:https://cbu\.uz)?(/(?:uz|ru|en)/press_center/(?:releases|reviews|presentations)/\d+/)["\'][^>]*>(.*?)</a>', raw,re.S|re.I)
-            if not links:
-                raise ValueError('no publication links returned')
-            health['discovery_ok'].append(listing)
-        except Exception as e:
-            record_failure(health, 'listing', listing, e)
-            continue
+    def listing(listing):
+        raw = fetch(listing, tries=2, pause=5, timeout=10).decode('utf-8', 'replace')
+        links = re.findall(r'<a\b[^>]*href=["\'](?:https://cbu\.uz)?(/(?:uz|ru|en)/press_center/(?:releases|reviews|presentations)/\d+/)["\'][^>]*>(.*?)</a>', raw,re.S|re.I)
+        if not links:
+            raise ValueError('no publication links returned')
+        health['discovery_ok'].append(listing)
         for path, body in links:
             title=html.unescape(re.sub('<[^>]+>',' ',body))
             if KEYWORDS.search(title):
                 pages.setdefault('https://cbu.uz' + path, None)
+    retry = []
+    for url in FEEDS:
+        try: feed(url)
+        except Exception: retry.append(('feed', url, feed))
+    for url in LISTS:
+        try: listing(url)
+        except Exception: retry.append(('listing', url, listing))
+    for kind, url, fn in retry:
+        try: fn(url)
+        except Exception as e: record_failure(health, kind, url, e)
     return pages
 
 
 def candidates(pretend_last=None, health=None):
-    """(url, published date, text) for recent CBU documents that look relevant."""
+    """(url, published date, text) for recent CBU documents that look relevant.
+
+    Failed pages/PDFs get one second pass after the rest of the scan (see
+    discover_pages); a failure is recorded only if the retry also fails."""
     health = health if health is not None else source_health()
     pages = discover_pages(health)
     docs = []
-    for url, day in pages.items():
-        try:
-            raw = fetch(url, tries=3, pause=5, timeout=20)
-        except Exception as e:
-            record_failure(health, 'page', url, e)
-            continue
+    def page(url, day):
+        raw = fetch(url, tries=3, pause=5, timeout=20)
         day = published_date(raw,day)
         text = html_text(raw)
         if len(text.strip()) < 100:
-            record_failure(health, "page", url, "empty or unexpected page")
-            continue
+            raise ValueError("empty or unexpected page")
         health['documents_retrieved'].append(url)
         if not KEYWORDS.search(text):
-            continue
+            return
         docs.append((url, day, text))
         for pdf in dict.fromkeys(re.findall(r'href="([^"]+\.pdf)"', raw.decode('utf-8', 'replace'), re.I)).keys():
             pdf = pdf if pdf.startswith('http') else 'https://cbu.uz' + pdf
             if not pdf.startswith('https://cbu.uz/'):
                 continue
             try:
-                extracted = pdf_text(fetch(pdf, tries=3, pause=5, timeout=20))
-                if not extracted.strip():
-                    raise ValueError('PDF has no extractable text')
-                docs.append((pdf, day, extracted))
-                health['documents_retrieved'].append(pdf)
-            except Exception as e:
-                record_failure(health, 'pdf', pdf, e)
+                pdf_doc(pdf, day)
+            except Exception:
+                retry.append(('pdf', pdf, lambda u, d=day: pdf_doc(u, d)))
+    def pdf_doc(pdf, day):
+        extracted = pdf_text(fetch(pdf, tries=3, pause=5, timeout=20))
+        if not extracted.strip():
+            raise ValueError('PDF has no extractable text')
+        docs.append((pdf, day, extracted))
+        health['documents_retrieved'].append(pdf)
+    retry = []
+    for url, day in pages.items():
+        try: page(url, day)
+        except Exception: retry.append(('page', url, lambda u, d=day: page(u, d)))
+    i = 0
+    while i < len(retry):  # a retried page may queue its PDFs for their own retry
+        kind, url, fn = retry[i]; i += 1
+        try: fn(url)
+        except Exception as e: record_failure(health, kind, url, e)
     return docs
-
 
 def decide(series, docs, pretend_last=None):
     vals = [r['usd_million'] for r in series]
