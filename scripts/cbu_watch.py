@@ -3,9 +3,13 @@
 Run from the repository root. Exit codes:
   0  successful source check, nothing new (or successful dry run)
   10 a new month was found and verified; observation written to review/observation.json
-  20 a relevant publication mentions the next month but the value could not be verified;
-     details written to review/cbu_watch.json for a human to check
-  30 source retrieval was incomplete; no verified new value (never "nothing new")
+  20 attention needed: a relevant publication mentions the next month but the value could
+     not be verified, or retrieval was partial (some sources timed out but the scan
+     retrieved documents); details in review/cbu_watch.json, status stays
+     source_unavailable for partial retrieval (never "nothing new"), a watcher issue
+     is opened, but the job itself does not fail
+  30 source retrieval failed outright (nothing retrieved, or failures outnumber
+     successes); no verified new value (never "nothing new"); the job fails
 
 A value is accepted only when
   * it follows a run of at least four numbers that match the months already in the series
@@ -123,6 +127,28 @@ def source_health():
     return dict(discovery_ok=[], documents_retrieved=[], failures=[])
 
 
+def partial_retrieval(health, extra_failures=0):
+    """True when a scan retrieved documents despite some failed sources.
+
+    Intermittent cbu.uz timeouts (run #20, 27 Dec 2026: one PDF and one listing
+    timed out while the rest of the scan loaded) must stay visible as
+    source_unavailable with a watcher issue, but must not fail the job or block
+    downstream jobs. A total outage -- no document retrieved, including budget
+    exhaustion before anything landed -- or a scan where failures outnumber
+    successes is not partial and still fails loudly (exit 30)."""
+    failures = len(health['failures']) + extra_failures
+    successes = len(health['discovery_ok']) + len(health['documents_retrieved'])
+    return bool(failures and health['documents_retrieved'] and failures <= successes)
+
+
+def incomplete_exit(health, dry_run=False, extra_failures=0):
+    """Exit code for an incomplete scan: 20 (attention, job passes) when partial,
+    0 for a partial dry run, 30 (job fails) when retrieval failed outright."""
+    if partial_retrieval(health, extra_failures):
+        return 0 if dry_run else 20
+    return 30
+
+
 def discovery_status(health, docs, accepted, report):
     """A candidate may be published after verification; an incomplete scan must remain visible."""
     if accepted:
@@ -157,7 +183,7 @@ def discover_pages(health=None):
     cbu.uz timeouts are intermittent (a page that timed out in one run loaded
     minutes later in the next), so failed feeds/listings get one second pass
     after the rest of discovery. A failure is recorded only if the retry also
-    fails, keeping the strict source_unavailable semantics intact."""
+    fails, keeping the source_unavailable status intact (see partial_retrieval)."""
     health = health if health is not None else source_health()
     pages = {}
     def feed(feed):
@@ -313,6 +339,7 @@ def main():
         else:
             accepted=(accepted[0],dated)
     report['source_health'] = health
+    report['partial_retrieval'] = partial_retrieval(health)
     report['status'] = discovery_status(health, docs, accepted, report)
     REVIEW.mkdir(exist_ok=True)
     (REVIEW / 'cbu_watch.json').write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str))
@@ -328,10 +355,15 @@ def main():
                    release_date=where[0]['day'], url=where[0]['url'].split('#')[0])
         (REVIEW / 'observation.json').write_text(json.dumps(obs, ensure_ascii=False))
         print('ACCEPTED', obs)
-        sys.exit((30 if health['failures'] else 0) if a.dry_run else 10)
+        if a.dry_run:
+            sys.exit(incomplete_exit(health, dry_run=True) if health['failures'] else 0)
+        sys.exit(10)
     if report['status'] == 'source_unavailable':
         print('SOURCE UNAVAILABLE: retrieval incomplete for', target, '; freshness cannot be confirmed')
-        sys.exit(30)
+        if report['partial_retrieval']:
+            print('Partial retrieval:', len(health['documents_retrieved']), 'documents retrieved,',
+                  len(health['failures']), 'sources failed; recorded and issued, job not failed')
+        sys.exit(incomplete_exit(health, dry_run=a.dry_run))
     if report['status'] == 'review_needed':
         print('NEEDS REVIEW: candidate or related publication for', target, 'but no verified value')
         sys.exit(0 if a.dry_run else 20)

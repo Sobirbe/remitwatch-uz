@@ -3,7 +3,11 @@
 Run from the repository root. Exit codes:
   0  nothing new (or dry run)
   10 verified changes were applied to data/coverage.json, research.json and/or the monthly series
-  20 something new was found that could not be verified; see review/quarterly.json
+  20 attention needed: something new was found that could not be verified, or retrieval
+     was partial (some sources timed out but documents were retrieved); status stays
+     source_unavailable, a watcher issue is opened, but the job does not fail
+  30 retrieval failed outright (nothing retrieved, or failures outnumber successes);
+     the job fails
 
 Rules
 * Every figure must come with a recognised period (Q1, January–June, January–September, full year) and year.
@@ -22,7 +26,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims, source_health, record_failure, set_fetch_budget, published_date
+from cbu_watch import fetch, html_text, discover_pages, KEYWORDS, numbers, ytd_claims, source_health, record_failure, set_fetch_budget, published_date, partial_retrieval, incomplete_exit
 import cbu_outflow_countries as destination_watch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -386,7 +390,7 @@ def main():
     ignored = getattr(plan, 'ignored', [])
     incomplete=bool(health['failures'] or errors or not health['documents_retrieved'])
     status=('updated_with_source_errors' if incomplete else 'updated') if changes else ('source_unavailable' if incomplete else 'review_needed' if review else 'checked_no_new_release')
-    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs + annual_docs}), accepted=changes, review=review, ignored=ignored, status=status, source_health=health), ensure_ascii=False, indent=2))
+    (REVIEW / 'quarterly.json').write_text(json.dumps(dict(documents=len({d[0] for d in docs + annual_docs}), accepted=changes, review=review, ignored=ignored, status=status, partial_retrieval=partial_retrieval(health, len(errors)), source_health=health), ensure_ascii=False, indent=2))
     print('documents read:', len({d[0] for d in docs}))
     for c in changes:
         print('VERIFIED', json.dumps({k: v for k, v in c.items() if k != 'text'}, ensure_ascii=False))
@@ -395,7 +399,7 @@ def main():
     for r in ignored:
         print('IGNORED ', json.dumps({k: v for k, v in r.items() if k != 'text'}, ensure_ascii=False))
     if a.dry_run:
-        if incomplete: sys.exit(30)
+        if incomplete: sys.exit(incomplete_exit(health, dry_run=True, extra_failures=len(errors)))
         return
     if changes:
         applied = apply(changes, coverage, research, series)
@@ -413,7 +417,10 @@ def main():
             sys.exit(10)
     if incomplete:
         print('SOURCE UNAVAILABLE: quarterly check incomplete')
-        sys.exit(30)
+        if partial_retrieval(health, len(errors)):
+            print('Partial retrieval:', len(health['documents_retrieved']), 'documents retrieved,',
+                  len(health['failures']) + len(errors), 'sources failed; recorded and issued, job not failed')
+        sys.exit(incomplete_exit(health, extra_failures=len(errors)))
     if review:
         sys.exit(20)
 

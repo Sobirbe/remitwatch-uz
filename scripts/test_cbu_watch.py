@@ -114,3 +114,28 @@ with patch.object(watcher,'fetch',side_effect=flaky):
     pages=watcher.discover_pages(health)
 assert health['failures']==[] and len(health['discovery_ok'])==len(watcher.FEEDS)+len(watcher.LISTS), health
 print('second-pass retry tests passed')
+
+# Partial retrieval (run #20, 27 Dec 2026): a couple of timeouts while the scan
+# retrieved documents stays source_unavailable but must not fail the job.
+partial=watcher.source_health()
+partial['discovery_ok']=['https://cbu.uz/uz/press_center/releases/']*15
+partial['documents_retrieved']=['https://cbu.uz/doc']*9
+partial['failures']=[dict(kind='pdf',url='https://cbu.uz/x.pdf',error='timed out'),
+                     dict(kind='listing',url='https://cbu.uz/en/press_center/reviews/',error='timed out')]
+assert watcher.discovery_status(partial,[],None,{'mentions':[],'candidates':{}})== 'source_unavailable'
+assert watcher.partial_retrieval(partial) and watcher.incomplete_exit(partial)==20
+assert watcher.incomplete_exit(partial,dry_run=True)==0
+# Total outage / budget exhaustion with nothing retrieved still fails loudly.
+outage=watcher.source_health()
+outage['failures']=[dict(kind='listing',url='u',error='source discovery time budget exhausted')]
+assert not watcher.partial_retrieval(outage) and watcher.incomplete_exit(outage)==30
+# Discovery worked but every document failed: not partial.
+nodocs=watcher.source_health(); nodocs['discovery_ok']=['a','b']
+nodocs['failures']=[dict(kind='page',url='u',error='timed out')]
+assert watcher.incomplete_exit(nodocs)==30
+# Failures outnumbering successes is an outage in effect, not a partial scan.
+mostly_down=watcher.source_health()
+mostly_down['documents_retrieved']=['https://cbu.uz/only']
+mostly_down['failures']=[dict(kind='page',url=f'u{i}',error='timed out') for i in range(5)]
+assert watcher.incomplete_exit(mostly_down)==30
+print('partial retrieval tests passed')
