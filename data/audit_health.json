@@ -117,80 +117,12 @@
       "status": "source_unavailable"
     },
     "quarterly": {
-      "detail": {
-        "discovery_ok": [
-          "https://cbu.uz/uz/press_center/news/rss/",
-          "https://cbu.uz/ru/press_center/news/rss/",
-          "https://cbu.uz/uz/press_center/releases/",
-          "https://cbu.uz/uz/press_center/releases/?PAGEN_1=2",
-          "https://cbu.uz/uz/press_center/releases/?PAGEN_1=3",
-          "https://cbu.uz/uz/press_center/reviews/",
-          "https://cbu.uz/uz/press_center/presentations/",
-          "https://cbu.uz/ru/press_center/releases/",
-          "https://cbu.uz/ru/press_center/releases/?PAGEN_1=2",
-          "https://cbu.uz/ru/press_center/releases/?PAGEN_1=3",
-          "https://cbu.uz/ru/press_center/reviews/",
-          "https://cbu.uz/ru/press_center/presentations/",
-          "https://cbu.uz/en/press_center/releases/",
-          "https://cbu.uz/en/press_center/releases/?PAGEN_1=2"
-        ],
-        "documents_retrieved": [
-          "https://cbu.uz/uz/press_center/news/5158872/",
-          "https://cbu.uz/upload/iblock/c3e/dwjg3k5jtwkcau5ae6ixrxbh1g3jji20/Inkubatsiya_dasturi_press_reliz-(2).pdf",
-          "https://cbu.uz/uz/press_center/news/5136910/",
-          "https://cbu.uz/uz/press_center/reviews/4827447/",
-          "https://cbu.uz/upload/iblock/714/g0ht1xb5pejb0qpqkm0cplu8wvoufmtc/1.-Ichki-valyuta-bozori-9-oylik.pdf",
-          "https://cbu.uz/uz/press_center/reviews/4633683/"
-        ],
-        "failures": [
-          {
-            "error": "<urlopen error timed out>",
-            "kind": "listing",
-            "url": "https://cbu.uz/en/press_center/releases/?PAGEN_1=3"
-          },
-          {
-            "error": "<urlopen error timed out>",
-            "kind": "listing",
-            "url": "https://cbu.uz/en/press_center/reviews/"
-          },
-          {
-            "error": "<urlopen error timed out>",
-            "kind": "listing",
-            "url": "https://cbu.uz/en/press_center/presentations/"
-          },
-          {
-            "error": "source discovery time budget exhausted",
-            "kind": "publication date",
-            "url": "https://cbu.uz/uz/press_center/reviews/4633683/"
-          },
-          {
-            "error": "source discovery time budget exhausted",
-            "kind": "PDF discovery",
-            "url": "https://cbu.uz/uz/press_center/reviews/4633683/"
-          },
-          {
-            "error": "source discovery time budget exhausted",
-            "kind": "document",
-            "url": "https://cbu.uz/uz/press_center/presentations/3825722/"
-          },
-          {
-            "error": "source discovery time budget exhausted",
-            "kind": "document",
-            "url": "https://cbu.uz/uz/press_center/presentations/3376236/"
-          },
-          {
-            "error": "source discovery time budget exhausted",
-            "kind": "document",
-            "url": "https://cbu.uz/ru/press_center/releases/4514708/"
-          }
-        ],
-        "pending_review": true
-      },
+      "detail": {},
       "job_result": "failure",
       "last_complete_check": null,
-      "recorded_at": "2026-12-26T13:13:53+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/51949137356",
-      "status": "source_unavailable"
+      "recorded_at": "2026-12-28T14:05:23+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52307392326",
+      "status": "pipeline_failed"
     },
     "releases": {
       "detail": {},
