@@ -133,9 +133,16 @@ assert not watcher.partial_retrieval(outage) and watcher.incomplete_exit(outage)
 nodocs=watcher.source_health(); nodocs['discovery_ok']=['a','b']
 nodocs['failures']=[dict(kind='page',url='u',error='timed out')]
 assert watcher.incomplete_exit(nodocs)==30
-# Failures outnumbering successes is an outage in effect, not a partial scan.
+# Half-down cbu.uz (runs #21-#23, 28-29 Dec 2026): failures outnumbering
+# successes with at least one document retrieved is still partial -- recorded
+# source_unavailable, exit 20, job passes. Only zero documents fails (above).
 mostly_down=watcher.source_health()
 mostly_down['documents_retrieved']=['https://cbu.uz/only']
 mostly_down['failures']=[dict(kind='page',url=f'u{i}',error='timed out') for i in range(5)]
-assert watcher.incomplete_exit(mostly_down)==30
+assert watcher.partial_retrieval(mostly_down) and watcher.incomplete_exit(mostly_down)==20
+assert watcher.discovery_status(mostly_down,[],None,{'mentions':[],'candidates':{}})== 'source_unavailable'
+# Same via extra_failures (quarterly path): many errors, one document -> 20.
+assert watcher.incomplete_exit(mostly_down,extra_failures=9)==20
+# Zero documents with extra failures still fails loudly.
+assert watcher.incomplete_exit(nodocs,extra_failures=9)==30
 print('partial retrieval tests passed')

@@ -8,8 +8,8 @@ Run from the repository root. Exit codes:
      retrieved documents); details in review/cbu_watch.json, status stays
      source_unavailable for partial retrieval (never "nothing new"), a watcher issue
      is opened, but the job itself does not fail
-  30 source retrieval failed outright (nothing retrieved, or failures outnumber
-     successes); no verified new value (never "nothing new"); the job fails
+  30 source retrieval failed outright (zero documents retrieved); no verified
+     new value (never "nothing new"); the job fails
 
 A value is accepted only when
   * it follows a run of at least four numbers that match the months already in the series
@@ -130,15 +130,16 @@ def source_health():
 def partial_retrieval(health, extra_failures=0):
     """True when a scan retrieved documents despite some failed sources.
 
-    Intermittent cbu.uz timeouts (run #20, 27 Dec 2026: one PDF and one listing
-    timed out while the rest of the scan loaded) must stay visible as
-    source_unavailable with a watcher issue, but must not fail the job or block
-    downstream jobs. A total outage -- no document retrieved, including budget
-    exhaustion before anything landed -- or a scan where failures outnumber
-    successes is not partial and still fails loudly (exit 30)."""
+    Intermittent cbu.uz timeouts must stay visible as source_unavailable with
+    a watcher issue, but must not fail the job or block downstream jobs --
+    however many sources failed. Half-down days (runs #21-#23, 28-29 Dec 2026)
+    retrieved real documents while failures outnumbered successes, and failing
+    those jobs only staled the site; the honesty is in the recorded status, not
+    in failing. Only a total outage -- zero documents retrieved, including
+    budget exhaustion before anything landed -- is not partial and still fails
+    loudly (exit 30)."""
     failures = len(health['failures']) + extra_failures
-    successes = len(health['discovery_ok']) + len(health['documents_retrieved'])
-    return bool(failures and health['documents_retrieved'] and failures <= successes)
+    return bool(failures and health['documents_retrieved'])
 
 
 def incomplete_exit(health, dry_run=False, extra_failures=0):

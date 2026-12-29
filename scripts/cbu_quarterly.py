@@ -6,8 +6,7 @@ Run from the repository root. Exit codes:
   20 attention needed: something new was found that could not be verified, or retrieval
      was partial (some sources timed out but documents were retrieved); status stays
      source_unavailable, a watcher issue is opened, but the job does not fail
-  30 retrieval failed outright (nothing retrieved, or failures outnumber successes);
-     the job fails
+  30 retrieval failed outright (zero documents retrieved); the job fails
 
 Rules
 * Every figure must come with a recognised period (Q1, January–June, January–September, full year) and year.
