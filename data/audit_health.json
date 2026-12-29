@@ -11,11 +11,11 @@
         "received": "checked",
         "reserves": "unavailable"
       },
-      "job_result": "success",
+      "job_result": "failure",
       "last_complete_check": "2026-12-27T11:23:45+00:00",
-      "recorded_at": "2026-12-28T13:35:19+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52302810805",
-      "status": "checked_with_warning"
+      "recorded_at": "2026-12-29T13:00:30+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52522603606",
+      "status": "pipeline_failed"
     },
     "monthly": {
       "detail": {
@@ -112,8 +112,8 @@
       },
       "job_result": "failure",
       "last_complete_check": null,
-      "recorded_at": "2026-12-28T13:35:19+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52302810805",
+      "recorded_at": "2026-12-29T13:00:30+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52522603606",
       "status": "source_unavailable"
     },
     "quarterly": {
@@ -128,8 +128,8 @@
       "detail": {},
       "job_result": "cancelled",
       "last_complete_check": null,
-      "recorded_at": "2026-12-28T13:35:19+00:00",
-      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52302810805",
+      "recorded_at": "2026-12-29T13:00:30+00:00",
+      "run": "https://github.com/Sobirbe/remitwatch-uz/actions/runs/52522603606",
       "status": "pipeline_failed"
     }
   },
