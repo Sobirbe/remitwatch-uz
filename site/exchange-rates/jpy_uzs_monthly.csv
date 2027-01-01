@@ -389,3 +389,4 @@ month,average,month_end,month_end_effective,observations,expected_days,complete
 2026-10,75.45870967741935,76.59,2026-10-31,31,31,True
 2026-11,75.479,75.4,2026-11-28,30,30,True
 2026-12,75.1916129032258,75.73,2026-12-31,31,31,True
+2027-01,,75.73,2026-12-31,1,31,False
